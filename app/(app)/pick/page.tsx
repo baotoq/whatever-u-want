@@ -267,7 +267,6 @@ function Picker() {
 }
 
 function TodayPick({ pick }: { pick: Pick }) {
-  const queryClient = useQueryClient();
   const action = usePlaceAction(pick.place);
 
   return (
@@ -292,12 +291,7 @@ function TodayPick({ pick }: { pick: Pick }) {
           onClick={() =>
             action.mutate(
               () => api<Place>(`/api/places/${pick.place.id}/status`, { method: "PUT", body: { status: "been_there" } }),
-              {
-                onSuccess: () => {
-                  toast.success("Đã đánh dấu đã đi");
-                  return queryClient.invalidateQueries({ queryKey: queryKeys.todayPick });
-                },
-              },
+              { onSuccess: () => toast.success("Đã đánh dấu đã đi") },
             )
           }
         >
