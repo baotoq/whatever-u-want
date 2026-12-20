@@ -9,6 +9,13 @@
 **Input**: User description: "Lịch sử ăn uống: Timeline các quán đã chốt theo ngày, kèm thống kê
 nhỏ như tháng này ăn mấy lần hay khu nào hay đi nhất. Dựa trên picks."
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Who may delete a lock-in, and is it recorded? → A: Either partner may permanently delete any
+  lock-in, not only their own, after confirming; no record of who deleted it is kept.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Where have we eaten lately? (Priority: P1)
