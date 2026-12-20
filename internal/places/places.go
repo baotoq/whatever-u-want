@@ -54,22 +54,23 @@ type PickRef struct {
 }
 
 type Place struct {
-	ID        uuid.UUID      `json:"id"`
-	Name      string         `json:"name"`
-	Dishes    string         `json:"dishes"`
-	Area      string         `json:"area"`
-	PriceBand *string        `json:"priceBand"`
-	MapsURL   string         `json:"mapsUrl"`
-	Note      string         `json:"note"`
-	Status    string         `json:"status"`
-	Tags      []tags.Tag     `json:"tags"`
-	Blacklist *BlacklistInfo `json:"blacklist"`
-	CreatedBy auth.Partner   `json:"createdBy"`
-	CreatedAt time.Time      `json:"createdAt"`
-	UpdatedBy auth.Partner   `json:"updatedBy"`
-	UpdatedAt time.Time      `json:"updatedAt"`
-	RemovedAt *time.Time     `json:"removedAt"`
-	LastPick  *PickRef       `json:"lastPick"`
+	ID           uuid.UUID      `json:"id"`
+	Name         string         `json:"name"`
+	Dishes       string         `json:"dishes"`
+	Area         string         `json:"area"`
+	PriceBand    *string        `json:"priceBand"`
+	MapsURL      string         `json:"mapsUrl"`
+	Note         string         `json:"note"`
+	Status       string         `json:"status"`
+	Tags         []tags.Tag     `json:"tags"`
+	Blacklist    *BlacklistInfo `json:"blacklist"`
+	CreatedBy    auth.Partner   `json:"createdBy"`
+	CreatedAt    time.Time      `json:"createdAt"`
+	UpdatedBy    auth.Partner   `json:"updatedBy"`
+	UpdatedAt    time.Time      `json:"updatedAt"`
+	RemovedAt    *time.Time     `json:"removedAt"`
+	LastPick     *PickRef       `json:"lastPick"`
+	LongUnpicked *Gap           `json:"longUnpicked"`
 }
 
 type Duplicate struct {
@@ -167,6 +168,13 @@ func get(ctx context.Context, client *ent.Client, id uuid.UUID, now time.Time) (
 		return nil, err
 	}
 	out := toPlace(p)
+	if p.RemovedAt == nil {
+		var last *time.Time
+		if out.LastPick != nil {
+			last = &out.LastPick.At
+		}
+		out.LongUnpicked = LongUnpicked(p.Status, last, p.CreatedAt, now)
+	}
 	return &out, nil
 }
 

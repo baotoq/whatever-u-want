@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/url"
 	"slices"
+	"time"
 	"unicode/utf8"
 
 	"github.com/baotoq/whatever-u-want/ent"
@@ -94,15 +95,24 @@ func List(ctx context.Context, client *ent.Client, f Filter) ([]Place, error) {
 	return items, nil
 }
 
-func EligibleIDs(ctx context.Context, client *ent.Client, f Filter, exclude []uuid.UUID) (pool, remaining []uuid.UUID, err error) {
+type Eligible struct {
+	ID        uuid.UUID    `json:"id"`
+	Status    place.Status `json:"status"`
+	CreatedAt time.Time    `json:"created_at"`
+}
+
+func EligiblePlaces(ctx context.Context, client *ent.Client, f Filter, exclude []uuid.UUID) (pool, remaining []Eligible, err error) {
 	f.IncludeBlacklisted = false
 	preds := append(filterPredicates(f), place.StatusNEQ(place.StatusBlacklisted))
-	pool, err = client.Place.Query().Where(preds...).IDs(ctx)
+	err = client.Place.Query().
+		Where(preds...).
+		Select(place.FieldID, place.FieldStatus, place.FieldCreatedAt).
+		Scan(ctx, &pool)
 	if err != nil {
 		return nil, nil, err
 	}
-	remaining = slices.DeleteFunc(slices.Clone(pool), func(id uuid.UUID) bool {
-		return slices.Contains(exclude, id)
+	remaining = slices.DeleteFunc(slices.Clone(pool), func(e Eligible) bool {
+		return slices.Contains(exclude, e.ID)
 	})
 	return pool, remaining, nil
 }

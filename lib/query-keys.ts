@@ -4,6 +4,7 @@ export const queryKeys = {
   checkName: (name: string) => ["places", "check-name", name] as const,
   place: (id: string) => ["place", id] as const,
   removedPlaces: ["places", "removed"] as const,
+  missedPlaces: ["places", "missed"] as const,
   tags: ["tags"] as const,
   areas: (q: string) => ["areas", q] as const,
   todayPick: ["places", "today-pick"] as const,

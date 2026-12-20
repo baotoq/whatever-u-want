@@ -42,6 +42,11 @@ func checkName(w http.ResponseWriter, r *http.Request, client *ent.Client, _ aut
 	respond(w, r, http.StatusOK, map[string]any{"duplicates": duplicates}, err)
 }
 
+func listMissed(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
+	items, err := places.Missed(r.Context(), client, time.Now())
+	respond(w, r, http.StatusOK, map[string]any{"items": items}, err)
+}
+
 func listRemoved(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
 	items, err := places.ListRemoved(r.Context(), client, time.Now())
 	respond(w, r, http.StatusOK, map[string]any{"items": items}, err)

@@ -5,7 +5,9 @@
 A private PWA for a couple to keep the places they want to eat at, the ones they have been to, and
 the ones one of them has rejected, with who rejected it and why. When neither wants to decide,
 "Hôm nay ăn gì?" picks a random place (never a rejected one), lets either partner skip it, and
-locks in today's pick; places picked in the last 7 days come up half as often. Pasting a Google
+locks in today's pick; places picked in the last 7 days come up half as often, and places they
+have been to but not picked for over 30 days come up twice as often and are listed under
+"Nhớ quán cũ". Pasting a Google
 Maps link fills in the place's name and, for Ho Chi Minh City and Đà Lạt, its district as it was
 before the 2025 reform, and warns when the place is already on the list.
 
@@ -14,8 +16,9 @@ before the 2025 reform, and warns when the place is already on the list.
   TanStack Query and Form, shadcn/ui.
 - **Hosting**: Vercel Hobby and Neon free tier.
 - **Specs**: [001 places management](specs/001-places-management/spec.md),
-  [002 meal picker](specs/002-meal-picker/spec.md) and
-  [003 Maps link autofill](specs/003-maps-link-autofill/spec.md), built with Spec Kit.
+  [002 meal picker](specs/002-meal-picker/spec.md),
+  [003 Maps link autofill](specs/003-maps-link-autofill/spec.md) and
+  [004 long time no see](specs/004-long-time-no-see/spec.md), built with Spec Kit.
   Project rules live in the [constitution](.specify/memory/constitution.md).
 
 ## Local setup

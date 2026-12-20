@@ -79,6 +79,9 @@ function PlaceList() {
           <Link href="/tags" className="underline-offset-4 hover:underline">
             Tag
           </Link>
+          <Link href="/missed" className="underline-offset-4 hover:underline">
+            Nhớ quán cũ
+          </Link>
           <Link href="/removed" className="underline-offset-4 hover:underline">
             Mới xoá
           </Link>

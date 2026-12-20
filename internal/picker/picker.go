@@ -28,7 +28,7 @@ type SuggestResult struct {
 }
 
 func Suggest(ctx context.Context, client *ent.Client, in SuggestInput, r *rand.Rand, now time.Time) (SuggestResult, error) {
-	pool, remaining, err := places.EligibleIDs(ctx, client, in.Filter, in.Exclude)
+	pool, remaining, err := places.EligiblePlaces(ctx, client, in.Filter, in.Exclude)
 	if err != nil {
 		return SuggestResult{}, err
 	}
@@ -37,14 +37,25 @@ func Suggest(ctx context.Context, client *ent.Client, in SuggestInput, r *rand.R
 		return result, nil
 	}
 
-	recent, err := recentPlaceIDs(ctx, client, remaining, now)
+	ids := make([]uuid.UUID, 0, len(remaining))
+	for _, e := range remaining {
+		ids = append(ids, e.ID)
+	}
+	lastPicks, err := places.LastPicks(ctx, client, ids)
 	if err != nil {
 		return SuggestResult{}, err
 	}
 	cands := make([]Candidate, 0, len(remaining))
-	for _, id := range remaining {
-		_, isRecent := recent[id]
-		cands = append(cands, Candidate{ID: id, Recent: isRecent})
+	for _, e := range remaining {
+		c := Candidate{ID: e.ID}
+		last, picked := lastPicks[e.ID]
+		var lastPick *time.Time
+		if picked {
+			lastPick = &last
+			c.Recent = last.After(now.Add(-RecentWindow))
+		}
+		c.LongUnpicked = places.LongUnpicked(e.Status, lastPick, e.CreatedAt, now) != nil
+		cands = append(cands, c)
 	}
 	id, _ := Choose(cands, r)
 	result.Place, err = places.Get(ctx, client, id.String(), now)
@@ -53,27 +64,6 @@ func Suggest(ctx context.Context, client *ent.Client, in SuggestInput, r *rand.R
 	}
 	return result, nil
 }
-
-func recentPlaceIDs(ctx context.Context, client *ent.Client, ids []uuid.UUID, now time.Time) (map[uuid.UUID]struct{}, error) {
-	var rows []struct {
-		PlaceID uuid.UUID `json:"place_id"`
-	}
-	err := client.Pick.Query().
-		Where(pick.PlaceIDIn(ids...), pick.PickedAtGT(now.Add(-RecentWindow))).
-		Unique(true).
-		Select(pick.FieldPlaceID).
-		Scan(ctx, &rows)
-	if err != nil {
-		return nil, err
-	}
-	recent := make(map[uuid.UUID]struct{}, len(rows))
-	for _, row := range rows {
-		recent[row.PlaceID] = struct{}{}
-	}
-	return recent, nil
-}
-
-var vietnam = time.FixedZone("ICT", 7*60*60)
 
 type Pick struct {
 	ID    uuid.UUID     `json:"id"`
@@ -127,8 +117,8 @@ func Lock(ctx context.Context, client *ent.Client, partner auth.Partner, rawPlac
 }
 
 func Today(ctx context.Context, client *ent.Client, now time.Time) (*Pick, error) {
-	local := now.In(vietnam)
-	start := time.Date(local.Year(), local.Month(), local.Day(), 0, 0, 0, 0, vietnam)
+	local := now.In(places.Vietnam)
+	start := time.Date(local.Year(), local.Month(), local.Day(), 0, 0, 0, 0, places.Vietnam)
 	row, err := client.Pick.Query().
 		Where(
 			pick.PickedAtGTE(start),

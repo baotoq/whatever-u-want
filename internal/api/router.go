@@ -28,6 +28,7 @@ func Handler() http.Handler {
 		mux.HandleFunc("POST /api/places", authed(createPlace))
 		mux.HandleFunc("GET /api/places/check-name", authed(checkName))
 		mux.HandleFunc("GET /api/places/removed", authed(listRemoved))
+		mux.HandleFunc("GET /api/places/missed", authed(listMissed))
 		mux.HandleFunc("GET /api/places/{id}", authed(getPlace))
 		mux.HandleFunc("PATCH /api/places/{id}", authed(updatePlace))
 		mux.HandleFunc("DELETE /api/places/{id}", authed(removePlace))

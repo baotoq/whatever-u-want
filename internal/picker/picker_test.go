@@ -222,7 +222,10 @@ func TestSuggestAppliesFilters(t *testing.T) {
 
 func ptr(s string) *string { return &s }
 
-var anh = auth.Partner{ID: 1, DisplayName: "Anh"}
+var (
+	anh = auth.Partner{ID: 1, DisplayName: "Anh"}
+	em  = auth.Partner{ID: 2, DisplayName: "Em"}
+)
 
 func TestLockRejectsBlacklistedAndRemovedPlaces(t *testing.T) {
 	// Arrange
@@ -344,6 +347,47 @@ func TestRecentPicksAreSuggestedLessOften(t *testing.T) {
 	}
 	if ratio := float64(counts[old]) / float64(counts[other]); ratio < 0.8 || ratio > 1.25 {
 		t.Errorf("place picked 8 days ago suggested %.2f times as often as a never picked one, want about 1", ratio)
+	}
+}
+
+func TestLongUnpickedPlacesAreSuggestedMoreOften(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	recent := addPlace(t, client, "Phở Thìn", place.StatusBeenThere)
+	normal := addPlace(t, client, "Bún bò", place.StatusBeenThere)
+	missed := addPlace(t, client, "Lẩu Thái", place.StatusBeenThere)
+	if _, err := Lock(ctx, client, anh, recent.String(), t0.Add(-6*24*time.Hour)); err != nil {
+		t.Fatalf("Lock: %v", err)
+	}
+	if _, err := Lock(ctx, client, em, missed.String(), t0.AddDate(0, 0, -40)); err != nil {
+		t.Fatalf("Lock: %v", err)
+	}
+	r := rand.New(rand.NewPCG(1, 2))
+
+	// Act
+	counts := map[uuid.UUID]int{}
+	labelled := false
+	for range 1000 {
+		res, err := Suggest(ctx, client, SuggestInput{}, r, t0)
+		if err != nil {
+			t.Fatalf("Suggest: %v", err)
+		}
+		counts[res.Place.ID]++
+		if res.Place.ID == missed && res.Place.LongUnpicked != nil && res.Place.LongUnpicked.Days == 40 {
+			labelled = true
+		}
+	}
+
+	// Assert
+	if ratio := float64(counts[recent]) / float64(counts[normal]); ratio < 0.35 || ratio > 0.65 {
+		t.Errorf("place picked 6 days ago suggested %.2f times as often as a normal one, want about 0.5", ratio)
+	}
+	if ratio := float64(counts[missed]) / float64(counts[normal]); ratio < 1.6 || ratio > 2.5 {
+		t.Errorf("place picked 40 days ago suggested %.2f times as often as a normal one, want about 2", ratio)
+	}
+	if !labelled {
+		t.Error("suggestion of the place picked 40 days ago has no longUnpicked of 40 days")
 	}
 }
 

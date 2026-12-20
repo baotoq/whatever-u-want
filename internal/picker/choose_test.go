@@ -96,3 +96,25 @@ func TestChooseStaysEvenWhenEveryPlaceIsRecent(t *testing.T) {
 		}
 	}
 }
+
+func TestChooseDoublesTheChanceOfLongUnpickedPlaces(t *testing.T) {
+	// Arrange
+	cands := candidates(10)
+	cands[0].LongUnpicked = true
+	cands[1].LongUnpicked = true
+
+	// Act
+	counts := countDraws(t, cands)
+
+	// Assert
+	for i, c := range cands {
+		share := float64(counts[c.ID]) / draws
+		low, high := 0.05, 0.11
+		if c.LongUnpicked {
+			low, high = 0.13, 0.21
+		}
+		if share < low || share > high {
+			t.Errorf("candidate %d (long unpicked %v) drawn %.1f%% of the time, want %.0f–%.0f%%", i, c.LongUnpicked, share*100, low*100, high*100)
+		}
+	}
+}

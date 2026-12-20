@@ -7,13 +7,15 @@ import (
 )
 
 const (
-	normalWeight = 2
-	recentWeight = 1
+	normalWeight       = 2
+	recentWeight       = 1
+	longUnpickedWeight = 4
 )
 
 type Candidate struct {
-	ID     uuid.UUID
-	Recent bool
+	ID           uuid.UUID
+	Recent       bool
+	LongUnpicked bool
 }
 
 func Choose(cands []Candidate, r *rand.Rand) (uuid.UUID, bool) {
@@ -35,8 +37,12 @@ func Choose(cands []Candidate, r *rand.Rand) (uuid.UUID, bool) {
 }
 
 func weight(c Candidate) int {
-	if c.Recent {
+	switch {
+	case c.Recent:
 		return recentWeight
+	case c.LongUnpicked:
+		return longUnpickedWeight
+	default:
+		return normalWeight
 	}
-	return normalWeight
 }

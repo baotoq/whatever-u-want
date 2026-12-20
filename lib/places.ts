@@ -21,6 +21,8 @@ export const statusLabels: Record<PlaceStatus, string> = {
 export type Tag = { id: string; name: string };
 export type TagWithCount = Tag & { placeCount: number };
 
+export type LongUnpicked = { days: number; neverPicked: boolean };
+
 export type Place = {
   id: string;
   name: string;
@@ -38,6 +40,7 @@ export type Place = {
   updatedAt: string;
   removedAt: string | null;
   lastPick: PickRef | null;
+  longUnpicked: LongUnpicked | null;
 };
 
 export type PickRef = { by: Partner; at: string };
