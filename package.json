@@ -8,6 +8,7 @@
     "db:migrate": "go run ./cmd/migrate up",
     "go:vet": "go vet $(go list -e ./... | grep -v '\\[')",
     "go:test": "go test ./internal/...",
+    "test:e2e": "playwright test",
     "start": "next start",
     "lint": "eslint"
   },
@@ -27,6 +28,7 @@
     "tw-animate-css": "^1.5.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@tailwindcss/turbopack": "4.3.5",
     "@tanstack/react-query-devtools": "5.108.9",
     "@types/node": "^26.6.12",

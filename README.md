@@ -80,6 +80,18 @@ databases. Plain `go vet ./...`, `go test ./...` and `go mod tidy` fail on dynam
 such as `app/api/[...path]`, which are not valid Go import paths; the scripts skip them, `pnpm
 build` compiles them, and `go mod tidy -e` works.
 
+## End-to-end smoke test
+
+```bash
+pnpm exec playwright install chromium
+pnpm test:e2e
+```
+
+Playwright (`e2e/`, `playwright.config.ts`) covers sign-in, adding a place and blacklisting it on
+a phone-sized Chromium. Global setup drops and recreates the local `whatever_u_want_e2e`
+database (it refuses any non-local host), migrates it and sets two test partners, then starts
+`next dev` on port 3100 against it. Your dev database and server on port 3000 are not touched.
+
 ## Deploy (Vercel and Neon)
 
 1. Push the repository to GitHub and import it in Vercel. The `build` script downloads Go

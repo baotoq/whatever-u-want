@@ -1,0 +1,43 @@
+import { expect, test } from "@playwright/test";
+import { partners } from "./env";
+
+test("sign in, add a place, then blacklist it", async ({ page }) => {
+  const name = `Pizza smoke ${Date.now()}`;
+
+  // Arrange
+  await page.goto("/");
+  await expect(page).toHaveURL(/\/signin$/);
+
+  // Act: sign in
+  await page.getByLabel("Passcode").fill(partners.anh.passcode);
+  await page.getByRole("button", { name: "Vào" }).click();
+
+  // Assert
+  await expect(page.getByRole("banner").getByText(partners.anh.name)).toBeVisible();
+
+  // Act: add a place with a new tag
+  await page.getByRole("link", { name: "Thêm quán" }).click();
+  await page.getByLabel("Tên quán *").fill(name);
+  await page.getByLabel("Món").fill("pizza 4 cheese");
+  await page.getByLabel("Tag").fill("pizza");
+  await page.getByLabel("Tag").press("Enter");
+  await page.getByRole("button", { name: "Lưu quán" }).click();
+
+  // Assert
+  await expect(page.getByRole("heading", { name })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Muốn thử", pressed: true })).toBeVisible();
+
+  // Act: blacklist it with a reason
+  await page.getByRole("button", { name: "Chê", exact: true }).click();
+  await page.getByLabel("Lý do (không bắt buộc)").fill("đắt quá");
+  await page.getByRole("button", { name: "Chê luôn" }).click();
+
+  // Assert
+  await expect(page.getByText(`${partners.anh.name} chê lúc`)).toBeVisible();
+  await expect(page.getByText("“đắt quá”")).toBeVisible();
+
+  await page.goto("/");
+  await expect(page.getByRole("link", { name: new RegExp(name) })).toHaveCount(0);
+  await page.getByLabel("Hiện cả quán đã chê").click();
+  await expect(page.getByRole("link", { name: new RegExp(name) })).toBeVisible();
+});
