@@ -42,8 +42,8 @@ Run with two browsers (or one normal + one private window), one per partner.
 | # | Story | Steps | Expected |
 |---|---|---|---|
 | 1 | US1 | Open `/` signed out | Sign-in screen, no place data; `GET /api/places` returns `401` |
-| 2 | US1 | Sign in as partner 1 with a wrong passcode 5 times, then the right one | Generic error each time; 6th attempt says when to retry |
-| 3 | US1 | Sign in as partner 2 correctly, close and reopen the tab | Still signed in; header shows partner 2 |
+| 2 | US1 | Enter a wrong passcode 5 times, then a right one | Generic error each time; 6th attempt says when to retry, for both partners |
+| 3 | US1 | Enter partner 2's passcode, close and reopen the tab | Still signed in; header shows partner 2 |
 | 4 | US2 | Partner 1 saves a place with only a name | Appears first, status "muốn thử" |
 | 5 | US2 | Partner 1 saves "Phở Thìn" with all fields and tags `việt`, `rẻ`, then types "phở thìn " again | Detail shows every field; duplicate warning on the second, save still allowed |
 | 6 | US2 | Partner 2 refreshes the list | Both places visible, "added by" partner 1 |

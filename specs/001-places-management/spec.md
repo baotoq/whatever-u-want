@@ -26,6 +26,10 @@ can access it."
 - Q: Should a place's area be free text or picked from a fixed list of districts? → A: Free text
   with suggestions from areas already used; filtering treats case and diacritic variants as the
   same area. Detecting the area automatically from the Maps link is deferred to a later phase.
+- Q: Can sign-in be just a passcode, without choosing a name first? → A: Yes. Each partner has
+  their own passcode and the passcode identifies who signs in. Failed attempts can no longer be
+  tied to a partner, so the lockout is shared: 5 wrong passcodes in 15 minutes lock sign-in for
+  the whole app for 15 minutes.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -45,12 +49,12 @@ list; a third person cannot get past the sign-in screen.
 
 1. **Given** a partner who is not signed in, **When** they open the app, **Then** they see the
    sign-in screen and no place data.
-2. **Given** one of the two partners, **When** they choose their name and enter their correct
-   passcode, **Then** they land on the places list and the app shows who is signed in.
+2. **Given** one of the two partners, **When** they enter their own passcode, **Then** they land on
+   the places list and the app shows who is signed in.
 3. **Given** someone who does not know a partner's passcode, **When** they try to sign in, **Then**
    access is refused and no place data is shown.
-4. **Given** 5 wrong passcodes for the same partner within 15 minutes, **When** a 6th attempt is
-   made, **Then** sign-in for that partner is blocked for 15 minutes, even with the right passcode.
+4. **Given** 5 wrong passcodes within 15 minutes, **When** a 6th attempt is made, **Then** sign-in is
+   blocked for everyone for 15 minutes, even with a right passcode.
 5. **Given** a signed-in partner, **When** they reopen the app on the same device within 30 days,
    **Then** they are still signed in.
 6. **Given** a signed-in partner, **When** they sign out, **Then** the device returns to the
@@ -187,13 +191,14 @@ the new name; delete it and confirm it is removed from every place.
 
 - **FR-001**: The system MUST allow access to place data only to the two partners configured for
   the deployment; every other visitor sees only the sign-in screen.
-- **FR-002**: Partners MUST sign in by choosing their own name and entering their personal
-  passcode. Each partner has a separate passcode of at least 6 characters, set when the app is
-  deployed.
+- **FR-002**: Partners MUST sign in by entering only their personal passcode; the passcode alone
+  identifies the partner. Each partner has a separate passcode of at least 6 characters, set when
+  the app is deployed, and the two passcodes MUST differ.
 - **FR-002a**: Passcodes MUST never be stored or logged in readable form.
-- **FR-002b**: After 5 failed sign-in attempts for a partner within 15 minutes, sign-in for that
-  partner MUST be blocked for 15 minutes, and the screen MUST say when it can be tried again.
-- **FR-002c**: A failed sign-in MUST NOT reveal whether the name or the passcode was wrong.
+- **FR-002b**: After 5 failed sign-in attempts within 15 minutes, sign-in MUST be blocked for the
+  whole app for 15 minutes, and the screen MUST say when it can be tried again.
+- **FR-002c**: The sign-in screen and any unauthenticated endpoint MUST NOT reveal the partners'
+  names.
 - **FR-003**: A sign-in MUST stay valid on a device for 30 days of inactivity and MUST be revocable
   by signing out.
 - **FR-004**: The system MUST show which partner is signed in.
@@ -250,8 +255,10 @@ the new name; delete it and confirm it is removed from every place.
 
 ### Key Entities
 
-- **Partner**: one of the two people allowed to use the app; has a display name, a protected
-  passcode, and a record of recent failed sign-in attempts.
+- **Partner**: one of the two people allowed to use the app; has a display name and a protected
+  passcode.
+- **Sign-in lock**: a single shared record of recent failed sign-in attempts and, when locked,
+  until when.
 - **Place**: somewhere the couple might eat; name, dishes, area, price level, Maps link, note,
   status, who added it and when, who last changed it and when, removal time if removed.
 - **Blacklist record**: who blacklisted a place, when, why, and the status it had before; belongs

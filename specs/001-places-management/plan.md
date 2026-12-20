@@ -6,7 +6,7 @@
 
 ## Summary
 
-A private, shared list of places for one couple: passcode sign-in per partner, places with
+A private, shared list of places for one couple: passcode-only sign-in (the passcode identifies the partner), places with
 dishes, area, price band, Maps link, note and tags, a shared want-to-try / been-there /
 blacklisted status with blacklist history, Vietnamese-insensitive search and filters, 30-day
 recovery for removed places, and tag management. The UI is a mobile-first Next.js PWA of client
@@ -95,7 +95,7 @@ app/
 │   └── tags/page.tsx             # tag management (US5)
 └── api/
     ├── health/route.go
-    ├── auth/{partners,signin,signout,me}/route.go
+    ├── auth/{signin,signout,me}/route.go
     ├── places/route.go
     ├── places/check-name/route.go
     ├── places/removed/route.go
@@ -160,7 +160,7 @@ Tests sit next to the Go packages they cover (`*_test.go`).
 | Neon pooler rejects pgx cached statements | Add `default_query_exec_mode=exec` to `DATABASE_URL` (research R3) |
 | Preview builds migrating production | Neon preview branches required before enabling the build-time migration |
 | Vercel build image lacks a Go ≥ 1.25 toolchain | Found in the first deploy; fallback is a build step that installs Go via `mise` |
-| Anyone who finds the sign-in endpoint can keep a partner locked out by sending 5 wrong passcodes every 15 minutes | Accepted for two users (follows FR-002b); revisit with per-device throttling if it ever happens |
+| Anyone who finds the sign-in endpoint can keep both partners locked out by sending 5 wrong passcodes every 15 minutes (the lock is shared) | Accepted for two users (follows FR-002b); revisit with per-device throttling if it ever happens |
 | Search text containing `%` or `_` acts as a `LIKE` wildcard | Escape them in `internal/places` before building the pattern |
 
 ## Complexity Tracking

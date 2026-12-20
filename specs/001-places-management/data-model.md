@@ -13,11 +13,20 @@ One of the two people allowed in. Rows are created by `cmd/partners`, never by t
 |---|---|---|
 | id | smallint | PK, `1` or `2` |
 | display_name | text | 1–40 chars, unique |
-| passcode_hash | text | Argon2id PHC string; never returned by any API |
+| passcode_hash | text | Argon2id PHC string; never returned by any API; the two partners' passcodes must differ (checked by `cmd/partners`) |
+| created_at | timestamptz | |
+
+## SigninLock
+
+A single row (`id = 1`) shared by every sign-in attempt, because a wrong passcode cannot be tied to
+a partner (FR-002b).
+
+| Field | Type | Rules |
+|---|---|---|
+| id | smallint | PK, always `1` |
 | failed_attempts | smallint | ≥ 0, default 0 |
 | first_failed_at | timestamptz? | start of the current 15-minute failure window |
 | locked_until | timestamptz? | sign-in refused while `now() < locked_until` |
-| created_at | timestamptz | |
 
 **Lockout rules** (FR-002b):
 - Failure while `first_failed_at` is null or older than 15 minutes: `failed_attempts = 1`,
@@ -141,6 +150,7 @@ Primary key `(place_id, tag_id)`.
 ## Relationships
 
 ```text
+SigninLock (single row, no relations)
 Partner 1 ──< Session
 Partner 1 ──< Place (created_by, updated_by, removed_by)
 Place   1 ──< BlacklistEntry >── 1 Partner (blacklisted_by, restored_by)

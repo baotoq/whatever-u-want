@@ -27,11 +27,11 @@ its own.
 
 **Purpose**: Dependencies and removal of spike leftovers
 
-- [ ] T001 Add Go dependencies `entgo.io/ent@v0.14.6`, `github.com/golang-migrate/migrate/v4@v4.20.1`, `golang.org/x/crypto@v0.62.0`, `golang.org/x/term@v0.49.0`, `github.com/google/uuid@v1.6.0` with `go get`, then `go mod tidy` in go.mod
-- [ ] T002 [P] Add `@tanstack/react-query@5.108.9`, `@tanstack/react-query-devtools@5.108.9` (dev), `@tanstack/react-form@1.33.6` with pnpm in package.json
-- [ ] T003 [P] Initialise shadcn/ui (`pnpm dlx shadcn@4.24.1 init`) and add button, input, textarea, label, badge, dialog, sheet, select, checkbox, sonner into components/ui/
-- [ ] T004 Remove the spike: delete app/api/hello/route.go and the scaffold app/page.tsx; make app/api/health/route.go return only `{"status":"ok"}` / `503 {"status":"unhealthy"}` per contracts/api.md
-- [ ] T005 [P] Add `DATABASE_URL_UNPOOLED` to .env.example and scripts `db:migrate` (`go run ./cmd/migrate up`) and `build` (`go mod download && go run ./cmd/migrate up && next build`) in package.json
+- [X] T001 Add Go dependencies `entgo.io/ent@v0.14.6`, `github.com/golang-migrate/migrate/v4@v4.20.1`, `golang.org/x/crypto@v0.62.0`, `golang.org/x/term@v0.49.0`, `github.com/google/uuid@v1.6.0` with `go get`, then `go mod tidy` in go.mod
+- [X] T002 [P] Add `@tanstack/react-query@5.108.9`, `@tanstack/react-query-devtools@5.108.9` (dev), `@tanstack/react-form@1.33.6` with pnpm in package.json
+- [X] T003 [P] Initialise shadcn/ui (`pnpm dlx shadcn@4.24.1 init`) and add button, input, textarea, label, badge, dialog, sheet, select, checkbox, sonner into components/ui/
+- [X] T004 Remove the spike: delete app/api/hello/route.go and the scaffold app/page.tsx; make app/api/health/route.go return only `{"status":"ok"}` / `503 {"status":"unhealthy"}` per contracts/api.md
+- [X] T005 [P] Add `DATABASE_URL_UNPOOLED` to .env.example and scripts `db:migrate` (`go run ./cmd/migrate up`) and `build` (`go mod download && go run ./cmd/migrate up && next build`) in package.json
 
 ---
 
@@ -41,22 +41,22 @@ its own.
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T006 Create ent schema for Partner in ent/schema/partner.go with fields per data-model.md `Partner.id`, `Partner.display_name`, `Partner.passcode_hash`, `Partner.failed_attempts`, `Partner.first_failed_at`, `Partner.locked_until`, `Partner.created_at`
-- [ ] T007 [P] Create ent schema for Session in ent/schema/session.go per data-model.md `Session.id`, `Session.partner_id`, `Session.token_hash` (unique), `Session.created_at`, `Session.last_seen_at`, `Session.expires_at`
-- [ ] T008 [P] Create ent schema for Place in ent/schema/place.go per data-model.md `Place.name`, `Place.name_key`, `Place.dishes`, `Place.dishes_key`, `Place.area`, `Place.area_key`, `Place.price_band`, `Place.maps_url`, `Place.note`, `Place.status`, `Place.created_by`, `Place.updated_by`, `Place.removed_at`, `Place.removed_by`, with indexes on `name_key` and `area_key` and a UUIDv7 default ID
-- [ ] T009 [P] Create ent schema for BlacklistEntry in ent/schema/blacklist_entry.go per data-model.md `BlacklistEntry.place_id`, `BlacklistEntry.blacklisted_by`, `BlacklistEntry.reason`, `BlacklistEntry.previous_status`, `BlacklistEntry.restored_by`, `BlacklistEntry.restored_at`
-- [ ] T010 [P] Create ent schema for Tag in ent/schema/tag.go per data-model.md `Tag.name`, `Tag.name_key` (unique), with the many-to-many edge to Place that yields the `PlaceTag` join table (cascade deletes)
-- [ ] T011 Add ent/generate.go (`//go:generate go run -mod=mod entgo.io/ent/cmd/ent generate ./schema`), run `go generate ./ent`, and keep the generated client committed under ent/
-- [ ] T012 Implement `cmd/migrate` with `diff <name>` (ent versioned diff, golang-migrate format), `new <name>` (empty up/down files + re-hash `atlas.sum`) and `up` (golang-migrate with pgx/v5 over `DATABASE_URL_UNPOOLED`, falling back to `DATABASE_URL`) in cmd/migrate/main.go
-- [ ] T013 Generate the initial schema migration with `go run ./cmd/migrate diff init` into ent/migrate/migrations/
-- [ ] T014 Write the seed-tags migration with `go run ./cmd/migrate new seed_tags`, inserting the FR-017 tags with their folded `Tag.name_key` (data-model.md) values, in ent/migrate/migrations/
-- [ ] T015 [P] Implement `Fold(string) string` (NFD, drop combining marks, `đ`/`Đ`→`d`, lower-case, trim, collapse spaces; research R5) in internal/textkey/textkey.go
-- [ ] T016 [P] Unit-test `Fold` with Vietnamese cases (`Phở`→`pho`, `Đà Lạt`→`da lat`, `  Quận   1 `→`quan 1`, emoji kept) in internal/textkey/textkey_test.go
-- [ ] T017 Replace the spike pool with a lazily created ent client over the pgx stdlib driver (`sync.Once`, no `init`) in internal/platform/db/db.go
-- [ ] T018 [P] Implement JSON helpers: `DecodeJSON` (64 KiB `MaxBytesReader`, `DisallowUnknownFields`), `WriteJSON`, `WriteError` with the error envelope and `422` field map from contracts/api.md, in internal/platform/httpx/json.go
-- [ ] T019 [P] Implement the test helper that creates a throwaway database on the compose Postgres, applies ent/migrate/migrations, and drops it on cleanup, in internal/platform/dbtest/dbtest.go
-- [ ] T020 [P] Implement the typed fetch client (`credentials: "include"`, `ApiError` with status, code and fields; 401 redirects to `/signin`) in lib/api.ts and query keys in lib/query-keys.ts
-- [ ] T021 Add `Providers` (QueryClient with refetch-on-focus, Devtools only when `NODE_ENV === "development"`) in components/providers.tsx and wrap it in app/layout.tsx with `lang="vi"` and Vietnamese metadata
+- [X] T006 Create ent schema for Partner in ent/schema/partner.go with fields per data-model.md `Partner.id`, `Partner.display_name`, `Partner.passcode_hash`, `Partner.created_at`, and the single-row SigninLock in ent/schema/signin_lock.go per data-model.md `SigninLock.failed_attempts`, `SigninLock.first_failed_at`, `SigninLock.locked_until`
+- [X] T007 [P] Create ent schema for Session in ent/schema/session.go per data-model.md `Session.id`, `Session.partner_id`, `Session.token_hash` (unique), `Session.created_at`, `Session.last_seen_at`, `Session.expires_at`
+- [X] T008 [P] Create ent schema for Place in ent/schema/place.go per data-model.md `Place.name`, `Place.name_key`, `Place.dishes`, `Place.dishes_key`, `Place.area`, `Place.area_key`, `Place.price_band`, `Place.maps_url`, `Place.note`, `Place.status`, `Place.created_by`, `Place.updated_by`, `Place.removed_at`, `Place.removed_by`, with indexes on `name_key` and `area_key` and a UUIDv7 default ID
+- [X] T009 [P] Create ent schema for BlacklistEntry in ent/schema/blacklist_entry.go per data-model.md `BlacklistEntry.place_id`, `BlacklistEntry.blacklisted_by`, `BlacklistEntry.reason`, `BlacklistEntry.previous_status`, `BlacklistEntry.restored_by`, `BlacklistEntry.restored_at`
+- [X] T010 [P] Create ent schema for Tag in ent/schema/tag.go per data-model.md `Tag.name`, `Tag.name_key` (unique), with the many-to-many edge to Place that yields the `PlaceTag` join table (cascade deletes)
+- [X] T011 Add ent/generate.go (`//go:generate go run -mod=mod entgo.io/ent/cmd/ent generate ./schema`), run `go generate ./ent`, and keep the generated client committed under ent/
+- [X] T012 Implement `cmd/migrate` with `diff <name>` (ent versioned diff, golang-migrate format), `new <name>` (empty up/down files + re-hash `atlas.sum`) and `up` (golang-migrate with pgx/v5 over `DATABASE_URL_UNPOOLED`, falling back to `DATABASE_URL`) in cmd/migrate/main.go
+- [X] T013 Generate the initial schema migration with `go run ./cmd/migrate diff init` into ent/migrate/migrations/
+- [X] T014 Write the seed-tags migration with `go run ./cmd/migrate new seed_tags`, inserting the FR-017 tags with their folded `Tag.name_key` (data-model.md) values, in ent/migrate/migrations/
+- [X] T015 [P] Implement `Fold(string) string` (NFD, drop combining marks, `đ`/`Đ`→`d`, lower-case, trim, collapse spaces; research R5) in internal/textkey/textkey.go
+- [X] T016 [P] Unit-test `Fold` with Vietnamese cases (`Phở`→`pho`, `Đà Lạt`→`da lat`, `  Quận   1 `→`quan 1`, emoji kept) in internal/textkey/textkey_test.go
+- [X] T017 Replace the spike pool with a lazily created ent client over the pgx stdlib driver (`sync.Once`, no `init`) in internal/platform/db/db.go
+- [X] T018 [P] Implement JSON helpers: `DecodeJSON` (64 KiB `MaxBytesReader`, `DisallowUnknownFields`), `WriteJSON`, `WriteError` with the error envelope and `422` field map from contracts/api.md, in internal/platform/httpx/json.go
+- [X] T019 [P] Implement the test helper that creates a throwaway database on the compose Postgres, applies ent/migrate/migrations, and drops it on cleanup, in internal/platform/dbtest/dbtest.go
+- [X] T020 [P] Implement the typed fetch client (`credentials: "include"`, `ApiError` with status, code and fields; 401 redirects to `/signin`) in lib/api.ts and query keys in lib/query-keys.ts
+- [X] T021 Add `Providers` (QueryClient with refetch-on-focus, Devtools only when `NODE_ENV === "development"`) in components/providers.tsx and wrap it in app/layout.tsx with `lang="vi"` and Vietnamese metadata
 
 **Checkpoint**: `go generate ./ent`, `go run ./cmd/migrate up`, `go test ./internal/textkey/...` and `pnpm build` succeed
 
@@ -71,21 +71,21 @@ passcodes lock after 5 tries; signed-out requests get `401`.
 
 ### Tests for User Story 1
 
-- [ ] T022 [P] [US1] Unit-test the lockout rules (first failure opens the window, 5th failure inside 15 min locks, window expiry resets, success clears, locked attempts change nothing) in internal/auth/lockout_test.go
-- [ ] T023 [US1] Integration-test sign-in end to end (correct passcode creates a session, wrong passcode and unknown partner give the same error, lockout and retry time, session slide only after an hour, sign-out invalidates the token, expired session rejected) in internal/auth/auth_test.go
+- [X] T022 [P] [US1] Unit-test the lockout rules (first failure opens the window, 5th failure inside 15 min locks, window expiry resets, success clears, locked attempts change nothing) in internal/auth/lockout_test.go
+- [X] T023 [US1] Integration-test sign-in end to end (each partner's passcode signs in as that partner, wrong passcode fails, shared lockout blocks both partners with a retry time, duplicate passcodes refused, session slide only after an hour, sign-out invalidates the token, expired session rejected) in internal/auth/auth_test.go
 
 ### Implementation for User Story 1
 
-- [ ] T024 [P] [US1] Implement the lockout state machine as a pure function over data-model.md `Partner.failed_attempts`, `Partner.first_failed_at`, `Partner.locked_until` in internal/auth/lockout.go
-- [ ] T025 [P] [US1] Implement Argon2id hash and constant-time verify in PHC string form for data-model.md `Partner.passcode_hash`, enforcing the FR-002 minimum of 6 characters on set, in internal/auth/passcode.go
-- [ ] T026 [US1] Implement sessions (32-byte token, SHA-256 stored as data-model.md `Session.token_hash`, create, lookup with lazy delete of expired rows, hourly slide of `Session.last_seen_at`/`Session.expires_at`, delete) in internal/auth/sessions.go
-- [ ] T027 [US1] Implement `SignIn(partnerID, passcode)` combining lockout, verify and session creation, returning the same error for wrong passcode and unknown partner (FR-002c), in internal/auth/signin.go
-- [ ] T028 [US1] Implement `RequirePartner(w, r)` (reads `wuw_session`, writes `401`, re-issues the cookie with a fresh 30-day `Max-Age` when the session slid) and cookie set/clear helpers in internal/platform/httpx/auth.go
-- [ ] T029 [US1] Implement `cmd/partners set <slot> <display-name>` that prompts for the passcode twice without echo (`x/term`) and upserts data-model.md `Partner.id` and `Partner.display_name` with the hash, in cmd/partners/main.go
-- [ ] T030 [P] [US1] Add routes `GET /api/auth/partners`, `POST /api/auth/signin` (429 with `retryAfter`), `POST /api/auth/signout`, `GET /api/auth/me` in app/api/auth/partners/route.go, app/api/auth/signin/route.go, app/api/auth/signout/route.go, app/api/auth/me/route.go
-- [ ] T031 [P] [US1] Build the sign-in page (pick partner, passcode field, generic error, lockout message with retry time) with TanStack Form in app/signin/page.tsx
-- [ ] T032 [US1] Build `AuthGate` (calls `/api/auth/me`, redirects to `/signin`) in components/auth-gate.tsx and the signed-in layout with partner name and sign-out in app/(app)/layout.tsx
-- [ ] T033 [US1] Add the empty places list page as the signed-in landing screen in app/(app)/page.tsx
+- [X] T024 [P] [US1] Implement the lockout state machine as a pure function over data-model.md `SigninLock.failed_attempts`, `SigninLock.first_failed_at`, `SigninLock.locked_until` in internal/auth/lockout.go
+- [X] T025 [P] [US1] Implement Argon2id hash and constant-time verify in PHC string form for data-model.md `Partner.passcode_hash`, enforcing the FR-002 minimum of 6 characters on set, in internal/auth/passcode.go
+- [X] T026 [US1] Implement sessions (32-byte token, SHA-256 stored as data-model.md `Session.token_hash`, create, lookup with lazy delete of expired rows, hourly slide of `Session.last_seen_at`/`Session.expires_at`, delete) in internal/auth/sessions.go
+- [X] T027 [US1] Implement `SignIn(passcode)` combining the shared lock, verification against both partners' hashes and session creation, in internal/auth/signin.go
+- [X] T028 [US1] Implement `RequirePartner(w, r)` (reads `wuw_session`, writes `401`, re-issues the cookie with a fresh 30-day `Max-Age` when the session slid) and cookie set/clear helpers in internal/platform/httpx/auth.go
+- [X] T029 [US1] Implement `cmd/partners set <slot> <display-name>` that prompts for the passcode twice without echo (`x/term`), refuses a passcode equal to the other partner's, and upserts data-model.md `Partner.id` and `Partner.display_name` with the hash, in cmd/partners/main.go
+- [X] T030 [P] [US1] Add routes `POST /api/auth/signin` (429 with `retryAfter`), `POST /api/auth/signout`, `GET /api/auth/me` in app/api/auth/signin/route.go, app/api/auth/signout/route.go, app/api/auth/me/route.go
+- [X] T031 [P] [US1] Build the sign-in page (passcode field only, generic error, lockout message with retry time) with TanStack Form in app/signin/page.tsx
+- [X] T032 [US1] Build `AuthGate` (calls `/api/auth/me`, redirects to `/signin`) in components/auth-gate.tsx and the signed-in layout with partner name and sign-out in app/(app)/layout.tsx
+- [X] T033 [US1] Add the empty places list page as the signed-in landing screen in app/(app)/page.tsx
 - [ ] T034 [US1] Deploy to Vercel with Neon (preview branches on), set both passcodes with `cmd/partners` against production, and confirm quickstart scenarios 1–3 and 12 on a phone (owner performs the account steps)
 
 **Checkpoint**: US1 works locally and on Vercel; `route.go` on Vercel is proven

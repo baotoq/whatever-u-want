@@ -59,12 +59,14 @@ Versions were checked on 2026-12-20 against the Go module proxy and npm.
     days (FR-003), at most once per hour to limit writes. Every time `last_seen_at` is refreshed,
     the response re-issues `Set-Cookie` with a fresh 30-day `Max-Age`, so the browser keeps the
     cookie as long as the partner stays active.
-  - Lockout (FR-002b) is stored on the partner row: `failed_attempts`, `first_failed_at`,
-    `locked_until`. The 5th failure inside a 15-minute window sets `locked_until` to now + 15
+  - Sign-in takes only a passcode and checks it against both partners' hashes (two Argon2id
+    verifications per attempt). Lockout (FR-002b) is one shared `signin_lock` row, read with
+    `SELECT … FOR UPDATE`: `failed_attempts`, `first_failed_at`, `locked_until`. The 5th failure inside a 15-minute window sets `locked_until` to now + 15
     minutes, so the 6th attempt is refused even with the right passcode. A success resets the
     counters.
-  - The same `401 {"error":"invalid_credentials"}` is returned for a wrong passcode and an
-    unknown partner (FR-002c); a locked partner gets `429` with `retryAfter`.
+  - A wrong passcode returns `401 {"error":"invalid_credentials"}`; while locked every attempt
+    gets `429` with `retryAfter`. No endpoint lists partner names (FR-002c). `cmd/partners`
+    refuses a passcode that matches the other partner's.
 - **Rationale**: no external identity provider, zero cost (Constitution IV), and the passcode
   never leaves the server in readable form (FR-002a).
 - **Alternatives considered**: bcrypt (fine, but Argon2id is the current OWASP first choice);
@@ -88,7 +90,7 @@ Versions were checked on 2026-12-20 against the Go module proxy and npm.
   TanStack Query `5.108.9` (`@tanstack/react-query`), which handles caching, refetch on focus
   (FR-022) and invalidation after mutations. A small `AuthGate` client component calls
   `GET /api/auth/me` and sends signed-out users to `/signin`. Every Go route except
-  `/api/health`, `/api/auth/partners` and `/api/auth/signin` checks the session itself and
+  `/api/health` and `/api/auth/signin` checks the session itself and
   returns `401`.
 - **Forms**: the place form, sign-in form and tag rename use TanStack Form `1.33.6`
   (`@tanstack/react-form`) with plain validator functions that mirror the limits in

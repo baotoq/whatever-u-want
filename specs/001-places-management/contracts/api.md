@@ -47,8 +47,7 @@ rejected. Timestamps are RFC 3339 UTC.
 
 | Method & path | Body | Success | Errors |
 |---|---|---|---|
-| `GET /api/auth/partners` *(public)* | | `200 [{"id":1,"displayName":"..."}]` | |
-| `POST /api/auth/signin` *(public)* | `{"partnerId":1,"passcode":"..."}` | `204`, sets `wuw_session` | `401 invalid_credentials` (wrong passcode or unknown partner), `429 locked` with `{"retryAfter":"<RFC 3339>"}` |
+| `POST /api/auth/signin` *(public)* | `{"passcode":"..."}` | `204`, sets `wuw_session` | `401 invalid_credentials`, `429 locked` with `{"retryAfter":"<RFC 3339>"}` (shared lock, FR-002b) |
 | `POST /api/auth/signout` | | `204`, deletes session, expires cookie | |
 | `GET /api/auth/me` | | `200 {"partner": <partner>}` | `401` |
 
