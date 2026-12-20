@@ -1,0 +1,32 @@
+import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { priceBandLabels, statusLabels, type Place } from "@/lib/places";
+
+export function PlaceCard({ place }: { place: Place }) {
+  const meta = [place.area, place.priceBand && priceBandLabels[place.priceBand]].filter(Boolean).join(" · ");
+
+  return (
+    <Link
+      href={`/places/${place.id}`}
+      className="block rounded-xl border bg-card p-4 transition-colors hover:bg-muted/50 active:bg-muted"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="truncate font-medium">{place.name}</p>
+          {meta && <p className="text-sm text-muted-foreground">{meta}</p>}
+        </div>
+        <Badge variant={place.status === "been_there" ? "secondary" : "outline"}>{statusLabels[place.status]}</Badge>
+      </div>
+      {place.tags.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {place.tags.map((t) => (
+            <Badge key={t.id} variant="secondary">
+              {t.name}
+            </Badge>
+          ))}
+        </div>
+      )}
+      <p className="mt-2 text-xs text-muted-foreground">{place.createdBy.displayName} thêm</p>
+    </Link>
+  );
+}

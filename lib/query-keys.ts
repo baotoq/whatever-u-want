@@ -1,6 +1,7 @@
 export const queryKeys = {
   me: ["auth", "me"] as const,
   places: (filters: Record<string, unknown> = {}) => ["places", filters] as const,
+  checkName: (name: string) => ["places", "check-name", name] as const,
   place: (id: string) => ["place", id] as const,
   removedPlaces: ["places", "removed"] as const,
   tags: ["tags"] as const,

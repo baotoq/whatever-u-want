@@ -101,17 +101,17 @@ with "added by".
 
 ### Tests for User Story 2
 
-- [ ] T035 [US2] Integration-test create (defaults to `want_to_try`, folded keys written, tags created on the fly and reused case-insensitively, created/updated by recorded) and the duplicate check (matches active and recently removed, ignores hidden) in internal/places/places_test.go
+- [X] T035 [US2] Integration-test create (defaults to `want_to_try`, folded keys written, tags created on the fly and reused case-insensitively, created/updated by recorded) and the duplicate check (matches active and recently removed, ignores hidden) in internal/places/places_test.go
 
 ### Implementation for User Story 2
 
-- [ ] T036 [P] [US2] Implement `EnsureByNames` (trim, validate, fold to data-model.md `Tag.name_key`, create missing, reuse existing) for data-model.md `Tag.name` in internal/tags/tags.go
-- [ ] T037 [US2] Implement place create, get-by-id (404 for hidden) and check-name with validation of data-model.md `Place.name`, `Place.dishes`, `Place.area`, `Place.price_band`, `Place.maps_url`, `Place.note` and the response mapping of the Place object in contracts/api.md, in internal/places/places.go
-- [ ] T038 [US2] Add routes `POST /api/places` and `GET /api/places` (newest first, no filters yet) in app/api/places/route.go, `GET /api/places/check-name` in app/api/places/check-name/route.go, and `GET /api/places/{id}` in app/api/places/[id]/route.go
-- [ ] T039 [P] [US2] Build the tag picker (choose existing, type to create) in components/places/tag-picker.tsx
-- [ ] T040 [P] [US2] Build `PlaceForm` with TanStack Form: validators mirroring the data-model.md Place limits, price band select, debounced duplicate warning that does not block save, `422` field errors mapped onto fields, in components/places/place-form.tsx
-- [ ] T041 [P] [US2] Build `PlaceCard` (name, area, price, tags, status, added by) in components/places/place-card.tsx
-- [ ] T042 [US2] Add the create page in app/(app)/places/new/page.tsx, the read-only detail page with Maps link in app/(app)/places/[id]/page.tsx, and render the list with an add button in app/(app)/page.tsx
+- [X] T036 [P] [US2] Implement `EnsureByNames` (trim, validate, fold to data-model.md `Tag.name_key`, create missing, reuse existing) for data-model.md `Tag.name` in internal/tags/tags.go
+- [X] T037 [US2] Implement place create, get-by-id (404 for hidden) and check-name with validation of data-model.md `Place.name`, `Place.dishes`, `Place.area`, `Place.price_band`, `Place.maps_url`, `Place.note` and the response mapping of the Place object in contracts/api.md, in internal/places/places.go
+- [X] T038 [US2] Add routes `POST /api/places` and `GET /api/places` (newest first, no filters yet) in app/api/places/route.go, `GET /api/places/check-name` in app/api/places/check-name/route.go, and `GET /api/places/{id}` in app/api/places/[id]/route.go
+- [X] T039 [P] [US2] Build the tag picker (choose existing, type to create) in components/places/tag-picker.tsx
+- [X] T040 [P] [US2] Build `PlaceForm` with TanStack Form: validators mirroring the data-model.md Place limits, price band select, debounced duplicate warning that does not block save, `422` field errors mapped onto fields, in components/places/place-form.tsx
+- [X] T041 [P] [US2] Build `PlaceCard` (name, area, price, tags, status, added by) in components/places/place-card.tsx
+- [X] T042 [US2] Add the create page in app/(app)/places/new/page.tsx, the read-only detail page with Maps link in app/(app)/places/[id]/page.tsx, and render the list with an add button in app/(app)/page.tsx
 
 **Checkpoint**: US1 + US2 usable together; quickstart scenarios 4–6 pass
 
@@ -181,7 +181,7 @@ see it gone from every place.
 ### Implementation for User Story 5
 
 - [ ] T059 [US5] Implement list with place counts, create, rename/merge on data-model.md `Tag.name_key` in one transaction, and delete, in internal/tags/tags.go
-- [ ] T060 [US5] Add routes `GET`/`POST /api/tags` in app/api/tags/route.go and `PATCH`/`DELETE /api/tags/{id}` in app/api/tags/[id]/route.go
+- [ ] T060 [US5] Add route `POST /api/tags` in app/api/tags/route.go (`GET` was added early with US2 for the tag picker) and `PATCH`/`DELETE /api/tags/{id}` in app/api/tags/[id]/route.go
 - [ ] T061 [US5] Build the tag management page (rename with merge confirmation, delete showing usage count) in app/(app)/tags/page.tsx
 
 **Checkpoint**: quickstart scenario 11 passes
@@ -193,7 +193,7 @@ see it gone from every place.
 - [ ] T062 [P] Add the PWA manifest (name, Vietnamese short name, theme colour, standalone display) in app/manifest.ts and icons in public/icons/
 - [ ] T063 [P] Review every `slog` call in internal/ and app/api/ so no notes, reasons, passcodes or tokens are logged (Constitution VI)
 - [ ] T064 [P] Document setup, `cmd/partners`, migrations and deploy in README.md
-- [ ] T065 Run `go vet ./...`, `go test ./...`, `pnpm lint`, `pnpm build` and all quickstart.md scenarios on a 390×844 viewport
+- [ ] T065 Run `pnpm go:vet`, `pnpm go:test`, `pnpm lint`, `pnpm build` and all quickstart.md scenarios on a 390×844 viewport
 - [ ] T066 Deploy to Vercel and run the quickstart deploy check on a real phone, including installing to the home screen
 
 ---

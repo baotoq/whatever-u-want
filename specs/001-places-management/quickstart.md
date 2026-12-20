@@ -26,14 +26,15 @@ pnpm dev
 ## Automated checks
 
 ```bash
-go vet ./...
-go test ./...
+pnpm go:vet
+pnpm go:test
 pnpm lint
 pnpm build
 ```
 
 `go test` needs the compose Postgres running; integration tests create and drop their own
-databases.
+databases. `go vet ./...` and `go test ./...` fail on dynamic route folders such as `[id]`, which
+are not valid Go import paths; the scripts skip them and `pnpm build` compiles them.
 
 ## Manual scenarios (phone viewport, 390×844)
 

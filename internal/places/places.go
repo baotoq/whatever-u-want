@@ -1,0 +1,306 @@
+package places
+
+import (
+	"context"
+	"net/url"
+	"strings"
+	"time"
+	"unicode/utf8"
+
+	"github.com/baotoq/whatever-u-want/ent"
+	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
+	"github.com/baotoq/whatever-u-want/ent/place"
+	"github.com/baotoq/whatever-u-want/ent/predicate"
+	"github.com/baotoq/whatever-u-want/ent/tag"
+	"github.com/baotoq/whatever-u-want/internal/auth"
+	"github.com/baotoq/whatever-u-want/internal/platform/httpx"
+	"github.com/baotoq/whatever-u-want/internal/tags"
+	"github.com/baotoq/whatever-u-want/internal/textkey"
+	"github.com/google/uuid"
+)
+
+const RestoreWindow = 30 * 24 * time.Hour
+
+const (
+	maxNameLen    = 120
+	maxDishesLen  = 300
+	maxAreaLen    = 60
+	maxMapsURLLen = 2000
+	maxNoteLen    = 1000
+)
+
+type CreateInput struct {
+	Name      string   `json:"name"`
+	Dishes    *string  `json:"dishes"`
+	Area      *string  `json:"area"`
+	PriceBand *string  `json:"priceBand"`
+	MapsURL   *string  `json:"mapsUrl"`
+	Note      *string  `json:"note"`
+	Tags      []string `json:"tags"`
+}
+
+type Blacklist struct {
+	By             auth.Partner `json:"by"`
+	At             time.Time    `json:"at"`
+	Reason         string       `json:"reason"`
+	PreviousStatus string       `json:"previousStatus"`
+}
+
+type Place struct {
+	ID        uuid.UUID    `json:"id"`
+	Name      string       `json:"name"`
+	Dishes    string       `json:"dishes"`
+	Area      string       `json:"area"`
+	PriceBand *string      `json:"priceBand"`
+	MapsURL   string       `json:"mapsUrl"`
+	Note      string       `json:"note"`
+	Status    string       `json:"status"`
+	Tags      []tags.Tag   `json:"tags"`
+	Blacklist *Blacklist   `json:"blacklist"`
+	CreatedBy auth.Partner `json:"createdBy"`
+	CreatedAt time.Time    `json:"createdAt"`
+	UpdatedBy auth.Partner `json:"updatedBy"`
+	UpdatedAt time.Time    `json:"updatedAt"`
+	RemovedAt *time.Time   `json:"removedAt"`
+}
+
+type Duplicate struct {
+	ID        uuid.UUID  `json:"id"`
+	Name      string     `json:"name"`
+	Status    string     `json:"status"`
+	RemovedAt *time.Time `json:"removedAt"`
+}
+
+type fields struct {
+	name, dishes, area, mapsURL, note string
+	priceBand                         *place.PriceBand
+}
+
+func Create(ctx context.Context, client *ent.Client, partnerID int, in CreateInput, now time.Time) (*Place, error) {
+	f, err := validate(in)
+	if err != nil {
+		return nil, err
+	}
+
+	tx, err := client.Tx(ctx)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	linked, err := tags.EnsureByNames(ctx, tx.Client(), in.Tags)
+	if err != nil {
+		return nil, err
+	}
+	created, err := tx.Place.Create().
+		SetName(f.name).
+		SetNameKey(textkey.Fold(f.name)).
+		SetDishes(f.dishes).
+		SetDishesKey(textkey.Fold(f.dishes)).
+		SetArea(f.area).
+		SetAreaKey(textkey.Fold(f.area)).
+		SetNillablePriceBand(f.priceBand).
+		SetMapsURL(f.mapsURL).
+		SetNote(f.note).
+		SetCreatedBy(partnerID).
+		SetCreatedAt(now).
+		SetUpdatedBy(partnerID).
+		SetUpdatedAt(now).
+		AddTags(linked...).
+		Save(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, err
+	}
+	return get(ctx, client, created.ID, now)
+}
+
+func Get(ctx context.Context, client *ent.Client, rawID string, now time.Time) (*Place, error) {
+	id, err := uuid.Parse(rawID)
+	if err != nil {
+		return nil, httpx.ErrNotFound
+	}
+	return get(ctx, client, id, now)
+}
+
+func List(ctx context.Context, client *ent.Client) ([]Place, error) {
+	rows, err := withEdges(client.Place.Query()).
+		Where(place.RemovedAtIsNil(), place.StatusNEQ(place.StatusBlacklisted)).
+		Order(ent.Desc(place.FieldCreatedAt), ent.Desc(place.FieldID)).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	items := make([]Place, 0, len(rows))
+	for _, p := range rows {
+		items = append(items, toPlace(p))
+	}
+	return items, nil
+}
+
+func CheckName(ctx context.Context, client *ent.Client, name string, now time.Time) ([]Duplicate, error) {
+	key := textkey.Fold(name)
+	duplicates := []Duplicate{}
+	if key == "" {
+		return duplicates, nil
+	}
+	rows, err := client.Place.Query().
+		Where(place.NameKey(key), notHidden(now)).
+		Order(ent.Desc(place.FieldCreatedAt)).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	for _, p := range rows {
+		duplicates = append(duplicates, Duplicate{ID: p.ID, Name: p.Name, Status: string(p.Status), RemovedAt: utc(p.RemovedAt)})
+	}
+	return duplicates, nil
+}
+
+func get(ctx context.Context, client *ent.Client, id uuid.UUID, now time.Time) (*Place, error) {
+	p, err := withEdges(client.Place.Query()).
+		Where(place.ID(id), notHidden(now)).
+		Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, httpx.ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	out := toPlace(p)
+	return &out, nil
+}
+
+func notHidden(now time.Time) predicate.Place {
+	return place.Or(place.RemovedAtIsNil(), place.RemovedAtGT(now.Add(-RestoreWindow)))
+}
+
+func withEdges(q *ent.PlaceQuery) *ent.PlaceQuery {
+	return q.
+		WithCreator().
+		WithUpdater().
+		WithTags(func(tq *ent.TagQuery) { tq.Order(ent.Asc(tag.FieldNameKey)) }).
+		WithBlacklistEntries(func(bq *ent.BlacklistEntryQuery) {
+			bq.Where(blacklistentry.RestoredAtIsNil()).WithBlacklister()
+		})
+}
+
+func validate(in CreateInput) (fields, error) {
+	errs := httpx.FieldErrors{}
+	var f fields
+
+	f.name = strings.Join(strings.Fields(in.Name), " ")
+	if f.name == "" {
+		errs["name"] = "required"
+	}
+	f.dishes = trimmed(in.Dishes)
+	f.area = strings.Join(strings.Fields(deref(in.Area)), " ")
+	f.mapsURL = trimmed(in.MapsURL)
+	f.note = trimmed(in.Note)
+
+	checkLen(errs, "name", f.name, maxNameLen)
+	checkLen(errs, "dishes", f.dishes, maxDishesLen)
+	checkLen(errs, "area", f.area, maxAreaLen)
+	checkLen(errs, "mapsUrl", f.mapsURL, maxMapsURLLen)
+	checkLen(errs, "note", f.note, maxNoteLen)
+
+	if f.mapsURL != "" && errs["mapsUrl"] == "" && !isWebURL(f.mapsURL) {
+		errs["mapsUrl"] = "invalid"
+	}
+	for _, raw := range in.Tags {
+		if _, _, code := tags.NormalizeName(raw); code != "" {
+			errs["tags"] = code
+			break
+		}
+	}
+	if band := trimmed(in.PriceBand); band != "" {
+		pb := place.PriceBand(band)
+		if place.PriceBandValidator(pb) != nil {
+			errs["priceBand"] = "invalid"
+		} else {
+			f.priceBand = &pb
+		}
+	}
+
+	if len(errs) > 0 {
+		return fields{}, errs
+	}
+	return f, nil
+}
+
+func checkLen(errs httpx.FieldErrors, field, value string, limit int) {
+	if errs[field] == "" && utf8.RuneCountInString(value) > limit {
+		errs[field] = "too_long"
+	}
+}
+
+func isWebURL(raw string) bool {
+	u, err := url.Parse(raw)
+	if err != nil {
+		return false
+	}
+	return (u.Scheme == "http" || u.Scheme == "https") && u.Host != ""
+}
+
+func trimmed(s *string) string {
+	return strings.TrimSpace(deref(s))
+}
+
+func deref(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
+}
+
+func utc(t *time.Time) *time.Time {
+	if t == nil {
+		return nil
+	}
+	u := t.UTC()
+	return &u
+}
+
+func partnerRef(p *ent.Partner) auth.Partner {
+	if p == nil {
+		return auth.Partner{}
+	}
+	return auth.Partner{ID: p.ID, DisplayName: p.DisplayName}
+}
+
+func toPlace(p *ent.Place) Place {
+	out := Place{
+		ID:        p.ID,
+		Name:      p.Name,
+		Dishes:    p.Dishes,
+		Area:      p.Area,
+		MapsURL:   p.MapsURL,
+		Note:      p.Note,
+		Status:    string(p.Status),
+		Tags:      make([]tags.Tag, 0, len(p.Edges.Tags)),
+		CreatedBy: partnerRef(p.Edges.Creator),
+		CreatedAt: p.CreatedAt.UTC(),
+		UpdatedBy: partnerRef(p.Edges.Updater),
+		UpdatedAt: p.UpdatedAt.UTC(),
+		RemovedAt: utc(p.RemovedAt),
+	}
+	if p.PriceBand != nil {
+		band := string(*p.PriceBand)
+		out.PriceBand = &band
+	}
+	for _, t := range p.Edges.Tags {
+		out.Tags = append(out.Tags, tags.Tag{ID: t.ID, Name: t.Name})
+	}
+	if p.Status == place.StatusBlacklisted && len(p.Edges.BlacklistEntries) > 0 {
+		e := p.Edges.BlacklistEntries[0]
+		out.Blacklist = &Blacklist{
+			By:             partnerRef(e.Edges.Blacklister),
+			At:             e.BlacklistedAt.UTC(),
+			Reason:         e.Reason,
+			PreviousStatus: string(e.PreviousStatus),
+		}
+	}
+	return out
+}
