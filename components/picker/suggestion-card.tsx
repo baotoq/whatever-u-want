@@ -1,0 +1,41 @@
+import { MapPin } from "lucide-react";
+import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { priceBandLabels, statusLabels, type Place } from "@/lib/places";
+
+export function SuggestionCard({ place }: { place: Place }) {
+  const meta = [place.area, place.priceBand && priceBandLabels[place.priceBand]].filter(Boolean).join(" · ");
+
+  return (
+    <div className="space-y-4 rounded-2xl border bg-card p-5 shadow-sm">
+      <div className="space-y-1">
+        <Badge variant={place.status === "been_there" ? "secondary" : "outline"}>{statusLabels[place.status]}</Badge>
+        <h2 className="text-2xl font-semibold">
+          <Link href={`/places/${place.id}`} className="underline-offset-4 hover:underline">
+            {place.name}
+          </Link>
+        </h2>
+        {meta && <p className="text-muted-foreground">{meta}</p>}
+      </div>
+      {place.dishes && <p className="whitespace-pre-wrap">{place.dishes}</p>}
+      {place.tags.length > 0 && (
+        <div className="flex flex-wrap gap-1">
+          {place.tags.map((t) => (
+            <Badge key={t.id} variant="secondary">
+              {t.name}
+            </Badge>
+          ))}
+        </div>
+      )}
+      {place.mapsUrl && (
+        <Button variant="outline" className="h-11 w-full" asChild>
+          <a href={place.mapsUrl} target="_blank" rel="noopener noreferrer">
+            <MapPin />
+            Mở Google Maps
+          </a>
+        </Button>
+      )}
+    </div>
+  );
+}

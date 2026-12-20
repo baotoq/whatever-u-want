@@ -43,9 +43,11 @@ type PartnerEdges struct {
 	BlacklistedEntries []*BlacklistEntry `json:"blacklisted_entries,omitempty"`
 	// RestoredEntries holds the value of the restored_entries edge.
 	RestoredEntries []*BlacklistEntry `json:"restored_entries,omitempty"`
+	// Picks holds the value of the picks edge.
+	Picks []*Pick `json:"picks,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [6]bool
+	loadedTypes [7]bool
 }
 
 // SessionsOrErr returns the Sessions value or an error if the edge
@@ -100,6 +102,15 @@ func (e PartnerEdges) RestoredEntriesOrErr() ([]*BlacklistEntry, error) {
 		return e.RestoredEntries, nil
 	}
 	return nil, &NotLoadedError{edge: "restored_entries"}
+}
+
+// PicksOrErr returns the Picks value or an error if the edge
+// was not loaded in eager-loading.
+func (e PartnerEdges) PicksOrErr() ([]*Pick, error) {
+	if e.loadedTypes[6] {
+		return e.Picks, nil
+	}
+	return nil, &NotLoadedError{edge: "picks"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -193,6 +204,11 @@ func (_m *Partner) QueryBlacklistedEntries() *BlacklistEntryQuery {
 // QueryRestoredEntries queries the "restored_entries" edge of the Partner entity.
 func (_m *Partner) QueryRestoredEntries() *BlacklistEntryQuery {
 	return NewPartnerClient(_m.config).QueryRestoredEntries(_m)
+}
+
+// QueryPicks queries the "picks" edge of the Partner entity.
+func (_m *Partner) QueryPicks() *PickQuery {
+	return NewPartnerClient(_m.config).QueryPicks(_m)
 }
 
 // Update returns a builder for updating this Partner.

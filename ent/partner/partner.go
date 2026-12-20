@@ -32,6 +32,8 @@ const (
 	EdgeBlacklistedEntries = "blacklisted_entries"
 	// EdgeRestoredEntries holds the string denoting the restored_entries edge name in mutations.
 	EdgeRestoredEntries = "restored_entries"
+	// EdgePicks holds the string denoting the picks edge name in mutations.
+	EdgePicks = "picks"
 	// Table holds the table name of the partner in the database.
 	Table = "partners"
 	// SessionsTable is the table that holds the sessions relation/edge.
@@ -76,6 +78,13 @@ const (
 	RestoredEntriesInverseTable = "blacklist_entries"
 	// RestoredEntriesColumn is the table column denoting the restored_entries relation/edge.
 	RestoredEntriesColumn = "restored_by"
+	// PicksTable is the table that holds the picks relation/edge.
+	PicksTable = "picks"
+	// PicksInverseTable is the table name for the Pick entity.
+	// It exists in this package in order to avoid circular dependency with the "pick" package.
+	PicksInverseTable = "picks"
+	// PicksColumn is the table column denoting the picks relation/edge.
+	PicksColumn = "picked_by"
 )
 
 // Columns holds all SQL columns for partner fields.
@@ -213,6 +222,20 @@ func ByRestoredEntries(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newRestoredEntriesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByPicksCount orders the results by picks count.
+func ByPicksCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newPicksStep(), opts...)
+	}
+}
+
+// ByPicks orders the results by picks terms.
+func ByPicks(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newPicksStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newSessionsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -253,5 +276,12 @@ func newRestoredEntriesStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(RestoredEntriesInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, RestoredEntriesTable, RestoredEntriesColumn),
+	)
+}
+func newPicksStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(PicksInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, PicksTable, PicksColumn),
 	)
 }

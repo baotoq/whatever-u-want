@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
 	"github.com/baotoq/whatever-u-want/ent/partner"
+	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/predicate"
 	"github.com/baotoq/whatever-u-want/ent/session"
@@ -32,6 +33,7 @@ const (
 	// Node types.
 	TypeBlacklistEntry = "BlacklistEntry"
 	TypePartner        = "Partner"
+	TypePick           = "Pick"
 	TypePlace          = "Place"
 	TypeSession        = "Session"
 	TypeSigninLock     = "SigninLock"
@@ -938,6 +940,9 @@ type PartnerMutation struct {
 	restored_entries           map[uuid.UUID]struct{}
 	removedrestored_entries    map[uuid.UUID]struct{}
 	clearedrestored_entries    bool
+	picks                      map[uuid.UUID]struct{}
+	removedpicks               map[uuid.UUID]struct{}
+	clearedpicks               bool
 	done                       bool
 	oldValue                   func(context.Context) (*Partner, error)
 	predicates                 []predicate.Partner
@@ -1479,6 +1484,60 @@ func (m *PartnerMutation) ResetRestoredEntries() {
 	m.removedrestored_entries = nil
 }
 
+// AddPickIDs adds the "picks" edge to the Pick entity by ids.
+func (m *PartnerMutation) AddPickIDs(ids ...uuid.UUID) {
+	if m.picks == nil {
+		m.picks = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.picks[ids[i]] = struct{}{}
+	}
+}
+
+// ClearPicks clears the "picks" edge to the Pick entity.
+func (m *PartnerMutation) ClearPicks() {
+	m.clearedpicks = true
+}
+
+// PicksCleared reports if the "picks" edge to the Pick entity was cleared.
+func (m *PartnerMutation) PicksCleared() bool {
+	return m.clearedpicks
+}
+
+// RemovePickIDs removes the "picks" edge to the Pick entity by IDs.
+func (m *PartnerMutation) RemovePickIDs(ids ...uuid.UUID) {
+	if m.removedpicks == nil {
+		m.removedpicks = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.picks, ids[i])
+		m.removedpicks[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedPicks returns the removed IDs of the "picks" edge to the Pick entity.
+func (m *PartnerMutation) RemovedPicksIDs() (ids []uuid.UUID) {
+	for id := range m.removedpicks {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// PicksIDs returns the "picks" edge IDs in the mutation.
+func (m *PartnerMutation) PicksIDs() (ids []uuid.UUID) {
+	for id := range m.picks {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetPicks resets all changes to the "picks" edge.
+func (m *PartnerMutation) ResetPicks() {
+	m.picks = nil
+	m.clearedpicks = false
+	m.removedpicks = nil
+}
+
 // Where appends a list predicates to the PartnerMutation builder.
 func (m *PartnerMutation) Where(ps ...predicate.Partner) {
 	m.predicates = append(m.predicates, ps...)
@@ -1646,7 +1705,7 @@ func (m *PartnerMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *PartnerMutation) AddedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 7)
 	if m.sessions != nil {
 		edges = append(edges, partner.EdgeSessions)
 	}
@@ -1664,6 +1723,9 @@ func (m *PartnerMutation) AddedEdges() []string {
 	}
 	if m.restored_entries != nil {
 		edges = append(edges, partner.EdgeRestoredEntries)
+	}
+	if m.picks != nil {
+		edges = append(edges, partner.EdgePicks)
 	}
 	return edges
 }
@@ -1708,13 +1770,19 @@ func (m *PartnerMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case partner.EdgePicks:
+		ids := make([]ent.Value, 0, len(m.picks))
+		for id := range m.picks {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *PartnerMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 7)
 	if m.removedsessions != nil {
 		edges = append(edges, partner.EdgeSessions)
 	}
@@ -1732,6 +1800,9 @@ func (m *PartnerMutation) RemovedEdges() []string {
 	}
 	if m.removedrestored_entries != nil {
 		edges = append(edges, partner.EdgeRestoredEntries)
+	}
+	if m.removedpicks != nil {
+		edges = append(edges, partner.EdgePicks)
 	}
 	return edges
 }
@@ -1776,13 +1847,19 @@ func (m *PartnerMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case partner.EdgePicks:
+		ids := make([]ent.Value, 0, len(m.removedpicks))
+		for id := range m.removedpicks {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *PartnerMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 7)
 	if m.clearedsessions {
 		edges = append(edges, partner.EdgeSessions)
 	}
@@ -1800,6 +1877,9 @@ func (m *PartnerMutation) ClearedEdges() []string {
 	}
 	if m.clearedrestored_entries {
 		edges = append(edges, partner.EdgeRestoredEntries)
+	}
+	if m.clearedpicks {
+		edges = append(edges, partner.EdgePicks)
 	}
 	return edges
 }
@@ -1820,6 +1900,8 @@ func (m *PartnerMutation) EdgeCleared(name string) bool {
 		return m.clearedblacklisted_entries
 	case partner.EdgeRestoredEntries:
 		return m.clearedrestored_entries
+	case partner.EdgePicks:
+		return m.clearedpicks
 	}
 	return false
 }
@@ -1854,8 +1936,567 @@ func (m *PartnerMutation) ResetEdge(name string) error {
 	case partner.EdgeRestoredEntries:
 		m.ResetRestoredEntries()
 		return nil
+	case partner.EdgePicks:
+		m.ResetPicks()
+		return nil
 	}
 	return fmt.Errorf("unknown Partner edge %s", name)
+}
+
+// PickMutation represents an operation that mutates the Pick nodes in the graph.
+type PickMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *uuid.UUID
+	picked_at     *time.Time
+	clearedFields map[string]struct{}
+	place         *uuid.UUID
+	clearedplace  bool
+	picker        *int
+	clearedpicker bool
+	done          bool
+	oldValue      func(context.Context) (*Pick, error)
+	predicates    []predicate.Pick
+}
+
+var _ ent.Mutation = (*PickMutation)(nil)
+
+// pickOption allows management of the mutation configuration using functional options.
+type pickOption func(*PickMutation)
+
+// newPickMutation creates new mutation for the Pick entity.
+func newPickMutation(c config, op Op, opts ...pickOption) *PickMutation {
+	m := &PickMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePick,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPickID sets the ID field of the mutation.
+func withPickID(id uuid.UUID) pickOption {
+	return func(m *PickMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *Pick
+		)
+		m.oldValue = func(ctx context.Context) (*Pick, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().Pick.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPick sets the old Pick of the mutation.
+func withPick(node *Pick) pickOption {
+	return func(m *PickMutation) {
+		m.oldValue = func(context.Context) (*Pick, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PickMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PickMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of Pick entities.
+func (m *PickMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PickMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PickMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().Pick.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetPlaceID sets the "place_id" field.
+func (m *PickMutation) SetPlaceID(u uuid.UUID) {
+	m.place = &u
+}
+
+// PlaceID returns the value of the "place_id" field in the mutation.
+func (m *PickMutation) PlaceID() (r uuid.UUID, exists bool) {
+	v := m.place
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPlaceID returns the old "place_id" field's value of the Pick entity.
+// If the Pick object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PickMutation) OldPlaceID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPlaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPlaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPlaceID: %w", err)
+	}
+	return oldValue.PlaceID, nil
+}
+
+// ResetPlaceID resets all changes to the "place_id" field.
+func (m *PickMutation) ResetPlaceID() {
+	m.place = nil
+}
+
+// SetPickedBy sets the "picked_by" field.
+func (m *PickMutation) SetPickedBy(i int) {
+	m.picker = &i
+}
+
+// PickedBy returns the value of the "picked_by" field in the mutation.
+func (m *PickMutation) PickedBy() (r int, exists bool) {
+	v := m.picker
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPickedBy returns the old "picked_by" field's value of the Pick entity.
+// If the Pick object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PickMutation) OldPickedBy(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPickedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPickedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPickedBy: %w", err)
+	}
+	return oldValue.PickedBy, nil
+}
+
+// ResetPickedBy resets all changes to the "picked_by" field.
+func (m *PickMutation) ResetPickedBy() {
+	m.picker = nil
+}
+
+// SetPickedAt sets the "picked_at" field.
+func (m *PickMutation) SetPickedAt(t time.Time) {
+	m.picked_at = &t
+}
+
+// PickedAt returns the value of the "picked_at" field in the mutation.
+func (m *PickMutation) PickedAt() (r time.Time, exists bool) {
+	v := m.picked_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPickedAt returns the old "picked_at" field's value of the Pick entity.
+// If the Pick object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PickMutation) OldPickedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPickedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPickedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPickedAt: %w", err)
+	}
+	return oldValue.PickedAt, nil
+}
+
+// ResetPickedAt resets all changes to the "picked_at" field.
+func (m *PickMutation) ResetPickedAt() {
+	m.picked_at = nil
+}
+
+// ClearPlace clears the "place" edge to the Place entity.
+func (m *PickMutation) ClearPlace() {
+	m.clearedplace = true
+	m.clearedFields[pick.FieldPlaceID] = struct{}{}
+}
+
+// PlaceCleared reports if the "place" edge to the Place entity was cleared.
+func (m *PickMutation) PlaceCleared() bool {
+	return m.clearedplace
+}
+
+// PlaceIDs returns the "place" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// PlaceID instead. It exists only for internal usage by the builders.
+func (m *PickMutation) PlaceIDs() (ids []uuid.UUID) {
+	if id := m.place; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetPlace resets all changes to the "place" edge.
+func (m *PickMutation) ResetPlace() {
+	m.place = nil
+	m.clearedplace = false
+}
+
+// SetPickerID sets the "picker" edge to the Partner entity by id.
+func (m *PickMutation) SetPickerID(id int) {
+	m.picker = &id
+}
+
+// ClearPicker clears the "picker" edge to the Partner entity.
+func (m *PickMutation) ClearPicker() {
+	m.clearedpicker = true
+	m.clearedFields[pick.FieldPickedBy] = struct{}{}
+}
+
+// PickerCleared reports if the "picker" edge to the Partner entity was cleared.
+func (m *PickMutation) PickerCleared() bool {
+	return m.clearedpicker
+}
+
+// PickerID returns the "picker" edge ID in the mutation.
+func (m *PickMutation) PickerID() (id int, exists bool) {
+	if m.picker != nil {
+		return *m.picker, true
+	}
+	return
+}
+
+// PickerIDs returns the "picker" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// PickerID instead. It exists only for internal usage by the builders.
+func (m *PickMutation) PickerIDs() (ids []int) {
+	if id := m.picker; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetPicker resets all changes to the "picker" edge.
+func (m *PickMutation) ResetPicker() {
+	m.picker = nil
+	m.clearedpicker = false
+}
+
+// Where appends a list predicates to the PickMutation builder.
+func (m *PickMutation) Where(ps ...predicate.Pick) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PickMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PickMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.Pick, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PickMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PickMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (Pick).
+func (m *PickMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PickMutation) Fields() []string {
+	fields := make([]string, 0, 3)
+	if m.place != nil {
+		fields = append(fields, pick.FieldPlaceID)
+	}
+	if m.picker != nil {
+		fields = append(fields, pick.FieldPickedBy)
+	}
+	if m.picked_at != nil {
+		fields = append(fields, pick.FieldPickedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PickMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case pick.FieldPlaceID:
+		return m.PlaceID()
+	case pick.FieldPickedBy:
+		return m.PickedBy()
+	case pick.FieldPickedAt:
+		return m.PickedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PickMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case pick.FieldPlaceID:
+		return m.OldPlaceID(ctx)
+	case pick.FieldPickedBy:
+		return m.OldPickedBy(ctx)
+	case pick.FieldPickedAt:
+		return m.OldPickedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown Pick field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PickMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case pick.FieldPlaceID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPlaceID(v)
+		return nil
+	case pick.FieldPickedBy:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPickedBy(v)
+		return nil
+	case pick.FieldPickedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPickedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Pick field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PickMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PickMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PickMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown Pick numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PickMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PickMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PickMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown Pick nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PickMutation) ResetField(name string) error {
+	switch name {
+	case pick.FieldPlaceID:
+		m.ResetPlaceID()
+		return nil
+	case pick.FieldPickedBy:
+		m.ResetPickedBy()
+		return nil
+	case pick.FieldPickedAt:
+		m.ResetPickedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown Pick field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PickMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.place != nil {
+		edges = append(edges, pick.EdgePlace)
+	}
+	if m.picker != nil {
+		edges = append(edges, pick.EdgePicker)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PickMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case pick.EdgePlace:
+		if id := m.place; id != nil {
+			return []ent.Value{*id}
+		}
+	case pick.EdgePicker:
+		if id := m.picker; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PickMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PickMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PickMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.clearedplace {
+		edges = append(edges, pick.EdgePlace)
+	}
+	if m.clearedpicker {
+		edges = append(edges, pick.EdgePicker)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PickMutation) EdgeCleared(name string) bool {
+	switch name {
+	case pick.EdgePlace:
+		return m.clearedplace
+	case pick.EdgePicker:
+		return m.clearedpicker
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PickMutation) ClearEdge(name string) error {
+	switch name {
+	case pick.EdgePlace:
+		m.ClearPlace()
+		return nil
+	case pick.EdgePicker:
+		m.ClearPicker()
+		return nil
+	}
+	return fmt.Errorf("unknown Pick unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PickMutation) ResetEdge(name string) error {
+	switch name {
+	case pick.EdgePlace:
+		m.ResetPlace()
+		return nil
+	case pick.EdgePicker:
+		m.ResetPicker()
+		return nil
+	}
+	return fmt.Errorf("unknown Pick edge %s", name)
 }
 
 // PlaceMutation represents an operation that mutates the Place nodes in the graph.
@@ -1890,6 +2531,9 @@ type PlaceMutation struct {
 	blacklist_entries        map[uuid.UUID]struct{}
 	removedblacklist_entries map[uuid.UUID]struct{}
 	clearedblacklist_entries bool
+	picks                    map[uuid.UUID]struct{}
+	removedpicks             map[uuid.UUID]struct{}
+	clearedpicks             bool
 	done                     bool
 	oldValue                 func(context.Context) (*Place, error)
 	predicates               []predicate.Place
@@ -2842,6 +3486,60 @@ func (m *PlaceMutation) ResetBlacklistEntries() {
 	m.removedblacklist_entries = nil
 }
 
+// AddPickIDs adds the "picks" edge to the Pick entity by ids.
+func (m *PlaceMutation) AddPickIDs(ids ...uuid.UUID) {
+	if m.picks == nil {
+		m.picks = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.picks[ids[i]] = struct{}{}
+	}
+}
+
+// ClearPicks clears the "picks" edge to the Pick entity.
+func (m *PlaceMutation) ClearPicks() {
+	m.clearedpicks = true
+}
+
+// PicksCleared reports if the "picks" edge to the Pick entity was cleared.
+func (m *PlaceMutation) PicksCleared() bool {
+	return m.clearedpicks
+}
+
+// RemovePickIDs removes the "picks" edge to the Pick entity by IDs.
+func (m *PlaceMutation) RemovePickIDs(ids ...uuid.UUID) {
+	if m.removedpicks == nil {
+		m.removedpicks = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.picks, ids[i])
+		m.removedpicks[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedPicks returns the removed IDs of the "picks" edge to the Pick entity.
+func (m *PlaceMutation) RemovedPicksIDs() (ids []uuid.UUID) {
+	for id := range m.removedpicks {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// PicksIDs returns the "picks" edge IDs in the mutation.
+func (m *PlaceMutation) PicksIDs() (ids []uuid.UUID) {
+	for id := range m.picks {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetPicks resets all changes to the "picks" edge.
+func (m *PlaceMutation) ResetPicks() {
+	m.picks = nil
+	m.clearedpicks = false
+	m.removedpicks = nil
+}
+
 // Where appends a list predicates to the PlaceMutation builder.
 func (m *PlaceMutation) Where(ps ...predicate.Place) {
 	m.predicates = append(m.predicates, ps...)
@@ -3254,7 +3952,7 @@ func (m *PlaceMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *PlaceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 6)
 	if m.creator != nil {
 		edges = append(edges, place.EdgeCreator)
 	}
@@ -3269,6 +3967,9 @@ func (m *PlaceMutation) AddedEdges() []string {
 	}
 	if m.blacklist_entries != nil {
 		edges = append(edges, place.EdgeBlacklistEntries)
+	}
+	if m.picks != nil {
+		edges = append(edges, place.EdgePicks)
 	}
 	return edges
 }
@@ -3301,18 +4002,27 @@ func (m *PlaceMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case place.EdgePicks:
+		ids := make([]ent.Value, 0, len(m.picks))
+		for id := range m.picks {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *PlaceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 6)
 	if m.removedtags != nil {
 		edges = append(edges, place.EdgeTags)
 	}
 	if m.removedblacklist_entries != nil {
 		edges = append(edges, place.EdgeBlacklistEntries)
+	}
+	if m.removedpicks != nil {
+		edges = append(edges, place.EdgePicks)
 	}
 	return edges
 }
@@ -3333,13 +4043,19 @@ func (m *PlaceMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case place.EdgePicks:
+		ids := make([]ent.Value, 0, len(m.removedpicks))
+		for id := range m.removedpicks {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *PlaceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 5)
+	edges := make([]string, 0, 6)
 	if m.clearedcreator {
 		edges = append(edges, place.EdgeCreator)
 	}
@@ -3354,6 +4070,9 @@ func (m *PlaceMutation) ClearedEdges() []string {
 	}
 	if m.clearedblacklist_entries {
 		edges = append(edges, place.EdgeBlacklistEntries)
+	}
+	if m.clearedpicks {
+		edges = append(edges, place.EdgePicks)
 	}
 	return edges
 }
@@ -3372,6 +4091,8 @@ func (m *PlaceMutation) EdgeCleared(name string) bool {
 		return m.clearedtags
 	case place.EdgeBlacklistEntries:
 		return m.clearedblacklist_entries
+	case place.EdgePicks:
+		return m.clearedpicks
 	}
 	return false
 }
@@ -3411,6 +4132,9 @@ func (m *PlaceMutation) ResetEdge(name string) error {
 		return nil
 	case place.EdgeBlacklistEntries:
 		m.ResetBlacklistEntries()
+		return nil
+	case place.EdgePicks:
+		m.ResetPicks()
 		return nil
 	}
 	return fmt.Errorf("unknown Place edge %s", name)

@@ -12,6 +12,9 @@ type BlacklistEntry func(*sql.Selector)
 // Partner is the predicate function for partner builders.
 type Partner func(*sql.Selector)
 
+// Pick is the predicate function for pick builders.
+type Pick func(*sql.Selector)
+
 // Place is the predicate function for place builders.
 type Place func(*sql.Selector)
 

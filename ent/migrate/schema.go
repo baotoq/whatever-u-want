@@ -58,6 +58,45 @@ var (
 		Columns:    PartnersColumns,
 		PrimaryKey: []*schema.Column{PartnersColumns[0]},
 	}
+	// PicksColumns holds the columns for the "picks" table.
+	PicksColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "picked_at", Type: field.TypeTime},
+		{Name: "picked_by", Type: field.TypeInt},
+		{Name: "place_id", Type: field.TypeUUID},
+	}
+	// PicksTable holds the schema information for the "picks" table.
+	PicksTable = &schema.Table{
+		Name:       "picks",
+		Columns:    PicksColumns,
+		PrimaryKey: []*schema.Column{PicksColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "picks_partners_picks",
+				Columns:    []*schema.Column{PicksColumns[2]},
+				RefColumns: []*schema.Column{PartnersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "picks_places_picks",
+				Columns:    []*schema.Column{PicksColumns[3]},
+				RefColumns: []*schema.Column{PlacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "pick_picked_at",
+				Unique:  false,
+				Columns: []*schema.Column{PicksColumns[1]},
+			},
+			{
+				Name:    "pick_place_id_picked_at",
+				Unique:  false,
+				Columns: []*schema.Column{PicksColumns[3], PicksColumns[1]},
+			},
+		},
+	}
 	// PlacesColumns holds the columns for the "places" table.
 	PlacesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -194,6 +233,7 @@ var (
 	Tables = []*schema.Table{
 		BlacklistEntriesTable,
 		PartnersTable,
+		PicksTable,
 		PlacesTable,
 		SessionsTable,
 		SigninLocksTable,
@@ -206,6 +246,8 @@ func init() {
 	BlacklistEntriesTable.ForeignKeys[0].RefTable = PartnersTable
 	BlacklistEntriesTable.ForeignKeys[1].RefTable = PartnersTable
 	BlacklistEntriesTable.ForeignKeys[2].RefTable = PlacesTable
+	PicksTable.ForeignKeys[0].RefTable = PartnersTable
+	PicksTable.ForeignKeys[1].RefTable = PlacesTable
 	PlacesTable.ForeignKeys[0].RefTable = PartnersTable
 	PlacesTable.ForeignKeys[1].RefTable = PartnersTable
 	PlacesTable.ForeignKeys[2].RefTable = PartnersTable

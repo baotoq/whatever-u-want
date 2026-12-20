@@ -378,6 +378,29 @@ func HasRestoredEntriesWith(preds ...predicate.BlacklistEntry) predicate.Partner
 	})
 }
 
+// HasPicks applies the HasEdge predicate on the "picks" edge.
+func HasPicks() predicate.Partner {
+	return predicate.Partner(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, PicksTable, PicksColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasPicksWith applies the HasEdge predicate on the "picks" edge with a given conditions (other predicates).
+func HasPicksWith(preds ...predicate.Pick) predicate.Partner {
+	return predicate.Partner(func(s *sql.Selector) {
+		step := newPicksStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.Partner) predicate.Partner {
 	return predicate.Partner(sql.AndPredicates(predicates...))

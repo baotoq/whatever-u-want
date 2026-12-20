@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
 	"github.com/baotoq/whatever-u-want/ent/partner"
+	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/predicate"
 	"github.com/baotoq/whatever-u-want/ent/tag"
@@ -307,6 +308,21 @@ func (_u *PlaceUpdate) AddBlacklistEntries(v ...*BlacklistEntry) *PlaceUpdate {
 	return _u.AddBlacklistEntryIDs(ids...)
 }
 
+// AddPickIDs adds the "picks" edge to the Pick entity by IDs.
+func (_u *PlaceUpdate) AddPickIDs(ids ...uuid.UUID) *PlaceUpdate {
+	_u.mutation.AddPickIDs(ids...)
+	return _u
+}
+
+// AddPicks adds the "picks" edges to the Pick entity.
+func (_u *PlaceUpdate) AddPicks(v ...*Pick) *PlaceUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddPickIDs(ids...)
+}
+
 // Mutation returns the PlaceMutation object of the builder.
 func (_u *PlaceUpdate) Mutation() *PlaceMutation {
 	return _u.mutation
@@ -364,6 +380,27 @@ func (_u *PlaceUpdate) RemoveBlacklistEntries(v ...*BlacklistEntry) *PlaceUpdate
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveBlacklistEntryIDs(ids...)
+}
+
+// ClearPicks clears all "picks" edges to the Pick entity.
+func (_u *PlaceUpdate) ClearPicks() *PlaceUpdate {
+	_u.mutation.ClearPicks()
+	return _u
+}
+
+// RemovePickIDs removes the "picks" edge to Pick entities by IDs.
+func (_u *PlaceUpdate) RemovePickIDs(ids ...uuid.UUID) *PlaceUpdate {
+	_u.mutation.RemovePickIDs(ids...)
+	return _u
+}
+
+// RemovePicks removes "picks" edges to Pick entities.
+func (_u *PlaceUpdate) RemovePicks(v ...*Pick) *PlaceUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemovePickIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -640,6 +677,51 @@ func (_u *PlaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(blacklistentry.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.PicksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   place.PicksTable,
+			Columns: []string{place.PicksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(pick.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedPicksIDs(); len(nodes) > 0 && !_u.mutation.PicksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   place.PicksTable,
+			Columns: []string{place.PicksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(pick.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.PicksIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   place.PicksTable,
+			Columns: []string{place.PicksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(pick.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -943,6 +1025,21 @@ func (_u *PlaceUpdateOne) AddBlacklistEntries(v ...*BlacklistEntry) *PlaceUpdate
 	return _u.AddBlacklistEntryIDs(ids...)
 }
 
+// AddPickIDs adds the "picks" edge to the Pick entity by IDs.
+func (_u *PlaceUpdateOne) AddPickIDs(ids ...uuid.UUID) *PlaceUpdateOne {
+	_u.mutation.AddPickIDs(ids...)
+	return _u
+}
+
+// AddPicks adds the "picks" edges to the Pick entity.
+func (_u *PlaceUpdateOne) AddPicks(v ...*Pick) *PlaceUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddPickIDs(ids...)
+}
+
 // Mutation returns the PlaceMutation object of the builder.
 func (_u *PlaceUpdateOne) Mutation() *PlaceMutation {
 	return _u.mutation
@@ -1000,6 +1097,27 @@ func (_u *PlaceUpdateOne) RemoveBlacklistEntries(v ...*BlacklistEntry) *PlaceUpd
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveBlacklistEntryIDs(ids...)
+}
+
+// ClearPicks clears all "picks" edges to the Pick entity.
+func (_u *PlaceUpdateOne) ClearPicks() *PlaceUpdateOne {
+	_u.mutation.ClearPicks()
+	return _u
+}
+
+// RemovePickIDs removes the "picks" edge to Pick entities by IDs.
+func (_u *PlaceUpdateOne) RemovePickIDs(ids ...uuid.UUID) *PlaceUpdateOne {
+	_u.mutation.RemovePickIDs(ids...)
+	return _u
+}
+
+// RemovePicks removes "picks" edges to Pick entities.
+func (_u *PlaceUpdateOne) RemovePicks(v ...*Pick) *PlaceUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemovePickIDs(ids...)
 }
 
 // Where appends a list predicates to the PlaceUpdate builder.
@@ -1306,6 +1424,51 @@ func (_u *PlaceUpdateOne) sqlSave(ctx context.Context) (_node *Place, err error)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(blacklistentry.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.PicksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   place.PicksTable,
+			Columns: []string{place.PicksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(pick.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedPicksIDs(); len(nodes) > 0 && !_u.mutation.PicksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   place.PicksTable,
+			Columns: []string{place.PicksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(pick.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.PicksIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   place.PicksTable,
+			Columns: []string{place.PicksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(pick.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

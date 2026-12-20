@@ -38,6 +38,10 @@ func Handler() http.Handler {
 
 		mux.HandleFunc("GET /api/areas", authed(areas))
 
+		mux.HandleFunc("POST /api/picker/suggest", authed(suggest))
+		mux.HandleFunc("POST /api/picks", authed(lockPick))
+		mux.HandleFunc("GET /api/picks/today", authed(todayPick))
+
 		mux.HandleFunc("GET /api/tags", authed(listTags))
 		mux.HandleFunc("POST /api/tags", authed(createTag))
 		mux.HandleFunc("PATCH /api/tags/{id}", authed(renameTag))

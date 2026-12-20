@@ -69,9 +69,11 @@ type PlaceEdges struct {
 	Tags []*Tag `json:"tags,omitempty"`
 	// BlacklistEntries holds the value of the blacklist_entries edge.
 	BlacklistEntries []*BlacklistEntry `json:"blacklist_entries,omitempty"`
+	// Picks holds the value of the picks edge.
+	Picks []*Pick `json:"picks,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [5]bool
+	loadedTypes [6]bool
 }
 
 // CreatorOrErr returns the Creator value or an error if the edge
@@ -123,6 +125,15 @@ func (e PlaceEdges) BlacklistEntriesOrErr() ([]*BlacklistEntry, error) {
 		return e.BlacklistEntries, nil
 	}
 	return nil, &NotLoadedError{edge: "blacklist_entries"}
+}
+
+// PicksOrErr returns the Picks value or an error if the edge
+// was not loaded in eager-loading.
+func (e PlaceEdges) PicksOrErr() ([]*Pick, error) {
+	if e.loadedTypes[5] {
+		return e.Picks, nil
+	}
+	return nil, &NotLoadedError{edge: "picks"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -294,6 +305,11 @@ func (_m *Place) QueryTags() *TagQuery {
 // QueryBlacklistEntries queries the "blacklist_entries" edge of the Place entity.
 func (_m *Place) QueryBlacklistEntries() *BlacklistEntryQuery {
 	return NewPlaceClient(_m.config).QueryBlacklistEntries(_m)
+}
+
+// QueryPicks queries the "picks" edge of the Place entity.
+func (_m *Place) QueryPicks() *PickQuery {
+	return NewPlaceClient(_m.config).QueryPicks(_m)
 }
 
 // Update returns a builder for updating this Place.

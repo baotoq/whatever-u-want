@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
 	"github.com/baotoq/whatever-u-want/ent/partner"
+	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/session"
 	"github.com/google/uuid"
@@ -146,6 +147,21 @@ func (_c *PartnerCreate) AddRestoredEntries(v ...*BlacklistEntry) *PartnerCreate
 		ids[i] = v[i].ID
 	}
 	return _c.AddRestoredEntryIDs(ids...)
+}
+
+// AddPickIDs adds the "picks" edge to the Pick entity by IDs.
+func (_c *PartnerCreate) AddPickIDs(ids ...uuid.UUID) *PartnerCreate {
+	_c.mutation.AddPickIDs(ids...)
+	return _c
+}
+
+// AddPicks adds the "picks" edges to the Pick entity.
+func (_c *PartnerCreate) AddPicks(v ...*Pick) *PartnerCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddPickIDs(ids...)
 }
 
 // Mutation returns the PartnerMutation object of the builder.
@@ -349,6 +365,22 @@ func (_c *PartnerCreate) createSpec() (*Partner, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(blacklistentry.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.PicksIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.PicksTable,
+			Columns: []string{partner.PicksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(pick.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

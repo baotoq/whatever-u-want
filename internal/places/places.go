@@ -9,6 +9,7 @@ import (
 
 	"github.com/baotoq/whatever-u-want/ent"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
+	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/predicate"
 	"github.com/baotoq/whatever-u-want/ent/tag"
@@ -46,6 +47,11 @@ type BlacklistInfo struct {
 	PreviousStatus string       `json:"previousStatus"`
 }
 
+type PickRef struct {
+	By auth.Partner `json:"by"`
+	At time.Time    `json:"at"`
+}
+
 type Place struct {
 	ID        uuid.UUID      `json:"id"`
 	Name      string         `json:"name"`
@@ -62,6 +68,7 @@ type Place struct {
 	UpdatedBy auth.Partner   `json:"updatedBy"`
 	UpdatedAt time.Time      `json:"updatedAt"`
 	RemovedAt *time.Time     `json:"removedAt"`
+	LastPick  *PickRef       `json:"lastPick"`
 }
 
 type Duplicate struct {
@@ -146,6 +153,9 @@ func CheckName(ctx context.Context, client *ent.Client, name string, now time.Ti
 
 func get(ctx context.Context, client *ent.Client, id uuid.UUID, now time.Time) (*Place, error) {
 	p, err := withEdges(client.Place.Query()).
+		WithPicks(func(pq *ent.PickQuery) {
+			pq.Order(ent.Desc(pick.FieldPickedAt)).Limit(1).WithPicker()
+		}).
 		Where(place.ID(id), notHidden(now)).
 		Only(ctx)
 	if ent.IsNotFound(err) {
@@ -286,6 +296,10 @@ func toPlace(p *ent.Place) Place {
 			Reason:         e.Reason,
 			PreviousStatus: string(e.PreviousStatus),
 		}
+	}
+	if len(p.Edges.Picks) > 0 {
+		last := p.Edges.Picks[0]
+		out.LastPick = &PickRef{By: partnerRef(last.Edges.Picker), At: last.PickedAt.UTC()}
 	}
 	return out
 }

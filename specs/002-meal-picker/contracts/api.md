@@ -47,8 +47,9 @@ Every `<place>` gains one field:
 "lastPick": {"by": {"id": 1, "displayName": "Anh"}, "at": "2026-12-20T11:30:00Z"}
 ```
 
-`lastPick` is `null` when the place was never locked in. It is additive; existing clients ignore
-it.
+`lastPick` is filled on single-place responses (`GET`, `PATCH` and the action endpoints under
+`/api/places/{id}`, suggestions and picks) and is `null` in list responses and when the place was
+never locked in. It is additive; existing clients ignore it.
 
 ## Reused endpoints
 

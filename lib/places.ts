@@ -37,7 +37,14 @@ export type Place = {
   updatedBy: Partner;
   updatedAt: string;
   removedAt: string | null;
+  lastPick: PickRef | null;
 };
+
+export type PickRef = { by: Partner; at: string };
+
+export type Pick = PickRef & { id: string; place: Place };
+
+export type SuggestResult = { place: Place | null; poolSize: number; remaining: number };
 
 export type PlaceInput = {
   name: string;

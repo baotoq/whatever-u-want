@@ -58,6 +58,8 @@ const (
 	EdgeTags = "tags"
 	// EdgeBlacklistEntries holds the string denoting the blacklist_entries edge name in mutations.
 	EdgeBlacklistEntries = "blacklist_entries"
+	// EdgePicks holds the string denoting the picks edge name in mutations.
+	EdgePicks = "picks"
 	// Table holds the table name of the place in the database.
 	Table = "places"
 	// CreatorTable is the table that holds the creator relation/edge.
@@ -93,6 +95,13 @@ const (
 	BlacklistEntriesInverseTable = "blacklist_entries"
 	// BlacklistEntriesColumn is the table column denoting the blacklist_entries relation/edge.
 	BlacklistEntriesColumn = "place_id"
+	// PicksTable is the table that holds the picks relation/edge.
+	PicksTable = "picks"
+	// PicksInverseTable is the table name for the Pick entity.
+	// It exists in this package in order to avoid circular dependency with the "pick" package.
+	PicksInverseTable = "picks"
+	// PicksColumn is the table column denoting the picks relation/edge.
+	PicksColumn = "place_id"
 )
 
 // Columns holds all SQL columns for place fields.
@@ -351,6 +360,20 @@ func ByBlacklistEntries(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption 
 		sqlgraph.OrderByNeighborTerms(s, newBlacklistEntriesStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByPicksCount orders the results by picks count.
+func ByPicksCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newPicksStep(), opts...)
+	}
+}
+
+// ByPicks orders the results by picks terms.
+func ByPicks(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newPicksStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newCreatorStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -384,5 +407,12 @@ func newBlacklistEntriesStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(BlacklistEntriesInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, BlacklistEntriesTable, BlacklistEntriesColumn),
+	)
+}
+func newPicksStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(PicksInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, PicksTable, PicksColumn),
 	)
 }

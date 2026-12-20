@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
 	"github.com/baotoq/whatever-u-want/ent/partner"
+	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/session"
 	"github.com/baotoq/whatever-u-want/ent/signinlock"
@@ -80,6 +81,7 @@ func checkColumn(t, c string) error {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			blacklistentry.Table: blacklistentry.ValidColumn,
 			partner.Table:        partner.ValidColumn,
+			pick.Table:           pick.ValidColumn,
 			place.Table:          place.ValidColumn,
 			session.Table:        session.ValidColumn,
 			signinlock.Table:     signinlock.ValidColumn,

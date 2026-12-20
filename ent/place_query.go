@@ -15,6 +15,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
 	"github.com/baotoq/whatever-u-want/ent/partner"
+	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/predicate"
 	"github.com/baotoq/whatever-u-want/ent/tag"
@@ -33,6 +34,7 @@ type PlaceQuery struct {
 	withRemover          *PartnerQuery
 	withTags             *TagQuery
 	withBlacklistEntries *BlacklistEntryQuery
+	withPicks            *PickQuery
 	modifiers            []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -173,6 +175,28 @@ func (_q *PlaceQuery) QueryBlacklistEntries() *BlacklistEntryQuery {
 			sqlgraph.From(place.Table, place.FieldID, selector),
 			sqlgraph.To(blacklistentry.Table, blacklistentry.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, place.BlacklistEntriesTable, place.BlacklistEntriesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryPicks chains the current query on the "picks" edge.
+func (_q *PlaceQuery) QueryPicks() *PickQuery {
+	query := (&PickClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(place.Table, place.FieldID, selector),
+			sqlgraph.To(pick.Table, pick.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, place.PicksTable, place.PicksColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -377,6 +401,7 @@ func (_q *PlaceQuery) Clone() *PlaceQuery {
 		withRemover:          _q.withRemover.Clone(),
 		withTags:             _q.withTags.Clone(),
 		withBlacklistEntries: _q.withBlacklistEntries.Clone(),
+		withPicks:            _q.withPicks.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -436,6 +461,17 @@ func (_q *PlaceQuery) WithBlacklistEntries(opts ...func(*BlacklistEntryQuery)) *
 		opt(query)
 	}
 	_q.withBlacklistEntries = query
+	return _q
+}
+
+// WithPicks tells the query-builder to eager-load the nodes that are connected to
+// the "picks" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *PlaceQuery) WithPicks(opts ...func(*PickQuery)) *PlaceQuery {
+	query := (&PickClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withPicks = query
 	return _q
 }
 
@@ -517,12 +553,13 @@ func (_q *PlaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Place,
 	var (
 		nodes       = []*Place{}
 		_spec       = _q.querySpec()
-		loadedTypes = [5]bool{
+		loadedTypes = [6]bool{
 			_q.withCreator != nil,
 			_q.withUpdater != nil,
 			_q.withRemover != nil,
 			_q.withTags != nil,
 			_q.withBlacklistEntries != nil,
+			_q.withPicks != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -575,6 +612,13 @@ func (_q *PlaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Place,
 		if err := _q.loadBlacklistEntries(ctx, query, nodes,
 			func(n *Place) { n.Edges.BlacklistEntries = []*BlacklistEntry{} },
 			func(n *Place, e *BlacklistEntry) { n.Edges.BlacklistEntries = append(n.Edges.BlacklistEntries, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withPicks; query != nil {
+		if err := _q.loadPicks(ctx, query, nodes,
+			func(n *Place) { n.Edges.Picks = []*Pick{} },
+			func(n *Place, e *Pick) { n.Edges.Picks = append(n.Edges.Picks, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -747,6 +791,36 @@ func (_q *PlaceQuery) loadBlacklistEntries(ctx context.Context, query *Blacklist
 	}
 	query.Where(predicate.BlacklistEntry(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(place.BlacklistEntriesColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.PlaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "place_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *PlaceQuery) loadPicks(ctx context.Context, query *PickQuery, nodes []*Place, init func(*Place), assign func(*Place, *Pick)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uuid.UUID]*Place)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(pick.FieldPlaceID)
+	}
+	query.Where(predicate.Pick(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(place.PicksColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

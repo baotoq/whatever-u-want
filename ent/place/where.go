@@ -1011,6 +1011,29 @@ func HasBlacklistEntriesWith(preds ...predicate.BlacklistEntry) predicate.Place 
 	})
 }
 
+// HasPicks applies the HasEdge predicate on the "picks" edge.
+func HasPicks() predicate.Place {
+	return predicate.Place(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, PicksTable, PicksColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasPicksWith applies the HasEdge predicate on the "picks" edge with a given conditions (other predicates).
+func HasPicksWith(preds ...predicate.Pick) predicate.Place {
+	return predicate.Place(func(s *sql.Selector) {
+		step := newPicksStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.Place) predicate.Place {
 	return predicate.Place(sql.AndPredicates(predicates...))

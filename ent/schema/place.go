@@ -45,6 +45,7 @@ func (Place) Edges() []ent.Edge {
 		edge.From("remover", Partner.Type).Ref("removed_places").Field("removed_by").Unique(),
 		edge.From("tags", Tag.Type).Ref("places"),
 		edge.To("blacklist_entries", BlacklistEntry.Type),
+		edge.To("picks", Pick.Type),
 	}
 }
 

@@ -18,6 +18,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
 	"github.com/baotoq/whatever-u-want/ent/partner"
+	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/session"
 	"github.com/baotoq/whatever-u-want/ent/signinlock"
@@ -35,6 +36,8 @@ type Client struct {
 	BlacklistEntry *BlacklistEntryClient
 	// Partner is the client for interacting with the Partner builders.
 	Partner *PartnerClient
+	// Pick is the client for interacting with the Pick builders.
+	Pick *PickClient
 	// Place is the client for interacting with the Place builders.
 	Place *PlaceClient
 	// Session is the client for interacting with the Session builders.
@@ -56,6 +59,7 @@ func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.BlacklistEntry = NewBlacklistEntryClient(c.config)
 	c.Partner = NewPartnerClient(c.config)
+	c.Pick = NewPickClient(c.config)
 	c.Place = NewPlaceClient(c.config)
 	c.Session = NewSessionClient(c.config)
 	c.SigninLock = NewSigninLockClient(c.config)
@@ -154,6 +158,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		config:         cfg,
 		BlacklistEntry: NewBlacklistEntryClient(cfg),
 		Partner:        NewPartnerClient(cfg),
+		Pick:           NewPickClient(cfg),
 		Place:          NewPlaceClient(cfg),
 		Session:        NewSessionClient(cfg),
 		SigninLock:     NewSigninLockClient(cfg),
@@ -179,6 +184,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		config:         cfg,
 		BlacklistEntry: NewBlacklistEntryClient(cfg),
 		Partner:        NewPartnerClient(cfg),
+		Pick:           NewPickClient(cfg),
 		Place:          NewPlaceClient(cfg),
 		Session:        NewSessionClient(cfg),
 		SigninLock:     NewSigninLockClient(cfg),
@@ -212,7 +218,7 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.BlacklistEntry, c.Partner, c.Place, c.Session, c.SigninLock, c.Tag,
+		c.BlacklistEntry, c.Partner, c.Pick, c.Place, c.Session, c.SigninLock, c.Tag,
 	} {
 		n.Use(hooks...)
 	}
@@ -222,7 +228,7 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.BlacklistEntry, c.Partner, c.Place, c.Session, c.SigninLock, c.Tag,
+		c.BlacklistEntry, c.Partner, c.Pick, c.Place, c.Session, c.SigninLock, c.Tag,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -235,6 +241,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.BlacklistEntry.mutate(ctx, m)
 	case *PartnerMutation:
 		return c.Partner.mutate(ctx, m)
+	case *PickMutation:
+		return c.Pick.mutate(ctx, m)
 	case *PlaceMutation:
 		return c.Place.mutate(ctx, m)
 	case *SessionMutation:
@@ -633,6 +641,22 @@ func (c *PartnerClient) QueryRestoredEntries(_m *Partner) *BlacklistEntryQuery {
 	return query
 }
 
+// QueryPicks queries the picks edge of a Partner.
+func (c *PartnerClient) QueryPicks(_m *Partner) *PickQuery {
+	query := (&PickClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(partner.Table, partner.FieldID, id),
+			sqlgraph.To(pick.Table, pick.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, partner.PicksTable, partner.PicksColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *PartnerClient) Hooks() []Hook {
 	return c.hooks.Partner
@@ -655,6 +679,171 @@ func (c *PartnerClient) mutate(ctx context.Context, m *PartnerMutation) (Value, 
 		return (&PartnerDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Partner mutation op: %q", m.Op())
+	}
+}
+
+// PickClient is a client for the Pick schema.
+type PickClient struct {
+	config
+}
+
+// NewPickClient returns a client for the Pick from the given config.
+func NewPickClient(c config) *PickClient {
+	return &PickClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `pick.Hooks(f(g(h())))`.
+func (c *PickClient) Use(hooks ...Hook) {
+	c.hooks.Pick = append(c.hooks.Pick, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `pick.Intercept(f(g(h())))`.
+func (c *PickClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Pick = append(c.inters.Pick, interceptors...)
+}
+
+// Create returns a builder for creating a Pick entity.
+func (c *PickClient) Create() *PickCreate {
+	mutation := newPickMutation(c.config, OpCreate)
+	return &PickCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Pick entities.
+func (c *PickClient) CreateBulk(builders ...*PickCreate) *PickCreateBulk {
+	return &PickCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PickClient) MapCreateBulk(slice any, setFunc func(*PickCreate, int)) *PickCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PickCreateBulk{err: fmt.Errorf("calling to PickClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PickCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PickCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Pick.
+func (c *PickClient) Update() *PickUpdate {
+	mutation := newPickMutation(c.config, OpUpdate)
+	return &PickUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PickClient) UpdateOne(_m *Pick) *PickUpdateOne {
+	mutation := newPickMutation(c.config, OpUpdateOne, withPick(_m))
+	return &PickUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PickClient) UpdateOneID(id uuid.UUID) *PickUpdateOne {
+	mutation := newPickMutation(c.config, OpUpdateOne, withPickID(id))
+	return &PickUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Pick.
+func (c *PickClient) Delete() *PickDelete {
+	mutation := newPickMutation(c.config, OpDelete)
+	return &PickDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PickClient) DeleteOne(_m *Pick) *PickDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PickClient) DeleteOneID(id uuid.UUID) *PickDeleteOne {
+	builder := c.Delete().Where(pick.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PickDeleteOne{builder}
+}
+
+// Query returns a query builder for Pick.
+func (c *PickClient) Query() *PickQuery {
+	return &PickQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePick},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Pick entity by its id.
+func (c *PickClient) Get(ctx context.Context, id uuid.UUID) (*Pick, error) {
+	return c.Query().Where(pick.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PickClient) GetX(ctx context.Context, id uuid.UUID) *Pick {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryPlace queries the place edge of a Pick.
+func (c *PickClient) QueryPlace(_m *Pick) *PlaceQuery {
+	query := (&PlaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(pick.Table, pick.FieldID, id),
+			sqlgraph.To(place.Table, place.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, pick.PlaceTable, pick.PlaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryPicker queries the picker edge of a Pick.
+func (c *PickClient) QueryPicker(_m *Pick) *PartnerQuery {
+	query := (&PartnerClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(pick.Table, pick.FieldID, id),
+			sqlgraph.To(partner.Table, partner.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, pick.PickerTable, pick.PickerColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *PickClient) Hooks() []Hook {
+	return c.hooks.Pick
+}
+
+// Interceptors returns the client interceptors.
+func (c *PickClient) Interceptors() []Interceptor {
+	return c.inters.Pick
+}
+
+func (c *PickClient) mutate(ctx context.Context, m *PickMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PickCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PickUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PickUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PickDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Pick mutation op: %q", m.Op())
 	}
 }
 
@@ -839,6 +1028,22 @@ func (c *PlaceClient) QueryBlacklistEntries(_m *Place) *BlacklistEntryQuery {
 			sqlgraph.From(place.Table, place.FieldID, id),
 			sqlgraph.To(blacklistentry.Table, blacklistentry.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, place.BlacklistEntriesTable, place.BlacklistEntriesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryPicks queries the picks edge of a Place.
+func (c *PlaceClient) QueryPicks(_m *Place) *PickQuery {
+	query := (&PickClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(place.Table, place.FieldID, id),
+			sqlgraph.To(pick.Table, pick.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, place.PicksTable, place.PicksColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -1305,10 +1510,10 @@ func (c *TagClient) mutate(ctx context.Context, m *TagMutation) (Value, error) {
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		BlacklistEntry, Partner, Place, Session, SigninLock, Tag []ent.Hook
+		BlacklistEntry, Partner, Pick, Place, Session, SigninLock, Tag []ent.Hook
 	}
 	inters struct {
-		BlacklistEntry, Partner, Place, Session, SigninLock, Tag []ent.Interceptor
+		BlacklistEntry, Partner, Pick, Place, Session, SigninLock, Tag []ent.Interceptor
 	}
 )
 

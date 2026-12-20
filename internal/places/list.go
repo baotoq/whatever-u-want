@@ -3,6 +3,7 @@ package places
 import (
 	"context"
 	"net/url"
+	"slices"
 	"unicode/utf8"
 
 	"github.com/baotoq/whatever-u-want/ent"
@@ -12,6 +13,7 @@ import (
 	"github.com/baotoq/whatever-u-want/internal/platform/httpx"
 	"github.com/baotoq/whatever-u-want/internal/tags"
 	"github.com/baotoq/whatever-u-want/internal/textkey"
+	"github.com/google/uuid"
 )
 
 const maxQueryLen = 100
@@ -78,6 +80,34 @@ func ParseFilter(q url.Values) (Filter, error) {
 }
 
 func List(ctx context.Context, client *ent.Client, f Filter) ([]Place, error) {
+	rows, err := withEdges(client.Place.Query()).
+		Where(filterPredicates(f)...).
+		Order(ent.Desc(place.FieldCreatedAt), ent.Desc(place.FieldID)).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	items := make([]Place, 0, len(rows))
+	for _, p := range rows {
+		items = append(items, toPlace(p))
+	}
+	return items, nil
+}
+
+func EligibleIDs(ctx context.Context, client *ent.Client, f Filter, exclude []uuid.UUID) (pool, remaining []uuid.UUID, err error) {
+	f.IncludeBlacklisted = false
+	preds := append(filterPredicates(f), place.StatusNEQ(place.StatusBlacklisted))
+	pool, err = client.Place.Query().Where(preds...).IDs(ctx)
+	if err != nil {
+		return nil, nil, err
+	}
+	remaining = slices.DeleteFunc(slices.Clone(pool), func(id uuid.UUID) bool {
+		return slices.Contains(exclude, id)
+	})
+	return pool, remaining, nil
+}
+
+func filterPredicates(f Filter) []predicate.Place {
 	preds := []predicate.Place{place.RemovedAtIsNil()}
 	switch {
 	case len(f.Statuses) > 0:
@@ -97,17 +127,5 @@ func List(ctx context.Context, client *ent.Client, f Filter) ([]Place, error) {
 	if f.QueryKey != "" {
 		preds = append(preds, place.Or(place.NameKeyContains(f.QueryKey), place.DishesKeyContains(f.QueryKey)))
 	}
-
-	rows, err := withEdges(client.Place.Query()).
-		Where(preds...).
-		Order(ent.Desc(place.FieldCreatedAt), ent.Desc(place.FieldID)).
-		All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	items := make([]Place, 0, len(rows))
-	for _, p := range rows {
-		items = append(items, toPlace(p))
-	}
-	return items, nil
+	return preds
 }

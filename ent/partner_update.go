@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
 	"github.com/baotoq/whatever-u-want/ent/partner"
+	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/predicate"
 	"github.com/baotoq/whatever-u-want/ent/session"
@@ -150,6 +151,21 @@ func (_u *PartnerUpdate) AddRestoredEntries(v ...*BlacklistEntry) *PartnerUpdate
 	return _u.AddRestoredEntryIDs(ids...)
 }
 
+// AddPickIDs adds the "picks" edge to the Pick entity by IDs.
+func (_u *PartnerUpdate) AddPickIDs(ids ...uuid.UUID) *PartnerUpdate {
+	_u.mutation.AddPickIDs(ids...)
+	return _u
+}
+
+// AddPicks adds the "picks" edges to the Pick entity.
+func (_u *PartnerUpdate) AddPicks(v ...*Pick) *PartnerUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddPickIDs(ids...)
+}
+
 // Mutation returns the PartnerMutation object of the builder.
 func (_u *PartnerUpdate) Mutation() *PartnerMutation {
 	return _u.mutation
@@ -279,6 +295,27 @@ func (_u *PartnerUpdate) RemoveRestoredEntries(v ...*BlacklistEntry) *PartnerUpd
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRestoredEntryIDs(ids...)
+}
+
+// ClearPicks clears all "picks" edges to the Pick entity.
+func (_u *PartnerUpdate) ClearPicks() *PartnerUpdate {
+	_u.mutation.ClearPicks()
+	return _u
+}
+
+// RemovePickIDs removes the "picks" edge to Pick entities by IDs.
+func (_u *PartnerUpdate) RemovePickIDs(ids ...uuid.UUID) *PartnerUpdate {
+	_u.mutation.RemovePickIDs(ids...)
+	return _u
+}
+
+// RemovePicks removes "picks" edges to Pick entities.
+func (_u *PartnerUpdate) RemovePicks(v ...*Pick) *PartnerUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemovePickIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -617,6 +654,51 @@ func (_u *PartnerUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.PicksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.PicksTable,
+			Columns: []string{partner.PicksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(pick.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedPicksIDs(); len(nodes) > 0 && !_u.mutation.PicksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.PicksTable,
+			Columns: []string{partner.PicksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(pick.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.PicksIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.PicksTable,
+			Columns: []string{partner.PicksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(pick.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -757,6 +839,21 @@ func (_u *PartnerUpdateOne) AddRestoredEntries(v ...*BlacklistEntry) *PartnerUpd
 	return _u.AddRestoredEntryIDs(ids...)
 }
 
+// AddPickIDs adds the "picks" edge to the Pick entity by IDs.
+func (_u *PartnerUpdateOne) AddPickIDs(ids ...uuid.UUID) *PartnerUpdateOne {
+	_u.mutation.AddPickIDs(ids...)
+	return _u
+}
+
+// AddPicks adds the "picks" edges to the Pick entity.
+func (_u *PartnerUpdateOne) AddPicks(v ...*Pick) *PartnerUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddPickIDs(ids...)
+}
+
 // Mutation returns the PartnerMutation object of the builder.
 func (_u *PartnerUpdateOne) Mutation() *PartnerMutation {
 	return _u.mutation
@@ -886,6 +983,27 @@ func (_u *PartnerUpdateOne) RemoveRestoredEntries(v ...*BlacklistEntry) *Partner
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRestoredEntryIDs(ids...)
+}
+
+// ClearPicks clears all "picks" edges to the Pick entity.
+func (_u *PartnerUpdateOne) ClearPicks() *PartnerUpdateOne {
+	_u.mutation.ClearPicks()
+	return _u
+}
+
+// RemovePickIDs removes the "picks" edge to Pick entities by IDs.
+func (_u *PartnerUpdateOne) RemovePickIDs(ids ...uuid.UUID) *PartnerUpdateOne {
+	_u.mutation.RemovePickIDs(ids...)
+	return _u
+}
+
+// RemovePicks removes "picks" edges to Pick entities.
+func (_u *PartnerUpdateOne) RemovePicks(v ...*Pick) *PartnerUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemovePickIDs(ids...)
 }
 
 // Where appends a list predicates to the PartnerUpdate builder.
@@ -1247,6 +1365,51 @@ func (_u *PartnerUpdateOne) sqlSave(ctx context.Context) (_node *Partner, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(blacklistentry.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.PicksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.PicksTable,
+			Columns: []string{partner.PicksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(pick.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedPicksIDs(); len(nodes) > 0 && !_u.mutation.PicksCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.PicksTable,
+			Columns: []string{partner.PicksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(pick.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.PicksIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.PicksTable,
+			Columns: []string{partner.PicksColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(pick.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

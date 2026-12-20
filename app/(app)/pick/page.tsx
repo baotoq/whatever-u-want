@@ -1,0 +1,309 @@
+"use client";
+
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, Check, Plus, RotateCcw, Shuffle, SlidersHorizontal, Undo2, Utensils } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { toast } from "sonner";
+import { SkipList } from "@/components/picker/skip-list";
+import { SuggestionCard } from "@/components/picker/suggestion-card";
+import { FilterSheet } from "@/components/places/filter-sheet";
+import { BlacklistDialog, usePlaceAction } from "@/components/places/place-actions";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { api, ApiError, type Partner } from "@/lib/api";
+import { emptyFilters, sheetFilterCount, type PlaceFilters } from "@/lib/filters";
+import {
+  excludedIds,
+  filtersKeyOf,
+  loadPickerFilters,
+  loadRound,
+  newRound,
+  pickerFilters,
+  savePickerFilters,
+  saveRound,
+  showPlace,
+  skipCurrent,
+  undoSkip,
+  type Round,
+} from "@/lib/picker-round";
+import type { Pick, Place, SuggestResult } from "@/lib/places";
+import { queryKeys } from "@/lib/query-keys";
+
+type Outcome = { kind: "empty" } | { kind: "exhausted"; poolSize: number };
+
+type SuggestRequest = { filters: PlaceFilters; exclude: string[] };
+
+const timeFormat = new Intl.DateTimeFormat("vi-VN", { timeStyle: "short" });
+
+const subscribeNothing = () => () => {};
+
+export default function PickPage() {
+  const onClient = useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false,
+  );
+  return onClient ? <Picker /> : <p className="text-muted-foreground">Đang chọn...</p>;
+}
+
+function Picker() {
+  const queryClient = useQueryClient();
+  const [filters, setFilters] = useState<PlaceFilters>(() => loadPickerFilters());
+  const [round, setRound] = useState<Round>(() => loadRound(filtersKeyOf(filters)));
+  const [outcome, setOutcome] = useState<Outcome | null>(null);
+
+  const me = useQuery({
+    queryKey: queryKeys.me,
+    queryFn: () => api<{ partner: Partner }>("/api/auth/me"),
+  });
+
+  const today = useQuery({
+    queryKey: queryKeys.todayPick,
+    queryFn: () => api<{ pick: Pick | null }>("/api/picks/today"),
+    select: (data) => data.pick,
+  });
+
+  const suggest = useMutation({
+    mutationFn: ({ filters: f, exclude }: SuggestRequest) =>
+      api<SuggestResult>("/api/picker/suggest", {
+        method: "POST",
+        body: { filters: { status: f.status, tags: f.tag, area: f.area.trim(), price: f.price }, exclude },
+      }),
+    onSuccess: (res) => {
+      if (res.place) {
+        queryClient.setQueryData(queryKeys.place(res.place.id), res.place);
+        const id = res.place.id;
+        setRound((r) => showPlace(r, id));
+        setOutcome(null);
+      } else {
+        setOutcome(res.poolSize === 0 ? { kind: "empty" } : { kind: "exhausted", poolSize: res.poolSize });
+      }
+    },
+  });
+
+  const lock = useMutation({
+    mutationFn: (placeId: string) => api<Pick>("/api/picks", { method: "POST", body: { placeId } }),
+    onSuccess: (pick) => {
+      queryClient.setQueryData(queryKeys.todayPick, { pick });
+      queryClient.setQueryData(queryKeys.place(pick.place.id), pick.place);
+      toast.success(`Chốt ${pick.place.name}!`);
+    },
+    onError: (e) => {
+      toast.error(
+        e instanceof ApiError && (e.status === 404 || e.status === 409)
+          ? "Quán này vừa bị chê hoặc xoá, chọn quán khác nhé."
+          : "Không chốt được, thử lại sau.",
+      );
+      void queryClient.invalidateQueries({ queryKey: queryKeys.place(round.currentId ?? "") });
+    },
+  });
+
+  const currentId = round.currentId;
+  const current = useQuery({
+    queryKey: queryKeys.place(currentId ?? ""),
+    queryFn: () => api<Place>(`/api/places/${encodeURIComponent(currentId ?? "")}`),
+    enabled: currentId !== null,
+    retry: (count, err) => !(err instanceof ApiError && err.status === 404) && count < 2,
+  });
+
+  useEffect(() => {
+    saveRound(round);
+  }, [round]);
+
+  const gone =
+    (current.error instanceof ApiError && current.error.status === 404) ||
+    current.data?.status === "blacklisted" ||
+    Boolean(current.data?.removedAt);
+
+  const needsSuggestion = round.currentId === null || gone;
+  const { mutate, isPending, isError } = suggest;
+  useEffect(() => {
+    if (needsSuggestion && outcome === null && !isPending && !isError) {
+      mutate({ filters, exclude: excludedIds({ ...round, currentId: null }) });
+    }
+  }, [needsSuggestion, filters, round, outcome, isPending, isError, mutate]);
+
+  const skip = (place: Place) => {
+    if (me.data) {
+      setRound((r) => skipCurrent(r, place.name, me.data.partner));
+    }
+  };
+
+  const undo = () => {
+    setRound(undoSkip(round));
+    setOutcome(null);
+  };
+
+  const startOver = () => {
+    setRound(newRound(filtersKeyOf(filters)));
+    setOutcome(null);
+  };
+
+  const changeFilters = (next: PlaceFilters) => {
+    const f = pickerFilters(next);
+    savePickerFilters(f);
+    setFilters(f);
+    setRound(newRound(filtersKeyOf(f)));
+    setOutcome(null);
+  };
+
+  const filterCount = sheetFilterCount(filters);
+  const canUndo = round.history.length > 0;
+  const clearFiltersButton = filterCount > 0 && (
+    <Button variant="outline" onClick={() => changeFilters(emptyFilters)}>
+      Bỏ lọc
+    </Button>
+  );
+
+  return (
+    <div className="flex flex-1 flex-col gap-4">
+      <div className="flex items-center gap-2">
+        <Button variant="ghost" size="icon" asChild>
+          <Link href="/" aria-label="Về danh sách">
+            <ArrowLeft />
+          </Link>
+        </Button>
+        <h1 className="text-lg font-semibold">Hôm nay ăn gì?</h1>
+        <FilterSheet value={filters} onChange={changeFilters}>
+          <Button variant="outline" className="ml-auto h-10 gap-1.5" aria-label="Bộ lọc">
+            <SlidersHorizontal />
+            Lọc
+            {filterCount > 0 && <Badge className="ml-0.5 h-5 min-w-5 px-1">{filterCount}</Badge>}
+          </Button>
+        </FilterSheet>
+      </div>
+
+      {today.data && <TodayPick pick={today.data} />}
+
+      {suggest.isError ? (
+        <div className="flex flex-col items-start gap-2">
+          <p>Không chọn được, thử lại nhé.</p>
+          <Button variant="outline" onClick={() => suggest.reset()}>
+            Thử lại
+          </Button>
+        </div>
+      ) : outcome?.kind === "empty" && filterCount > 0 ? (
+        <div className="flex flex-col items-center gap-3 py-8 text-center">
+          <p className="text-4xl">🤷</p>
+          <p className="font-medium">Không có quán nào khớp</p>
+          {clearFiltersButton}
+        </div>
+      ) : outcome?.kind === "empty" ? (
+        <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
+          <p className="text-4xl">🍽️</p>
+          <p className="font-medium">Chưa có quán nào để chọn</p>
+          <Button asChild>
+            <Link href="/places/new">
+              <Plus />
+              Thêm quán
+            </Link>
+          </Button>
+        </div>
+      ) : outcome?.kind === "exhausted" ? (
+        <div className="flex flex-col items-center gap-3 py-8 text-center">
+          <p className="text-4xl">🙃</p>
+          <p className="font-medium">{outcome.poolSize === 1 ? "Không còn quán nào khác" : "Bỏ qua hết rồi"}</p>
+          <div className="flex flex-wrap justify-center gap-2">
+            {canUndo && (
+              <Button variant="outline" onClick={undo}>
+                <Undo2 />
+                Quay lại
+              </Button>
+            )}
+            {clearFiltersButton}
+            <Button onClick={startOver}>
+              <RotateCcw />
+              Chọn lại từ đầu
+            </Button>
+          </div>
+        </div>
+      ) : current.data && !gone ? (
+        <>
+          <SuggestionCard place={current.data} />
+          <div className="flex gap-2">
+            <Button variant="outline" size="lg" className="h-12" disabled={!canUndo} onClick={undo}>
+              <Undo2 />
+              Quay lại
+            </Button>
+            <Button
+              variant="secondary"
+              size="lg"
+              className="h-12 flex-1 text-base"
+              disabled={!me.data}
+              onClick={() => current.data && skip(current.data)}
+            >
+              <Shuffle />
+              Đổi quán khác
+            </Button>
+          </div>
+          <div className="grid grid-cols-[1fr_auto] gap-2">
+            {today.data?.place.id === current.data.id ? (
+              <Button size="lg" className="h-12 text-base" disabled>
+                <Check />
+                Đã chốt hôm nay
+              </Button>
+            ) : (
+              <Button
+                size="lg"
+                className="h-12 text-base"
+                disabled={lock.isPending}
+                onClick={() => current.data && lock.mutate(current.data.id)}
+              >
+                <Check />
+                Chốt quán này
+              </Button>
+            )}
+            <BlacklistDialog place={current.data} onBlacklisted={skip} />
+          </div>
+        </>
+      ) : (
+        <p className="text-muted-foreground">Đang chọn...</p>
+      )}
+
+      <SkipList skips={round.history} />
+    </div>
+  );
+}
+
+function TodayPick({ pick }: { pick: Pick }) {
+  const queryClient = useQueryClient();
+  const action = usePlaceAction(pick.place);
+
+  return (
+    <div className="flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm">
+      <Utensils className="size-5 shrink-0 text-primary" />
+      <div className="min-w-0 flex-1">
+        <p className="truncate">
+          Hôm nay ăn{" "}
+          <Link href={`/places/${pick.place.id}`} className="font-medium underline-offset-4 hover:underline">
+            {pick.place.name}
+          </Link>
+        </p>
+        <p className="text-xs text-muted-foreground">
+          {pick.by.displayName} chốt lúc {timeFormat.format(new Date(pick.at))}
+        </p>
+      </div>
+      {pick.place.status === "want_to_try" && (
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={action.isPending}
+          onClick={() =>
+            action.mutate(
+              () => api<Place>(`/api/places/${pick.place.id}/status`, { method: "PUT", body: { status: "been_there" } }),
+              {
+                onSuccess: () => {
+                  toast.success("Đã đánh dấu đã đi");
+                  return queryClient.invalidateQueries({ queryKey: queryKeys.todayPick });
+                },
+              },
+            )
+          }
+        >
+          Đã ăn rồi
+        </Button>
+      )}
+    </div>
+  );
+}

@@ -15,6 +15,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
 	"github.com/baotoq/whatever-u-want/ent/partner"
+	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/predicate"
 	"github.com/baotoq/whatever-u-want/ent/session"
@@ -33,6 +34,7 @@ type PartnerQuery struct {
 	withRemovedPlaces      *PlaceQuery
 	withBlacklistedEntries *BlacklistEntryQuery
 	withRestoredEntries    *BlacklistEntryQuery
+	withPicks              *PickQuery
 	modifiers              []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -195,6 +197,28 @@ func (_q *PartnerQuery) QueryRestoredEntries() *BlacklistEntryQuery {
 			sqlgraph.From(partner.Table, partner.FieldID, selector),
 			sqlgraph.To(blacklistentry.Table, blacklistentry.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, partner.RestoredEntriesTable, partner.RestoredEntriesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryPicks chains the current query on the "picks" edge.
+func (_q *PartnerQuery) QueryPicks() *PickQuery {
+	query := (&PickClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(partner.Table, partner.FieldID, selector),
+			sqlgraph.To(pick.Table, pick.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, partner.PicksTable, partner.PicksColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -400,6 +424,7 @@ func (_q *PartnerQuery) Clone() *PartnerQuery {
 		withRemovedPlaces:      _q.withRemovedPlaces.Clone(),
 		withBlacklistedEntries: _q.withBlacklistedEntries.Clone(),
 		withRestoredEntries:    _q.withRestoredEntries.Clone(),
+		withPicks:              _q.withPicks.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -470,6 +495,17 @@ func (_q *PartnerQuery) WithRestoredEntries(opts ...func(*BlacklistEntryQuery)) 
 		opt(query)
 	}
 	_q.withRestoredEntries = query
+	return _q
+}
+
+// WithPicks tells the query-builder to eager-load the nodes that are connected to
+// the "picks" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *PartnerQuery) WithPicks(opts ...func(*PickQuery)) *PartnerQuery {
+	query := (&PickClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withPicks = query
 	return _q
 }
 
@@ -551,13 +587,14 @@ func (_q *PartnerQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Part
 	var (
 		nodes       = []*Partner{}
 		_spec       = _q.querySpec()
-		loadedTypes = [6]bool{
+		loadedTypes = [7]bool{
 			_q.withSessions != nil,
 			_q.withCreatedPlaces != nil,
 			_q.withUpdatedPlaces != nil,
 			_q.withRemovedPlaces != nil,
 			_q.withBlacklistedEntries != nil,
 			_q.withRestoredEntries != nil,
+			_q.withPicks != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -622,6 +659,13 @@ func (_q *PartnerQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Part
 		if err := _q.loadRestoredEntries(ctx, query, nodes,
 			func(n *Partner) { n.Edges.RestoredEntries = []*BlacklistEntry{} },
 			func(n *Partner, e *BlacklistEntry) { n.Edges.RestoredEntries = append(n.Edges.RestoredEntries, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withPicks; query != nil {
+		if err := _q.loadPicks(ctx, query, nodes,
+			func(n *Partner) { n.Edges.Picks = []*Pick{} },
+			func(n *Partner, e *Pick) { n.Edges.Picks = append(n.Edges.Picks, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -809,6 +853,36 @@ func (_q *PartnerQuery) loadRestoredEntries(ctx context.Context, query *Blacklis
 		node, ok := nodeids[*fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "restored_by" returned %v for node %v`, *fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *PartnerQuery) loadPicks(ctx context.Context, query *PickQuery, nodes []*Partner, init func(*Partner), assign func(*Partner, *Pick)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int]*Partner)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(pick.FieldPickedBy)
+	}
+	query.Where(predicate.Pick(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(partner.PicksColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.PickedBy
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "picked_by" returned %v for node %v`, fk, n.ID)
 		}
 		assign(node, n)
 	}

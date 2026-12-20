@@ -7,6 +7,7 @@ import (
 
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
 	"github.com/baotoq/whatever-u-want/ent/partner"
+	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/schema"
 	"github.com/baotoq/whatever-u-want/ent/session"
@@ -67,6 +68,16 @@ func init() {
 	partnerDescID := partnerFields[0].Descriptor()
 	// partner.IDValidator is a validator for the "id" field. It is called by the builders before save.
 	partner.IDValidator = partnerDescID.Validators[0].(func(int) error)
+	pickFields := schema.Pick{}.Fields()
+	_ = pickFields
+	// pickDescPickedAt is the schema descriptor for picked_at field.
+	pickDescPickedAt := pickFields[3].Descriptor()
+	// pick.DefaultPickedAt holds the default value on creation for the picked_at field.
+	pick.DefaultPickedAt = pickDescPickedAt.Default.(func() time.Time)
+	// pickDescID is the schema descriptor for id field.
+	pickDescID := pickFields[0].Descriptor()
+	// pick.DefaultID holds the default value on creation for the id field.
+	pick.DefaultID = pickDescID.Default.(func() uuid.UUID)
 	placeFields := schema.Place{}.Fields()
 	_ = placeFields
 	// placeDescName is the schema descriptor for name field.

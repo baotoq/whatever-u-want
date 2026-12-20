@@ -3,13 +3,16 @@
 *(trừ mấy chỗ đã chê)*
 
 A private PWA for a couple to keep the places they want to eat at, the ones they have been to, and
-the ones one of them has rejected, with who rejected it and why.
+the ones one of them has rejected, with who rejected it and why. When neither wants to decide,
+"Hôm nay ăn gì?" picks a random place (never a rejected one), lets either partner skip it, and
+locks in today's pick; places picked in the last 7 days come up half as often.
 
 - **Stack**: Next.js 16.5 with a Go Route Handler (`app/api/[...path]/route.go`, routing in
   `internal/api`), ent on Postgres (pgx),
   TanStack Query and Form, shadcn/ui.
 - **Hosting**: Vercel Hobby and Neon free tier.
-- **Spec**: [specs/001-places-management](specs/001-places-management/spec.md), built with Spec Kit.
+- **Specs**: [001 places management](specs/001-places-management/spec.md) and
+  [002 meal picker](specs/002-meal-picker/spec.md), built with Spec Kit.
   Project rules live in the [constitution](.specify/memory/constitution.md).
 
 ## Local setup
@@ -87,8 +90,8 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-Playwright (`e2e/`, `playwright.config.ts`) covers sign-in, adding a place and blacklisting it on
-a phone-sized Chromium. Global setup drops and recreates the local `whatever_u_want_e2e`
+Playwright (`e2e/`, `playwright.config.ts`) covers sign-in, adding a place and blacklisting it,
+and the picker (filter, skip, undo, lock in) on a phone-sized Chromium. Global setup drops and recreates the local `whatever_u_want_e2e`
 database (it refuses any non-local host), migrates it and sets two test partners, then starts
 `next dev` on port 3100 against it. Your dev database and server on port 3000 are not touched.
 

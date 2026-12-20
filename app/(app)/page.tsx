@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Dices, Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
@@ -18,6 +18,12 @@ import { queryKeys } from "@/lib/query-keys";
 export default function PlacesPage() {
   return (
     <div className="flex flex-1 flex-col gap-3 pb-20">
+      <Button asChild size="lg" className="h-12 w-full text-base">
+        <Link href="/pick">
+          <Dices />
+          Hôm nay ăn gì?
+        </Link>
+      </Button>
       <Suspense fallback={<p className="text-muted-foreground">Đang tải...</p>}>
         <PlaceList />
       </Suspense>

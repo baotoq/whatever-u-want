@@ -29,5 +29,6 @@ func (Partner) Edges() []ent.Edge {
 		edge.To("removed_places", Place.Type),
 		edge.To("blacklisted_entries", BlacklistEntry.Type),
 		edge.To("restored_entries", BlacklistEntry.Type),
+		edge.To("picks", Pick.Type),
 	}
 }
