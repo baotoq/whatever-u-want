@@ -19,7 +19,7 @@ export default defineConfig({
       use: { ...devices["Pixel 7"] },
       webServer: {
         command: `next dev --port ${e2ePort}`,
-        port: e2ePort,
+        url: `http://localhost:${e2ePort}/api/health`,
         reuseExistingServer: false,
         timeout: 180_000,
         env: { DATABASE_URL: e2eDatabaseUrl, DATABASE_URL_UNPOOLED: e2eDatabaseUrl },
