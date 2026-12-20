@@ -1,0 +1,113 @@
+package places
+
+import (
+	"context"
+	"net/url"
+	"unicode/utf8"
+
+	"github.com/baotoq/whatever-u-want/ent"
+	"github.com/baotoq/whatever-u-want/ent/place"
+	"github.com/baotoq/whatever-u-want/ent/predicate"
+	"github.com/baotoq/whatever-u-want/ent/tag"
+	"github.com/baotoq/whatever-u-want/internal/platform/httpx"
+	"github.com/baotoq/whatever-u-want/internal/tags"
+	"github.com/baotoq/whatever-u-want/internal/textkey"
+)
+
+const maxQueryLen = 100
+
+type Filter struct {
+	Statuses           []place.Status
+	TagKeys            []string
+	AreaKey            string
+	PriceBands         []place.PriceBand
+	QueryKey           string
+	IncludeBlacklisted bool
+}
+
+func ParseFilter(q url.Values) (Filter, error) {
+	errs := httpx.FieldErrors{}
+	var f Filter
+
+	for _, s := range q["status"] {
+		st := place.Status(s)
+		if place.StatusValidator(st) != nil {
+			errs["status"] = "invalid"
+			break
+		}
+		f.Statuses = append(f.Statuses, st)
+	}
+	for _, raw := range q["tag"] {
+		_, key, code := tags.NormalizeName(raw)
+		if code != "" {
+			errs["tag"] = "invalid"
+			break
+		}
+		f.TagKeys = append(f.TagKeys, key)
+	}
+	for _, p := range q["price"] {
+		band := place.PriceBand(p)
+		if place.PriceBandValidator(band) != nil {
+			errs["price"] = "invalid"
+			break
+		}
+		f.PriceBands = append(f.PriceBands, band)
+	}
+	if area := q.Get("area"); utf8.RuneCountInString(area) > maxAreaLen {
+		errs["area"] = "too_long"
+	} else {
+		f.AreaKey = textkey.Fold(area)
+	}
+	if search := q.Get("q"); utf8.RuneCountInString(search) > maxQueryLen {
+		errs["q"] = "too_long"
+	} else {
+		f.QueryKey = textkey.Fold(search)
+	}
+	switch q.Get("includeBlacklisted") {
+	case "", "false":
+	case "true":
+		f.IncludeBlacklisted = true
+	default:
+		errs["includeBlacklisted"] = "invalid"
+	}
+
+	if len(errs) > 0 {
+		return Filter{}, errs
+	}
+	return f, nil
+}
+
+func List(ctx context.Context, client *ent.Client, f Filter) ([]Place, error) {
+	preds := []predicate.Place{place.RemovedAtIsNil()}
+	switch {
+	case len(f.Statuses) > 0:
+		preds = append(preds, place.StatusIn(f.Statuses...))
+	case !f.IncludeBlacklisted:
+		preds = append(preds, place.StatusNEQ(place.StatusBlacklisted))
+	}
+	for _, key := range f.TagKeys {
+		preds = append(preds, place.HasTagsWith(tag.NameKey(key)))
+	}
+	if f.AreaKey != "" {
+		preds = append(preds, place.AreaKey(f.AreaKey))
+	}
+	if len(f.PriceBands) > 0 {
+		preds = append(preds, place.PriceBandIn(f.PriceBands...))
+	}
+	if f.QueryKey != "" {
+		preds = append(preds, place.Or(place.NameKeyContains(f.QueryKey), place.DishesKeyContains(f.QueryKey)))
+	}
+
+	rows, err := withEdges(client.Place.Query()).
+		Where(preds...).
+		Order(ent.Desc(place.FieldCreatedAt), ent.Desc(place.FieldID)).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	items := make([]Place, 0, len(rows))
+	for _, p := range rows {
+		items = append(items, toPlace(p))
+	}
+	return items, nil
+}

@@ -13,7 +13,12 @@ func GET(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	items, err := places.List(r.Context(), client)
+	filter, err := places.ParseFilter(r.URL.Query())
+	if err != nil {
+		httpx.WriteError(w, r, err)
+		return
+	}
+	items, err := places.List(r.Context(), client, filter)
 	if err != nil {
 		httpx.WriteError(w, r, err)
 		return

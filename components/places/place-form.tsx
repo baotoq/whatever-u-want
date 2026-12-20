@@ -4,6 +4,7 @@ import { useForm, useStore } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRef } from "react";
+import { AreaInput } from "@/components/places/area-input";
 import { TagPicker } from "@/components/places/tag-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -166,14 +167,12 @@ export function PlaceForm({ initial = emptyInput, submitLabel, save, onSaved }: 
           {(field) => (
             <div className="space-y-2">
               <Label htmlFor={field.name}>Khu vực</Label>
-              <Input
+              <AreaInput
                 id={field.name}
-                placeholder="vd: Quận 1"
-                className="h-11 text-base"
                 value={field.state.value}
                 onBlur={field.handleBlur}
-                onChange={(e) => field.handleChange(e.target.value)}
-                aria-invalid={!field.state.meta.isValid}
+                onChange={field.handleChange}
+                invalid={!field.state.meta.isValid}
               />
               <FieldError errors={field.state.meta.errors} />
             </div>

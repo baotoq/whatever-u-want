@@ -1,0 +1,55 @@
+import { priceBands, type PlaceStatus, type PriceBand } from "@/lib/places";
+
+export const statusFilters = ["want_to_try", "been_there"] as const satisfies readonly PlaceStatus[];
+
+export type PlaceFilters = {
+  q: string;
+  status: PlaceStatus[];
+  tag: string[];
+  area: string;
+  price: PriceBand[];
+  includeBlacklisted: boolean;
+};
+
+export const emptyFilters: PlaceFilters = {
+  q: "",
+  status: [],
+  tag: [],
+  area: "",
+  price: [],
+  includeBlacklisted: false,
+};
+
+export function filtersFromParams(params: URLSearchParams): PlaceFilters {
+  return {
+    q: params.get("q") ?? "",
+    status: params.getAll("status").filter((s): s is PlaceStatus => (statusFilters as readonly string[]).includes(s)),
+    tag: params.getAll("tag"),
+    area: params.get("area") ?? "",
+    price: params.getAll("price").filter((p): p is PriceBand => (priceBands as readonly string[]).includes(p)),
+    includeBlacklisted: params.get("includeBlacklisted") === "true",
+  };
+}
+
+export function filtersToParams(f: PlaceFilters): URLSearchParams {
+  const params = new URLSearchParams();
+  if (f.q.trim()) params.set("q", f.q.trim());
+  f.status.forEach((s) => params.append("status", s));
+  f.tag.forEach((t) => params.append("tag", t));
+  if (f.area.trim()) params.set("area", f.area.trim());
+  f.price.forEach((p) => params.append("price", p));
+  if (f.includeBlacklisted) params.set("includeBlacklisted", "true");
+  return params;
+}
+
+export function sheetFilterCount(f: PlaceFilters): number {
+  return f.status.length + f.tag.length + f.price.length + (f.area.trim() ? 1 : 0);
+}
+
+export function hasAnyFilter(f: PlaceFilters): boolean {
+  return f.q.trim() !== "" || sheetFilterCount(f) > 0;
+}
+
+export function toggle<T>(list: T[], item: T): T[] {
+  return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
+}

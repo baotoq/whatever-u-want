@@ -125,21 +125,6 @@ func Get(ctx context.Context, client *ent.Client, rawID string, now time.Time) (
 	return get(ctx, client, id, now)
 }
 
-func List(ctx context.Context, client *ent.Client) ([]Place, error) {
-	rows, err := withEdges(client.Place.Query()).
-		Where(place.RemovedAtIsNil(), place.StatusNEQ(place.StatusBlacklisted)).
-		Order(ent.Desc(place.FieldCreatedAt), ent.Desc(place.FieldID)).
-		All(ctx)
-	if err != nil {
-		return nil, err
-	}
-	items := make([]Place, 0, len(rows))
-	for _, p := range rows {
-		items = append(items, toPlace(p))
-	}
-	return items, nil
-}
-
 func CheckName(ctx context.Context, client *ent.Client, name string, now time.Time) ([]Duplicate, error) {
 	key := textkey.Fold(name)
 	duplicates := []Duplicate{}

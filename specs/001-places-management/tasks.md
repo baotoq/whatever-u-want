@@ -126,16 +126,16 @@ blacklisted places hidden by default.
 
 ### Tests for User Story 3
 
-- [ ] T043 [US3] Integration-test listing (status, all-tags match, folded area, price bands, search on name and dishes without diacritics, `%`/`_` treated literally, blacklisted hidden unless requested, removed excluded, newest first) in internal/places/list_test.go
+- [X] T043 [US3] Integration-test listing (status, all-tags match, folded area, price bands, search on name and dishes without diacritics, `%`/`_` treated literally, blacklisted hidden unless requested, removed excluded, newest first) in internal/places/list_test.go
 
 ### Implementation for User Story 3
 
-- [ ] T044 [US3] Implement `List(filter)` over data-model.md `Place.status`, `Place.area_key`, `Place.price_band`, `Place.name_key`, `Place.dishes_key` and tag links, escaping `LIKE` wildcards in the folded query, in internal/places/list.go
-- [ ] T045 [P] [US3] Implement area suggestions (distinct `Place.area` of active places matched on data-model.md `Place.area_key` prefix, max 10) in internal/places/areas.go and route `GET /api/areas` in app/api/areas/route.go
-- [ ] T046 [US3] Parse and validate the list query parameters from contracts/api.md (`422` on bad values) in app/api/places/route.go
-- [ ] T047 [P] [US3] Build the search box (debounced) and filter sheet synced to URL search params in components/places/filters.tsx
-- [ ] T048 [P] [US3] Build the area input with suggestions in components/places/area-input.tsx and use it in components/places/place-form.tsx
-- [ ] T049 [US3] Wire filters into the list: query from URL params, "no place matches" state with clear filters, "show blacklisted" toggle, in app/(app)/page.tsx
+- [X] T044 [US3] Implement `List(filter)` over data-model.md `Place.status`, `Place.area_key`, `Place.price_band`, `Place.name_key`, `Place.dishes_key` and tag links, escaping `LIKE` wildcards in the folded query, in internal/places/list.go
+- [X] T045 [P] [US3] Implement area suggestions (distinct `Place.area` of active places matched on data-model.md `Place.area_key` prefix, max 10) in internal/places/areas.go and route `GET /api/areas` in app/api/areas/route.go
+- [X] T046 [US3] Parse and validate the list query parameters from contracts/api.md (`422` on bad values) in app/api/places/route.go
+- [X] T047 [P] [US3] Build the search box (debounced) and filter sheet synced to URL search params in components/places/filters.tsx
+- [X] T048 [P] [US3] Build the area input with suggestions in components/places/area-input.tsx and use it in components/places/place-form.tsx
+- [X] T049 [US3] Wire filters into the list: query from URL params, "no place matches" state with clear filters, "show blacklisted" toggle, in app/(app)/page.tsx
 
 **Checkpoint**: quickstart scenarios 7–8 pass
 
