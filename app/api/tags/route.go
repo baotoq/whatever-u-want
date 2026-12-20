@@ -19,3 +19,24 @@ func GET(w http.ResponseWriter, r *http.Request) {
 	}
 	httpx.WriteJSON(w, http.StatusOK, map[string]any{"items": items})
 }
+
+func POST(w http.ResponseWriter, r *http.Request) {
+	client, _, ok := httpx.RequirePartner(w, r)
+	if !ok {
+		return
+	}
+	var in tags.CreateInput
+	if !httpx.DecodeJSON(w, r, &in) {
+		return
+	}
+	t, created, err := tags.Create(r.Context(), client, in)
+	if err != nil {
+		httpx.WriteError(w, r, err)
+		return
+	}
+	status := http.StatusOK
+	if created {
+		status = http.StatusCreated
+	}
+	httpx.WriteJSON(w, status, t)
+}

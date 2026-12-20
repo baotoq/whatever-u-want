@@ -24,6 +24,20 @@ type WithCount struct {
 	PlaceCount int `json:"placeCount"`
 }
 
+type CreateInput struct {
+	Name string `json:"name"`
+}
+
+type RenameInput struct {
+	Name  string `json:"name"`
+	Merge bool   `json:"merge"`
+}
+
+type conflictBody struct {
+	Error  string    `json:"error"`
+	Target WithCount `json:"target"`
+}
+
 func NormalizeName(raw string) (name, key, code string) {
 	name = strings.Join(strings.Fields(raw), " ")
 	switch n := utf8.RuneCountInString(name); {
@@ -66,13 +80,107 @@ func EnsureByNames(ctx context.Context, client *ent.Client, names []string) ([]*
 }
 
 func List(ctx context.Context, client *ent.Client) ([]WithCount, error) {
+	return listWithCounts(ctx, client, nil)
+}
+
+func Create(ctx context.Context, client *ent.Client, in CreateInput) (WithCount, bool, error) {
+	name, key, code := NormalizeName(in.Name)
+	if code != "" {
+		return WithCount{}, false, httpx.FieldErrors{"name": code}
+	}
+	existed, err := client.Tag.Query().Where(tag.NameKey(key)).Exist(ctx)
+	if err != nil {
+		return WithCount{}, false, err
+	}
+	linked, err := EnsureByNames(ctx, client, []string{name})
+	if err != nil {
+		return WithCount{}, false, err
+	}
+	out, err := getWithCount(ctx, client, linked[0].ID)
+	return out, !existed, err
+}
+
+func Rename(ctx context.Context, client *ent.Client, rawID string, in RenameInput) (WithCount, error) {
+	id, err := uuid.Parse(rawID)
+	if err != nil {
+		return WithCount{}, httpx.ErrNotFound
+	}
+	name, key, code := NormalizeName(in.Name)
+	if code != "" {
+		return WithCount{}, httpx.FieldErrors{"name": code}
+	}
+
+	resultID := id
+	err = inTx(ctx, client, func(tx *ent.Tx) error {
+		source, err := tx.Tag.Query().Where(tag.ID(id)).ForUpdate().Only(ctx)
+		if ent.IsNotFound(err) {
+			return httpx.ErrNotFound
+		}
+		if err != nil {
+			return err
+		}
+		target, err := tx.Tag.Query().Where(tag.NameKey(key), tag.IDNEQ(id)).ForUpdate().Only(ctx)
+		if ent.IsNotFound(err) {
+			return tx.Tag.UpdateOneID(source.ID).SetName(name).SetNameKey(key).Exec(ctx)
+		}
+		if err != nil {
+			return err
+		}
+		if !in.Merge {
+			current, err := getWithCount(ctx, tx.Client(), target.ID)
+			if err != nil {
+				return err
+			}
+			return httpx.ConflictError{Body: conflictBody{Error: "conflict", Target: current}}
+		}
+		_, err = tx.ExecContext(ctx, `
+			INSERT INTO tag_places (tag_id, place_id)
+			SELECT $1, place_id FROM tag_places WHERE tag_id = $2
+			ON CONFLICT DO NOTHING`, target.ID, source.ID)
+		if err != nil {
+			return err
+		}
+		resultID = target.ID
+		return tx.Tag.DeleteOneID(source.ID).Exec(ctx)
+	})
+	if err != nil {
+		return WithCount{}, err
+	}
+	return getWithCount(ctx, client, resultID)
+}
+
+func Delete(ctx context.Context, client *ent.Client, rawID string) error {
+	id, err := uuid.Parse(rawID)
+	if err != nil {
+		return httpx.ErrNotFound
+	}
+	err = client.Tag.DeleteOneID(id).Exec(ctx)
+	if ent.IsNotFound(err) {
+		return httpx.ErrNotFound
+	}
+	return err
+}
+
+func getWithCount(ctx context.Context, client *ent.Client, id uuid.UUID) (WithCount, error) {
+	items, err := listWithCounts(ctx, client, &id)
+	if err != nil {
+		return WithCount{}, err
+	}
+	if len(items) == 0 {
+		return WithCount{}, httpx.ErrNotFound
+	}
+	return items[0], nil
+}
+
+func listWithCounts(ctx context.Context, client *ent.Client, id *uuid.UUID) ([]WithCount, error) {
 	rows, err := client.QueryContext(ctx, `
 		SELECT t.id, t.name, count(p.id)
 		FROM tags t
 		LEFT JOIN tag_places tp ON tp.tag_id = t.id
 		LEFT JOIN places p ON p.id = tp.place_id AND p.removed_at IS NULL
+		WHERE $1::uuid IS NULL OR t.id = $1::uuid
 		GROUP BY t.id, t.name, t.name_key
-		ORDER BY t.name_key`)
+		ORDER BY t.name_key`, id)
 	if err != nil {
 		return nil, err
 	}
@@ -87,4 +195,16 @@ func List(ctx context.Context, client *ent.Client) ([]WithCount, error) {
 		items = append(items, item)
 	}
 	return items, rows.Err()
+}
+
+func inTx(ctx context.Context, client *ent.Client, fn func(*ent.Tx) error) error {
+	tx, err := client.Tx(ctx)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	if err := fn(tx); err != nil {
+		return err
+	}
+	return tx.Commit()
 }

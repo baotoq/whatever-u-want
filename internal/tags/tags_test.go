@@ -1,0 +1,143 @@
+package tags
+
+import (
+	"context"
+	"errors"
+	"testing"
+	"time"
+
+	"github.com/baotoq/whatever-u-want/ent"
+	"github.com/baotoq/whatever-u-want/ent/tag"
+	"github.com/baotoq/whatever-u-want/internal/platform/dbtest"
+	"github.com/baotoq/whatever-u-want/internal/platform/httpx"
+	"github.com/google/uuid"
+)
+
+func setup(t *testing.T) *ent.Client {
+	t.Helper()
+	client := dbtest.New(t)
+	client.Partner.Create().SetID(1).SetDisplayName("Anh").SetPasscodeHash("unused").ExecX(context.Background())
+	return client
+}
+
+func placeWithTags(t *testing.T, client *ent.Client, name string, tagNames ...string) uuid.UUID {
+	t.Helper()
+	ctx := context.Background()
+	linked, err := EnsureByNames(ctx, client, tagNames)
+	if err != nil {
+		t.Fatalf("ensure tags: %v", err)
+	}
+	p := client.Place.Create().
+		SetName(name).SetNameKey(name).
+		SetCreatedBy(1).SetUpdatedBy(1).
+		AddTags(linked...).
+		SaveX(ctx)
+	return p.ID
+}
+
+func byName(t *testing.T, client *ent.Client, name string) *ent.Tag {
+	t.Helper()
+	return client.Tag.Query().Where(tag.Name(name)).OnlyX(context.Background())
+}
+
+func TestListCountsActivePlaces(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	placeWithTags(t, client, "a", "cay", "lẩu")
+	removed := placeWithTags(t, client, "b", "cay")
+	client.Place.UpdateOneID(removed).SetRemovedAt(time.Now()).SetRemovedBy(1).ExecX(ctx)
+
+	// Act
+	items, err := List(ctx, client)
+
+	// Assert
+	if err != nil {
+		t.Fatalf("list: %v", err)
+	}
+	counts := map[string]int{}
+	for _, it := range items {
+		counts[it.Name] = it.PlaceCount
+	}
+	if counts["cay"] != 1 || counts["lẩu"] != 1 || counts["nhật"] != 0 {
+		t.Errorf("counts = %v", counts)
+	}
+}
+
+func TestRenameUpdatesNameForEveryPlace(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	p := placeWithTags(t, client, "a", "hàn")
+	source := byName(t, client, "hàn")
+
+	// Act
+	got, err := Rename(ctx, client, source.ID.String(), RenameInput{Name: "Hàn Quốc"})
+
+	// Assert
+	if err != nil {
+		t.Fatalf("rename: %v", err)
+	}
+	if got.ID != source.ID || got.Name != "Hàn Quốc" {
+		t.Errorf("got %+v", got)
+	}
+	names := client.Place.GetX(ctx, p).QueryTags().Select(tag.FieldName).StringsX(ctx)
+	if len(names) != 1 || names[0] != "Hàn Quốc" {
+		t.Errorf("place tags = %v", names)
+	}
+}
+
+func TestRenameOntoExistingNameNeedsMergeThenRelinksWithoutDuplicates(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	both := placeWithTags(t, client, "both", "hàn quốc", "hàn")
+	onlySource := placeWithTags(t, client, "only source", "hàn quốc")
+	source := byName(t, client, "hàn quốc")
+	target := byName(t, client, "hàn")
+
+	// Act
+	_, errConflict := Rename(ctx, client, source.ID.String(), RenameInput{Name: "HÀN"})
+	merged, errMerge := Rename(ctx, client, source.ID.String(), RenameInput{Name: "HÀN", Merge: true})
+
+	// Assert
+	var conflict httpx.ConflictError
+	if !errors.As(errConflict, &conflict) || conflict.Body.(conflictBody).Target.ID != target.ID {
+		t.Fatalf("conflict err = %v", errConflict)
+	}
+	if errMerge != nil {
+		t.Fatalf("merge: %v", errMerge)
+	}
+	if merged.ID != target.ID || merged.PlaceCount != 2 {
+		t.Errorf("merged = %+v", merged)
+	}
+	if client.Tag.Query().Where(tag.ID(source.ID)).ExistX(ctx) {
+		t.Error("source tag should be deleted")
+	}
+	for _, id := range []uuid.UUID{both, onlySource} {
+		ids := client.Place.GetX(ctx, id).QueryTags().IDsX(ctx)
+		if len(ids) != 1 || ids[0] != target.ID {
+			t.Errorf("place %v tags = %v", id, ids)
+		}
+	}
+}
+
+func TestDeleteRemovesTagFromPlaces(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	p := placeWithTags(t, client, "a", "rẻ", "việt")
+	re := byName(t, client, "rẻ")
+
+	// Act
+	err := Delete(ctx, client, re.ID.String())
+
+	// Assert
+	if err != nil {
+		t.Fatalf("delete: %v", err)
+	}
+	names := client.Place.GetX(ctx, p).QueryTags().Select(tag.FieldName).StringsX(ctx)
+	if len(names) != 1 || names[0] != "việt" {
+		t.Errorf("place tags = %v", names)
+	}
+}

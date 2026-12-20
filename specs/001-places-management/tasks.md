@@ -176,13 +176,13 @@ see it gone from every place.
 
 ### Tests for User Story 5
 
-- [ ] T058 [US5] Integration-test tags (list with counts, rename, rename onto existing name returns conflict without `merge`, merge re-links without duplicates and deletes the source, delete removes links) in internal/tags/tags_test.go
+- [X] T058 [US5] Integration-test tags (list with counts, rename, rename onto existing name returns conflict without `merge`, merge re-links without duplicates and deletes the source, delete removes links) in internal/tags/tags_test.go
 
 ### Implementation for User Story 5
 
-- [ ] T059 [US5] Implement list with place counts, create, rename/merge on data-model.md `Tag.name_key` in one transaction, and delete, in internal/tags/tags.go
-- [ ] T060 [US5] Add route `POST /api/tags` in app/api/tags/route.go (`GET` was added early with US2 for the tag picker) and `PATCH`/`DELETE /api/tags/{id}` in app/api/tags/[id]/route.go
-- [ ] T061 [US5] Build the tag management page (rename with merge confirmation, delete showing usage count) in app/(app)/tags/page.tsx
+- [X] T059 [US5] Implement list with place counts, create, rename/merge on data-model.md `Tag.name_key` in one transaction, and delete, in internal/tags/tags.go
+- [X] T060 [US5] Add route `POST /api/tags` in app/api/tags/route.go (`GET` was added early with US2 for the tag picker) and `PATCH`/`DELETE /api/tags/{id}` in app/api/tags/[id]/route.go
+- [X] T061 [US5] Build the tag management page (rename with merge confirmation, delete showing usage count) in app/(app)/tags/page.tsx
 
 **Checkpoint**: quickstart scenario 11 passes
 
