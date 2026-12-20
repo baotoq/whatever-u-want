@@ -35,7 +35,7 @@ Shows only "Đang mở..." while it runs; never shows place data and never calls
 
 | State | Behaviour |
 |---|---|
-| fresh `wuw.share` (< 24 h), no draft | remove `wuw.share`; open the form with `parseShare` values; show "Từ nội dung được share" and, when set, "Không thấy link nào" (`noLink`) and "Đã rút gọn cho vừa" (`truncated`) |
+| fresh `wuw.share` (< 24 h), no draft | open the form with `parseShare` values; show "Từ nội dung được share" and, when set, "Không thấy link nào" (`noLink`) and "Đã rút gọn cho vừa" (`truncated`) |
 | fresh `wuw.share` and a non-empty `wuw.place-draft` | ask "Thay bằng nội dung vừa share?"; yes as above, no restores the draft and removes `wuw.share` |
 | missing or stale `wuw.share` | remove it if stale; open the empty form; the draft is not restored |
 | Maps link in the values | run the feature 003 lookup once, as for a paste |

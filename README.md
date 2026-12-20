@@ -12,6 +12,9 @@ either partner can delete a wrong one. Pasting a Google
 Maps link fills in the place's name and, for Ho Chi Minh City and Đà Lạt, its district as it was
 before the 2025 reform, and warns when the place is already on the list. Once the app has been opened
 online, the list and every place can be viewed with no connection, marked as offline and read only.
+On Android, with the app installed to the home screen, sharing a link from Google Maps, TikTok or
+any other app opens "Thêm quán" already filled in; the share is handled by the service worker on
+the phone and never reaches the server before saving.
 
 - **Stack**: Next.js 16.5 with a Go Route Handler (`app/api/[...path]/route.go`, routing in
   `internal/api`), ent on Postgres (pgx),
@@ -21,7 +24,8 @@ online, the list and every place can be viewed with no connection, marked as off
   [002 meal picker](specs/002-meal-picker/spec.md),
   [003 Maps link autofill](specs/003-maps-link-autofill/spec.md),
   [004 long time no see](specs/004-long-time-no-see/spec.md) and
-  [005 meal history](specs/005-meal-history/spec.md) and
+  [005 meal history](specs/005-meal-history/spec.md),
+  [006 share from other apps](specs/006-share-target/spec.md) and
   [007 offline viewing](specs/007-offline-view/spec.md), built with Spec Kit.
   Project rules live in the [constitution](.specify/memory/constitution.md).
 
@@ -108,10 +112,11 @@ database (it refuses any non-local host), migrates it and sets two test partners
 `next dev` on port 3100 against it, building into `.next-e2e` so it can run next to your own
 `pnpm dev`. Your dev database and server on port 3000 are not touched.
 
-A second project, `offline`, runs `e2e/offline.spec.ts` against a production build
-(`next build` + `next start` on port 3101, `.next-e2e-offline`), because the service worker only
-registers in production builds: offline reload, the same filter results offline as online, and
-signing out offline.
+A second project, `production`, runs `e2e/offline.spec.ts` and `e2e/share.spec.ts` against a
+production build (`next build` + `next start` on port 3101, `.next-e2e-offline`), because the
+service worker only registers in production builds: offline reload, the same filter results
+offline as online, signing out offline, and shares posted to the worker (Maps, a long caption,
+plain text, before signing in, over a half-typed form).
 
 ## Offline viewing
 

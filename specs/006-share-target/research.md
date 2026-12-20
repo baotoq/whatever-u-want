@@ -42,7 +42,7 @@ installing), the `POST` reaches Vercel and gets `405`; the risk is recorded in p
 
 **Decision**: A pure function `parseShare({title, text, url})` in `lib/share.ts`:
 
-1. Join `text` and `url` (Android apps often put the link in `text` and leave `url` empty, and
+1. Join `title`, `text` and `url` to find links (Android apps often put the link in `text` and leave `url` empty, and
    some send both with the same link); find links with the same pattern as feature 003's
    `Extract` (`https?://` up to whitespace, trailing punctuation trimmed), keep each once.
 2. The first link that `looksLikeMapsLink` (feature 003) accepts becomes `mapsUrl`, unchanged
@@ -51,7 +51,9 @@ installing), the `POST` reaches Vercel and gets `405`; the risk is recorded in p
    if that is empty, `title`. Used only if it contains a letter or digit (`\p{L}|\p{N}`) (FR-005).
 4. Note: the rest of the text (title for non-Maps shares, text without the links and without the
    line used as name) first, then every link not used as `mapsUrl`, one per line (FR-006).
-5. Limits from `lib/places.ts` (`limits.name` 120, `limits.note` 1000), counted in code points:
+5. Limits from `lib/places.ts` (`limits.name` 120, `limits.note` 1000), measured in UTF-16 units
+   like the form's own check (never fewer than the server's rune count) and cut on whole
+   characters:
    the name is cut at 120; for the note, the text part is cut first (ending with "…"), links are
    never cut; if the links alone exceed 1000, trailing whole links are dropped. Returns
    `truncated: true` whenever anything was cut (FR-007).
@@ -81,6 +83,13 @@ leaves the entry in place; after 24 hours it is ignored and removed on the next 
 **Rationale**: `localStorage` is on the device only and survives the app being closed while the
 partner looks up the passcode. The page outside the gate moves the share out of the cache before
 any redirect.
+
+**As built**: "Thêm quán" reads `from=share` with `useSearchParams`, not `window.location`: during
+an in-app navigation the address bar updates only after the new page renders, so
+`window.location` still showed `/share`. The pending share is not removed when the form opens; it
+is removed on save, when "Thêm quán" opens without `from=share`, or after 24 hours, so a page that
+mounts twice still finds it. The draft is cleared a tick after the form unmounts, and a remount
+cancels that.
 
 **Alternatives considered**: carrying the content in the `/signin` URL: shows it in the address
 and history, and the auth redirect would drop it.

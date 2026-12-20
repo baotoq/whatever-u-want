@@ -80,9 +80,10 @@ type PlaceFormProps = {
   submitLabel: string;
   save: (input: PlaceInput) => Promise<Place>;
   onSaved: (place: Place) => void;
+  onValuesChange?: (values: PlaceInput) => void;
 };
 
-export function PlaceForm({ placeId, initial = emptyInput, submitLabel, save, onSaved }: PlaceFormProps) {
+export function PlaceForm({ placeId, initial = emptyInput, submitLabel, save, onSaved, onValuesChange }: PlaceFormProps) {
   const saved = useRef<Place | null>(null);
   const mapsPlaceId = useRef<string | undefined>(undefined);
   const filled = useRef<Filled>({});
@@ -126,7 +127,7 @@ export function PlaceForm({ placeId, initial = emptyInput, submitLabel, save, on
     queryKey: queryKeys.checkName(debouncedName),
     queryFn: () =>
       api<{ duplicates: Duplicate[] }>(`/api/places/check-name?name=${encodeURIComponent(debouncedName)}`),
-    enabled: debouncedName !== "" && debouncedName !== initial.name.trim(),
+    enabled: debouncedName !== "" && (placeId === undefined || debouncedName !== initial.name.trim()),
     select: (data) => data.duplicates.filter((d) => d.id !== placeId),
   });
 
@@ -155,6 +156,19 @@ export function PlaceForm({ placeId, initial = emptyInput, submitLabel, save, on
       setLookup({ kind: "failed", message: lookupFailure(e) });
     }
   }
+
+  const values = useStore(form.store, (s) => s.values);
+  useEffect(() => {
+    onValuesChange?.(values);
+  }, [values, onValuesChange]);
+
+  const lookedUpOnOpen = useRef(false);
+  useEffect(() => {
+    if (lookedUpOnOpen.current || placeId !== undefined || !looksLikeMapsLink(initial.mapsUrl)) return;
+    lookedUpOnOpen.current = true;
+    void runLookup(initial.mapsUrl);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function onMapsChange(value: string, pasted: boolean) {
     clearTimeout(lookupTimer.current);

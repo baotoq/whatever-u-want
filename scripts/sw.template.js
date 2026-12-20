@@ -1,7 +1,20 @@
 const BUILD = "__BUILD__";
 const SHELL = `wuw-shell-${BUILD}`;
 const STATIC = `wuw-static-${BUILD}`;
-const SHELL_ROUTES = ["/", "/place", "/pick", "/signin", "/missed", "/history", "/places/new", "/removed", "/tags"];
+const SHELL_ROUTES = [
+  "/",
+  "/place",
+  "/pick",
+  "/signin",
+  "/missed",
+  "/history",
+  "/places/new",
+  "/removed",
+  "/tags",
+  "/share",
+];
+const SHARE_CACHE = "wuw-share";
+const SHARE_ENTRY = "/__share";
 const SHELL_FILES = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
@@ -27,7 +40,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
-      const keep = new Set([SHELL, STATIC]);
+      const keep = new Set([SHELL, STATIC, SHARE_CACHE]);
       for (const key of await caches.keys()) {
         if (key.startsWith("wuw-") && !keep.has(key)) await caches.delete(key);
       }
@@ -66,10 +79,27 @@ async function staticFile(request) {
   return res;
 }
 
+async function receiveShare(request) {
+  const form = await request.formData();
+  const field = (name) => {
+    const value = form.get(name);
+    return typeof value === "string" ? value : "";
+  };
+  const share = { title: field("title"), text: field("text"), url: field("url"), receivedAt: Date.now() };
+  const cache = await caches.open(SHARE_CACHE);
+  await cache.put(SHARE_ENTRY, new Response(JSON.stringify(share), { headers: { "Content-Type": "application/json" } }));
+  return Response.redirect(new URL("/share", self.location.origin).href, 303);
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || request.method !== "GET") return;
+  if (url.origin !== self.location.origin) return;
+  if (request.method === "POST" && url.pathname === "/share") {
+    event.respondWith(receiveShare(request));
+    return;
+  }
+  if (request.method !== "GET") return;
 
   if (request.mode === "navigate") {
     event.respondWith(SHELL_ROUTES.includes(url.pathname) ? shellPage(request, url.pathname) : otherPage(request));

@@ -10,7 +10,7 @@ browser until the partner saves the place through the existing `POST /api/places
 | Key | Storage | Value | Lifetime |
 |---|---|---|---|
 | `wuw-share` cache, entry `/__share` | Cache Storage (written by the service worker) | JSON `{title, text, url, receivedAt}` | Written on `POST /share`; read and deleted by the `/share` page |
-| `wuw.share` | `localStorage` | `{title: string, text: string, url: string, receivedAt: number}` (ms since epoch) | Written by `/share`; removed when `/places/new` reads it; ignored and removed when older than 24 h |
+| `wuw.share` | `localStorage` | `{title: string, text: string, url: string, receivedAt: number}` (ms since epoch) | Written by `/share`; removed on save, on "Không" in the replace prompt, when "Thêm quán" opens without `from=share`, and when older than 24 h |
 | `wuw.place-draft` | `sessionStorage` | the "Thêm quán" form values (`PlaceInput`) | Written while typing on `/places/new`; removed on save, on in-app navigation away (unmount), and when replaced by a share; read only with `?from=share` |
 
 ## Derived: form values from a share (`parseShare`)

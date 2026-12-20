@@ -91,9 +91,10 @@ components/places/place-form.tsx  # lookup on open for a shared Maps link; dupli
 lib/
 └── share.ts                      # new: parseShare, pending share and draft storage (R2, R3)
 
-<service worker of feature 007>   # + fetch handler for POST /share (R1)
+scripts/sw.template.js            # + POST /share handler, /share in the shell routes (R1)
 
-e2e/share.spec.ts                 # new (R6)
+e2e/share.spec.ts                 # new (R6), in the production-build Playwright project
+playwright.config.ts              # production project also runs share.spec.ts
 ```
 
 **Structure Decision**: frontend only. The parsing rules live in `lib/share.ts`, next to
@@ -101,8 +102,10 @@ e2e/share.spec.ts                 # new (R6)
 
 ## Delivery Order
 
-0. Feature 007 is on `main` with its service worker; rebase this branch on it and confirm where
-   the worker's source lives.
+0. Done: feature 007 is on `main` (`2e146de`) and this branch is rebased on it. The worker's
+   source is `scripts/sw.template.js` (turned into `public/sw.js` by `scripts/build-sw.mjs`); it
+   registers only in production builds, so the share e2e tests run in the production-build
+   Playwright project. `/share` joins the worker's shell routes so a share opens offline too.
 1. Foundation: `lib/share.ts` (`parseShare`, pending share with the 24-hour rule), manifest
    member, `POST /share` handler in the service worker, `/share` page.
 2. US1 + US2 (both P1): "Thêm quán" reads the share; place form runs the lookup on open and checks
