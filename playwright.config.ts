@@ -22,7 +22,7 @@ export default defineConfig({
         url: `http://localhost:${e2ePort}/api/health`,
         reuseExistingServer: false,
         timeout: 180_000,
-        env: { DATABASE_URL: e2eDatabaseUrl, DATABASE_URL_UNPOOLED: e2eDatabaseUrl },
+        env: { DATABASE_URL: e2eDatabaseUrl, DATABASE_URL_UNPOOLED: e2eDatabaseUrl, NEXT_DIST_DIR: ".next-e2e" },
       },
     },
   ],

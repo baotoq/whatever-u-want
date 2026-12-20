@@ -93,7 +93,8 @@ pnpm test:e2e
 Playwright (`e2e/`, `playwright.config.ts`) covers sign-in, adding a place and blacklisting it,
 and the picker (filter, skip, undo, lock in) on a phone-sized Chromium. Global setup drops and recreates the local `whatever_u_want_e2e`
 database (it refuses any non-local host), migrates it and sets two test partners, then starts
-`next dev` on port 3100 against it. Your dev database and server on port 3000 are not touched.
+`next dev` on port 3100 against it, building into `.next-e2e` so it can run next to your own
+`pnpm dev`. Your dev database and server on port 3000 are not touched.
 
 ## Deploy (Vercel and Neon)
 
