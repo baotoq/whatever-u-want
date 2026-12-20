@@ -112,8 +112,8 @@ package.
 
 ## Delivery Order
 
-0. Land feature 003 on `main` first, then rebase this branch on it (see Risks). Both change the
-   place object, `toPlace` and `lib/places.ts`.
+0. Done: feature 003 is on `main` and this branch is rebased on it, so the place object,
+   `toPlace` and `lib/places.ts` already include 003's changes.
 1. Foundation: `gap.go` with its unit test; `longUnpicked` on the place object; client type.
 2. US1 (P1): third weight in `choose.go` with the statistical test; `Suggest` switched to
    `LastPicks` with the long-unpicked case next to `TestRecentPicksAreSuggestedLessOften`; label on
@@ -129,7 +129,7 @@ package.
 |---|---|
 | Off-by-one around 30 days or midnight | One table test for the boundary in `gap_test.go`; calendar dates compared in `UTC+7`, never hours |
 | Every place was added after feature 001 went live (December 2026), so no place passes 30 days from its added date until mid-January 2027: the feature shows nothing for its first month, then every "đã ăn" place never locked in crosses the line at once. SC-005 ("first two months") effectively gets one month | Follows from the spec's rule of counting from the added date (owner to confirm). After the burst the list is sorted and labelled "Chưa chốt lần nào", and the weight only doubles |
-| Feature 003 is not merged yet and touches the same place object, `toPlace` and `lib/places.ts`; the local dev database already has 003's migration `20261220140539`, which this branch does not have, so `go run ./cmd/migrate up` here fails on an unknown version. Test databases are created fresh per test and are not affected | Land 003 first and rebase (Delivery Order step 0) |
+| The local dev database must have 003's migration `20261220140539` before `go run ./cmd/migrate up`; it already does, and this feature adds none | None needed since the rebase; test databases are created fresh per test |
 | Grouped query scanning into Go types (`max(picked_at)`) | Covered by the list integration test on real Postgres |
 | Statistical test flakiness | Seeded `rand.NewPCG`, ranges not exact counts, as in feature 002 |
 
