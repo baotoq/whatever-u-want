@@ -86,7 +86,7 @@ passcodes lock after 5 tries; signed-out requests get `401`.
 - [X] T031 [P] [US1] Build the sign-in page (passcode field only, generic error, lockout message with retry time) with TanStack Form in app/signin/page.tsx
 - [X] T032 [US1] Build `AuthGate` (calls `/api/auth/me`, redirects to `/signin`) in components/auth-gate.tsx and the signed-in layout with partner name and sign-out in app/(app)/layout.tsx
 - [X] T033 [US1] Add the empty places list page as the signed-in landing screen in app/(app)/page.tsx
-- [ ] T034 [US1] Deploy to Vercel with Neon (preview branches on), set both passcodes with `cmd/partners` against production, and confirm quickstart scenarios 1–3 and 12 on a phone (owner performs the account steps)
+- [X] T034 [US1] Deploy to Vercel with Neon (preview branches on), set both passcodes with `cmd/partners` against production, and confirm quickstart scenarios 1–3 and 12 on a phone (owner performs the account steps)
 
 **Checkpoint**: US1 works locally and on Vercel; `route.go` on Vercel is proven
 
@@ -194,7 +194,7 @@ see it gone from every place.
 - [X] T063 [P] Review every `slog` call in internal/ and app/api/ so no notes, reasons, passcodes or tokens are logged (Constitution VI)
 - [X] T064 [P] Document setup, `cmd/partners`, migrations and deploy in README.md
 - [X] T065 Run `pnpm go:vet`, `pnpm go:test`, `pnpm lint`, `pnpm build` and all quickstart.md scenarios on a 390×844 viewport
-- [ ] T066 Deploy to Vercel and run the quickstart deploy check on a real phone, including installing to the home screen
+- [X] T066 Deploy to Vercel and run the quickstart deploy check on a real phone, including installing to the home screen
 
 ---
 
