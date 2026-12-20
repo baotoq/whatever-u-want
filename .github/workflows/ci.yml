@@ -55,6 +55,9 @@ jobs:
       - name: Lint
         run: pnpm lint
 
+      - name: Build
+        run: pnpm exec next build
+
       - name: Install Playwright Chromium
         run: pnpm exec playwright install --with-deps chromium
 
