@@ -35,6 +35,8 @@ type Place struct {
 	PriceBand *place.PriceBand `json:"price_band,omitempty"`
 	// MapsURL holds the value of the "maps_url" field.
 	MapsURL string `json:"maps_url,omitempty"`
+	// MapsPlaceID holds the value of the "maps_place_id" field.
+	MapsPlaceID string `json:"maps_place_id,omitempty"`
 	// Note holds the value of the "note" field.
 	Note string `json:"note,omitempty"`
 	// Status holds the value of the "status" field.
@@ -143,7 +145,7 @@ func (*Place) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case place.FieldCreatedBy, place.FieldUpdatedBy, place.FieldRemovedBy:
 			values[i] = new(sql.NullInt64)
-		case place.FieldName, place.FieldNameKey, place.FieldDishes, place.FieldDishesKey, place.FieldArea, place.FieldAreaKey, place.FieldPriceBand, place.FieldMapsURL, place.FieldNote, place.FieldStatus:
+		case place.FieldName, place.FieldNameKey, place.FieldDishes, place.FieldDishesKey, place.FieldArea, place.FieldAreaKey, place.FieldPriceBand, place.FieldMapsURL, place.FieldMapsPlaceID, place.FieldNote, place.FieldStatus:
 			values[i] = new(sql.NullString)
 		case place.FieldCreatedAt, place.FieldUpdatedAt, place.FieldRemovedAt:
 			values[i] = new(sql.NullTime)
@@ -218,6 +220,12 @@ func (_m *Place) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field maps_url", values[i])
 			} else if value.Valid {
 				_m.MapsURL = value.String
+			}
+		case place.FieldMapsPlaceID:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field maps_place_id", values[i])
+			} else if value.Valid {
+				_m.MapsPlaceID = value.String
 			}
 		case place.FieldNote:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -360,6 +368,9 @@ func (_m *Place) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("maps_url=")
 	builder.WriteString(_m.MapsURL)
+	builder.WriteString(", ")
+	builder.WriteString("maps_place_id=")
+	builder.WriteString(_m.MapsPlaceID)
 	builder.WriteString(", ")
 	builder.WriteString("note=")
 	builder.WriteString(_m.Note)

@@ -31,13 +31,14 @@ const (
 )
 
 type CreateInput struct {
-	Name      string   `json:"name"`
-	Dishes    *string  `json:"dishes"`
-	Area      *string  `json:"area"`
-	PriceBand *string  `json:"priceBand"`
-	MapsURL   *string  `json:"mapsUrl"`
-	Note      *string  `json:"note"`
-	Tags      []string `json:"tags"`
+	Name        string   `json:"name"`
+	Dishes      *string  `json:"dishes"`
+	Area        *string  `json:"area"`
+	PriceBand   *string  `json:"priceBand"`
+	MapsURL     *string  `json:"mapsUrl"`
+	MapsPlaceID *string  `json:"mapsPlaceId"`
+	Note        *string  `json:"note"`
+	Tags        []string `json:"tags"`
 }
 
 type BlacklistInfo struct {
@@ -79,8 +80,8 @@ type Duplicate struct {
 }
 
 type fields struct {
-	name, dishes, area, mapsURL, note string
-	priceBand                         *place.PriceBand
+	name, dishes, area, mapsURL, mapsPlaceID, note string
+	priceBand                                      *place.PriceBand
 }
 
 func Create(ctx context.Context, client *ent.Client, partnerID int, in CreateInput, now time.Time) (*Place, error) {
@@ -108,6 +109,7 @@ func Create(ctx context.Context, client *ent.Client, partnerID int, in CreateInp
 		SetAreaKey(textkey.Fold(f.area)).
 		SetNillablePriceBand(f.priceBand).
 		SetMapsURL(f.mapsURL).
+		SetMapsPlaceID(f.mapsPlaceID).
 		SetNote(f.note).
 		SetCreatedBy(partnerID).
 		SetCreatedAt(now).
@@ -203,6 +205,19 @@ func validate(in CreateInput) (fields, error) {
 
 	if f.mapsURL != "" && errs["mapsUrl"] == "" && !isWebURL(f.mapsURL) {
 		errs["mapsUrl"] = "invalid"
+	}
+	if raw := trimmed(in.MapsPlaceID); raw != "" {
+		id, ok := NormalizeMapsPlaceID(raw)
+		if !ok {
+			errs["mapsPlaceId"] = "invalid"
+		}
+		f.mapsPlaceID = id
+	}
+	if fromURL := MapsPlaceIDFromURL(f.mapsURL); fromURL != "" {
+		f.mapsPlaceID = fromURL
+	}
+	if f.mapsURL == "" {
+		f.mapsPlaceID = ""
 	}
 	for _, raw := range in.Tags {
 		if _, _, code := tags.NormalizeName(raw); code != "" {

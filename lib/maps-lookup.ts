@@ -1,0 +1,52 @@
+import { api, type Partner } from "@/lib/api";
+import type { PlaceStatus } from "@/lib/places";
+
+export type MapsMatch = {
+  id: string;
+  name: string;
+  status: PlaceStatus;
+  removedAt: string | null;
+  blacklist?: { by: Partner; reason: string };
+};
+
+export type LookupReason = "not_maps" | "not_a_place" | "unreachable" | "outside_area";
+
+export type MapsLookup = {
+  link: string | null;
+  name: string | null;
+  area: string | null;
+  mapsPlaceId: string | null;
+  matches: MapsMatch[];
+  reason: LookupReason | null;
+};
+
+const mapsLink = /https:\/\/(maps\.app\.goo\.gl\/|goo\.gl\/maps|maps\.google\.com[/?]|(www\.)?google\.com(\.vn)?\/maps)/i;
+
+export function looksLikeMapsLink(text: string): boolean {
+  return mapsLink.test(text);
+}
+
+export function lookupMapsLink(text: string, placeId?: string): Promise<MapsLookup> {
+  return api<MapsLookup>("/api/maps/lookup", { method: "POST", body: { text, ...(placeId ? { placeId } : {}) } });
+}
+
+type Fillable = { name: string; area: string };
+export type Filled = Partial<Fillable>;
+
+export function applyLookup(values: Fillable, filled: Filled, result: MapsLookup): { values: Fillable; filled: Filled } {
+  const nextValues = { ...values };
+  const nextFilled: Filled = {};
+  for (const field of ["name", "area"] as const) {
+    const current = values[field].trim();
+    const untouched = current === "" || current === filled[field];
+    const incoming = result[field];
+    if (!untouched) continue;
+    if (incoming) {
+      nextValues[field] = incoming;
+      nextFilled[field] = incoming;
+    } else if (filled[field] !== undefined) {
+      nextValues[field] = "";
+    }
+  }
+  return { values: nextValues, filled: nextFilled };
+}

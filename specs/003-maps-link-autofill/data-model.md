@@ -22,7 +22,7 @@ Existing places keep `""` until their link is read through "Lấy từ link" or 
 
 | Field | Type | Rules |
 |---|---|---|
-| `partner_id` | int, PK, FK partners | one row per partner, created on first lookup |
+| `id` | int 1–2, PK | the partner's ID (like `signin_lock`, no foreign key); one row per partner, created on first lookup |
 | `window_started_at` | timestamptz | start of the current one-hour window |
 | `count` | int ≥ 0 | lookups in the current window |
 

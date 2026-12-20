@@ -124,6 +124,20 @@ func (_c *PlaceCreate) SetNillableMapsURL(v *string) *PlaceCreate {
 	return _c
 }
 
+// SetMapsPlaceID sets the "maps_place_id" field.
+func (_c *PlaceCreate) SetMapsPlaceID(v string) *PlaceCreate {
+	_c.mutation.SetMapsPlaceID(v)
+	return _c
+}
+
+// SetNillableMapsPlaceID sets the "maps_place_id" field if the given value is not nil.
+func (_c *PlaceCreate) SetNillableMapsPlaceID(v *string) *PlaceCreate {
+	if v != nil {
+		_c.SetMapsPlaceID(*v)
+	}
+	return _c
+}
+
 // SetNote sets the "note" field.
 func (_c *PlaceCreate) SetNote(v string) *PlaceCreate {
 	_c.mutation.SetNote(v)
@@ -375,6 +389,10 @@ func (_c *PlaceCreate) defaults() {
 		v := place.DefaultMapsURL
 		_c.mutation.SetMapsURL(v)
 	}
+	if _, ok := _c.mutation.MapsPlaceID(); !ok {
+		v := place.DefaultMapsPlaceID
+		_c.mutation.SetMapsPlaceID(v)
+	}
 	if _, ok := _c.mutation.Note(); !ok {
 		v := place.DefaultNote
 		_c.mutation.SetNote(v)
@@ -443,6 +461,14 @@ func (_c *PlaceCreate) check() error {
 	if v, ok := _c.mutation.MapsURL(); ok {
 		if err := place.MapsURLValidator(v); err != nil {
 			return &ValidationError{Name: "maps_url", err: fmt.Errorf(`ent: validator failed for field "Place.maps_url": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.MapsPlaceID(); !ok {
+		return &ValidationError{Name: "maps_place_id", err: errors.New(`ent: missing required field "Place.maps_place_id"`)}
+	}
+	if v, ok := _c.mutation.MapsPlaceID(); ok {
+		if err := place.MapsPlaceIDValidator(v); err != nil {
+			return &ValidationError{Name: "maps_place_id", err: fmt.Errorf(`ent: validator failed for field "Place.maps_place_id": %w`, err)}
 		}
 	}
 	if _, ok := _c.mutation.Note(); !ok {
@@ -546,6 +572,10 @@ func (_c *PlaceCreate) createSpec() (*Place, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.MapsURL(); ok {
 		_spec.SetField(place.FieldMapsURL, field.TypeString, value)
 		_node.MapsURL = value
+	}
+	if value, ok := _c.mutation.MapsPlaceID(); ok {
+		_spec.SetField(place.FieldMapsPlaceID, field.TypeString, value)
+		_node.MapsPlaceID = value
 	}
 	if value, ok := _c.mutation.Note(); ok {
 		_spec.SetField(place.FieldNote, field.TypeString, value)
@@ -820,6 +850,18 @@ func (u *PlaceUpsert) UpdateMapsURL() *PlaceUpsert {
 	return u
 }
 
+// SetMapsPlaceID sets the "maps_place_id" field.
+func (u *PlaceUpsert) SetMapsPlaceID(v string) *PlaceUpsert {
+	u.Set(place.FieldMapsPlaceID, v)
+	return u
+}
+
+// UpdateMapsPlaceID sets the "maps_place_id" field to the value that was provided on create.
+func (u *PlaceUpsert) UpdateMapsPlaceID() *PlaceUpsert {
+	u.SetExcluded(place.FieldMapsPlaceID)
+	return u
+}
+
 // SetNote sets the "note" field.
 func (u *PlaceUpsert) SetNote(v string) *PlaceUpsert {
 	u.Set(place.FieldNote, v)
@@ -1074,6 +1116,20 @@ func (u *PlaceUpsertOne) SetMapsURL(v string) *PlaceUpsertOne {
 func (u *PlaceUpsertOne) UpdateMapsURL() *PlaceUpsertOne {
 	return u.Update(func(s *PlaceUpsert) {
 		s.UpdateMapsURL()
+	})
+}
+
+// SetMapsPlaceID sets the "maps_place_id" field.
+func (u *PlaceUpsertOne) SetMapsPlaceID(v string) *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.SetMapsPlaceID(v)
+	})
+}
+
+// UpdateMapsPlaceID sets the "maps_place_id" field to the value that was provided on create.
+func (u *PlaceUpsertOne) UpdateMapsPlaceID() *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.UpdateMapsPlaceID()
 	})
 }
 
@@ -1512,6 +1568,20 @@ func (u *PlaceUpsertBulk) SetMapsURL(v string) *PlaceUpsertBulk {
 func (u *PlaceUpsertBulk) UpdateMapsURL() *PlaceUpsertBulk {
 	return u.Update(func(s *PlaceUpsert) {
 		s.UpdateMapsURL()
+	})
+}
+
+// SetMapsPlaceID sets the "maps_place_id" field.
+func (u *PlaceUpsertBulk) SetMapsPlaceID(v string) *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.SetMapsPlaceID(v)
+	})
+}
+
+// UpdateMapsPlaceID sets the "maps_place_id" field to the value that was provided on create.
+func (u *PlaceUpsertBulk) UpdateMapsPlaceID() *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.UpdateMapsPlaceID()
 	})
 }
 

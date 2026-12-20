@@ -45,6 +45,18 @@ var (
 			},
 		},
 	}
+	// LookupQuotaColumns holds the columns for the "lookup_quota" table.
+	LookupQuotaColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "window_started_at", Type: field.TypeTime},
+		{Name: "count", Type: field.TypeInt},
+	}
+	// LookupQuotaTable holds the schema information for the "lookup_quota" table.
+	LookupQuotaTable = &schema.Table{
+		Name:       "lookup_quota",
+		Columns:    LookupQuotaColumns,
+		PrimaryKey: []*schema.Column{LookupQuotaColumns[0]},
+	}
 	// PartnersColumns holds the columns for the "partners" table.
 	PartnersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -108,6 +120,7 @@ var (
 		{Name: "area_key", Type: field.TypeString, Default: ""},
 		{Name: "price_band", Type: field.TypeEnum, Nullable: true, Enums: []string{"under_100k", "from_100k_to_200k", "from_200k_to_500k", "over_500k"}},
 		{Name: "maps_url", Type: field.TypeString, Size: 2000, Default: ""},
+		{Name: "maps_place_id", Type: field.TypeString, Size: 40, Default: ""},
 		{Name: "note", Type: field.TypeString, Size: 1000, Default: ""},
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"want_to_try", "been_there", "blacklisted"}, Default: "want_to_try"},
 		{Name: "created_at", Type: field.TypeTime},
@@ -125,19 +138,19 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "places_partners_created_places",
-				Columns:    []*schema.Column{PlacesColumns[14]},
-				RefColumns: []*schema.Column{PartnersColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-			{
-				Symbol:     "places_partners_updated_places",
 				Columns:    []*schema.Column{PlacesColumns[15]},
 				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
-				Symbol:     "places_partners_removed_places",
+				Symbol:     "places_partners_updated_places",
 				Columns:    []*schema.Column{PlacesColumns[16]},
+				RefColumns: []*schema.Column{PartnersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "places_partners_removed_places",
+				Columns:    []*schema.Column{PlacesColumns[17]},
 				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -152,6 +165,11 @@ var (
 				Name:    "place_area_key",
 				Unique:  false,
 				Columns: []*schema.Column{PlacesColumns[6]},
+			},
+			{
+				Name:    "place_maps_place_id",
+				Unique:  false,
+				Columns: []*schema.Column{PlacesColumns[9]},
 			},
 		},
 	}
@@ -232,6 +250,7 @@ var (
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		BlacklistEntriesTable,
+		LookupQuotaTable,
 		PartnersTable,
 		PicksTable,
 		PlacesTable,

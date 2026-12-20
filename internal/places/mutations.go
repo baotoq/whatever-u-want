@@ -18,13 +18,14 @@ import (
 const maxReasonLen = 500
 
 type UpdateInput struct {
-	Name      Optional[string]   `json:"name"`
-	Dishes    Optional[string]   `json:"dishes"`
-	Area      Optional[string]   `json:"area"`
-	PriceBand Optional[string]   `json:"priceBand"`
-	MapsURL   Optional[string]   `json:"mapsUrl"`
-	Note      Optional[string]   `json:"note"`
-	Tags      Optional[[]string] `json:"tags"`
+	Name        Optional[string]   `json:"name"`
+	Dishes      Optional[string]   `json:"dishes"`
+	Area        Optional[string]   `json:"area"`
+	PriceBand   Optional[string]   `json:"priceBand"`
+	MapsURL     Optional[string]   `json:"mapsUrl"`
+	MapsPlaceID Optional[string]   `json:"mapsPlaceId"`
+	Note        Optional[string]   `json:"note"`
+	Tags        Optional[[]string] `json:"tags"`
 }
 
 type StatusInput struct {
@@ -38,11 +39,12 @@ type BlacklistInput struct {
 func Update(ctx context.Context, client *ent.Client, partnerID int, rawID string, in UpdateInput, now time.Time) (*Place, error) {
 	return mutate(ctx, client, rawID, now, func(tx *ent.Tx, cur *ent.Place) error {
 		merged := CreateInput{
-			Name:    cur.Name,
-			Dishes:  &cur.Dishes,
-			Area:    &cur.Area,
-			MapsURL: &cur.MapsURL,
-			Note:    &cur.Note,
+			Name:        cur.Name,
+			Dishes:      &cur.Dishes,
+			Area:        &cur.Area,
+			MapsURL:     &cur.MapsURL,
+			MapsPlaceID: &cur.MapsPlaceID,
+			Note:        &cur.Note,
 		}
 		if cur.PriceBand != nil {
 			band := string(*cur.PriceBand)
@@ -65,6 +67,12 @@ func Update(ctx context.Context, client *ent.Client, partnerID int, rawID string
 				*o.dst = o.in.Value
 			}
 		}
+		if in.MapsURL.Set && trimmed(in.MapsURL.Value) != cur.MapsURL {
+			merged.MapsPlaceID = nil
+		}
+		if in.MapsPlaceID.Set {
+			merged.MapsPlaceID = in.MapsPlaceID.Value
+		}
 		if in.Tags.Set && in.Tags.Value != nil {
 			merged.Tags = *in.Tags.Value
 		}
@@ -81,6 +89,7 @@ func Update(ctx context.Context, client *ent.Client, partnerID int, rawID string
 			SetArea(f.area).
 			SetAreaKey(textkey.Fold(f.area)).
 			SetMapsURL(f.mapsURL).
+			SetMapsPlaceID(f.mapsPlaceID).
 			SetNote(f.note).
 			SetUpdatedBy(partnerID).
 			SetUpdatedAt(now)

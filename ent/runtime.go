@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
+	"github.com/baotoq/whatever-u-want/ent/lookupquota"
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
@@ -36,6 +37,16 @@ func init() {
 	blacklistentryDescID := blacklistentryFields[0].Descriptor()
 	// blacklistentry.DefaultID holds the default value on creation for the id field.
 	blacklistentry.DefaultID = blacklistentryDescID.Default.(func() uuid.UUID)
+	lookupquotaFields := schema.LookupQuota{}.Fields()
+	_ = lookupquotaFields
+	// lookupquotaDescCount is the schema descriptor for count field.
+	lookupquotaDescCount := lookupquotaFields[2].Descriptor()
+	// lookupquota.CountValidator is a validator for the "count" field. It is called by the builders before save.
+	lookupquota.CountValidator = lookupquotaDescCount.Validators[0].(func(int) error)
+	// lookupquotaDescID is the schema descriptor for id field.
+	lookupquotaDescID := lookupquotaFields[0].Descriptor()
+	// lookupquota.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	lookupquota.IDValidator = lookupquotaDescID.Validators[0].(func(int) error)
 	partnerFields := schema.Partner{}.Fields()
 	_ = partnerFields
 	// partnerDescDisplayName is the schema descriptor for display_name field.
@@ -124,18 +135,24 @@ func init() {
 	place.DefaultMapsURL = placeDescMapsURL.Default.(string)
 	// place.MapsURLValidator is a validator for the "maps_url" field. It is called by the builders before save.
 	place.MapsURLValidator = placeDescMapsURL.Validators[0].(func(string) error)
+	// placeDescMapsPlaceID is the schema descriptor for maps_place_id field.
+	placeDescMapsPlaceID := placeFields[9].Descriptor()
+	// place.DefaultMapsPlaceID holds the default value on creation for the maps_place_id field.
+	place.DefaultMapsPlaceID = placeDescMapsPlaceID.Default.(string)
+	// place.MapsPlaceIDValidator is a validator for the "maps_place_id" field. It is called by the builders before save.
+	place.MapsPlaceIDValidator = placeDescMapsPlaceID.Validators[0].(func(string) error)
 	// placeDescNote is the schema descriptor for note field.
-	placeDescNote := placeFields[9].Descriptor()
+	placeDescNote := placeFields[10].Descriptor()
 	// place.DefaultNote holds the default value on creation for the note field.
 	place.DefaultNote = placeDescNote.Default.(string)
 	// place.NoteValidator is a validator for the "note" field. It is called by the builders before save.
 	place.NoteValidator = placeDescNote.Validators[0].(func(string) error)
 	// placeDescCreatedAt is the schema descriptor for created_at field.
-	placeDescCreatedAt := placeFields[12].Descriptor()
+	placeDescCreatedAt := placeFields[13].Descriptor()
 	// place.DefaultCreatedAt holds the default value on creation for the created_at field.
 	place.DefaultCreatedAt = placeDescCreatedAt.Default.(func() time.Time)
 	// placeDescUpdatedAt is the schema descriptor for updated_at field.
-	placeDescUpdatedAt := placeFields[14].Descriptor()
+	placeDescUpdatedAt := placeFields[15].Descriptor()
 	// place.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	place.DefaultUpdatedAt = placeDescUpdatedAt.Default.(func() time.Time)
 	// placeDescID is the schema descriptor for id field.

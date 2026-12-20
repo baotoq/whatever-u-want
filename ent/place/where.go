@@ -91,6 +91,11 @@ func MapsURL(v string) predicate.Place {
 	return predicate.Place(sql.FieldEQ(FieldMapsURL, v))
 }
 
+// MapsPlaceID applies equality check predicate on the "maps_place_id" field. It's identical to MapsPlaceIDEQ.
+func MapsPlaceID(v string) predicate.Place {
+	return predicate.Place(sql.FieldEQ(FieldMapsPlaceID, v))
+}
+
 // Note applies equality check predicate on the "note" field. It's identical to NoteEQ.
 func Note(v string) predicate.Place {
 	return predicate.Place(sql.FieldEQ(FieldNote, v))
@@ -609,6 +614,71 @@ func MapsURLEqualFold(v string) predicate.Place {
 // MapsURLContainsFold applies the ContainsFold predicate on the "maps_url" field.
 func MapsURLContainsFold(v string) predicate.Place {
 	return predicate.Place(sql.FieldContainsFold(FieldMapsURL, v))
+}
+
+// MapsPlaceIDEQ applies the EQ predicate on the "maps_place_id" field.
+func MapsPlaceIDEQ(v string) predicate.Place {
+	return predicate.Place(sql.FieldEQ(FieldMapsPlaceID, v))
+}
+
+// MapsPlaceIDNEQ applies the NEQ predicate on the "maps_place_id" field.
+func MapsPlaceIDNEQ(v string) predicate.Place {
+	return predicate.Place(sql.FieldNEQ(FieldMapsPlaceID, v))
+}
+
+// MapsPlaceIDIn applies the In predicate on the "maps_place_id" field.
+func MapsPlaceIDIn(vs ...string) predicate.Place {
+	return predicate.Place(sql.FieldIn(FieldMapsPlaceID, vs...))
+}
+
+// MapsPlaceIDNotIn applies the NotIn predicate on the "maps_place_id" field.
+func MapsPlaceIDNotIn(vs ...string) predicate.Place {
+	return predicate.Place(sql.FieldNotIn(FieldMapsPlaceID, vs...))
+}
+
+// MapsPlaceIDGT applies the GT predicate on the "maps_place_id" field.
+func MapsPlaceIDGT(v string) predicate.Place {
+	return predicate.Place(sql.FieldGT(FieldMapsPlaceID, v))
+}
+
+// MapsPlaceIDGTE applies the GTE predicate on the "maps_place_id" field.
+func MapsPlaceIDGTE(v string) predicate.Place {
+	return predicate.Place(sql.FieldGTE(FieldMapsPlaceID, v))
+}
+
+// MapsPlaceIDLT applies the LT predicate on the "maps_place_id" field.
+func MapsPlaceIDLT(v string) predicate.Place {
+	return predicate.Place(sql.FieldLT(FieldMapsPlaceID, v))
+}
+
+// MapsPlaceIDLTE applies the LTE predicate on the "maps_place_id" field.
+func MapsPlaceIDLTE(v string) predicate.Place {
+	return predicate.Place(sql.FieldLTE(FieldMapsPlaceID, v))
+}
+
+// MapsPlaceIDContains applies the Contains predicate on the "maps_place_id" field.
+func MapsPlaceIDContains(v string) predicate.Place {
+	return predicate.Place(sql.FieldContains(FieldMapsPlaceID, v))
+}
+
+// MapsPlaceIDHasPrefix applies the HasPrefix predicate on the "maps_place_id" field.
+func MapsPlaceIDHasPrefix(v string) predicate.Place {
+	return predicate.Place(sql.FieldHasPrefix(FieldMapsPlaceID, v))
+}
+
+// MapsPlaceIDHasSuffix applies the HasSuffix predicate on the "maps_place_id" field.
+func MapsPlaceIDHasSuffix(v string) predicate.Place {
+	return predicate.Place(sql.FieldHasSuffix(FieldMapsPlaceID, v))
+}
+
+// MapsPlaceIDEqualFold applies the EqualFold predicate on the "maps_place_id" field.
+func MapsPlaceIDEqualFold(v string) predicate.Place {
+	return predicate.Place(sql.FieldEqualFold(FieldMapsPlaceID, v))
+}
+
+// MapsPlaceIDContainsFold applies the ContainsFold predicate on the "maps_place_id" field.
+func MapsPlaceIDContainsFold(v string) predicate.Place {
+	return predicate.Place(sql.FieldContainsFold(FieldMapsPlaceID, v))
 }
 
 // NoteEQ applies the EQ predicate on the "note" field.

@@ -52,6 +52,7 @@ export type PlaceInput = {
   area: string;
   priceBand: PriceBand | "";
   mapsUrl: string;
+  mapsPlaceId?: string;
   note: string;
   tags: string[];
 };

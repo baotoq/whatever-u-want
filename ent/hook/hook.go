@@ -21,6 +21,18 @@ func (f BlacklistEntryFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Val
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BlacklistEntryMutation", m)
 }
 
+// The LookupQuotaFunc type is an adapter to allow the use of ordinary
+// function as LookupQuota mutator.
+type LookupQuotaFunc func(context.Context, *ent.LookupQuotaMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f LookupQuotaFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.LookupQuotaMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.LookupQuotaMutation", m)
+}
+
 // The PartnerFunc type is an adapter to allow the use of ordinary
 // function as Partner mutator.
 type PartnerFunc func(context.Context, *ent.PartnerMutation) (ent.Value, error)

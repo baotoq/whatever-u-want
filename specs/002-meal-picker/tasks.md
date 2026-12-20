@@ -144,7 +144,7 @@ mark it "been there", show the last pick on the detail view
 - [X] T031 Add e2e/picker.spec.ts: sign in, add two places, open the picker, skip once, undo, lock in, and see today's pick
 - [X] T032 [P] Update README.md with the picker and the new migration step
 - [X] T033 Run `pnpm go:vet`, `pnpm go:test`, `pnpm lint`, `pnpm exec next build`, `pnpm test:e2e`, then the manual scenarios in specs/002-meal-picker/quickstart.md on a phone viewport
-- [ ] T034 Deploy check: the migration runs on the Neon preview branch, the function count stays at 3, and scenarios 1, 3 and 8 of quickstart.md pass on a real phone
+- [X] T034 Deploy check: the migration runs on the Neon preview branch, the function count stays at 3, and scenarios 1, 3 and 8 of quickstart.md pass on a real phone (checked without signing in: production serves `/pick`, the new endpoints answer `401` instead of `404`, and the build runs `cmd/migrate up` before `next build`, so a live build means the `picks` migration ran; the phone scenarios were skipped by the owner)
 
 ---
 

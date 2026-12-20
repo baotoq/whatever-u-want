@@ -32,6 +32,8 @@ const (
 	FieldPriceBand = "price_band"
 	// FieldMapsURL holds the string denoting the maps_url field in the database.
 	FieldMapsURL = "maps_url"
+	// FieldMapsPlaceID holds the string denoting the maps_place_id field in the database.
+	FieldMapsPlaceID = "maps_place_id"
 	// FieldNote holds the string denoting the note field in the database.
 	FieldNote = "note"
 	// FieldStatus holds the string denoting the status field in the database.
@@ -115,6 +117,7 @@ var Columns = []string{
 	FieldAreaKey,
 	FieldPriceBand,
 	FieldMapsURL,
+	FieldMapsPlaceID,
 	FieldNote,
 	FieldStatus,
 	FieldCreatedBy,
@@ -160,6 +163,10 @@ var (
 	DefaultMapsURL string
 	// MapsURLValidator is a validator for the "maps_url" field. It is called by the builders before save.
 	MapsURLValidator func(string) error
+	// DefaultMapsPlaceID holds the default value on creation for the "maps_place_id" field.
+	DefaultMapsPlaceID string
+	// MapsPlaceIDValidator is a validator for the "maps_place_id" field. It is called by the builders before save.
+	MapsPlaceIDValidator func(string) error
 	// DefaultNote holds the default value on creation for the "note" field.
 	DefaultNote string
 	// NoteValidator is a validator for the "note" field. It is called by the builders before save.
@@ -270,6 +277,11 @@ func ByPriceBand(opts ...sql.OrderTermOption) OrderOption {
 // ByMapsURL orders the results by the maps_url field.
 func ByMapsURL(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldMapsURL, opts...).ToFunc()
+}
+
+// ByMapsPlaceID orders the results by the maps_place_id field.
+func ByMapsPlaceID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMapsPlaceID, opts...).ToFunc()
 }
 
 // ByNote orders the results by the note field.

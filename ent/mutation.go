@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
+	"github.com/baotoq/whatever-u-want/ent/lookupquota"
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
@@ -32,6 +33,7 @@ const (
 
 	// Node types.
 	TypeBlacklistEntry = "BlacklistEntry"
+	TypeLookupQuota    = "LookupQuota"
 	TypePartner        = "Partner"
 	TypePick           = "Pick"
 	TypePlace          = "Place"
@@ -910,6 +912,428 @@ func (m *BlacklistEntryMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown BlacklistEntry edge %s", name)
+}
+
+// LookupQuotaMutation represents an operation that mutates the LookupQuota nodes in the graph.
+type LookupQuotaMutation struct {
+	config
+	op                Op
+	typ               string
+	id                *int
+	window_started_at *time.Time
+	count             *int
+	addcount          *int
+	clearedFields     map[string]struct{}
+	done              bool
+	oldValue          func(context.Context) (*LookupQuota, error)
+	predicates        []predicate.LookupQuota
+}
+
+var _ ent.Mutation = (*LookupQuotaMutation)(nil)
+
+// lookupquotaOption allows management of the mutation configuration using functional options.
+type lookupquotaOption func(*LookupQuotaMutation)
+
+// newLookupQuotaMutation creates new mutation for the LookupQuota entity.
+func newLookupQuotaMutation(c config, op Op, opts ...lookupquotaOption) *LookupQuotaMutation {
+	m := &LookupQuotaMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeLookupQuota,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withLookupQuotaID sets the ID field of the mutation.
+func withLookupQuotaID(id int) lookupquotaOption {
+	return func(m *LookupQuotaMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *LookupQuota
+		)
+		m.oldValue = func(ctx context.Context) (*LookupQuota, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().LookupQuota.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withLookupQuota sets the old LookupQuota of the mutation.
+func withLookupQuota(node *LookupQuota) lookupquotaOption {
+	return func(m *LookupQuotaMutation) {
+		m.oldValue = func(context.Context) (*LookupQuota, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m LookupQuotaMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m LookupQuotaMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of LookupQuota entities.
+func (m *LookupQuotaMutation) SetID(id int) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *LookupQuotaMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *LookupQuotaMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().LookupQuota.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetWindowStartedAt sets the "window_started_at" field.
+func (m *LookupQuotaMutation) SetWindowStartedAt(t time.Time) {
+	m.window_started_at = &t
+}
+
+// WindowStartedAt returns the value of the "window_started_at" field in the mutation.
+func (m *LookupQuotaMutation) WindowStartedAt() (r time.Time, exists bool) {
+	v := m.window_started_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWindowStartedAt returns the old "window_started_at" field's value of the LookupQuota entity.
+// If the LookupQuota object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LookupQuotaMutation) OldWindowStartedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWindowStartedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWindowStartedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWindowStartedAt: %w", err)
+	}
+	return oldValue.WindowStartedAt, nil
+}
+
+// ResetWindowStartedAt resets all changes to the "window_started_at" field.
+func (m *LookupQuotaMutation) ResetWindowStartedAt() {
+	m.window_started_at = nil
+}
+
+// SetCount sets the "count" field.
+func (m *LookupQuotaMutation) SetCount(i int) {
+	m.count = &i
+	m.addcount = nil
+}
+
+// Count returns the value of the "count" field in the mutation.
+func (m *LookupQuotaMutation) Count() (r int, exists bool) {
+	v := m.count
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCount returns the old "count" field's value of the LookupQuota entity.
+// If the LookupQuota object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *LookupQuotaMutation) OldCount(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCount is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCount requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCount: %w", err)
+	}
+	return oldValue.Count, nil
+}
+
+// AddCount adds i to the "count" field.
+func (m *LookupQuotaMutation) AddCount(i int) {
+	if m.addcount != nil {
+		*m.addcount += i
+	} else {
+		m.addcount = &i
+	}
+}
+
+// AddedCount returns the value that was added to the "count" field in this mutation.
+func (m *LookupQuotaMutation) AddedCount() (r int, exists bool) {
+	v := m.addcount
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetCount resets all changes to the "count" field.
+func (m *LookupQuotaMutation) ResetCount() {
+	m.count = nil
+	m.addcount = nil
+}
+
+// Where appends a list predicates to the LookupQuotaMutation builder.
+func (m *LookupQuotaMutation) Where(ps ...predicate.LookupQuota) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the LookupQuotaMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *LookupQuotaMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.LookupQuota, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *LookupQuotaMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *LookupQuotaMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (LookupQuota).
+func (m *LookupQuotaMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *LookupQuotaMutation) Fields() []string {
+	fields := make([]string, 0, 2)
+	if m.window_started_at != nil {
+		fields = append(fields, lookupquota.FieldWindowStartedAt)
+	}
+	if m.count != nil {
+		fields = append(fields, lookupquota.FieldCount)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *LookupQuotaMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case lookupquota.FieldWindowStartedAt:
+		return m.WindowStartedAt()
+	case lookupquota.FieldCount:
+		return m.Count()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *LookupQuotaMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case lookupquota.FieldWindowStartedAt:
+		return m.OldWindowStartedAt(ctx)
+	case lookupquota.FieldCount:
+		return m.OldCount(ctx)
+	}
+	return nil, fmt.Errorf("unknown LookupQuota field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *LookupQuotaMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case lookupquota.FieldWindowStartedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWindowStartedAt(v)
+		return nil
+	case lookupquota.FieldCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCount(v)
+		return nil
+	}
+	return fmt.Errorf("unknown LookupQuota field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *LookupQuotaMutation) AddedFields() []string {
+	var fields []string
+	if m.addcount != nil {
+		fields = append(fields, lookupquota.FieldCount)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *LookupQuotaMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case lookupquota.FieldCount:
+		return m.AddedCount()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *LookupQuotaMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case lookupquota.FieldCount:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddCount(v)
+		return nil
+	}
+	return fmt.Errorf("unknown LookupQuota numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *LookupQuotaMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *LookupQuotaMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *LookupQuotaMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown LookupQuota nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *LookupQuotaMutation) ResetField(name string) error {
+	switch name {
+	case lookupquota.FieldWindowStartedAt:
+		m.ResetWindowStartedAt()
+		return nil
+	case lookupquota.FieldCount:
+		m.ResetCount()
+		return nil
+	}
+	return fmt.Errorf("unknown LookupQuota field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *LookupQuotaMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *LookupQuotaMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *LookupQuotaMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *LookupQuotaMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *LookupQuotaMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *LookupQuotaMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *LookupQuotaMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown LookupQuota unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *LookupQuotaMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown LookupQuota edge %s", name)
 }
 
 // PartnerMutation represents an operation that mutates the Partner nodes in the graph.
@@ -2513,6 +2937,7 @@ type PlaceMutation struct {
 	area_key                 *string
 	price_band               *place.PriceBand
 	maps_url                 *string
+	maps_place_id            *string
 	note                     *string
 	status                   *place.Status
 	created_at               *time.Time
@@ -2942,6 +3367,42 @@ func (m *PlaceMutation) OldMapsURL(ctx context.Context) (v string, err error) {
 // ResetMapsURL resets all changes to the "maps_url" field.
 func (m *PlaceMutation) ResetMapsURL() {
 	m.maps_url = nil
+}
+
+// SetMapsPlaceID sets the "maps_place_id" field.
+func (m *PlaceMutation) SetMapsPlaceID(s string) {
+	m.maps_place_id = &s
+}
+
+// MapsPlaceID returns the value of the "maps_place_id" field in the mutation.
+func (m *PlaceMutation) MapsPlaceID() (r string, exists bool) {
+	v := m.maps_place_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMapsPlaceID returns the old "maps_place_id" field's value of the Place entity.
+// If the Place object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlaceMutation) OldMapsPlaceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMapsPlaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMapsPlaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMapsPlaceID: %w", err)
+	}
+	return oldValue.MapsPlaceID, nil
+}
+
+// ResetMapsPlaceID resets all changes to the "maps_place_id" field.
+func (m *PlaceMutation) ResetMapsPlaceID() {
+	m.maps_place_id = nil
 }
 
 // SetNote sets the "note" field.
@@ -3574,7 +4035,7 @@ func (m *PlaceMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *PlaceMutation) Fields() []string {
-	fields := make([]string, 0, 16)
+	fields := make([]string, 0, 17)
 	if m.name != nil {
 		fields = append(fields, place.FieldName)
 	}
@@ -3598,6 +4059,9 @@ func (m *PlaceMutation) Fields() []string {
 	}
 	if m.maps_url != nil {
 		fields = append(fields, place.FieldMapsURL)
+	}
+	if m.maps_place_id != nil {
+		fields = append(fields, place.FieldMapsPlaceID)
 	}
 	if m.note != nil {
 		fields = append(fields, place.FieldNote)
@@ -3647,6 +4111,8 @@ func (m *PlaceMutation) Field(name string) (ent.Value, bool) {
 		return m.PriceBand()
 	case place.FieldMapsURL:
 		return m.MapsURL()
+	case place.FieldMapsPlaceID:
+		return m.MapsPlaceID()
 	case place.FieldNote:
 		return m.Note()
 	case place.FieldStatus:
@@ -3688,6 +4154,8 @@ func (m *PlaceMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldPriceBand(ctx)
 	case place.FieldMapsURL:
 		return m.OldMapsURL(ctx)
+	case place.FieldMapsPlaceID:
+		return m.OldMapsPlaceID(ctx)
 	case place.FieldNote:
 		return m.OldNote(ctx)
 	case place.FieldStatus:
@@ -3768,6 +4236,13 @@ func (m *PlaceMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetMapsURL(v)
+		return nil
+	case place.FieldMapsPlaceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMapsPlaceID(v)
 		return nil
 	case place.FieldNote:
 		v, ok := value.(string)
@@ -3921,6 +4396,9 @@ func (m *PlaceMutation) ResetField(name string) error {
 		return nil
 	case place.FieldMapsURL:
 		m.ResetMapsURL()
+		return nil
+	case place.FieldMapsPlaceID:
+		m.ResetMapsPlaceID()
 		return nil
 	case place.FieldNote:
 		m.ResetNote()

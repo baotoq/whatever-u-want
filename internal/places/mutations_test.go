@@ -147,3 +147,63 @@ func TestRemovedPlaceIsRestorableFor30DaysThenHidden(t *testing.T) {
 		t.Error("hidden place data must be kept")
 	}
 }
+
+func TestMapsPlaceIDFollowsTheMapsLink(t *testing.T) {
+	const (
+		shortLink = "https://maps.app.goo.gl/AbC123"
+		sentID    = "0x31752f4649e7ca29:0x55f531b6120cae3b"
+		fullLink  = "https://maps.google.com/?q=Pizza+4P%27s,+8+Th%E1%BB%A7+Khoa+Hu%C3%A2n&ftid=0x31752F1605CBDC09:0xF1C00D273532C3A6"
+		linkID    = "0x31752f1605cbdc09:0xf1c00d273532c3a6"
+	)
+	tests := []struct {
+		name   string
+		create CreateInput
+		patch  string
+		want   string
+	}{
+		{"sent with a short link is stored", CreateInput{Name: "A", MapsURL: ptr(shortLink), MapsPlaceID: ptr(sentID)}, "", sentID},
+		{"an ID inside a full link wins over the sent one", CreateInput{Name: "A", MapsURL: ptr(fullLink), MapsPlaceID: ptr(sentID)}, "", linkID},
+		{"no link means no ID", CreateInput{Name: "A", MapsPlaceID: ptr(sentID)}, "", ""},
+		{"changing the link without an ID clears it", CreateInput{Name: "A", MapsURL: ptr(shortLink), MapsPlaceID: ptr(sentID)}, `{"mapsUrl":"https://maps.app.goo.gl/Other"}`, ""},
+		{"editing other fields keeps it", CreateInput{Name: "A", MapsURL: ptr(shortLink), MapsPlaceID: ptr(sentID)}, `{"name":"B","mapsUrl":"https://maps.app.goo.gl/AbC123"}`, sentID},
+		{"a new ID can be sent with the same link", CreateInput{Name: "A", MapsURL: ptr(shortLink)}, `{"mapsPlaceId":"0xAB:0xCD"}`, "0xab:0xcd"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Arrange
+			client := setup(t)
+			ctx := context.Background()
+
+			// Act
+			p := createPlace(t, client, tt.create)
+			if tt.patch != "" {
+				var in UpdateInput
+				if err := json.Unmarshal([]byte(tt.patch), &in); err != nil {
+					t.Fatalf("decode: %v", err)
+				}
+				if _, err := Update(ctx, client, 1, p.ID.String(), in, t0); err != nil {
+					t.Fatalf("update: %v", err)
+				}
+			}
+
+			// Assert
+			if got := client.Place.GetX(ctx, p.ID).MapsPlaceID; got != tt.want {
+				t.Errorf("maps_place_id = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestCreateRejectsAnInvalidMapsPlaceID(t *testing.T) {
+	// Arrange
+	client := setup(t)
+
+	// Act
+	_, err := Create(context.Background(), client, 1, CreateInput{Name: "A", MapsURL: ptr("https://maps.app.goo.gl/x"), MapsPlaceID: ptr("not-an-id")}, t0)
+
+	// Assert
+	var fields httpx.FieldErrors
+	if !errors.As(err, &fields) || fields["mapsPlaceId"] != "invalid" {
+		t.Errorf("err = %v, want mapsPlaceId invalid", err)
+	}
+}

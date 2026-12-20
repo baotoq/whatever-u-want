@@ -9,6 +9,9 @@ import (
 // BlacklistEntry is the predicate function for blacklistentry builders.
 type BlacklistEntry func(*sql.Selector)
 
+// LookupQuota is the predicate function for lookupquota builders.
+type LookupQuota func(*sql.Selector)
+
 // Partner is the predicate function for partner builders.
 type Partner func(*sql.Selector)
 

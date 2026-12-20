@@ -152,6 +152,20 @@ func (_u *PlaceUpdate) SetNillableMapsURL(v *string) *PlaceUpdate {
 	return _u
 }
 
+// SetMapsPlaceID sets the "maps_place_id" field.
+func (_u *PlaceUpdate) SetMapsPlaceID(v string) *PlaceUpdate {
+	_u.mutation.SetMapsPlaceID(v)
+	return _u
+}
+
+// SetNillableMapsPlaceID sets the "maps_place_id" field if the given value is not nil.
+func (_u *PlaceUpdate) SetNillableMapsPlaceID(v *string) *PlaceUpdate {
+	if v != nil {
+		_u.SetMapsPlaceID(*v)
+	}
+	return _u
+}
+
 // SetNote sets the "note" field.
 func (_u *PlaceUpdate) SetNote(v string) *PlaceUpdate {
 	_u.mutation.SetNote(v)
@@ -457,6 +471,11 @@ func (_u *PlaceUpdate) check() error {
 			return &ValidationError{Name: "maps_url", err: fmt.Errorf(`ent: validator failed for field "Place.maps_url": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.MapsPlaceID(); ok {
+		if err := place.MapsPlaceIDValidator(v); err != nil {
+			return &ValidationError{Name: "maps_place_id", err: fmt.Errorf(`ent: validator failed for field "Place.maps_place_id": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Note(); ok {
 		if err := place.NoteValidator(v); err != nil {
 			return &ValidationError{Name: "note", err: fmt.Errorf(`ent: validator failed for field "Place.note": %w`, err)}
@@ -520,6 +539,9 @@ func (_u *PlaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.MapsURL(); ok {
 		_spec.SetField(place.FieldMapsURL, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.MapsPlaceID(); ok {
+		_spec.SetField(place.FieldMapsPlaceID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Note(); ok {
 		_spec.SetField(place.FieldNote, field.TypeString, value)
@@ -869,6 +891,20 @@ func (_u *PlaceUpdateOne) SetNillableMapsURL(v *string) *PlaceUpdateOne {
 	return _u
 }
 
+// SetMapsPlaceID sets the "maps_place_id" field.
+func (_u *PlaceUpdateOne) SetMapsPlaceID(v string) *PlaceUpdateOne {
+	_u.mutation.SetMapsPlaceID(v)
+	return _u
+}
+
+// SetNillableMapsPlaceID sets the "maps_place_id" field if the given value is not nil.
+func (_u *PlaceUpdateOne) SetNillableMapsPlaceID(v *string) *PlaceUpdateOne {
+	if v != nil {
+		_u.SetMapsPlaceID(*v)
+	}
+	return _u
+}
+
 // SetNote sets the "note" field.
 func (_u *PlaceUpdateOne) SetNote(v string) *PlaceUpdateOne {
 	_u.mutation.SetNote(v)
@@ -1187,6 +1223,11 @@ func (_u *PlaceUpdateOne) check() error {
 			return &ValidationError{Name: "maps_url", err: fmt.Errorf(`ent: validator failed for field "Place.maps_url": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.MapsPlaceID(); ok {
+		if err := place.MapsPlaceIDValidator(v); err != nil {
+			return &ValidationError{Name: "maps_place_id", err: fmt.Errorf(`ent: validator failed for field "Place.maps_place_id": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Note(); ok {
 		if err := place.NoteValidator(v); err != nil {
 			return &ValidationError{Name: "note", err: fmt.Errorf(`ent: validator failed for field "Place.note": %w`, err)}
@@ -1267,6 +1308,9 @@ func (_u *PlaceUpdateOne) sqlSave(ctx context.Context) (_node *Place, err error)
 	}
 	if value, ok := _u.mutation.MapsURL(); ok {
 		_spec.SetField(place.FieldMapsURL, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.MapsPlaceID(); ok {
+		_spec.SetField(place.FieldMapsPlaceID, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Note(); ok {
 		_spec.SetField(place.FieldNote, field.TypeString, value)

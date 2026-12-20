@@ -27,6 +27,7 @@ func (Place) Fields() []ent.Field {
 			Values("under_100k", "from_100k_to_200k", "from_200k_to_500k", "over_500k").
 			Optional().Nillable(),
 		field.String("maps_url").MaxRuneLen(2000).Default(""),
+		field.String("maps_place_id").MaxLen(40).Default(""),
 		field.String("note").MaxRuneLen(1000).Default(""),
 		field.Enum("status").Values("want_to_try", "been_there", "blacklisted").Default("want_to_try"),
 		field.Int("created_by").Immutable(),
@@ -53,5 +54,6 @@ func (Place) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("name_key"),
 		index.Fields("area_key"),
+		index.Fields("maps_place_id"),
 	}
 }

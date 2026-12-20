@@ -3,8 +3,9 @@
 import { useForm, useStore } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AreaInput } from "@/components/places/area-input";
+import { MapsMatchWarning } from "@/components/places/maps-match-warning";
 import { TagPicker } from "@/components/places/tag-picker";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { api, ApiError } from "@/lib/api";
+import { applyLookup, looksLikeMapsLink, lookupMapsLink, type Filled, type MapsLookup } from "@/lib/maps-lookup";
 import {
   isWebUrl,
   limits,
@@ -37,6 +39,28 @@ const emptyInput: PlaceInput = {
 
 const noPrice = "none";
 
+const lookupDelayMs = 600;
+
+type LookupState =
+  | { kind: "idle" }
+  | { kind: "loading" }
+  | { kind: "done"; result: MapsLookup }
+  | { kind: "failed"; message: string };
+
+const reasonMessages: Record<string, string> = {
+  not_a_place: "Link này không trỏ tới một quán",
+  unreachable: "Không đọc được link lúc này",
+};
+
+function lookupFailure(e: unknown): string {
+  if (e instanceof ApiError && e.status === 429) {
+    const retryAt = (e.body as { retryAt?: string } | undefined)?.retryAt;
+    const time = retryAt ? new Date(retryAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : "";
+    return time ? `Tra nhiều quá, thử lại sau ${time}` : "Tra nhiều quá, thử lại sau";
+  }
+  return "Không đọc được link lúc này";
+}
+
 const serverMessages: Record<string, string> = {
   required: "Không được để trống",
   too_long: "Dài quá rồi",
@@ -58,13 +82,22 @@ type PlaceFormProps = {
 
 export function PlaceForm({ placeId, initial = emptyInput, submitLabel, save, onSaved }: PlaceFormProps) {
   const saved = useRef<Place | null>(null);
+  const mapsPlaceId = useRef<string | undefined>(undefined);
+  const filled = useRef<Filled>({});
+  const lookupFor = useRef<string | null>(null);
+  const lookupTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [lookup, setLookup] = useState<LookupState>({ kind: "idle" });
+
+  useEffect(() => () => clearTimeout(lookupTimer.current), []);
 
   const form = useForm({
     defaultValues: initial,
     validators: {
       onSubmitAsync: async ({ value }) => {
+        lookupFor.current = null;
+        clearTimeout(lookupTimer.current);
         try {
-          saved.current = await save(value);
+          saved.current = await save({ ...value, mapsPlaceId: mapsPlaceId.current });
           return null;
         } catch (e) {
           if (e instanceof ApiError && e.code === "validation_failed") {
@@ -93,6 +126,45 @@ export function PlaceForm({ placeId, initial = emptyInput, submitLabel, save, on
     enabled: debouncedName !== "" && debouncedName !== initial.name.trim(),
     select: (data) => data.duplicates.filter((d) => d.id !== placeId),
   });
+
+  async function runLookup(text: string) {
+    lookupFor.current = text;
+    setLookup({ kind: "loading" });
+    try {
+      const result = await lookupMapsLink(text, placeId);
+      if (lookupFor.current !== text) return;
+      if (result.link && result.link !== text) {
+        lookupFor.current = result.link;
+        form.setFieldValue("mapsUrl", result.link);
+      }
+      mapsPlaceId.current = result.mapsPlaceId ?? undefined;
+      const { values, filled: nextFilled } = applyLookup(
+        { name: form.getFieldValue("name"), area: form.getFieldValue("area") },
+        filled.current,
+        result,
+      );
+      filled.current = nextFilled;
+      if (values.name !== form.getFieldValue("name")) form.setFieldValue("name", values.name);
+      if (values.area !== form.getFieldValue("area")) form.setFieldValue("area", values.area);
+      setLookup({ kind: "done", result });
+    } catch (e) {
+      if (lookupFor.current !== text) return;
+      setLookup({ kind: "failed", message: lookupFailure(e) });
+    }
+  }
+
+  function onMapsChange(value: string, pasted: boolean) {
+    clearTimeout(lookupTimer.current);
+    mapsPlaceId.current = undefined;
+    lookupFor.current = null;
+    setLookup({ kind: "idle" });
+    if (!looksLikeMapsLink(value)) return;
+    if (pasted) {
+      void runLookup(value);
+    } else {
+      lookupTimer.current = setTimeout(() => void runLookup(value), lookupDelayMs);
+    }
+  }
 
   return (
     <form
@@ -238,10 +310,22 @@ export function PlaceForm({ placeId, initial = emptyInput, submitLabel, save, on
               className="h-11 text-base"
               value={field.state.value}
               onBlur={field.handleBlur}
-              onChange={(e) => field.handleChange(e.target.value)}
+              onChange={(e) => {
+                field.handleChange(e.target.value);
+                onMapsChange(e.target.value, (e.nativeEvent as InputEvent).inputType === "insertFromPaste");
+              }}
               aria-invalid={!field.state.meta.isValid}
             />
             <FieldError errors={field.state.meta.errors} />
+            {placeId && looksLikeMapsLink(field.state.value) && lookup.kind !== "loading" && (
+              <Button type="button" variant="outline" size="sm" onClick={() => void runLookup(field.state.value.trim())}>
+                Lấy từ link
+              </Button>
+            )}
+            <LookupStatus state={lookup} />
+            {lookup.kind === "done" && lookup.result.matches.length > 0 && (
+              <MapsMatchWarning matches={lookup.result.matches} />
+            )}
           </div>
         )}
       </form.Field>
@@ -282,6 +366,19 @@ export function PlaceForm({ placeId, initial = emptyInput, submitLabel, save, on
         )}
       </form.Subscribe>
     </form>
+  );
+}
+
+function LookupStatus({ state }: { state: LookupState }) {
+  let message: string | undefined;
+  if (state.kind === "loading") message = "Đang đọc link…";
+  if (state.kind === "failed") message = state.message;
+  if (state.kind === "done" && state.result.reason) message = reasonMessages[state.result.reason];
+  if (!message) return null;
+  return (
+    <p role="status" className="text-sm text-muted-foreground">
+      {message}
+    </p>
   );
 }
 

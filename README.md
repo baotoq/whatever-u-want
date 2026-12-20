@@ -5,14 +5,17 @@
 A private PWA for a couple to keep the places they want to eat at, the ones they have been to, and
 the ones one of them has rejected, with who rejected it and why. When neither wants to decide,
 "Hôm nay ăn gì?" picks a random place (never a rejected one), lets either partner skip it, and
-locks in today's pick; places picked in the last 7 days come up half as often.
+locks in today's pick; places picked in the last 7 days come up half as often. Pasting a Google
+Maps link fills in the place's name and, for Ho Chi Minh City and Đà Lạt, its district as it was
+before the 2025 reform, and warns when the place is already on the list.
 
 - **Stack**: Next.js 16.5 with a Go Route Handler (`app/api/[...path]/route.go`, routing in
   `internal/api`), ent on Postgres (pgx),
   TanStack Query and Form, shadcn/ui.
 - **Hosting**: Vercel Hobby and Neon free tier.
-- **Specs**: [001 places management](specs/001-places-management/spec.md) and
-  [002 meal picker](specs/002-meal-picker/spec.md), built with Spec Kit.
+- **Specs**: [001 places management](specs/001-places-management/spec.md),
+  [002 meal picker](specs/002-meal-picker/spec.md) and
+  [003 Maps link autofill](specs/003-maps-link-autofill/spec.md), built with Spec Kit.
   Project rules live in the [constitution](.specify/memory/constitution.md).
 
 ## Local setup
@@ -91,7 +94,8 @@ pnpm test:e2e
 ```
 
 Playwright (`e2e/`, `playwright.config.ts`) covers sign-in, adding a place and blacklisting it,
-and the picker (filter, skip, undo, lock in) on a phone-sized Chromium. Global setup drops and recreates the local `whatever_u_want_e2e`
+the picker (filter, skip, undo, lock in) and pasting a full Maps link (filled in, duplicate
+warning; no network call) on a phone-sized Chromium. Global setup drops and recreates the local `whatever_u_want_e2e`
 database (it refuses any non-local host), migrates it and sets two test partners, then starts
 `next dev` on port 3100 against it, building into `.next-e2e` so it can run next to your own
 `pnpm dev`. Your dev database and server on port 3000 are not touched.
@@ -116,3 +120,13 @@ database (it refuses any non-local host), migrates it and sets two test partners
    the passcodes from `internal/auth/auth_test.go`.
 4. Check `https://<app>/api/health` returns `{"status":"ok"}`, sign in on a phone, and use
    "Add to Home Screen" to install it.
+
+## Data sources
+
+- District boundaries in `internal/mapslink/districts.json`: [geoBoundaries](https://www.geoboundaries.org)
+  VNM ADM2 (OCHA ROAP, Government of Viet Nam, 2020), licensed
+  [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/). Regenerate with
+  `go run ./cmd/districts <geoBoundaries-VNM-ADM2.geojson> internal/mapslink/districts.json`.
+- Addresses without a district are located with [Nominatim](https://nominatim.org) on
+  OpenStreetMap data, © OpenStreetMap contributors, under its
+  [usage policy](https://operations.osmfoundation.org/policies/nominatim/).
