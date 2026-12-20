@@ -39,7 +39,7 @@ type CreateInput struct {
 	Tags      []string `json:"tags"`
 }
 
-type Blacklist struct {
+type BlacklistInfo struct {
 	By             auth.Partner `json:"by"`
 	At             time.Time    `json:"at"`
 	Reason         string       `json:"reason"`
@@ -47,21 +47,21 @@ type Blacklist struct {
 }
 
 type Place struct {
-	ID        uuid.UUID    `json:"id"`
-	Name      string       `json:"name"`
-	Dishes    string       `json:"dishes"`
-	Area      string       `json:"area"`
-	PriceBand *string      `json:"priceBand"`
-	MapsURL   string       `json:"mapsUrl"`
-	Note      string       `json:"note"`
-	Status    string       `json:"status"`
-	Tags      []tags.Tag   `json:"tags"`
-	Blacklist *Blacklist   `json:"blacklist"`
-	CreatedBy auth.Partner `json:"createdBy"`
-	CreatedAt time.Time    `json:"createdAt"`
-	UpdatedBy auth.Partner `json:"updatedBy"`
-	UpdatedAt time.Time    `json:"updatedAt"`
-	RemovedAt *time.Time   `json:"removedAt"`
+	ID        uuid.UUID      `json:"id"`
+	Name      string         `json:"name"`
+	Dishes    string         `json:"dishes"`
+	Area      string         `json:"area"`
+	PriceBand *string        `json:"priceBand"`
+	MapsURL   string         `json:"mapsUrl"`
+	Note      string         `json:"note"`
+	Status    string         `json:"status"`
+	Tags      []tags.Tag     `json:"tags"`
+	Blacklist *BlacklistInfo `json:"blacklist"`
+	CreatedBy auth.Partner   `json:"createdBy"`
+	CreatedAt time.Time      `json:"createdAt"`
+	UpdatedBy auth.Partner   `json:"updatedBy"`
+	UpdatedAt time.Time      `json:"updatedAt"`
+	RemovedAt *time.Time     `json:"removedAt"`
 }
 
 type Duplicate struct {
@@ -280,7 +280,7 @@ func toPlace(p *ent.Place) Place {
 	}
 	if p.Status == place.StatusBlacklisted && len(p.Edges.BlacklistEntries) > 0 {
 		e := p.Edges.BlacklistEntries[0]
-		out.Blacklist = &Blacklist{
+		out.Blacklist = &BlacklistInfo{
 			By:             partnerRef(e.Edges.Blacklister),
 			At:             e.BlacklistedAt.UTC(),
 			Reason:         e.Reason,

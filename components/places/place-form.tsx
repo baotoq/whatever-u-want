@@ -49,13 +49,14 @@ function maxLength(limit: number) {
 }
 
 type PlaceFormProps = {
+  placeId?: string;
   initial?: PlaceInput;
   submitLabel: string;
   save: (input: PlaceInput) => Promise<Place>;
   onSaved: (place: Place) => void;
 };
 
-export function PlaceForm({ initial = emptyInput, submitLabel, save, onSaved }: PlaceFormProps) {
+export function PlaceForm({ placeId, initial = emptyInput, submitLabel, save, onSaved }: PlaceFormProps) {
   const saved = useRef<Place | null>(null);
 
   const form = useForm({
@@ -90,7 +91,7 @@ export function PlaceForm({ initial = emptyInput, submitLabel, save, onSaved }: 
     queryFn: () =>
       api<{ duplicates: Duplicate[] }>(`/api/places/check-name?name=${encodeURIComponent(debouncedName)}`),
     enabled: debouncedName !== "" && debouncedName !== initial.name.trim(),
-    select: (data) => data.duplicates,
+    select: (data) => data.duplicates.filter((d) => d.id !== placeId),
   });
 
   return (

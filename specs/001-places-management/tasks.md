@@ -151,17 +151,17 @@ edited, removed and restored, with the other partner seeing each change.
 
 ### Tests for User Story 4
 
-- [ ] T050 [P] [US4] Unit-test status transitions (allowed changes, `blacklisted` only via blacklist, restore returns the previous status, remove/restore leaves status alone) in internal/places/status_test.go
-- [ ] T051 [US4] Integration-test mutations (partial update with null clears and full tag list replace, blacklist creates one open entry, restore closes it, removed visible for 30 days then hidden and not restorable, history kept) in internal/places/mutations_test.go
+- [X] T050 [P] [US4] Unit-test status transitions (allowed changes, `blacklisted` only via blacklist, restore returns the previous status, remove/restore leaves status alone) in internal/places/status_test.go
+- [X] T051 [US4] Integration-test mutations (partial update with null clears and full tag list replace, blacklist creates one open entry, restore closes it, removed visible for 30 days then hidden and not restorable, history kept) in internal/places/mutations_test.go
 
 ### Implementation for User Story 4
 
-- [ ] T052 [P] [US4] Implement the transition rules as pure functions over data-model.md `Place.status` and `BlacklistEntry.previous_status` in internal/places/status.go
-- [ ] T053 [US4] Implement update (omitted = unchanged, `null` = clear, `tags` = full list), set status, blacklist with data-model.md `BlacklistEntry.reason`, restore from blacklist, remove and restore-removed using `Place.removed_at`/`Place.removed_by` and the 30-day window, each in one transaction, in internal/places/mutations.go
-- [ ] T054 [US4] Add `PATCH`/`DELETE` to app/api/places/[id]/route.go and routes app/api/places/[id]/restore/route.go, app/api/places/[id]/status/route.go, app/api/places/[id]/blacklist/route.go, app/api/places/removed/route.go per contracts/api.md
-- [ ] T055 [P] [US4] Add detail-page actions (status toggle, blacklist dialog with optional reason, blacklist info with who/when/why, restore, remove with confirmation) in app/(app)/places/[id]/page.tsx
-- [ ] T056 [P] [US4] Add the edit page reusing `PlaceForm` in app/(app)/places/[id]/edit/page.tsx
-- [ ] T057 [P] [US4] Add the recently removed page with restore in app/(app)/removed/page.tsx
+- [X] T052 [P] [US4] Implement the transition rules as pure functions over data-model.md `Place.status` and `BlacklistEntry.previous_status` in internal/places/status.go
+- [X] T053 [US4] Implement update (omitted = unchanged, `null` = clear, `tags` = full list), set status, blacklist with data-model.md `BlacklistEntry.reason`, restore from blacklist, remove and restore-removed using `Place.removed_at`/`Place.removed_by` and the 30-day window, each in one transaction, in internal/places/mutations.go
+- [X] T054 [US4] Add `PATCH`/`DELETE` to app/api/places/[id]/route.go and routes app/api/places/[id]/restore/route.go, app/api/places/[id]/status/route.go, app/api/places/[id]/blacklist/route.go, app/api/places/removed/route.go per contracts/api.md
+- [X] T055 [P] [US4] Add detail-page actions (status toggle, blacklist dialog with optional reason, blacklist info with who/when/why, restore, remove with confirmation) in app/(app)/places/[id]/page.tsx
+- [X] T056 [P] [US4] Add the edit page reusing `PlaceForm` in app/(app)/places/[id]/edit/page.tsx
+- [X] T057 [P] [US4] Add the recently removed page with restore in app/(app)/removed/page.tsx
 
 **Checkpoint**: quickstart scenarios 9–10 pass
 

@@ -15,7 +15,7 @@ export function PlaceCard({ place }: { place: Place }) {
           <p className="truncate font-medium">{place.name}</p>
           {meta && <p className="text-sm text-muted-foreground">{meta}</p>}
         </div>
-        <Badge variant={place.status === "been_there" ? "secondary" : "outline"}>{statusLabels[place.status]}</Badge>
+        <Badge variant={place.status === "blacklisted" ? "destructive" : place.status === "been_there" ? "secondary" : "outline"}>{statusLabels[place.status]}</Badge>
       </div>
       {place.tags.length > 0 && (
         <div className="mt-2 flex flex-wrap gap-1">

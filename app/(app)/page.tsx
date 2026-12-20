@@ -69,6 +69,9 @@ function PlaceList() {
         <Label htmlFor="include-blacklisted" className="text-sm font-normal text-muted-foreground">
           Hiện cả quán đã chê
         </Label>
+        <Link href="/removed" className="ml-auto text-sm text-muted-foreground underline-offset-4 hover:underline">
+          Mới xoá
+        </Link>
       </div>
 
       {places.isPending ? (
