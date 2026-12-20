@@ -19,12 +19,13 @@ import {
 import { api, ApiError } from "@/lib/api";
 import type { HistoryEntry as Entry } from "@/lib/history";
 import { queryKeys } from "@/lib/query-keys";
+import { placeHref } from "@/lib/places";
 
 const timeFormat = new Intl.DateTimeFormat("vi-VN", { timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
 
 export function HistoryEntry({ entry, isLastPick }: { entry: Entry; isLastPick: boolean }) {
   const { place } = entry;
-  const href = !place.removed ? `/places/${place.id}` : place.restorable ? "/removed" : null;
+  const href = !place.removed ? placeHref(place.id) : place.restorable ? "/removed" : null;
 
   return (
     <li className="flex items-start gap-3 rounded-xl border p-3">

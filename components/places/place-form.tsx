@@ -13,9 +13,11 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { api, ApiError } from "@/lib/api";
+import { useCanWrite } from "@/lib/connectivity";
 import { applyLookup, looksLikeMapsLink, lookupMapsLink, type Filled, type MapsLookup } from "@/lib/maps-lookup";
 import {
   isWebUrl,
+  placeHref,
   limits,
   priceBandLabels,
   priceBands,
@@ -87,6 +89,7 @@ export function PlaceForm({ placeId, initial = emptyInput, submitLabel, save, on
   const lookupFor = useRef<string | null>(null);
   const lookupTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [lookup, setLookup] = useState<LookupState>({ kind: "idle" });
+  const write = useCanWrite();
 
   useEffect(() => () => clearTimeout(lookupTimer.current), []);
 
@@ -203,7 +206,7 @@ export function PlaceForm({ placeId, initial = emptyInput, submitLabel, save, on
                 <ul className="mt-1 list-disc pl-5">
                   {duplicates.data.map((d) => (
                     <li key={d.id}>
-                      <Link href={`/places/${d.id}`} className="underline" target="_blank">
+                      <Link href={placeHref(d.id)} className="underline" target="_blank">
                         {d.name}
                       </Link>{" "}
                       ({d.removedAt ? "đã xoá" : statusLabels[d.status]})
@@ -360,11 +363,12 @@ export function PlaceForm({ placeId, initial = emptyInput, submitLabel, save, on
 
       <form.Subscribe selector={(s) => s.isSubmitting}>
         {(isSubmitting) => (
-          <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={isSubmitting}>
+          <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={isSubmitting || write.disabled}>
             {isSubmitting ? "Đang lưu..." : submitLabel}
           </Button>
         )}
       </form.Subscribe>
+      {write.reason && <p className="text-center text-sm text-muted-foreground">{write.reason}</p>}
     </form>
   );
 }

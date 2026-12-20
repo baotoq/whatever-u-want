@@ -66,8 +66,13 @@ never opened online would fail offline (FR-003 asks for every place).
 
 **Navigation offline**: in-app `Link` navigations fetch an RSC payload; offline that fetch fails
 and Next.js falls back to a full page load, which the worker answers from `wuw-shell-v1`. This
-fallback is the behaviour the plan relies on; the first implementation step checks it in the
-browser before anything is built on it (plan Risks).
+fallback is the behaviour the plan relies on.
+
+**Spike result (T001, 2026-12-21)**: confirmed on a production build with Playwright
+(`context.setOffline(true)`): a reload offline is answered by the worker; on a page opened offline
+(so nothing was prefetched), clicking a `Link` makes the `?_rsc=` fetch fail and Next.js loads the
+target with a full navigation that the worker answers from the cache; a navigation with a query
+string is answered by the cached page of its path.
 
 ## R3. Snapshot endpoint
 
@@ -176,6 +181,12 @@ data, so they stay online-only.
   with a network error and a snapshot with an unexpired `sessionExpiresAt` exists; the snapshot's
   `partner` fills the header in that case. `/signin` never reads the snapshot (FR-018).
 - `/signin` offline says "Cần có mạng để đăng nhập" (FR-019).
+- As built: `AuthGate` also shows the snapshot while `/api/auth/me` is still pending, so stored
+  data appears within 1 second on a slow connection (FR-006); a `401` then clears it. The read
+  timeout of 5 seconds covers only waiting for the response headers; a body that fails to arrive
+  counts as a network failure and never overwrites the stored snapshot. Sign-out also clears the
+  picker round in `localStorage` (`wuw.picker.round`, `wuw.picker.filters`), which holds place
+  names (SC-005).
 
 **Rationale**: the session cookie is HTTP-only, so the client cannot read its expiry; the server
 hands it over in the snapshot and `/me`. The sliding session (`slideInterval`) only extends the

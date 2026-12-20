@@ -1,0 +1,107 @@
+import { useQuery } from "@tanstack/react-query";
+import { useEffect, useSyncExternalStore } from "react";
+import { api, ApiError } from "@/lib/api";
+import { filtersToParams, type PlaceFilters } from "@/lib/filters";
+import { filterSnapshot } from "@/lib/offline-filter";
+import type { Pick, Place } from "@/lib/places";
+import { queryKeys } from "@/lib/query-keys";
+import { useSnapshot } from "@/lib/snapshot";
+
+export type Source = "server" | "stored" | "none";
+
+let storedViews = 0;
+const listeners = new Set<() => void>();
+
+function subscribe(fn: () => void) {
+  listeners.add(fn);
+  return () => {
+    listeners.delete(fn);
+  };
+}
+
+export function useShowingStored() {
+  return useSyncExternalStore(
+    subscribe,
+    () => storedViews > 0,
+    () => false,
+  );
+}
+
+function useReportSource(source: Source) {
+  useEffect(() => {
+    if (source !== "stored") return;
+    storedViews++;
+    listeners.forEach((fn) => fn());
+    return () => {
+      storedViews--;
+      listeners.forEach((fn) => fn());
+    };
+  }, [source]);
+}
+
+function unreachable(error: unknown) {
+  return error instanceof ApiError && error.status === 0;
+}
+
+export function usePlaces(filters: PlaceFilters) {
+  const snapshot = useSnapshot();
+  const query = filtersToParams(filters).toString();
+  const places = useQuery({
+    queryKey: queryKeys.places(filters),
+    queryFn: () => api<{ items: Place[] }>(`/api/places${query ? `?${query}` : ""}`),
+    select: (data) => data.items,
+    placeholderData: (previous) => previous,
+  });
+  const useStored = !places.data && snapshot !== null && (places.isPending || unreachable(places.error));
+  const source: Source = places.data ? "server" : useStored ? "stored" : "none";
+  useReportSource(source);
+  return {
+    data: places.data ?? (useStored ? filterSnapshot(snapshot.places, filters) : undefined),
+    source,
+    isPending: places.isPending && !useStored,
+    isError: places.isError && !useStored,
+    unreachable: unreachable(places.error),
+    isSuccess: places.isSuccess,
+    refetch: places.refetch,
+  };
+}
+
+export function usePlace(id: string) {
+  const snapshot = useSnapshot();
+  const place = useQuery({
+    queryKey: queryKeys.place(id),
+    queryFn: () => api<Place>(`/api/places/${encodeURIComponent(id)}`),
+    enabled: id !== "",
+  });
+  const stored =
+    !place.data && (place.isPending || unreachable(place.error))
+      ? snapshot?.places.find((p) => p.id === id)
+      : undefined;
+  const source: Source = place.data ? "server" : stored ? "stored" : "none";
+  useReportSource(source);
+  return {
+    data: place.data ?? stored,
+    source,
+    isPending: place.isPending && !stored && !(unreachable(place.error) && snapshot),
+    error: stored ? null : place.error,
+    missingOffline: !place.data && !stored && unreachable(place.error) && snapshot !== null,
+  };
+}
+
+const vietnamDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
+
+export function useTodayPick() {
+  const snapshot = useSnapshot();
+  const today = useQuery({
+    queryKey: queryKeys.todayPick,
+    queryFn: () => api<{ pick: Pick | null }>("/api/picks/today"),
+    select: (data) => data.pick,
+  });
+  const storedPick =
+    snapshot?.todayPick &&
+    vietnamDay.format(new Date(snapshot.todayPick.at)) === vietnamDay.format(new Date())
+      ? snapshot.todayPick
+      : null;
+  const useStored = today.data === undefined && (today.isPending || unreachable(today.error));
+  return { data: today.data !== undefined ? today.data : useStored ? storedPick : null };
+}

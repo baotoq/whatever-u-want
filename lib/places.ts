@@ -79,3 +79,7 @@ export function isWebUrl(value: string): boolean {
     return false;
   }
 }
+
+export function placeHref(id: string) {
+  return `/place?id=${encodeURIComponent(id)}`;
+}

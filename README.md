@@ -10,7 +10,8 @@ have been to but not picked for over 30 days come up twice as often and are list
 "Nhớ quán cũ". "Lịch sử ăn uống" lists every lock-in by day with a small monthly summary, and
 either partner can delete a wrong one. Pasting a Google
 Maps link fills in the place's name and, for Ho Chi Minh City and Đà Lạt, its district as it was
-before the 2025 reform, and warns when the place is already on the list.
+before the 2025 reform, and warns when the place is already on the list. Once the app has been opened
+online, the list and every place can be viewed with no connection, marked as offline and read only.
 
 - **Stack**: Next.js 16.5 with a Go Route Handler (`app/api/[...path]/route.go`, routing in
   `internal/api`), ent on Postgres (pgx),
@@ -20,7 +21,8 @@ before the 2025 reform, and warns when the place is already on the list.
   [002 meal picker](specs/002-meal-picker/spec.md),
   [003 Maps link autofill](specs/003-maps-link-autofill/spec.md),
   [004 long time no see](specs/004-long-time-no-see/spec.md) and
-  [005 meal history](specs/005-meal-history/spec.md), built with Spec Kit.
+  [005 meal history](specs/005-meal-history/spec.md) and
+  [007 offline viewing](specs/007-offline-view/spec.md), built with Spec Kit.
   Project rules live in the [constitution](.specify/memory/constitution.md).
 
 ## Local setup
@@ -105,6 +107,21 @@ phone-sized Chromium. Global setup drops and recreates the local `whatever_u_wan
 database (it refuses any non-local host), migrates it and sets two test partners, then starts
 `next dev` on port 3100 against it, building into `.next-e2e` so it can run next to your own
 `pnpm dev`. Your dev database and server on port 3000 are not touched.
+
+A second project, `offline`, runs `e2e/offline.spec.ts` against a production build
+(`next build` + `next start` on port 3101, `.next-e2e-offline`), because the service worker only
+registers in production builds: offline reload, the same filter results offline as online, and
+signing out offline.
+
+## Offline viewing
+
+`scripts/build-sw.mjs` writes `public/sw.js` (not committed) from `scripts/sw.template.js` with a
+build ID, and `pnpm build` runs it before `next build`, so every deploy installs a new service
+worker. The worker caches the app's static pages and build files only, never API data. The data
+for offline use is one snapshot from `GET /api/offline/snapshot`, kept in `localStorage` and
+removed on sign-out or when the session has expired. Place details live at `/place?id=` so one
+cached page serves every place; `/places/{id}` forwards there. To check offline behaviour locally
+use `pnpm build && pnpm start`, not `pnpm dev`.
 
 ## Deploy (Vercel and Neon)
 

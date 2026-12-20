@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { PlaceForm } from "@/components/places/place-form";
 import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/api";
-import type { Place, PlaceInput } from "@/lib/places";
+import { placeHref, type Place, type PlaceInput } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
 
 function toInput(place: Place): PlaceInput {
@@ -36,7 +36,7 @@ export default function EditPlacePage() {
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         <Button variant="ghost" size="icon" asChild>
-          <Link href={`/places/${id}`} aria-label="Quay lại">
+          <Link href={placeHref(id)} aria-label="Quay lại">
             <ArrowLeft />
           </Link>
         </Button>
@@ -68,7 +68,7 @@ export default function EditPlacePage() {
             await queryClient.invalidateQueries({ queryKey: ["places"] });
             await queryClient.invalidateQueries({ queryKey: queryKeys.tags });
             toast.success("Đã lưu");
-            router.replace(`/places/${saved.id}`);
+            router.replace(placeHref(saved.id));
           }}
         />
       )}

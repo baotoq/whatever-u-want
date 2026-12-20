@@ -3,7 +3,7 @@ import Link from "next/link";
 import { longUnpickedLabel } from "@/components/places/long-unpicked";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { priceBandLabels, statusLabels, type Place } from "@/lib/places";
+import { placeHref, priceBandLabels, statusLabels, type Place } from "@/lib/places";
 
 export function SuggestionCard({ place }: { place: Place }) {
   const meta = [place.area, place.priceBand && priceBandLabels[place.priceBand]].filter(Boolean).join(" · ");
@@ -16,7 +16,7 @@ export function SuggestionCard({ place }: { place: Place }) {
           {place.longUnpicked && <Badge>{longUnpickedLabel(place.longUnpicked)}</Badge>}
         </div>
         <h2 className="text-2xl font-semibold">
-          <Link href={`/places/${place.id}`} className="underline-offset-4 hover:underline">
+          <Link href={placeHref(place.id)} className="underline-offset-4 hover:underline">
             {place.name}
           </Link>
         </h2>

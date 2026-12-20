@@ -17,6 +17,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { api, ApiError } from "@/lib/api";
+import { useCanWrite } from "@/lib/connectivity";
 import type { Place } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
 
@@ -51,6 +52,7 @@ export function BlacklistDialog({ place, onBlacklisted }: { place: Place; onBlac
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const action = usePlaceAction(place);
+  const write = useCanWrite();
 
   return (
     <Dialog
@@ -60,7 +62,7 @@ export function BlacklistDialog({ place, onBlacklisted }: { place: Place; onBlac
         setOpen(next);
       }}
     >
-      <Button variant="destructive" className="h-11" onClick={() => setOpen(true)}>
+      <Button variant="destructive" className="h-11" disabled={write.disabled} onClick={() => setOpen(true)}>
         <Ban />
         Chê
       </Button>

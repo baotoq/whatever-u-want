@@ -7,19 +7,23 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, ApiError } from "@/lib/api";
+import { useOnline } from "@/lib/connectivity";
 import { queryKeys } from "@/lib/query-keys";
+import { sendPendingSignOut } from "@/lib/snapshot";
 
 const timeFormat = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit" });
 
 export default function SignInPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
+  const online = useOnline();
 
   const form = useForm({
     defaultValues: { passcode: "" },
     validators: {
       onSubmitAsync: async ({ value }) => {
         try {
+          await sendPendingSignOut();
           await api("/api/auth/signin", { method: "POST", body: value });
           return null;
         } catch (e) {
@@ -30,6 +34,9 @@ export default function SignInPage() {
           }
           if (e instanceof ApiError && e.code === "invalid_credentials") {
             return "Sai passcode rồi.";
+          }
+          if (e instanceof ApiError && e.status === 0) {
+            return "Cần có mạng để đăng nhập.";
           }
           return "Có lỗi xảy ra, thử lại sau.";
         }
@@ -95,11 +102,12 @@ export default function SignInPage() {
 
         <form.Subscribe selector={(s) => s.isSubmitting}>
           {(isSubmitting) => (
-            <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={isSubmitting}>
+            <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={isSubmitting || !online}>
               {isSubmitting ? "Đang vào..." : "Vào"}
             </Button>
           )}
         </form.Subscribe>
+        {!online && <p className="text-center text-sm text-muted-foreground">Cần có mạng để đăng nhập.</p>}
       </form>
     </main>
   );

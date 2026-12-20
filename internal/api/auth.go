@@ -71,6 +71,10 @@ func signOut(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.
 	w.WriteHeader(http.StatusNoContent)
 }
 
-func me(w http.ResponseWriter, _ *http.Request, _ *ent.Client, partner auth.Partner) {
-	httpx.WriteJSON(w, http.StatusOK, map[string]any{"partner": partner})
+func me(w http.ResponseWriter, r *http.Request) {
+	_, session, ok := httpx.RequireSession(w, r)
+	if !ok {
+		return
+	}
+	httpx.WriteJSON(w, http.StatusOK, map[string]any{"partner": session.Partner, "sessionExpiresAt": session.ExpiresAt.UTC()})
 }

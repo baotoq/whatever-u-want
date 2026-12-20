@@ -1,21 +1,21 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import { Dices, Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { Filters } from "@/components/places/filters";
 import { PlaceCard } from "@/components/places/place-card";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
-import { api } from "@/lib/api";
+import { useOnline } from "@/lib/connectivity";
 import { emptyFilters, filtersFromParams, filtersToParams, hasAnyFilter, type PlaceFilters } from "@/lib/filters";
-import type { Place } from "@/lib/places";
-import { queryKeys } from "@/lib/query-keys";
+import { usePlaces } from "@/lib/offline-data";
+import { refreshSnapshot } from "@/lib/snapshot";
 
 export default function PlacesPage() {
+  const online = useOnline();
   return (
     <div className="flex flex-1 flex-col gap-3 pb-20">
       <Button asChild size="lg" className="h-12 w-full text-base">
@@ -28,12 +28,23 @@ export default function PlacesPage() {
         <PlaceList />
       </Suspense>
 
-      <Button asChild size="lg" className="fixed bottom-6 left-1/2 h-12 -translate-x-1/2 rounded-full px-6 text-base shadow-lg">
-        <Link href="/places/new">
+      {online ? (
+        <Button asChild size="lg" className="fixed bottom-6 left-1/2 h-12 -translate-x-1/2 rounded-full px-6 text-base shadow-lg">
+          <Link href="/places/new">
+            <Plus />
+            Thêm quán
+          </Link>
+        </Button>
+      ) : (
+        <Button
+          size="lg"
+          disabled
+          className="fixed bottom-6 left-1/2 h-12 -translate-x-1/2 rounded-full px-6 text-base shadow-lg"
+        >
           <Plus />
           Thêm quán
-        </Link>
-      </Button>
+        </Button>
+      )}
     </div>
   );
 }
@@ -44,13 +55,11 @@ function PlaceList() {
   const searchParams = useSearchParams();
   const filters = filtersFromParams(searchParams);
 
-  const query = filtersToParams(filters).toString();
-  const places = useQuery({
-    queryKey: queryKeys.places(filters),
-    queryFn: () => api<{ items: Place[] }>(`/api/places${query ? `?${query}` : ""}`),
-    select: (data) => data.items,
-    placeholderData: (previous) => previous,
-  });
+  const places = usePlaces(filters);
+  const loaded = places.isSuccess;
+  useEffect(() => {
+    if (loaded) void refreshSnapshot();
+  }, [loaded]);
 
   const setFilters = (next: PlaceFilters) => {
     const qs = filtersToParams(next).toString();
@@ -93,7 +102,12 @@ function PlaceList() {
 
       {places.isPending ? (
         <p className="text-muted-foreground">Đang tải...</p>
-      ) : places.isError ? (
+      ) : places.data === undefined && places.unreachable ? (
+        <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
+          <p className="text-4xl">📵</p>
+          <p className="font-medium">Chưa có dữ liệu trên máy này, mở lại khi có mạng nhé</p>
+        </div>
+      ) : places.isError || places.data === undefined ? (
         <div className="flex flex-col items-start gap-2">
           <p>Không tải được danh sách.</p>
           <Button variant="outline" onClick={() => places.refetch()}>

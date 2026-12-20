@@ -20,6 +20,7 @@
 # next.js
 /.next/
 /.next-e2e/
+/.next-e2e-offline/
 /out/
 
 # production
@@ -45,3 +46,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# generated service worker (scripts/build-sw.mjs)
+/public/sw.js

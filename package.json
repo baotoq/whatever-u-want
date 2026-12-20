@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "go mod download && go run ./cmd/migrate up && next build",
+    "build": "go mod download && go run ./cmd/migrate up && node scripts/build-sw.mjs && next build",
+    "build:sw": "node scripts/build-sw.mjs",
     "db:migrate": "go run ./cmd/migrate up",
     "go:vet": "go vet $(go list -e ./... | grep -v '\\[')",
     "go:test": "go test ./internal/...",

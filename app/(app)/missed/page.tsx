@@ -5,13 +5,22 @@ import { ArrowLeft, Check, MapPin } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { longUnpickedLabel } from "@/components/places/long-unpicked";
+import { RequiresConnection } from "@/components/requires-connection";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/api";
-import { priceBandLabels, type Pick, type Place } from "@/lib/places";
+import { placeHref, priceBandLabels, type Pick, type Place } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
 
 export default function MissedPlacesPage() {
+  return (
+    <RequiresConnection title="Nhớ quán cũ">
+      <MissedPlacesPageOnline />
+    </RequiresConnection>
+  );
+}
+
+function MissedPlacesPageOnline() {
   const queryClient = useQueryClient();
   const missed = useQuery({
     queryKey: queryKeys.missedPlaces,
@@ -77,7 +86,7 @@ function MissedPlace({ place, locking, onLock }: { place: Place; locking: boolea
       <div className="space-y-1">
         {place.longUnpicked && <Badge variant="secondary">{longUnpickedLabel(place.longUnpicked)}</Badge>}
         <p className="font-medium">
-          <Link href={`/places/${place.id}`} className="underline-offset-4 hover:underline">
+          <Link href={placeHref(place.id)} className="underline-offset-4 hover:underline">
             {place.name}
           </Link>
         </p>

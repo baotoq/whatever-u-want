@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import type { MapsMatch } from "@/lib/maps-lookup";
-import { statusLabels, type Place } from "@/lib/places";
+import { placeHref, statusLabels, type Place } from "@/lib/places";
 
 export function MapsMatchWarning({ matches }: { matches: MapsMatch[] }) {
   return (
@@ -31,7 +31,7 @@ function MatchRow({ match }: { match: MapsMatch }) {
     onSuccess: async (place) => {
       await queryClient.invalidateQueries({ queryKey: ["places"] });
       toast.success(`Đã khôi phục ${place.name}`);
-      router.push(`/places/${place.id}`);
+      router.push(placeHref(place.id));
     },
     onError: () => toast.error("Không khôi phục được, thử lại sau."),
   });
@@ -52,7 +52,7 @@ function MatchRow({ match }: { match: MapsMatch }) {
           </Button>
         ) : (
           <Button type="button" size="sm" variant="outline" asChild>
-            <Link href={`/places/${match.id}`}>Mở quán này</Link>
+            <Link href={placeHref(match.id)}>Mở quán này</Link>
           </Button>
         )}
       </div>

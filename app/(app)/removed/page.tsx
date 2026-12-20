@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { RequiresConnection } from "@/components/requires-connection";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import type { Place } from "@/lib/places";
@@ -13,6 +14,14 @@ const dateFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium" });
 const restoreWindowMs = 30 * 24 * 60 * 60 * 1000;
 
 export default function RemovedPlacesPage() {
+  return (
+    <RequiresConnection title="Mới xoá">
+      <RemovedPlacesPageOnline />
+    </RequiresConnection>
+  );
+}
+
+function RemovedPlacesPageOnline() {
   const queryClient = useQueryClient();
   const removed = useQuery({
     queryKey: queryKeys.removedPlaces,

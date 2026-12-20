@@ -1,0 +1,133 @@
+import { expect, test, type Page } from "@playwright/test";
+import { partners } from "./env";
+
+async function signIn(page: Page) {
+  await page.goto("/signin");
+  await page.getByLabel("Passcode").fill(partners.anh.passcode);
+  await page.getByRole("button", { name: "Vào" }).click();
+  await expect(page.getByRole("banner").getByText(partners.anh.name)).toBeVisible();
+}
+
+async function addPlaces(page: Page, run: string) {
+  const places = [
+    { name: `Phở Thìn ${run}`, area: "Quận 1", priceBand: "under_100k", tags: [run, "Cay"] },
+    { name: `Bún bò ${run}`, area: "quan 1", priceBand: "from_100k_to_200k", tags: [run] },
+    { name: `Cơm tấm ${run}`, area: "Bình Thạnh", dishes: "sườn, phở cuốn", tags: [run, "cay"] },
+    { name: `Lẩu dê ${run}`, area: "Đà Lạt", tags: [run] },
+  ];
+  for (const p of places) {
+    const res = await page.request.post("/api/places", { data: p });
+    expect(res.ok()).toBeTruthy();
+  }
+  const list = await page.request.get(`/api/places?tag=${encodeURIComponent(run)}&q=${encodeURIComponent("lau de")}`);
+  const [lau] = (await list.json()).items as { id: string }[];
+  await page.request.post(`/api/places/${lau.id}/blacklist`, { data: { reason: "hôi" } });
+}
+
+async function readyOffline(page: Page, run: string) {
+  await page.goto("/");
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
+  await expect
+    .poll(() => page.evaluate((marker) => localStorage.getItem("wuw.snapshot")?.includes(marker) ?? false, run))
+    .toBe(true);
+}
+
+const names = (page: Page) => page.locator('a[href^="/place?id="] p.font-medium').allTextContents();
+
+test("the list, a detail view and disabled changes work offline", async ({ page, context }) => {
+  const run = `off${Date.now().toString(36)}`;
+
+  // Arrange
+  await signIn(page);
+  await addPlaces(page, run);
+  await readyOffline(page, run);
+
+  // Act
+  await context.setOffline(true);
+  await page.reload();
+
+  // Assert
+  await expect(page.getByText("Đang offline")).toBeVisible();
+  await expect(page.getByText(`Phở Thìn ${run}`)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Thêm quán" })).toBeDisabled();
+
+  // Act
+  await page.getByText(`Phở Thìn ${run}`).click();
+
+  // Assert
+  await expect(page.getByRole("heading", { name: `Phở Thìn ${run}` })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Chê" })).toBeDisabled();
+  await expect(page.getByText("Cần có mạng để lưu thay đổi")).toBeVisible();
+});
+
+test("filters give the same places offline as online", async ({ page, context }) => {
+  const run = `flt${Date.now().toString(36)}`;
+  const combos = [
+    `tag=${run}`,
+    `tag=${run}&area=${encodeURIComponent("quận 1")}`,
+    `tag=${run}&tag=cay`,
+    `tag=${run}&price=under_100k`,
+    `tag=${run}&q=pho`,
+    `tag=${run}&includeBlacklisted=true`,
+    `tag=${run}&status=been_there`,
+  ];
+
+  // Arrange
+  await signIn(page);
+  await addPlaces(page, run);
+  const online: string[][] = [];
+  for (const combo of combos) {
+    await page.goto(`/?${combo}`);
+    await expect(page.getByText("Đang tải...")).toHaveCount(0);
+    await page.waitForLoadState("networkidle");
+    online.push((await names(page)).sort());
+  }
+  await readyOffline(page, run);
+
+  // Act
+  await context.setOffline(true);
+  const offline: string[][] = [];
+  for (const combo of combos) {
+    await page.goto(`/?${combo}`);
+    await expect(page.getByText("Đang offline")).toBeVisible();
+    offline.push((await names(page)).sort());
+  }
+
+  // Assert
+  expect(offline).toEqual(online);
+  expect(online[0]).toHaveLength(3);
+});
+
+test("signing out offline leaves no place on the device", async ({ page, context }) => {
+  const run = `out${Date.now().toString(36)}`;
+
+  // Arrange
+  await signIn(page);
+  await addPlaces(page, run);
+  await readyOffline(page, run);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByText(`Phở Thìn ${run}`)).toBeVisible();
+
+  // Act
+  await page.getByRole("button", { name: "Đăng xuất" }).click();
+  await page.waitForURL("**/signin");
+  await page.goto("/");
+
+  // Assert
+  await expect(page.getByText("Cần có mạng để đăng nhập.").first()).toBeVisible();
+  await expect(page.getByText(run)).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem("wuw.snapshot"))).toBeNull();
+
+  // Act
+  await context.setOffline(false);
+  await page.goto("/");
+
+  // Assert
+  await page.waitForURL("**/signin");
+  await expect.poll(async () => (await page.request.get("/api/auth/me")).status()).toBe(401);
+});

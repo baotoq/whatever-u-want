@@ -6,12 +6,21 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { HistoryEntry } from "@/components/history/history-entry";
 import { MonthSummary } from "@/components/history/month-summary";
+import { RequiresConnection } from "@/components/requires-connection";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { groupByDay, type HistoryPage } from "@/lib/history";
 import { queryKeys } from "@/lib/query-keys";
 
 export default function HistoryPageView() {
+  return (
+    <RequiresConnection title="Lịch sử ăn uống">
+      <HistoryPageViewOnline />
+    </RequiresConnection>
+  );
+}
+
+function HistoryPageViewOnline() {
   const [month, setMonth] = useState("");
   const sentinel = useRef<HTMLDivElement>(null);
   const timeline = useInfiniteQuery({

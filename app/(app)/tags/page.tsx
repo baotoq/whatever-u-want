@@ -5,6 +5,7 @@ import { ArrowLeft, Pencil, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { RequiresConnection } from "@/components/requires-connection";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -46,6 +47,14 @@ function useInvalidateTags() {
 }
 
 export default function TagsPage() {
+  return (
+    <RequiresConnection title="Tag">
+      <TagsPageOnline />
+    </RequiresConnection>
+  );
+}
+
+function TagsPageOnline() {
   const tags = useQuery({
     queryKey: queryKeys.tags,
     queryFn: () => api<{ items: TagWithCount[] }>("/api/tags"),

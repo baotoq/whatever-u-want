@@ -14,10 +14,15 @@ import (
 const SessionCookie = "wuw_session"
 
 func RequirePartner(w http.ResponseWriter, r *http.Request) (*ent.Client, auth.Partner, bool) {
+	client, session, ok := RequireSession(w, r)
+	return client, session.Partner, ok
+}
+
+func RequireSession(w http.ResponseWriter, r *http.Request) (*ent.Client, auth.Authenticated, bool) {
 	client, err := db.Client()
 	if err != nil {
 		WriteError(w, r, err)
-		return nil, auth.Partner{}, false
+		return nil, auth.Authenticated{}, false
 	}
 	var token string
 	if c, err := r.Cookie(SessionCookie); err == nil {
@@ -26,16 +31,16 @@ func RequirePartner(w http.ResponseWriter, r *http.Request) (*ent.Client, auth.P
 	result, err := auth.Authenticate(r.Context(), client, token, time.Now())
 	if errors.Is(err, auth.ErrUnauthenticated) {
 		WriteJSON(w, http.StatusUnauthorized, ErrorBody{Error: "unauthenticated"})
-		return nil, auth.Partner{}, false
+		return nil, auth.Authenticated{}, false
 	}
 	if err != nil {
 		WriteError(w, r, err)
-		return nil, auth.Partner{}, false
+		return nil, auth.Authenticated{}, false
 	}
 	if result.Refreshed {
 		SetSessionCookie(w, r, token, result.ExpiresAt)
 	}
-	return client, result.Partner, true
+	return client, result, true
 }
 
 func SessionToken(r *http.Request) string {

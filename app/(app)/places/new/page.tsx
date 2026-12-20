@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { PlaceForm } from "@/components/places/place-form";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
-import type { Place } from "@/lib/places";
+import { placeHref, type Place } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
 
 export default function NewPlacePage() {
@@ -32,7 +32,7 @@ export default function NewPlacePage() {
           await queryClient.invalidateQueries({ queryKey: ["places"] });
           await queryClient.invalidateQueries({ queryKey: queryKeys.tags });
           toast.success(`Đã lưu ${place.name}`);
-          router.replace(`/places/${place.id}`);
+          router.replace(placeHref(place.id));
         }}
       />
     </div>

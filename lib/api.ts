@@ -1,3 +1,5 @@
+import { markNetworkFailure, markReachable } from "@/lib/connectivity";
+
 export type FieldErrors = Record<string, string>;
 
 export class ApiError extends Error {
@@ -18,20 +20,46 @@ type RequestOptions = {
   body?: unknown;
 };
 
+const readTimeoutMs = 5_000;
+
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = "GET", body } = options;
-  const res = await fetch(path, {
-    method,
-    credentials: "include",
-    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  const controller = new AbortController();
+  const timer = method === "GET" ? setTimeout(() => controller.abort(), readTimeoutMs) : undefined;
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      method,
+      credentials: "include",
+      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
+      signal: controller.signal,
+    });
+  } catch {
+    markNetworkFailure();
+    throw new ApiError(0, "network");
+  } finally {
+    clearTimeout(timer);
+  }
+  markReachable();
 
   if (res.status === 204) {
     return undefined as T;
   }
 
-  const data: unknown = await res.json().catch(() => undefined);
+  let text: string;
+  try {
+    text = await res.text();
+  } catch {
+    markNetworkFailure();
+    throw new ApiError(0, "network");
+  }
+  let data: unknown;
+  try {
+    data = text ? JSON.parse(text) : undefined;
+  } catch {
+    data = undefined;
+  }
   if (res.ok) {
     return data as T;
   }

@@ -27,7 +27,9 @@ import {
   undoSkip,
   type Round,
 } from "@/lib/picker-round";
-import type { Pick, Place, SuggestResult } from "@/lib/places";
+import { placeHref, type Pick, type Place, type SuggestResult } from "@/lib/places";
+import { needsConnection, useCanWrite, useOnline } from "@/lib/connectivity";
+import { usePlace, useTodayPick } from "@/lib/offline-data";
 import { queryKeys } from "@/lib/query-keys";
 
 type Outcome = { kind: "empty" } | { kind: "exhausted"; poolSize: number };
@@ -58,11 +60,8 @@ function Picker() {
     queryFn: () => api<{ partner: Partner }>("/api/auth/me"),
   });
 
-  const today = useQuery({
-    queryKey: queryKeys.todayPick,
-    queryFn: () => api<{ pick: Pick | null }>("/api/picks/today"),
-    select: (data) => data.pick,
-  });
+  const online = useOnline();
+  const today = useTodayPick();
 
   const suggest = useMutation({
     mutationFn: ({ filters: f, exclude }: SuggestRequest) =>
@@ -100,12 +99,7 @@ function Picker() {
   });
 
   const currentId = round.currentId;
-  const current = useQuery({
-    queryKey: queryKeys.place(currentId ?? ""),
-    queryFn: () => api<Place>(`/api/places/${encodeURIComponent(currentId ?? "")}`),
-    enabled: currentId !== null,
-    retry: (count, err) => !(err instanceof ApiError && err.status === 404) && count < 2,
-  });
+  const current = usePlace(currentId ?? "");
 
   useEffect(() => {
     saveRound(round);
@@ -119,10 +113,10 @@ function Picker() {
   const needsSuggestion = round.currentId === null || gone;
   const { mutate, isPending, isError } = suggest;
   useEffect(() => {
-    if (needsSuggestion && outcome === null && !isPending && !isError) {
+    if (online && needsSuggestion && outcome === null && !isPending && !isError) {
       mutate({ filters, exclude: excludedIds({ ...round, currentId: null }) });
     }
-  }, [needsSuggestion, filters, round, outcome, isPending, isError, mutate]);
+  }, [online, needsSuggestion, filters, round, outcome, isPending, isError, mutate]);
 
   const skip = (place: Place) => {
     if (me.data) {
@@ -176,7 +170,12 @@ function Picker() {
 
       {today.data && <TodayPick pick={today.data} />}
 
-      {suggest.isError ? (
+      {!online && !(current.data && !gone) ? (
+        <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
+          <p className="text-4xl">📵</p>
+          <p className="font-medium">Cần có mạng để chọn quán</p>
+        </div>
+      ) : suggest.isError ? (
         <div className="flex flex-col items-start gap-2">
           <p>Không chọn được, thử lại nhé.</p>
           <Button variant="outline" onClick={() => suggest.reset()}>
@@ -222,7 +221,7 @@ function Picker() {
         <>
           <SuggestionCard place={current.data} />
           <div className="flex gap-2">
-            <Button variant="outline" size="lg" className="h-12" disabled={!canUndo} onClick={undo}>
+            <Button variant="outline" size="lg" className="h-12" disabled={!canUndo || !online} onClick={undo}>
               <Undo2 />
               Quay lại
             </Button>
@@ -230,7 +229,7 @@ function Picker() {
               variant="secondary"
               size="lg"
               className="h-12 flex-1 text-base"
-              disabled={!me.data}
+              disabled={!me.data || !online}
               onClick={() => current.data && skip(current.data)}
             >
               <Shuffle />
@@ -247,7 +246,7 @@ function Picker() {
               <Button
                 size="lg"
                 className="h-12 text-base"
-                disabled={lock.isPending}
+                disabled={lock.isPending || !online}
                 onClick={() => current.data && lock.mutate(current.data.id)}
               >
                 <Check />
@@ -256,6 +255,7 @@ function Picker() {
             )}
             <BlacklistDialog place={current.data} onBlacklisted={skip} />
           </div>
+          {!online && <p className="text-sm text-muted-foreground">{needsConnection}</p>}
         </>
       ) : (
         <p className="text-muted-foreground">Đang chọn...</p>
@@ -283,6 +283,7 @@ function Picker() {
 
 function TodayPick({ pick }: { pick: Pick }) {
   const action = usePlaceAction(pick.place);
+  const write = useCanWrite();
 
   return (
     <div className="flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm">
@@ -290,7 +291,7 @@ function TodayPick({ pick }: { pick: Pick }) {
       <div className="min-w-0 flex-1">
         <p className="truncate">
           Hôm nay ăn{" "}
-          <Link href={`/places/${pick.place.id}`} className="font-medium underline-offset-4 hover:underline">
+          <Link href={placeHref(pick.place.id)} className="font-medium underline-offset-4 hover:underline">
             {pick.place.name}
           </Link>
         </p>
@@ -302,7 +303,7 @@ function TodayPick({ pick }: { pick: Pick }) {
         <Button
           size="sm"
           variant="outline"
-          disabled={action.isPending}
+          disabled={action.isPending || write.disabled}
           onClick={() =>
             action.mutate(
               () => api<Place>(`/api/places/${pick.place.id}/status`, { method: "PUT", body: { status: "been_there" } }),

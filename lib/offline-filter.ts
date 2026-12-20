@@ -1,0 +1,32 @@
+import type { PlaceFilters } from "@/lib/filters";
+import type { Place } from "@/lib/places";
+
+export function fold(s: string) {
+  return s
+    .normalize("NFD")
+    .replace(/\p{Mn}/gu, "")
+    .replace(/[đĐ]/g, "d")
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .join(" ");
+}
+
+export function filterSnapshot(places: Place[], f: PlaceFilters): Place[] {
+  const tagKeys = f.tag.map(fold);
+  const areaKey = fold(f.area);
+  const queryKey = fold(f.q);
+  return places.filter((p) => {
+    if (f.status.length > 0) {
+      if (!f.status.includes(p.status)) return false;
+    } else if (!f.includeBlacklisted && p.status === "blacklisted") {
+      return false;
+    }
+    const placeTags = p.tags.map((t) => fold(t.name));
+    if (!tagKeys.every((k) => placeTags.includes(k))) return false;
+    if (areaKey && fold(p.area) !== areaKey) return false;
+    if (f.price.length > 0 && (!p.priceBand || !f.price.includes(p.priceBand))) return false;
+    if (queryKey && !fold(p.name).includes(queryKey) && !fold(p.dishes).includes(queryKey)) return false;
+    return true;
+  });
+}

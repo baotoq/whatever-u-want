@@ -3,6 +3,8 @@ export const e2eDatabaseUrl =
 
 export const e2ePort = 3100;
 
+export const e2eOfflinePort = 3101;
+
 export const partners = {
   anh: { slot: 1, name: "Anh", passcode: "e2e-anh-passcode" },
   em: { slot: 2, name: "Em", passcode: "e2e-em-passcode" },

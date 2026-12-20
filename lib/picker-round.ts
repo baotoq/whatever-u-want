@@ -110,3 +110,8 @@ function isSkip(value: unknown): value is Skip {
     typeof by.displayName === "string"
   );
 }
+
+export function clearPickerState() {
+  localStorage.removeItem(storageKey);
+  localStorage.removeItem(filtersStorageKey);
+}

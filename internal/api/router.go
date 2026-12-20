@@ -22,7 +22,7 @@ func Handler() http.Handler {
 
 		mux.HandleFunc("POST /api/auth/signin", signIn)
 		mux.HandleFunc("POST /api/auth/signout", authed(signOut))
-		mux.HandleFunc("GET /api/auth/me", authed(me))
+		mux.HandleFunc("GET /api/auth/me", me)
 
 		mux.HandleFunc("GET /api/places", authed(listPlaces))
 		mux.HandleFunc("POST /api/places", authed(createPlace))
@@ -46,6 +46,8 @@ func Handler() http.Handler {
 		mux.HandleFunc("GET /api/picks/today", authed(todayPick))
 		mux.HandleFunc("GET /api/picks/summary", authed(pickSummary))
 		mux.HandleFunc("DELETE /api/picks/{id}", authed(deletePick))
+
+		mux.HandleFunc("GET /api/offline/snapshot", offlineSnapshot)
 
 		mux.HandleFunc("GET /api/tags", authed(listTags))
 		mux.HandleFunc("POST /api/tags", authed(createTag))
