@@ -10,6 +10,16 @@
 mở thẳng form 'Thêm quán', link điền sẵn. Dùng Web Share Target, chỉ chạy trên Android, iPhone
 không hỗ trợ."
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: A share sent with `GET` puts the shared text in the request URL, which the hosting
+  platform's request log may keep (FR-015). Accept it, or wait for the service worker of feature
+  007? → A: Wait for feature 007. The share is sent with `POST` and answered by the app's service
+  worker on the device, so the shared content never reaches the server. Feature 006 is built after
+  feature 007.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Share a place from Google Maps (Priority: P1)
