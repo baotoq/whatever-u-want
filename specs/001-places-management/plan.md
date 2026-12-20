@@ -47,7 +47,7 @@ jobs; Hobby functions run at most 300 s
 |---|---|---|
 | I. Both Partners Decide | Both partners have identical rights; status, blacklist, removal and edits record the partner and time; blacklist reasons are stored with history. Per-partner ratings are a later feature, as the spec states. | Pass |
 | II. Simple First | One Next.js app on Vercel, Postgres only. No queue, cron, worker or orchestrator. The 30-day window is a query filter, so no cleanup job is needed. Code split by feature under `internal/`. | Pass |
-| III. Go Behind Thin Routes | All endpoints are `route.go`; no `route.ts`. Routes decode, call `internal/<feature>`, encode. One root module, CGO-free deps. ent with committed versioned migrations. DB client created lazily once; no `init` side effects. | Pass |
+| III. Go Behind Thin Routes | All endpoints are served by one catch-all `route.go` that hands off to an `http.ServeMux` in `internal/api` (Vercel Hobby allows 12 functions per deployment, and each `route.go` is one); no `route.ts`. Routes decode, call `internal/<feature>`, encode. One root module, CGO-free deps. ent with committed versioned migrations. DB client created lazily once; no `init` side effects. | Pass |
 | IV. Zero Cost | Vercel Hobby, Neon free tier, no paid APIs. Area auto-detection deferred. | Pass |
 | V. Meaningful Tests Only | Unit tests only for folding, lockout, status transitions, tag merge; integration tests on real Postgres; no route or UI snapshot tests; AAA comments. | Pass |
 | VI. Private by Default | Every endpoint needs a session except health and the sign-in flow, as constitution v1.0.1 allows. Argon2id hashes, hashed session tokens, `HttpOnly`/`Secure` cookie, body limits, strict JSON, `slog` without notes or passcodes. | Pass |
@@ -94,16 +94,9 @@ app/
 │   ├── removed/page.tsx          # recently removed (US4)
 │   └── tags/page.tsx             # tag management (US5)
 └── api/
-    ├── health/route.go
-    ├── auth/{signin,signout,me}/route.go
-    ├── places/route.go
-    ├── places/check-name/route.go
-    ├── places/removed/route.go
-    ├── places/[id]/route.go
-    ├── places/[id]/{restore,status,blacklist}/route.go
-    ├── areas/route.go
-    ├── tags/route.go
-    └── tags/[id]/route.go
+    └── [...path]/route.go        # one catch-all handing every request to internal/api
+
+internal/api/                     # http.ServeMux with every endpoint of contracts/api.md
 
 components/
 ├── ui/                           # shadcn components

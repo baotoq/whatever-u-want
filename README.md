@@ -5,7 +5,8 @@
 A private PWA for a couple to keep the places they want to eat at, the ones they have been to, and
 the ones one of them has rejected, with who rejected it and why.
 
-- **Stack**: Next.js 16.5 with Go Route Handlers (`app/**/route.go`), ent on Postgres (pgx),
+- **Stack**: Next.js 16.5 with a Go Route Handler (`app/api/[...path]/route.go`, routing in
+  `internal/api`), ent on Postgres (pgx),
   TanStack Query and Form, shadcn/ui.
 - **Hosting**: Vercel Hobby and Neon free tier.
 - **Spec**: [specs/001-places-management](specs/001-places-management/spec.md), built with Spec Kit.
@@ -76,7 +77,7 @@ pnpm build
 
 `pnpm go:test` needs the compose Postgres; integration tests create and drop their own
 databases. Plain `go vet ./...`, `go test ./...` and `go mod tidy` fail on dynamic route folders
-such as `app/api/places/[id]`, which are not valid Go import paths; the scripts skip them, `pnpm
+such as `app/api/[...path]`, which are not valid Go import paths; the scripts skip them, `pnpm
 build` compiles them, and `go mod tidy -e` works.
 
 ## Deploy (Vercel and Neon)

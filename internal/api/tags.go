@@ -1,0 +1,42 @@
+package api
+
+import (
+	"net/http"
+
+	"github.com/baotoq/whatever-u-want/ent"
+	"github.com/baotoq/whatever-u-want/internal/auth"
+	"github.com/baotoq/whatever-u-want/internal/platform/httpx"
+	"github.com/baotoq/whatever-u-want/internal/tags"
+)
+
+func listTags(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
+	items, err := tags.List(r.Context(), client)
+	respond(w, r, http.StatusOK, map[string]any{"items": items}, err)
+}
+
+func createTag(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
+	var in tags.CreateInput
+	if !httpx.DecodeJSON(w, r, &in) {
+		return
+	}
+	t, created, err := tags.Create(r.Context(), client, in)
+	status := http.StatusOK
+	if created {
+		status = http.StatusCreated
+	}
+	respond(w, r, status, t, err)
+}
+
+func renameTag(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
+	var in tags.RenameInput
+	if !httpx.DecodeJSON(w, r, &in) {
+		return
+	}
+	t, err := tags.Rename(r.Context(), client, r.PathValue("id"), in)
+	respond(w, r, http.StatusOK, t, err)
+}
+
+func deleteTag(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
+	err := tags.Delete(r.Context(), client, r.PathValue("id"))
+	respond(w, r, http.StatusNoContent, nil, err)
+}

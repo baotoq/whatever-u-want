@@ -34,7 +34,7 @@ pnpm build
 ```
 
 `go test` needs the compose Postgres running; integration tests create and drop their own
-databases. `go vet ./...` and `go test ./...` fail on dynamic route folders such as `[id]`, which
+databases. `go vet ./...` and `go test ./...` fail on dynamic route folders such as `[...path]`, which
 are not valid Go import paths; the scripts skip them and `pnpm build` compiles them.
 
 ## Manual scenarios (phone viewport, 390×844)
