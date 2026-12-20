@@ -10,6 +10,17 @@
 mở link và tự lấy tên quán, khu vực. Spec 001 để việc này là phase sau. Lưu quán nhanh hơn nhiều,
 mà nhanh là chuyện quyết định hai người có chịu nhập quán hay không."
 
+## Clarifications
+
+### Session 2026-12-20
+
+- Q: Since July 2025 Vietnam has no district level and free maps return only the new wards (for
+  example "Phường Sài Gòn" instead of "Quận 1"). Which area should the fill-in use? → A: The
+  district as it was before the reform ("Quận 1", "Bình Thạnh", "Quận 2"), because that is how the
+  couple talks about places and it keeps the area filter coarse enough to be useful.
+- Q: Which cities should the area be filled in for? → A: Ho Chi Minh City and Đà Lạt. Elsewhere the
+  area stays empty and the name is still filled in.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Paste a link, the place fills itself in (Priority: P1)
@@ -124,9 +135,10 @@ without retyping, but it only matters once, for the places saved so far.
   links. Any other link MUST NOT be looked up and is saved as in feature 001.
 - **FR-003**: When the pasted text contains a Google Maps link among other text, the system MUST
   keep only the link in the Maps link field.
-- **FR-004**: The area MUST be the district-level name of the place's location, in the form
-  partners already use (e.g. "Quận 1", "Bình Thạnh"). When it matches an existing area ignoring
-  case and diacritics, the existing spelling MUST be used.
+- **FR-004**: The area MUST be the name of the district the place was in before the 2025
+  administrative reform (e.g. "Quận 1", "Bình Thạnh", "Quận 2"), for places in Ho Chi Minh City
+  and in Đà Lạt (filled in as "Đà Lạt"). Elsewhere the area MUST stay empty. When the district
+  matches an existing area ignoring case and diacritics, the existing spelling MUST be used.
 - **FR-005**: Following a short link MUST stop as soon as it leads anywhere other than Google Maps.
 - **FR-006**: A lookup MUST give a result or give up within 5 seconds.
 
@@ -165,8 +177,7 @@ without retyping, but it only matters once, for the places saved so far.
 ### Key Entities
 
 - **Place**: as defined in feature 001. It gains the identity of the Google Maps place its link
-  points to (its location and, when available, Google's own reference for it), used only to spot
-  duplicates.
+  points to (Google's own reference for it), used only to spot duplicates.
 - **Link lookup**: the result of reading one link: the name, the area and the place identity found,
   or why nothing was found. Not stored on its own.
 
@@ -176,7 +187,7 @@ without retyping, but it only matters once, for the places saved so far.
 
 - **SC-001**: A partner can add a place from a Google Maps share link, with name and area filled
   in, in under 15 seconds (feature 001 allows 30 seconds when typing everything).
-- **SC-002**: For 20 share links of restaurants in Ho Chi Minh City and Hanoi, the name is right
+- **SC-002**: For 20 share links of restaurants in Ho Chi Minh City and Đà Lạt, the name is right
   for at least 18 and the area for at least 16.
 - **SC-003**: 95% of lookups show a result or a failure message within 5 seconds.
 - **SC-004**: Across all tests, 0 values typed by a partner are overwritten by a lookup.
@@ -190,14 +201,16 @@ without retyping, but it only matters once, for the places saved so far.
   TikTok or Instagram are saved as plain links; reading them is out of scope.
 - Only the name and the area are filled in. Dishes, price level and tags are not reliably in a
   Maps link and stay manual.
-- "Area" means the district (quận/huyện, or thành phố for a city inside a province). When no
-  district can be found, the area stays empty.
+- "Area" means the district as it was before the July 2025 reform, which is how people still
+  talk about places; only Ho Chi Minh City and Đà Lạt are covered (see Clarifications). When no
+  district can be found, the area stays empty. Adding another city later is a data change, not a
+  new feature.
 - The name is taken as Google Maps lists it, including branch suffixes; shortening it is left to
   the partner.
 - Reading links relies on how Google Maps links look today. If Google changes them, the feature
   falls back to manual entry and nothing else breaks.
-- The place's location is stored only to detect duplicates; showing places on a map is out of
-  scope.
+- Only Google's reference for the place is stored, to detect duplicates; its coordinates are not
+  kept, and showing places on a map is out of scope.
 - Places saved before this feature are not compared for duplicates until their link has been read
   once, through "Lấy từ link" or by editing the link; the duplicate-name warning of feature 001
   still applies to them.

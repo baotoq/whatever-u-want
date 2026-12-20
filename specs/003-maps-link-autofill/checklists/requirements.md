@@ -32,8 +32,8 @@
 ## Notes
 
 - Defaults chosen instead of clarification markers, listed in Assumptions for owner review: only
-  Google Maps links are read; only name and area are filled; area is the district; the location is
-  stored only for duplicate detection; old places join duplicate detection once their link is read.
-- Whether the link can be read reliably and for free (redirects, page format, a free reverse
-  geocoder for the district) is a feasibility question for research.md in the plan step. If it
-  fails, SC-002 and FR-018 are the requirements at risk.
+  Google Maps links are read; only name and area are filled; area is the district; only Google's
+  place reference is stored, for duplicate detection; old places join duplicate detection once their link is read.
+- Feasibility was checked in the plan step (research.md): short links resolve to URLs with name,
+  address and place ID; free maps no longer have districts after the 2025 reform, so the owner
+  chose pre-reform districts for Ho Chi Minh City and Đà Lạt (spec Clarifications, FR-004).
