@@ -1,0 +1,83 @@
+import type { Partner } from "@/lib/api";
+import type { PlaceStatus } from "@/lib/places";
+
+export type HistoryEntry = {
+  id: string;
+  at: string;
+  by: Partner;
+  day: string;
+  place: {
+    id: string;
+    name: string;
+    area: string;
+    status: PlaceStatus;
+    removed: boolean;
+    restorable: boolean;
+  };
+};
+
+export type HistoryPage = { items: HistoryEntry[]; next: string | null; today: string };
+
+export type Ranked = { id?: string; name: string; count: number };
+
+export type MonthSummary = {
+  month: string;
+  firstMonth: string | null;
+  currentMonth: string;
+  total: number;
+  places: number;
+  topPlaces: Ranked[];
+  topAreas: Ranked[];
+  topTags: Ranked[];
+  partners: (Partner & { count: number })[];
+};
+
+export type HistoryDay = { day: string; label: string; entries: HistoryEntry[]; lastPickId: string | null };
+
+const weekdayFormat = new Intl.DateTimeFormat("vi-VN", {
+  weekday: "long",
+  day: "numeric",
+  month: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function previousDay(day: string) {
+  const d = new Date(`${day}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - 1);
+  return d.toISOString().slice(0, 10);
+}
+
+function dayLabel(day: string, today: string) {
+  if (day === today) return "Hôm nay";
+  if (day === previousDay(today)) return "Hôm qua";
+  const label = weekdayFormat.format(new Date(`${day}T00:00:00Z`));
+  return label.charAt(0).toUpperCase() + label.slice(1);
+}
+
+export function groupByDay(entries: HistoryEntry[], today: string): HistoryDay[] {
+  const days: HistoryDay[] = [];
+  for (const entry of entries) {
+    let group = days.at(-1);
+    if (group?.day !== entry.day) {
+      group = { day: entry.day, label: dayLabel(entry.day, today), entries: [], lastPickId: null };
+      days.push(group);
+    }
+    group.entries.push(entry);
+    if (group.lastPickId === null && !entry.place.removed) {
+      group.lastPickId = entry.id;
+    }
+  }
+  return days;
+}
+
+export function shiftMonth(month: string, by: number) {
+  const [year, m] = month.split("-").map(Number);
+  const d = new Date(Date.UTC(year, m - 1 + by, 1));
+  return d.toISOString().slice(0, 7);
+}
+
+export function monthLabel(month: string) {
+  const [year, m] = month.split("-").map(Number);
+  return `Tháng ${m}/${year}`;
+}

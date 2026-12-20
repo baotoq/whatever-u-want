@@ -7,7 +7,8 @@ the ones one of them has rejected, with who rejected it and why. When neither wa
 "Hôm nay ăn gì?" picks a random place (never a rejected one), lets either partner skip it, and
 locks in today's pick; places picked in the last 7 days come up half as often, and places they
 have been to but not picked for over 30 days come up twice as often and are listed under
-"Nhớ quán cũ". Pasting a Google
+"Nhớ quán cũ". "Lịch sử ăn uống" lists every lock-in by day with a small monthly summary, and
+either partner can delete a wrong one. Pasting a Google
 Maps link fills in the place's name and, for Ho Chi Minh City and Đà Lạt, its district as it was
 before the 2025 reform, and warns when the place is already on the list.
 
@@ -17,8 +18,9 @@ before the 2025 reform, and warns when the place is already on the list.
 - **Hosting**: Vercel Hobby and Neon free tier.
 - **Specs**: [001 places management](specs/001-places-management/spec.md),
   [002 meal picker](specs/002-meal-picker/spec.md),
-  [003 Maps link autofill](specs/003-maps-link-autofill/spec.md) and
-  [004 long time no see](specs/004-long-time-no-see/spec.md), built with Spec Kit.
+  [003 Maps link autofill](specs/003-maps-link-autofill/spec.md),
+  [004 long time no see](specs/004-long-time-no-see/spec.md) and
+  [005 meal history](specs/005-meal-history/spec.md), built with Spec Kit.
   Project rules live in the [constitution](.specify/memory/constitution.md).
 
 ## Local setup
@@ -98,7 +100,8 @@ pnpm test:e2e
 
 Playwright (`e2e/`, `playwright.config.ts`) covers sign-in, adding a place and blacklisting it,
 the picker (filter, skip, undo, lock in) and pasting a full Maps link (filled in, duplicate
-warning; no network call) on a phone-sized Chromium. Global setup drops and recreates the local `whatever_u_want_e2e`
+warning; no network call) and the history (a lock-in shows under today, then is deleted) on a
+phone-sized Chromium. Global setup drops and recreates the local `whatever_u_want_e2e`
 database (it refuses any non-local host), migrates it and sets two test partners, then starts
 `next dev` on port 3100 against it, building into `.next-e2e` so it can run next to your own
 `pnpm dev`. Your dev database and server on port 3000 are not touched.

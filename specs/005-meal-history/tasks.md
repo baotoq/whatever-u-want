@@ -28,7 +28,7 @@ its own.
 **Purpose**: Nothing to install and no migration (data-model.md); the branch is rebased on `main`
 with features 003 and 004
 
-- [ ] T001 Confirm the local dev database is at the latest migration with `go run ./cmd/migrate up` (no change expected)
+- [X] T001 Confirm the local dev database is at the latest migration with `go run ./cmd/migrate up` (no change expected)
 
 ---
 
@@ -36,8 +36,8 @@ with features 003 and 004
 
 **Purpose**: The package, shared helpers and client types every story uses
 
-- [ ] T002 Create the package internal/history with `vietnamDay(t time.Time) string` (`YYYY-MM-DD` in `places.Vietnam`) and `monthRange(month string) (start, end time.Time, err error)` for `YYYY-MM` in `UTC+7` (data-model.md "Derived: monthly summary")
-- [ ] T003 [P] Create lib/history.ts with the types from contracts/api.md (`HistoryEntry`, `HistoryPage`, `MonthSummary`) and add `history: ["picks", "history"]` and `summary: (month: string) => ["picks", "summary", month]` to lib/query-keys.ts
+- [X] T002 Create the package internal/history with `vietnamDay(t time.Time) string` (`YYYY-MM-DD` in `places.Vietnam`) and `monthRange(month string) (start, end time.Time, err error)` for `YYYY-MM` in `UTC+7` (data-model.md "Derived: monthly summary")
+- [X] T003 [P] Create lib/history.ts with the types from contracts/api.md (`HistoryEntry`, `HistoryPage`, `MonthSummary`) and add `history: ["picks", "history"]` and `summary: (month: string) => ["picks", "summary", month]` to lib/query-keys.ts
 
 **Checkpoint**: `pnpm go:vet` and `pnpm exec tsc --noEmit` green
 
@@ -51,14 +51,14 @@ pick marked
 **Independent Test**: Lock in 5 places over 3 days, two on the same day by different partners;
 on the other partner's phone all 5 appear under the right days, newest first, with partner and time
 
-- [ ] T004 [US1] Implement `Timeline(ctx, client, before string, now time.Time) (Page, error)` in internal/history/timeline.go per research R2 and R4: decode the base64url cursor `<RFC3339Nano>|<uuid>` (malformed → `httpx.FieldErrors{"before": "invalid"}`), query picks with place and partner ordered `picked_at DESC, id DESC`, 31 rows, `picked_at < t OR (picked_at = t AND id < id)`; build entries with `day` and the small place view (`removed`, `restorable` against `places.RestoreWindow`); `next` from the 30th entry when a 31st exists; `today` from `vietnamDay(now)`
-- [ ] T005 [US1] Integration-test T004 in internal/history/history_test.go: 35 picks over several days → pages of 30 and 5 with no gap or repeat and `next` null on the last; a pick at 23:30 and one at 00:30 `UTC+7` get different `day`s; a malformed `before` is a field error
-- [ ] T006 [US1] Add internal/api/history.go with `listPicks` (reads `before` from the query) and register `GET /api/picks` in internal/api/router.go
-- [ ] T007 [P] [US1] Add `groupByDay(entries, today)` to lib/history.ts: groups by `day` in timeline order, labels "Hôm nay", "Hôm qua" or a `vi-VN` weekday and date, and marks as "Chốt cuối" the first entry of each day whose place is not removed (research R3)
-- [ ] T008 [US1] Create components/history/history-entry.tsx: time of day of `at` formatted with `Intl.DateTimeFormat("vi-VN", { timeStyle: "short", timeZone: "+07:00" })`, place name and area, partner display name, "Chốt cuối" badge
-- [ ] T009 [US1] Create app/(app)/history/page.tsx: back link, title "Lịch sử ăn uống", `useInfiniteQuery` over `GET /api/picks` with `next` as the page param, day groups from T007, an `IntersectionObserver` sentinel that fetches the next page, "Đang tải..." and error states, and the empty state "Chưa chốt quán nào" with a button to `/pick` (FR-001 to FR-006)
-- [ ] T010 [P] [US1] Add a "Lịch sử" link to the nav in app/(app)/page.tsx next to "Nhớ quán cũ"
-- [ ] T011 [P] [US1] Add a "Lịch sử" button on app/(app)/pick/page.tsx next to "Nhớ quán cũ"
+- [X] T004 [US1] Implement `Timeline(ctx, client, before string, now time.Time) (Page, error)` in internal/history/timeline.go per research R2 and R4: decode the base64url cursor `<RFC3339Nano>|<uuid>` (malformed → `httpx.FieldErrors{"before": "invalid"}`), query picks with place and partner ordered `picked_at DESC, id DESC`, 31 rows, `picked_at < t OR (picked_at = t AND id < id)`; build entries with `day` and the small place view (`removed`, `restorable` against `places.RestoreWindow`); `next` from the 30th entry when a 31st exists; `today` from `vietnamDay(now)`
+- [X] T005 [US1] Integration-test T004 in internal/history/history_test.go: 35 picks over several days → pages of 30 and 5 with no gap or repeat and `next` null on the last; a pick at 23:30 and one at 00:30 `UTC+7` get different `day`s; a malformed `before` is a field error
+- [X] T006 [US1] Add internal/api/history.go with `listPicks` (reads `before` from the query) and register `GET /api/picks` in internal/api/router.go
+- [X] T007 [P] [US1] Add `groupByDay(entries, today)` to lib/history.ts: groups by `day` in timeline order, labels "Hôm nay", "Hôm qua" or a `vi-VN` weekday and date, and marks as "Chốt cuối" the first entry of each day whose place is not removed (research R3)
+- [X] T008 [US1] Create components/history/history-entry.tsx: time of day of `at` formatted with `Intl.DateTimeFormat("vi-VN", { timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" })` (named zone as built, for older Safari), place name and area, partner display name, "Chốt cuối" badge
+- [X] T009 [US1] Create app/(app)/history/page.tsx: back link, title "Lịch sử ăn uống", `useInfiniteQuery` over `GET /api/picks` with `next` as the page param, day groups from T007, an `IntersectionObserver` sentinel that fetches the next page, "Đang tải..." and error states, and the empty state "Chưa chốt quán nào" with a button to `/pick` (FR-001 to FR-006)
+- [X] T010 [P] [US1] Add a "Lịch sử" link to the nav in app/(app)/page.tsx next to "Nhớ quán cũ"
+- [X] T011 [P] [US1] Add a "Lịch sử" button on app/(app)/pick/page.tsx next to "Nhớ quán cũ"
 
 **Checkpoint**: quickstart scenarios 1–3, 10, 10b and 11 pass
 
@@ -72,8 +72,8 @@ link
 **Independent Test**: Lock in A, B and C; blacklist A, remove B, rename C; the history shows A
 "Đã chê", B "Đã xóa", C with its new name
 
-- [ ] T012 [US2] Extend the T005 test in internal/history/history_test.go: entries of a blacklisted place and a removed place are present; `restorable` is true for a place removed 10 days ago and false for one removed 31 days ago; a renamed place shows its current name
-- [ ] T013 [US2] In components/history/history-entry.tsx show "Đã chê" for `status = blacklisted` and "Đã xóa" for `removed`; link to `/places/{id}` when not removed, to `/removed` when `restorable`, and render no link otherwise (FR-006 to FR-008)
+- [X] T012 [US2] Extend the T005 test in internal/history/history_test.go: entries of a blacklisted place and a removed place are present; `restorable` is true for a place removed 10 days ago and false for one removed 31 days ago; a renamed place shows its current name
+- [X] T013 [US2] In components/history/history-entry.tsx show "Đã chê" for `status = blacklisted` and "Đã xóa" for `removed`; link to `/places/{id}` when not removed, to `/removed` when `restorable`, and render no link otherwise (FR-006 to FR-008)
 
 **Checkpoint**: quickstart scenarios 4 and 5 pass
 
@@ -86,13 +86,13 @@ link
 **Independent Test**: In one month, A three times, B twice, C once, 4 by one partner and 2 by the
 other: 6 lock-ins, 3 places, A then B on top, 4–2 split; the previous month shows its own numbers
 
-- [ ] T014 [US3] Implement the pure `summarize(rows []summaryRow, partners []auth.Partner) Summary` in internal/history/summary.go per research R5: totals, distinct places, top places, top areas by `area_key` (empty left out, label from the group's latest pick), top tags (one per pick per current tag), ties by folded name, at most 3 each, every partner listed by ID
-- [ ] T015 [P] [US3] Unit-test T014 in internal/history/summary_test.go with one fixed list covering: totals, a tie ordered by name, the 3-entry cut, "Quận 1"/"quan 1" folded with the latest spelling, a place without an area left out of areas, a partner with 0
-- [ ] T016 [US3] Implement `Summary(ctx, client, month string, now time.Time) (Summary, error)` in internal/history/summary.go: default month from `now` in `UTC+7`; malformed or after the current month → `httpx.FieldErrors{"month": "invalid"}`; load the month's picks with place (name, name_key, area, area_key, tags) and partner; load all partners; `firstMonth` from `min(picked_at)` (null with no picks); `currentMonth`
-- [ ] T017 [US3] Integration-test T016 in internal/history/history_test.go: a pick at 23:30 `UTC+7` on the last day of a month and one at 00:30 on the first day of the next land in their own months; `firstMonth` is the oldest pick's month; a future month is a field error
-- [ ] T018 [US3] Add `pickSummary` (reads `month`) to internal/api/history.go and register `GET /api/picks/summary` in internal/api/router.go
-- [ ] T019 [US3] Create components/history/month-summary.tsx: "Tháng M/YYYY", "N lần chốt · M quán", the three top lists with counts (each hidden when empty), the partner split in a playful line without winner wording (for example "Anh chốt 4 lần, Em chốt 2 lần"), "Tháng này chưa chốt quán nào" when `total = 0`, and previous/next buttons disabled at `firstMonth` and `currentMonth` (FR-010 to FR-014)
-- [ ] T020 [US3] Put the summary at the top of app/(app)/history/page.tsx with the selected month in component state, default the current month
+- [X] T014 [US3] Implement the pure `summarize(rows []summaryRow, partners []auth.Partner) Summary` in internal/history/summary.go per research R5: totals, distinct places, top places, top areas by `area_key` (empty left out, label from the group's latest pick), top tags (one per pick per current tag), ties by folded name, at most 3 each, every partner listed by ID
+- [X] T015 [P] [US3] Unit-test T014 in internal/history/summary_test.go with one fixed list covering: totals, a tie ordered by name, the 3-entry cut, "Quận 1"/"quan 1" folded with the latest spelling, a place without an area left out of areas, a partner with 0
+- [X] T016 [US3] Implement `MonthSummary(ctx, client, month string, now time.Time) (Summary, error)` (named `MonthSummary` as built, since `Summary` is the type) in internal/history/summary.go: default month from `now` in `UTC+7`; malformed or after the current month → `httpx.FieldErrors{"month": "invalid"}`; load the month's picks with place (name, name_key, area, area_key, tags) and partner; load all partners; `firstMonth` from `min(picked_at)` (null with no picks); `currentMonth`
+- [X] T017 [US3] Integration-test T016 in internal/history/history_test.go: a pick at 23:30 `UTC+7` on the last day of a month and one at 00:30 on the first day of the next land in their own months; `firstMonth` is the oldest pick's month; a future month is a field error
+- [X] T018 [US3] Add `pickSummary` (reads `month`) to internal/api/history.go and register `GET /api/picks/summary` in internal/api/router.go
+- [X] T019 [US3] Create components/history/month-summary.tsx: "Tháng M/YYYY", "N lần chốt · M quán", the three top lists with counts (each hidden when empty), the partner split in a playful line without winner wording (for example "Anh chốt 4 lần, Em chốt 2 lần"), "Tháng này chưa chốt quán nào" when `total = 0`, and previous/next buttons disabled at `firstMonth` and `currentMonth` (FR-010 to FR-014)
+- [X] T020 [US3] Put the summary at the top of app/(app)/history/page.tsx with the selected month in component state, default the current month
 
 **Checkpoint**: quickstart scenarios 6 and 7 pass
 
@@ -105,10 +105,10 @@ other: 6 lock-ins, 3 places, A then B on top, 4–2 split; the previous month sh
 **Independent Test**: Lock in A then B on the same day, delete B: B is gone, A is today's pick
 again, the month count drops by one, on both phones
 
-- [ ] T021 [US4] Implement `Delete(ctx, client, rawID string) error` in internal/history/delete.go: not a UUID or no row deleted → `httpx.ErrNotFound` (research R6)
-- [ ] T022 [US4] Integration-test T021 in internal/history/history_test.go: after deleting the later of two picks today, `picker.Today` returns the earlier one; deleting the same ID again returns `httpx.ErrNotFound`
-- [ ] T023 [US4] Add `deletePick` to internal/api/history.go returning `204`, and register `DELETE /api/picks/{id}` in internal/api/router.go
-- [ ] T024 [US4] Add "Xóa lần chốt này" to components/history/history-entry.tsx with a `Dialog` confirmation ("Xoá rồi không lấy lại được"); on success toast and invalidate `queryKeys.history`, the `["picks", "summary"]` prefix, the `["places"]` prefix (today's pick, "Nhớ quán cũ") and `queryKeys.place(placeId)`; on `404` toast "Lần chốt này đã bị xoá rồi" and invalidate the same keys (FR-015, FR-016)
+- [X] T021 [US4] Implement `Delete(ctx, client, rawID string) error` in internal/history/delete.go: not a UUID or no row deleted → `httpx.ErrNotFound` (research R6)
+- [X] T022 [US4] Integration-test T021 in internal/history/history_test.go: after deleting the later of two picks today, `picker.Today` returns the earlier one; deleting the same ID again returns `httpx.ErrNotFound`
+- [X] T023 [US4] Add `deletePick` to internal/api/history.go returning `204`, and register `DELETE /api/picks/{id}` in internal/api/router.go
+- [X] T024 [US4] Add "Xóa lần chốt này" to components/history/history-entry.tsx with a `Dialog` confirmation ("Xoá rồi không lấy lại được"); on success toast and invalidate `queryKeys.history`, the `["picks", "summary"]` prefix, the `["places"]` prefix (today's pick, "Nhớ quán cũ") and `queryKeys.place(placeId)`; on `404` toast "Lần chốt này đã bị xoá rồi" and invalidate the same keys (FR-015, FR-016)
 
 **Checkpoint**: quickstart scenarios 8 and 9 pass
 
@@ -116,10 +116,10 @@ again, the month count drops by one, on both phones
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T025 Write e2e/history.spec.ts: sign in, create a uniquely named place, lock it in from the picker with filters limited to it (as in e2e/picker.spec.ts), open "Lịch sử", expect the entry under "Hôm nay", delete it through the dialog, expect it gone; do not assert "Chốt cuối" (research R8)
-- [ ] T026 Run `pnpm go:vet`, `pnpm go:test`, `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm exec next build` (still 3 dynamic functions) and `pnpm test:e2e`
+- [X] T025 Write e2e/history.spec.ts: sign in, create a uniquely named place, lock it in from the picker with filters limited to it (as in e2e/picker.spec.ts), open "Lịch sử", expect the entry under "Hôm nay", delete it through the dialog, expect it gone; do not assert "Chốt cuối" (research R8)
+- [X] T026 Run `pnpm go:vet`, `pnpm go:test`, `pnpm lint`, `pnpm exec tsc --noEmit`, `pnpm exec next build` (still 3 dynamic functions) and `pnpm test:e2e`
 - [ ] T027 Run quickstart.md manual scenarios against the local dev database; delete any rows added for it afterwards
-- [ ] T028 [P] Update README.md: mention the history and monthly summary in the intro and add 005 to the specs line
+- [X] T028 [P] Update README.md: mention the history and monthly summary in the intro and add 005 to the specs line
 
 ---
 

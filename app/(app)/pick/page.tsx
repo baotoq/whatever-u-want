@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Check, History, Plus, RotateCcw, Shuffle, SlidersHorizontal, Undo2, Utensils } from "lucide-react";
+import { ArrowLeft, CalendarDays, Check, History, Plus, RotateCcw, Shuffle, SlidersHorizontal, Undo2, Utensils } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
@@ -263,12 +263,20 @@ function Picker() {
 
       <SkipList skips={round.history} />
 
-      <Button variant="ghost" className="h-11" asChild>
-        <Link href="/missed">
-          <History />
-          Nhớ quán cũ
-        </Link>
-      </Button>
+      <div className="grid grid-cols-2 gap-2">
+        <Button variant="ghost" className="h-11" asChild>
+          <Link href="/missed">
+            <History />
+            Nhớ quán cũ
+          </Link>
+        </Button>
+        <Button variant="ghost" className="h-11" asChild>
+          <Link href="/history">
+            <CalendarDays />
+            Lịch sử
+          </Link>
+        </Button>
+      </div>
     </div>
   );
 }
