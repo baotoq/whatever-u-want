@@ -16,12 +16,17 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "Ăn gì cũng được",
   description: "Ăn gì cũng được. Trừ mấy chỗ đã chê.",
+  appleWebApp: {
+    title: "Ăn gì",
+    statusBarStyle: "default",
+  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  themeColor: "#f97316",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

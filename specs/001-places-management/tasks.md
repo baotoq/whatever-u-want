@@ -190,10 +190,10 @@ see it gone from every place.
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T062 [P] Add the PWA manifest (name, Vietnamese short name, theme colour, standalone display) in app/manifest.ts and icons in public/icons/
-- [ ] T063 [P] Review every `slog` call in internal/ and app/api/ so no notes, reasons, passcodes or tokens are logged (Constitution VI)
-- [ ] T064 [P] Document setup, `cmd/partners`, migrations and deploy in README.md
-- [ ] T065 Run `pnpm go:vet`, `pnpm go:test`, `pnpm lint`, `pnpm build` and all quickstart.md scenarios on a 390×844 viewport
+- [X] T062 [P] Add the PWA manifest (name, Vietnamese short name, theme colour, standalone display) in app/manifest.ts and icons in public/icons/
+- [X] T063 [P] Review every `slog` call in internal/ and app/api/ so no notes, reasons, passcodes or tokens are logged (Constitution VI)
+- [X] T064 [P] Document setup, `cmd/partners`, migrations and deploy in README.md
+- [X] T065 Run `pnpm go:vet`, `pnpm go:test`, `pnpm lint`, `pnpm build` and all quickstart.md scenarios on a 390×844 viewport
 - [ ] T066 Deploy to Vercel and run the quickstart deploy check on a real phone, including installing to the home screen
 
 ---

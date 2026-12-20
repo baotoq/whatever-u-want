@@ -14,6 +14,7 @@ How to run the feature locally and prove it works. Contracts:
 ```bash
 podman compose up -d
 cp .env.example .env.local
+set -a; . ./.env.local; set +a
 go run ./cmd/migrate up
 go run ./cmd/partners set 1 "Anh"
 go run ./cmd/partners set 2 "Em"

@@ -1,36 +1,101 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ăn gì cũng được 🙃
 
-## Getting Started
+*(trừ mấy chỗ đã chê)*
 
-First, run the development server:
+A private PWA for a couple to keep the places they want to eat at, the ones they have been to, and
+the ones one of them has rejected, with who rejected it and why.
+
+- **Stack**: Next.js 16.5 with Go Route Handlers (`app/**/route.go`), ent on Postgres (pgx),
+  TanStack Query and Form, shadcn/ui.
+- **Hosting**: Vercel Hobby and Neon free tier.
+- **Spec**: [specs/001-places-management](specs/001-places-management/spec.md), built with Spec Kit.
+  Project rules live in the [constitution](.specify/memory/constitution.md).
+
+## Local setup
+
+Requirements: [mise](https://mise.jdx.dev) and Podman or Docker with compose.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+mise install
+pnpm install
+go mod download
+podman compose up -d
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`.env.local` holds `DATABASE_URL` and `DATABASE_URL_UNPOOLED`. Next.js loads it for the dev
+server; the Go commands below read the process environment, so load it into the shell first:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+set -a; . ./.env.local; set +a
+pnpm db:migrate
+go run ./cmd/partners set 1 "Anh"
+go run ./cmd/partners set 2 "Em"
+pnpm dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Open <http://localhost:3000> and sign in with one of the passcodes.
 
-## Learn More
+## Partners and passcodes
 
-To learn more about Next.js, take a look at the following resources:
+There is no sign-up. The two partners are slots `1` and `2`, set with:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+go run ./cmd/partners set <1|2> "<display name>"
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The command asks for the passcode twice without echoing it (or reads two lines from stdin when it
+is not a terminal). Passcodes are at least 6 characters, must differ between partners, and only
+their Argon2id hash is stored. Running the command again for a slot changes its name and
+passcode.
 
-## Deploy on Vercel
+## Migrations
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Schema lives in `ent/schema`. Versioned SQL migrations live in `ent/migrate/migrations`
+(golang-migrate format, checked by `atlas.sum`).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Command | What it does |
+|---|---|
+| `go generate ./ent` | Regenerate the ent client after a schema change |
+| `go run ./cmd/migrate diff <name>` | Write a migration for the schema change (uses a scratch database) |
+| `go run ./cmd/migrate new <name>` | Write an empty migration for hand-written SQL |
+| `go run ./cmd/migrate rehash` | Update `atlas.sum` after editing a migration |
+| `pnpm db:migrate` | Apply pending migrations (`DATABASE_URL_UNPOOLED`, else `DATABASE_URL`) |
+
+`pnpm build` applies migrations before `next build`, so every Vercel deploy migrates its own
+database first.
+
+## Checks
+
+```bash
+pnpm go:vet
+pnpm go:test
+pnpm lint
+pnpm build
+```
+
+`pnpm go:test` needs the compose Postgres; integration tests create and drop their own
+databases. Plain `go vet ./...`, `go test ./...` and `go mod tidy` fail on dynamic route folders
+such as `app/api/places/[id]`, which are not valid Go import paths; the scripts skip them, `pnpm
+build` compiles them, and `go mod tidy -e` works.
+
+## Deploy (Vercel and Neon)
+
+1. Push the repository to GitHub and import it in Vercel. The `build` script downloads Go
+   modules, migrates, then runs `next build`.
+2. Add the Neon integration from the Vercel marketplace with **preview branches** enabled. It
+   injects `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` for each environment.
+3. Deploy, then set the partners once against the production database from a fresh shell.
+   `cmd/partners` prefers `DATABASE_URL_UNPOOLED`, so set that one; `read -rs` keeps the
+   connection string out of the shell history:
+
+   ```bash
+   read -rs DATABASE_URL_UNPOOLED && export DATABASE_URL_UNPOOLED
+   go run ./cmd/partners set 1 "Anh"
+   go run ./cmd/partners set 2 "Em"
+   ```
+
+   Paste the production `DATABASE_URL_UNPOOLED` from Vercel at the first prompt. Do not reuse
+   the passcodes from `internal/auth/auth_test.go`.
+4. Check `https://<app>/api/health` returns `{"status":"ok"}`, sign in on a phone, and use
+   "Add to Home Screen" to install it.
