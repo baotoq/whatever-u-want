@@ -10,6 +10,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent"
 	"github.com/baotoq/whatever-u-want/internal/places"
 	"github.com/baotoq/whatever-u-want/internal/platform/dbtest"
+	"github.com/baotoq/whatever-u-want/internal/quota"
 	"github.com/google/uuid"
 )
 
@@ -159,7 +160,7 @@ func TestLookupQuotaAllowsThirtyOutsideLookupsAnHour(t *testing.T) {
 	client := setup(t)
 	ctx := context.Background()
 	deps := Deps{Resolver: &fakeResolver{final: hanoiLink}, Geocoder: &fakeGeocoder{}}
-	for i := range QuotaPerWindow {
+	for i := range quota.PerWindow {
 		if _, err := Lookup(ctx, client, deps, 1, "https://maps.app.goo.gl/x", nil, t0.Add(time.Duration(i)*time.Minute)); err != nil {
 			t.Fatalf("lookup %d: %v", i+1, err)
 		}
@@ -172,9 +173,9 @@ func TestLookupQuotaAllowsThirtyOutsideLookupsAnHour(t *testing.T) {
 	_, afterWindow := Lookup(ctx, client, deps, 1, "https://maps.app.goo.gl/x", nil, t0.Add(time.Hour))
 
 	// Assert
-	var quota QuotaError
-	if !errors.As(refused, &quota) || !quota.RetryAt.Equal(t0.Add(time.Hour)) {
-		t.Errorf("31st lookup err = %v, want QuotaError retrying at %v", refused, t0.Add(time.Hour))
+	var exceeded quota.ExceededError
+	if !errors.As(refused, &exceeded) || !exceeded.RetryAt.Equal(t0.Add(time.Hour)) {
+		t.Errorf("31st lookup err = %v, want ExceededError retrying at %v", refused, t0.Add(time.Hour))
 	}
 	if otherPartner != nil || free != nil || afterWindow != nil {
 		t.Errorf("other partner %v, local parse %v, after window %v; want all allowed", otherPartner, free, afterWindow)

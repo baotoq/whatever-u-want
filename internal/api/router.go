@@ -39,6 +39,7 @@ func Handler() http.Handler {
 
 		mux.HandleFunc("GET /api/areas", authed(areas))
 		mux.HandleFunc("POST /api/maps/lookup", authed(lookupMapsLink))
+		mux.HandleFunc("POST /api/tiktok/lookup", authed(lookupTikTokLink))
 
 		mux.HandleFunc("POST /api/picker/suggest", authed(suggest))
 		mux.HandleFunc("POST /api/picks", authed(lockPick))

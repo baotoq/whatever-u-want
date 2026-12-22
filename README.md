@@ -10,7 +10,9 @@ have been to but not picked for over 30 days come up twice as often and are list
 "Nhớ quán cũ". "Lịch sử ăn uống" lists every lock-in by day with a small monthly summary, and
 either partner can delete a wrong one. Pasting a Google
 Maps link fills in the place's name and, for Ho Chi Minh City and Đà Lạt, its district as it was
-before the 2025 reform, and warns when the place is already on the list. Once the app has been opened
+before the 2025 reform, and warns when the place is already on the list. A TikTok link
+fills in tags, dishes, area and note from the public caption and the location tagged on the video,
+by word lists and without AI, and warns when the video is already saved. Once the app has been opened
 online, the list and every place can be viewed with no connection, marked as offline and read only.
 On Android, with the app installed to the home screen, sharing a link from Google Maps, TikTok or
 any other app opens "Thêm quán" already filled in; the share is handled by the service worker on
@@ -25,8 +27,9 @@ the phone and never reaches the server before saving.
   [003 Maps link autofill](specs/003-maps-link-autofill/spec.md),
   [004 long time no see](specs/004-long-time-no-see/spec.md) and
   [005 meal history](specs/005-meal-history/spec.md),
-  [006 share from other apps](specs/006-share-target/spec.md) and
-  [007 offline viewing](specs/007-offline-view/spec.md), built with Spec Kit.
+  [006 share from other apps](specs/006-share-target/spec.md),
+  [007 offline viewing](specs/007-offline-view/spec.md) and
+  [008 TikTok link autofill](specs/008-tiktok-link-autofill/spec.md), built with Spec Kit.
   Project rules live in the [constitution](.specify/memory/constitution.md).
 
 ## Local setup
@@ -106,7 +109,7 @@ pnpm test:e2e
 
 Playwright (`e2e/`, `playwright.config.ts`) covers sign-in, adding a place and blacklisting it,
 the picker (filter, skip, undo, lock in) and pasting a full Maps link (filled in, duplicate
-warning; no network call) and the history (a lock-in shows under today, then is deleted) on a
+warning; no network call), a TikTok link (answer stubbed) and the history (a lock-in shows under today, then is deleted) on a
 phone-sized Chromium. Global setup drops and recreates the local `whatever_u_want_e2e`
 database (it refuses any non-local host), migrates it and sets two test partners, then starts
 `next dev` on port 3100 against it, building into `.next-e2e` so it can run next to your own

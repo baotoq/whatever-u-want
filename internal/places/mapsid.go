@@ -10,6 +10,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
 	"github.com/baotoq/whatever-u-want/ent/place"
+	"github.com/baotoq/whatever-u-want/ent/predicate"
 	"github.com/baotoq/whatever-u-want/internal/auth"
 	"github.com/google/uuid"
 )
@@ -19,7 +20,7 @@ var (
 	mapsPlaceIDInURL   = regexp.MustCompile(`(?i)(?:[?&]ftid=|!1s)(0x[0-9a-f]{1,16}:0x[0-9a-f]{1,16})`)
 )
 
-type MapsMatch struct {
+type LinkMatch struct {
 	ID        uuid.UUID       `json:"id"`
 	Name      string          `json:"name"`
 	Status    string          `json:"status"`
@@ -48,13 +49,17 @@ func MapsPlaceIDFromURL(link string) string {
 	return strings.ToLower(m[1])
 }
 
-func MapsMatches(ctx context.Context, client *ent.Client, mapsPlaceID string, except *uuid.UUID, now time.Time) ([]MapsMatch, error) {
-	matches := []MapsMatch{}
+func MapsMatches(ctx context.Context, client *ent.Client, mapsPlaceID string, except *uuid.UUID, now time.Time) ([]LinkMatch, error) {
 	if mapsPlaceID == "" {
-		return matches, nil
+		return []LinkMatch{}, nil
 	}
+	return linkMatches(ctx, client, place.MapsPlaceID(mapsPlaceID), except, now)
+}
+
+func linkMatches(ctx context.Context, client *ent.Client, same predicate.Place, except *uuid.UUID, now time.Time) ([]LinkMatch, error) {
+	matches := []LinkMatch{}
 	q := client.Place.Query().
-		Where(place.MapsPlaceID(mapsPlaceID), notHidden(now)).
+		Where(same, notHidden(now)).
 		WithBlacklistEntries(func(bq *ent.BlacklistEntryQuery) {
 			bq.Where(blacklistentry.RestoredAtIsNil()).WithBlacklister()
 		}).
@@ -67,7 +72,7 @@ func MapsMatches(ctx context.Context, client *ent.Client, mapsPlaceID string, ex
 		return nil, err
 	}
 	for _, p := range rows {
-		m := MapsMatch{ID: p.ID, Name: p.Name, Status: string(p.Status), RemovedAt: utc(p.RemovedAt)}
+		m := LinkMatch{ID: p.ID, Name: p.Name, Status: string(p.Status), RemovedAt: utc(p.RemovedAt)}
 		if p.Status == place.StatusBlacklisted && len(p.Edges.BlacklistEntries) > 0 {
 			e := p.Edges.BlacklistEntries[0]
 			m.Blacklist = &MatchBlacklist{By: partnerRef(e.Edges.Blacklister), Reason: e.Reason}

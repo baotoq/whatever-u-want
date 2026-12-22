@@ -43,3 +43,17 @@ func Areas(ctx context.Context, client *ent.Client, prefix string) ([]string, er
 	}
 	return items, nil
 }
+
+func ExistingArea(ctx context.Context, client *ent.Client, area string) (string, error) {
+	p, err := client.Place.Query().
+		Where(place.AreaKey(textkey.Fold(area)), place.RemovedAtIsNil()).
+		Order(ent.Desc(place.FieldUpdatedAt)).
+		First(ctx)
+	if ent.IsNotFound(err) {
+		return area, nil
+	}
+	if err != nil {
+		return "", err
+	}
+	return p.Area, nil
+}

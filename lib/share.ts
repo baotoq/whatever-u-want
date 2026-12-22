@@ -1,5 +1,6 @@
 import { looksLikeMapsLink } from "@/lib/maps-lookup";
 import { limits, type PlaceInput } from "@/lib/places";
+import { shorten } from "@/lib/text";
 
 export type SharedContent = { title: string; text: string; url: string };
 
@@ -19,16 +20,6 @@ const trailingPunctuation = /[.,;:!?)\]}'"…]+$/;
 const hasLetterOrDigit = /[\p{L}\p{N}]/u;
 
 const size = (s: string) => s.length;
-
-function cut(s: string, max: number) {
-  if (size(s) <= max) return s;
-  let out = "";
-  for (const ch of s) {
-    if (size(out) + size(ch) > max - 1) break;
-    out += ch;
-  }
-  return `${out.trimEnd()}…`;
-}
 
 function findLinks(s: string) {
   return [...s.matchAll(linkPattern)].map((m) => m[0].replace(trailingPunctuation, ""));
@@ -66,7 +57,7 @@ export function parseShare({ title, text, url }: SharedContent): ShareValues {
 
   let truncated = false;
   if (size(name) > limits.name) {
-    name = cut(name, limits.name);
+    name = shorten(name, limits.name);
     truncated = true;
   }
 
@@ -79,7 +70,7 @@ export function parseShare({ title, text, url }: SharedContent): ShareValues {
   let textBlock = noteLines.join("\n");
   const room = limits.note - size(linkBlock) - (linkBlock && textBlock ? 1 : 0);
   if (size(textBlock) > room) {
-    textBlock = room > 1 ? cut(textBlock, room) : "";
+    textBlock = room > 1 ? shorten(textBlock, room) : "";
     truncated = true;
   }
   const note = [textBlock, linkBlock].filter(Boolean).join("\n");

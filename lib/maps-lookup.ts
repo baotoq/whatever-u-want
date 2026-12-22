@@ -1,7 +1,7 @@
-import { api, type Partner } from "@/lib/api";
+import { api, ApiError, type Partner } from "@/lib/api";
 import type { PlaceStatus } from "@/lib/places";
 
-export type MapsMatch = {
+export type LinkMatch = {
   id: string;
   name: string;
   status: PlaceStatus;
@@ -16,7 +16,7 @@ export type MapsLookup = {
   name: string | null;
   area: string | null;
   mapsPlaceId: string | null;
-  matches: MapsMatch[];
+  matches: LinkMatch[];
   reason: LookupReason | null;
 };
 
@@ -49,4 +49,13 @@ export function applyLookup(values: Fillable, filled: Filled, result: MapsLookup
     }
   }
   return { values: nextValues, filled: nextFilled };
+}
+
+export function lookupFailure(e: unknown): string {
+  if (e instanceof ApiError && e.status === 429) {
+    const retryAt = (e.body as { retryAt?: string } | undefined)?.retryAt;
+    const time = retryAt ? new Date(retryAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : "";
+    return time ? `Tra nhiều quá, thử lại sau ${time}` : "Tra nhiều quá, thử lại sau";
+  }
+  return "Không đọc được link lúc này";
 }

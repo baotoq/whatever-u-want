@@ -68,6 +68,7 @@ internal/
 │   ├── link.go                   # find and recognise links, canonical form
 │   ├── page.go                   # fetch with size cap, read caption lines and the tagged location
 │   ├── classify.go               # tags, dishes, districts, name
+│   ├── text.go                   # words, accents and hashtags
 │   ├── words.json, dishes.json
 │   ├── lookup.go                 # orchestration
 │   └── *_test.go
@@ -76,7 +77,7 @@ internal/
 components/places/
 ├── place-form.tsx                # triggers, "từ link" marks, "Lấy từ link"
 ├── use-tiktok-lookup.ts          # new: state and filling, keeps the form file readable
-└── maps-match-warning.tsx        # renamed place-match-warning.tsx, title passed in
+└── place-match-warning.tsx       # renamed from maps-match-warning.tsx, title passed in
 lib/tiktok-lookup.ts              # types, request, fill rules as pure functions
 e2e/tiktok-link.spec.ts
 README.md

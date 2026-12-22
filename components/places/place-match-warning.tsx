@@ -6,13 +6,13 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
-import type { MapsMatch } from "@/lib/maps-lookup";
+import type { LinkMatch } from "@/lib/maps-lookup";
 import { placeHref, statusLabels, type Place } from "@/lib/places";
 
-export function MapsMatchWarning({ matches }: { matches: MapsMatch[] }) {
+export function PlaceMatchWarning({ title, matches }: { title: string; matches: LinkMatch[] }) {
   return (
     <div role="status" className="space-y-2 rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
-      <p className="font-medium">Quán này có trong danh sách rồi</p>
+      <p className="font-medium">{title}</p>
       <ul className="space-y-2">
         {matches.map((m) => (
           <MatchRow key={m.id} match={m} />
@@ -23,7 +23,7 @@ export function MapsMatchWarning({ matches }: { matches: MapsMatch[] }) {
   );
 }
 
-function MatchRow({ match }: { match: MapsMatch }) {
+function MatchRow({ match }: { match: LinkMatch }) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const restore = useMutation({

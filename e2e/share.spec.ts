@@ -61,12 +61,32 @@ test("a long social caption keeps its link whole in the note", async ({ page }) 
   await signIn(page);
   await workerReady(page);
 
+  await page.addInitScript(
+    (answer) => {
+      const realFetch = window.fetch;
+      window.fetch = (input, init) =>
+        String(input).endsWith("/api/tiktok/lookup") ? Promise.resolve(Response.json(answer)) : realFetch(input, init);
+    },
+    {
+      link,
+      caption,
+      name: null,
+      dishes: null,
+      area: "Quận 3",
+      areasFound: [],
+      tags: [],
+      matches: [],
+      reason: null,
+    },
+  );
+
   // Act
   await share(page, { text: `${caption}\n${link}` });
 
   // Assert
   await page.waitForURL("**/places/new?from=share");
   await expect(page.getByText("Đã rút gọn cho vừa.")).toBeVisible();
+  await expect(page.getByLabel("Khu vực")).toHaveValue("Quận 3");
   await expect(page.getByLabel("Tên quán *")).toHaveValue("");
   await expect(page.getByLabel("Link Google Maps")).toHaveValue("");
   const note = await page.getByLabel("Ghi chú").inputValue();

@@ -14,7 +14,7 @@ Same conventions as [003](../../003-maps-link-autofill/contracts/api.md): sessio
   "link": "https://www.tiktok.com/@binhprincess/video/7573678209410108680",
   "caption": "Bạn đang tìm lẩu bò ngon ở Quận 1…\n📍 Lẩu Bò Tí Chuột – 1–3 Cao Bá Nhạ, …, Q1, TP.HCM",
   "name": "Lẩu Bò Tí Chuột",
-  "dishes": "lẩu bò, dồi vịt nướng",
+  "dishes": "lẩu bò, vịt nướng, bò viên",
   "area": "Quận 1",
   "areasFound": [],
   "tags": ["lẩu", "nướng"],

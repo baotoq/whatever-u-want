@@ -64,7 +64,7 @@ real share from a phone covers it (quickstart).
 ## R4. Post links and identity
 
 **Decision**: the post ID (digits after `/video/` or `/photo/`) is the identity. Links are rewritten to
-`https://www.tiktok.com/@<user>/video/<id>` without parameters.
+`https://www.tiktok.com/@<user>/video/<id>` (or `/photo/<id>`) without parameters.
 
 **Photo posts**: a `/photo/` address returned a page without `webapp.video-detail`. That address was
 made from a video's ID, so it does not prove real photo posts fail. `/video/<photo id>` is the likely
@@ -102,8 +102,9 @@ words in food captions:
 | "**cây**" | cay | cay |
 
 That alone would break SC-002 (at most 2 wrong tags in 20). With the rule, "lau" and "#lau" still give
-"lẩu". Captions written entirely without accents keep the ambiguity, so `nhat`, `han`, `viet`, `re`,
-`cay` and `chay` need a second word there ("mon nhat", "gia re", "do chay").
+"lẩu". In a caption that uses accents elsewhere, a word without them is taken as it is. Captions written entirely
+without accents keep the ambiguity, so there an accented one-word term does not match, except "lau" and "nuong";
+two words do ("mon nhat", "gia re").
 
 Phrases that contain a tag word but mean something else are skipped: "sinh nhật", "chủ nhật".
 
@@ -112,7 +113,7 @@ Phrases that contain a tag word but mean something else are skipped: "sinh nhậ
 
 ## R7. Dishes
 
-**Decision**: an embedded list of about 120 dishes, longest match first, so "lẩu bò" wins over "lẩu". The
+**Decision**: an embedded list of about 160 dishes, longest match first, so "lẩu bò" wins over "lẩu". The
 result is joined with ", " in caption order without repeats, cut at a whole dish within 300 characters.
 A dish can also name tags: "lẩu thái" gives the tag "lẩu", if that tag exists.
 
@@ -158,3 +159,16 @@ another language would leave the name empty, not wrong.
 - The quota is 003's: 30 outside lookups per partner per hour, one counter shared by Maps and TikTok. It moves
   to `internal/quota`. One paste counts once, whatever the number of requests.
 - Logs carry the reason and counts, never the caption or the link (FR-023).
+
+## R11. Check on real captions
+
+The finished classifier on 20 real food videos (2026-12-22), with the 10 starter tags:
+
+| Criterion | Result |
+|---|---|
+| At least one fitting tag (SC-002: ≥ 15) | 17 |
+| A tag that does not fit (≤ 2) | 1: "Hương Việt", a restaurant's name, gives "việt" |
+| District right when exactly one is named (SC-003) | all |
+| Wrong name (SC-004: ≤ 2) | 0; 3 names filled, 2 of them only from the tagged location |
+
+The sample came from a web search, not from what the couple shares, so it is a first indication.

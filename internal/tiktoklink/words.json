@@ -1,0 +1,12 @@
+[
+  {"tag": "cay", "words": ["spicy", "mala", "ớt hiểm"], "not": ["không cay", "ko cay", "khong cay", "not spicy"]},
+  {"tag": "lẩu", "words": ["hotpot", "hot pot", "malatang"]},
+  {"tag": "nướng", "words": ["bbq", "barbecue", "grill", "grilled", "yakiniku"], "not": ["lò nướng"]},
+  {"tag": "nhật", "words": ["nhật bản", "món nhật", "đồ nhật", "japanese", "sushi", "sashimi", "ramen", "udon", "omakase", "izakaya", "takoyaki", "tonkatsu", "yakiniku", "okonomiyaki"], "not": ["sinh nhật", "chủ nhật", "cập nhật", "thứ nhật"]},
+  {"tag": "hàn", "words": ["hàn quốc", "món hàn", "đồ hàn", "korean", "kimchi", "kim chi", "kimbap", "tokbokki", "tteokbokki", "bibimbap", "samgyeopsal"], "not": ["hàn mặc tử", "hàn thuyên", "hàn the"]},
+  {"tag": "việt", "words": ["món việt", "đồ việt", "cơm việt", "vietnamese"], "not": ["người việt", "việt nam", "việt kiều", "hoàng việt", "quốc việt", "nguyễn việt"]},
+  {"tag": "chay", "words": ["đồ chay", "món chay", "quán chay", "cơm chay", "vegetarian", "vegan"], "not": ["ban chay", "chay xe", "chay bo"]},
+  {"tag": "cà phê", "words": ["cafe", "café", "coffee", "cà fe", "caphe"]},
+  {"tag": "rẻ", "words": ["giá rẻ", "bình dân", "cheap", "giá mềm", "giá sinh viên", "giá học sinh"], "not": ["không rẻ", "ko rẻ", "chẳng rẻ", "chả rẻ"]},
+  {"tag": "hẹn hò", "words": ["date", "dating", "date night", "lãng mạn", "romantic", "cặp đôi"]}
+]

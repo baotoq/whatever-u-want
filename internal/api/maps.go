@@ -14,6 +14,7 @@ import (
 	"github.com/baotoq/whatever-u-want/internal/auth"
 	"github.com/baotoq/whatever-u-want/internal/mapslink"
 	"github.com/baotoq/whatever-u-want/internal/platform/httpx"
+	"github.com/baotoq/whatever-u-want/internal/quota"
 	"github.com/google/uuid"
 )
 
@@ -28,10 +29,10 @@ type lookupBody struct {
 	PlaceID *string `json:"placeId"`
 }
 
-func lookupMapsLink(w http.ResponseWriter, r *http.Request, client *ent.Client, partner auth.Partner) {
+func decodeLookup(w http.ResponseWriter, r *http.Request) (text string, editing *uuid.UUID, ok bool) {
 	var body lookupBody
 	if !httpx.DecodeJSON(w, r, &body) {
-		return
+		return "", nil, false
 	}
 	errs := httpx.FieldErrors{}
 	if strings.TrimSpace(body.Text) == "" {
@@ -39,7 +40,6 @@ func lookupMapsLink(w http.ResponseWriter, r *http.Request, client *ent.Client, 
 	} else if utf8.RuneCountInString(body.Text) > maxLookupText {
 		errs["text"] = "too_long"
 	}
-	var editing *uuid.UUID
 	if body.PlaceID != nil {
 		id, err := uuid.Parse(*body.PlaceID)
 		if err != nil {
@@ -49,16 +49,30 @@ func lookupMapsLink(w http.ResponseWriter, r *http.Request, client *ent.Client, 
 	}
 	if len(errs) > 0 {
 		httpx.WriteError(w, r, errs)
+		return "", nil, false
+	}
+	return body.Text, editing, true
+}
+
+func writeQuotaExceeded(w http.ResponseWriter, err error) bool {
+	var exceeded quota.ExceededError
+	if !errors.As(err, &exceeded) {
+		return false
+	}
+	httpx.WriteJSON(w, http.StatusTooManyRequests, map[string]any{
+		"error":   "too_many_lookups",
+		"retryAt": exceeded.RetryAt.Format(time.RFC3339),
+	})
+	return true
+}
+
+func lookupMapsLink(w http.ResponseWriter, r *http.Request, client *ent.Client, partner auth.Partner) {
+	text, editing, ok := decodeLookup(w, r)
+	if !ok {
 		return
 	}
-
-	res, err := mapslink.Lookup(r.Context(), client, lookupDeps(), partner.ID, body.Text, editing, time.Now())
-	var quota mapslink.QuotaError
-	if errors.As(err, &quota) {
-		httpx.WriteJSON(w, http.StatusTooManyRequests, map[string]any{
-			"error":   "too_many_lookups",
-			"retryAt": quota.RetryAt.Format(time.RFC3339),
-		})
+	res, err := mapslink.Lookup(r.Context(), client, lookupDeps(), partner.ID, text, editing, time.Now())
+	if writeQuotaExceeded(w, err) {
 		return
 	}
 	if err == nil {

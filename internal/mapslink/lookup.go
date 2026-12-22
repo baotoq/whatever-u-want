@@ -2,26 +2,20 @@ package mapslink
 
 import (
 	"context"
-	"database/sql"
-	"errors"
 	"net/url"
 	"regexp"
 	"strings"
 	"time"
 
 	"github.com/baotoq/whatever-u-want/ent"
-	"github.com/baotoq/whatever-u-want/ent/lookupquota"
-	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/internal/places"
+	"github.com/baotoq/whatever-u-want/internal/platform/redirect"
+	"github.com/baotoq/whatever-u-want/internal/quota"
 	"github.com/baotoq/whatever-u-want/internal/textkey"
 	"github.com/google/uuid"
 )
 
-const (
-	Budget         = 4500 * time.Millisecond
-	QuotaPerWindow = 30
-	QuotaWindow    = time.Hour
-)
+const Budget = 4500 * time.Millisecond
 
 const (
 	ReasonNotMaps     = "not_maps"
@@ -45,23 +39,21 @@ type Deps struct {
 	Geocoder AddressGeocoder
 }
 
+func NewResolver() *redirect.Resolver {
+	return redirect.New(IsMapsURL, isShort)
+}
+
 type Result struct {
 	Link        *string            `json:"link"`
 	Name        *string            `json:"name"`
 	Area        *string            `json:"area"`
 	MapsPlaceID *string            `json:"mapsPlaceId"`
-	Matches     []places.MapsMatch `json:"matches"`
+	Matches     []places.LinkMatch `json:"matches"`
 	Reason      *string            `json:"reason"`
 }
 
-type QuotaError struct {
-	RetryAt time.Time
-}
-
-func (QuotaError) Error() string { return "lookup quota exceeded" }
-
 func Lookup(ctx context.Context, client *ent.Client, deps Deps, partnerID int, text string, editing *uuid.UUID, now time.Time) (Result, error) {
-	res := Result{Matches: []places.MapsMatch{}}
+	res := Result{Matches: []places.LinkMatch{}}
 	link, ok := Extract(text)
 	if !ok {
 		return res.because(ReasonNotMaps), nil
@@ -76,7 +68,7 @@ func Lookup(ctx context.Context, client *ent.Client, deps Deps, partnerID int, t
 			return nil
 		}
 		charged = true
-		return chargeQuota(ctx, client, partnerID, now)
+		return quota.Charge(ctx, client, partnerID, now)
 	}
 
 	final := link
@@ -104,7 +96,7 @@ func Lookup(ctx context.Context, client *ent.Client, deps Deps, partnerID int, t
 		return Result{}, err
 	}
 	if area != "" {
-		existing, err := existingSpelling(ctx, client, area)
+		existing, err := places.ExistingArea(ctx, client, area)
 		if err != nil {
 			return Result{}, err
 		}
@@ -144,56 +136,6 @@ func findArea(network context.Context, deps Deps, t Target, charge func() error)
 	}
 	name, ok := ByPoint(lat, lng)
 	return name, !ok, nil
-}
-
-func existingSpelling(ctx context.Context, client *ent.Client, area string) (string, error) {
-	p, err := client.Place.Query().
-		Where(place.AreaKey(textkey.Fold(area)), place.RemovedAtIsNil()).
-		Order(ent.Desc(place.FieldUpdatedAt)).
-		First(ctx)
-	if ent.IsNotFound(err) {
-		return area, nil
-	}
-	if err != nil {
-		return "", err
-	}
-	return p.Area, nil
-}
-
-func chargeQuota(ctx context.Context, client *ent.Client, partnerID int, now time.Time) error {
-	tx, err := client.Tx(ctx)
-	if err != nil {
-		return err
-	}
-	defer func() { _ = tx.Rollback() }()
-
-	err = tx.LookupQuota.Create().
-		SetID(partnerID).
-		SetWindowStartedAt(now).
-		SetCount(0).
-		OnConflictColumns(lookupquota.FieldID).
-		DoNothing().
-		Exec(ctx)
-	if err != nil && !errors.Is(err, sql.ErrNoRows) {
-		return err
-	}
-	q, err := tx.LookupQuota.Query().Where(lookupquota.ID(partnerID)).ForUpdate().Only(ctx)
-	if err != nil {
-		return err
-	}
-	upd := tx.LookupQuota.UpdateOneID(partnerID)
-	switch {
-	case !now.Before(q.WindowStartedAt.Add(QuotaWindow)):
-		upd.SetWindowStartedAt(now).SetCount(1)
-	case q.Count >= QuotaPerWindow:
-		return QuotaError{RetryAt: q.WindowStartedAt.Add(QuotaWindow).UTC()}
-	default:
-		upd.SetCount(q.Count + 1)
-	}
-	if err := upd.Exec(ctx); err != nil {
-		return err
-	}
-	return tx.Commit()
 }
 
 func (r Result) because(reason string) Result {

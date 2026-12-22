@@ -81,3 +81,12 @@ func inRing(ring [][2]float64, x, y float64) bool {
 	}
 	return inside
 }
+
+func DistrictNames() []string {
+	ds, _ := loadDistricts()
+	names := make([]string, len(ds))
+	for i, d := range ds {
+		names[i] = d.Name
+	}
+	return names
+}

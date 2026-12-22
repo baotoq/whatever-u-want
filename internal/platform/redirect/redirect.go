@@ -1,4 +1,4 @@
-package mapslink
+package redirect
 
 import (
 	"context"
@@ -8,7 +8,9 @@ import (
 	"time"
 )
 
-var ErrUnreachable = errors.New("maps link unreachable")
+var ErrUnreachable = errors.New("link unreachable")
+
+const UserAgent = "whatever-u-want/1.0 (+https://github.com/baotoq/whatever-u-want)"
 
 type Resolver struct {
 	Client     *http.Client
@@ -18,17 +20,19 @@ type Resolver struct {
 	HopTimeout time.Duration
 }
 
-func NewResolver() *Resolver {
+func New(allowed, needsHop func(*url.URL) bool) *Resolver {
 	return &Resolver{
 		Client: &http.Client{
-			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+			CheckRedirect: Never,
 		},
-		Allowed:    IsMapsURL,
-		NeedsHop:   isShort,
+		Allowed:    allowed,
+		NeedsHop:   needsHop,
 		MaxHops:    3,
 		HopTimeout: 2 * time.Second,
 	}
 }
+
+func Never(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 
 func (r *Resolver) Resolve(ctx context.Context, link string) (string, error) {
 	current, err := url.Parse(link)
@@ -60,7 +64,7 @@ func (r *Resolver) hop(ctx context.Context, u *url.URL) (*url.URL, error) {
 	if err != nil {
 		return nil, ErrUnreachable
 	}
-	req.Header.Set("User-Agent", userAgent)
+	req.Header.Set("User-Agent", UserAgent)
 	resp, err := r.Client.Do(req)
 	if err != nil {
 		return nil, ErrUnreachable

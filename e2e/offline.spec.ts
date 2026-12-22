@@ -32,8 +32,13 @@ async function readyOffline(page: Page, run: string) {
   await page.reload();
   await expect.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller))).toBe(true);
   await expect
-    .poll(() => page.evaluate((marker) => localStorage.getItem("wuw.snapshot")?.includes(marker) ?? false, run))
-    .toBe(true);
+    .poll(() =>
+      page.evaluate((lastAdded) => {
+        const snapshot = JSON.parse(localStorage.getItem("wuw.snapshot") ?? "null");
+        return snapshot?.places.find((p: { name: string }) => p.name === lastAdded)?.status;
+      }, `Lẩu dê ${run}`),
+    )
+    .toBe("blacklisted");
 }
 
 const names = (page: Page) => page.locator('a[href^="/place?id="] p.font-medium').allTextContents();

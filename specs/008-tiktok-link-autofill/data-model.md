@@ -21,7 +21,7 @@ Maps and TikTok together.
 |---|---|
 | `link` | Canonical link once the ID is known, otherwise the link as found; `null` if there is none |
 | `caption` | Lines of the caption, joined by line breaks, trimmed; `null` if not read or empty |
-| `name` | Text after a pin that starts a line, up to " - ", " – ", ",", "\|" or a house number; at most 120 characters. Without one, the tagged location's name if it is a food place (R9). Otherwise `null` |
+| `name` | Text after a pin that starts a line, up to " - ", " – ", ",", "\|" "(" or a house number; at most 120 characters; not a district, a city or an address label. Without one, the tagged location's name if it is a food place (R9). Otherwise `null` |
 | `dishes` | Dishes in caption order, joined by ", "; at most 300 characters |
 | `area` | The one district in the caption, else the tagged location's; in the spelling of an existing place; otherwise `null` |
 | `areasFound` | The caption's districts when there are several and the tagged location does not decide; otherwise empty |
@@ -29,7 +29,8 @@ Maps and TikTok together.
 | `matches` | Same shape as 003's matches |
 | `reason` | See the contract |
 
-Pins: 📍 📌 🏠 at the start of a line. A 📌 or 🏠 line counts only if no 📍 line gives a name.
+Only 📍 at the start of a line is a pin. In the real captions 📌 and 🏠 start ordinary sentences ("📌 Khám Phá Bún Bò
+Huế Hương…"). Several 📍 lines with different names give no name.
 
 ## Built-in lists (embedded in the binary)
 

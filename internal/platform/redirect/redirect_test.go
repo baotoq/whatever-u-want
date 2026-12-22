@@ -1,4 +1,4 @@
-package mapslink
+package redirect
 
 import (
 	"context"

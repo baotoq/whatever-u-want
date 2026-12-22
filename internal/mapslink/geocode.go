@@ -10,10 +10,9 @@ import (
 	"sync"
 	"time"
 
+	"github.com/baotoq/whatever-u-want/internal/platform/redirect"
 	"github.com/baotoq/whatever-u-want/internal/textkey"
 )
-
-const userAgent = "whatever-u-want/1.0 (+https://github.com/baotoq/whatever-u-want)"
 
 const minQuerySegments = 2
 
@@ -86,7 +85,7 @@ func (g *Geocoder) search(ctx context.Context, query string) (float64, float64, 
 	if err != nil {
 		return 0, 0, false, err
 	}
-	req.Header.Set("User-Agent", userAgent)
+	req.Header.Set("User-Agent", redirect.UserAgent)
 	resp, err := g.Client.Do(req)
 	if err != nil {
 		return 0, 0, false, err
