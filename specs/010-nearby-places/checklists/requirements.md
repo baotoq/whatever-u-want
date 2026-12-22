@@ -33,5 +33,4 @@
 
 - Chosen by default, for owner review: the partner's location never leaves the phone except for "Đang ở quán này"; distance limits of 1, 3 and 5 km; no map.
 - Phone links carry no position (feature 003 research R1), so the owner's description was widened with approximate positions and "Đang ở quán này".
-- Open for the plan: how many addresses can be found, whether the address source allows keeping its results, and how the picker limits by distance without receiving the location.
-
+- Decided on 2026-12-22: approximate positions are used and marked (spec Clarifications).

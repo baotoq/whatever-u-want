@@ -9,6 +9,13 @@
 **Input**: User description: "Gần đây có gì: sắp quán theo khoảng cách từ chỗ đang đứng. Chỉ làm được với quán có toạ
 độ lấy từ link Maps, quán cũ phải lấy lại từ link."
 
+## Clarifications
+
+### Session 2026-12-22
+
+- Q: Free sources give a position for only about half of the links shared from phones, and 1 in 5 of those is wrong. Use
+  them, or only exact positions? → A: Use them, marked as approximate.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - What is near us right now? (Priority: P1)
@@ -51,10 +58,12 @@ exact position, the second an approximate one or none, the third none until "Đa
 **Acceptance Scenarios**:
 
 1. **Given** a Maps link that contains a position, **When** the place is saved, **Then** it has that exact position.
-2. **Given** a Maps link with only an address, **When** the place is saved and the address can be found, **Then** it has
-   an approximate position, shown as "khoảng 1,2 km".
-3. **Given** an address that cannot be found, **When** the place is saved, **Then** it is saved without a position and
-   nothing is guessed.
+2. **Given** a Maps link without a position but with Google's place reference, **When** the place is saved and the
+   reference points into the place's own district, **Then** it has an approximate position, shown as "khoảng 1,2 km".
+3. **Given** a reference that points elsewhere or is missing, **When** the place is saved, **Then** it is saved without a
+   position.
+6. **Given** an approximate position that is wrong, **When** either partner taps "Sai vị trí", **Then** the place has no
+   position and the same estimate does not come back.
 4. **Given** a partner standing at a place, **When** they tap "Đang ở quán này" on its detail view and confirm, **Then**
    the place takes the phone's position as exact, replacing an approximate one.
 5. **Given** older places with a Maps link and no position, **When** a partner taps "Tìm vị trí cho quán cũ", **Then**
@@ -123,17 +132,19 @@ are left; only the three near ones appear.
 
 **Positions of places**
 
-- **FR-010**: When a Maps link contains a position, saving the place MUST store it as exact. When it holds only an
-  address, the system MUST try to find it and store the result as approximate. A result known only to city or district
-  level MUST NOT be stored.
+- **FR-010**: When a Maps link contains a position, saving the place MUST store it as exact. Otherwise, when
+  Google's place reference in the link points into the district named by the place's area, that position MUST be stored as
+  approximate. The address MUST NOT be used to guess a position.
 - **FR-011**: Either partner MUST be able to set a place's position to where they stand, after confirming, for any place
   not removed. The system MUST record who did.
+- **FR-018**: Either partner MUST be able to drop a place's position. A dropped estimate MUST NOT be stored again from the
+  same link. An approximate distance MUST be shown together with the place's area.
 - **FR-012**: A position set by a partner MUST win over one from a link, and an exact one over an approximate one.
 - **FR-013**: The app MUST offer to find positions for all places that have a Maps link and no position, in one action,
   continuing after an interruption and reporting the places that were not found.
 - **FR-014**: Finding a position MUST NOT change any other field and MUST NOT delay saving a place.
 - **FR-015**: Lookups MUST use only free sources that need no card, within their rules, and MUST send nothing but the
-  link or the place's public address.
+  link.
 
 **Picker**
 
@@ -143,7 +154,7 @@ are left; only the three near ones appear.
 
 ### Key Entities
 
-- **Place position**: where a place is, whether it is exact or approximate, where it came from (link, address or partner)
+- **Place position**: where a place is, whether it is exact or approximate, where it came from (link, place reference or partner)
   and, for a partner, who set it. A place has none or one.
 - **Partner location**: the phone's position at one moment and its uncertainty. Exists only on the phone while in use.
 - **Place**: as in feature 001, extended with its position.
@@ -154,9 +165,9 @@ are left; only the three near ones appear.
 
 - **SC-001**: A partner sees the nearest places within 5 seconds of tapping "Gần đây" in 9 of 10 tries outdoors.
 - **SC-002**: For 10 places with an exact position, the shown distance is within 100 m of the straight line on a map.
-- **SC-003**: For 20 real places added from the Maps phone app, at least 14 get a position, and none is more than 1 km
-  off.
-- **SC-004**: After "Tìm vị trí cho quán cũ", at least 70% of the older places with a Maps link have a position.
+- **SC-003**: For 20 real places added from the Maps phone app, at least 8 get a position, and at most 1 in 4 of
+  those is more than 1 km off.
+- **SC-004**: After "Tìm vị trí cho quán cũ", at least 40% of the older places with a Maps link have a position.
 - **SC-005**: In a check of all requests and logs during use, the partner's location appears 0 times outside the
   confirmed "Đang ở quán này".
 - **SC-006**: The feature costs nothing per month.
@@ -168,8 +179,7 @@ are left; only the three near ones appear.
 - Only saved places are listed. Finding new places nearby would need a paid service and is out of scope.
 - Feature 003 found that links from the Maps phone app have an address but no position, so many positions are approximate
   or missing at first. "Đang ở quán này" fixes them over time.
-- The address search of feature 003 found 4 of the 5 addresses it was tried on, checked by district only; SC-003 and SC-004 are targets to check in
-  the plan, not measured results.
+- SC-003 and SC-004 follow from measurements on public links (plan research R1), not from the couple's own places.
 - The picker limit needs the choice of near places without sending the partner's location; how is decided in the plan.
 - That most places are added on a phone is assumed, not measured.
 - The interface is in Vietnamese.
