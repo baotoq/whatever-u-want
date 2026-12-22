@@ -415,3 +415,27 @@ func TestLockShowsAsLastPickOnThePlace(t *testing.T) {
 		t.Errorf("lastPick %+v, want Em at %s", got.LastPick, t0.Add(time.Hour))
 	}
 }
+
+func TestSuggestStaysWithinTheGivenPlaces(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	near := addPlace(t, client, "Gần", place.StatusWantToTry)
+	addPlace(t, client, "Xa", place.StatusWantToTry)
+	rng := rand.New(rand.NewPCG(1, 2))
+
+	// Act
+	some, err1 := Suggest(ctx, client, SuggestInput{Filter: places.Filter{Within: []uuid.UUID{near}}}, rng, t0)
+	none, err2 := Suggest(ctx, client, SuggestInput{Filter: places.Filter{Within: []uuid.UUID{}}}, rng, t0)
+
+	// Assert
+	if err1 != nil || err2 != nil {
+		t.Fatalf("Suggest: %v, %v", err1, err2)
+	}
+	if some.PoolSize != 1 || some.Place == nil || some.Place.ID != near {
+		t.Errorf("some = %+v", some)
+	}
+	if none.PoolSize != 0 || none.Place != nil {
+		t.Errorf("none = %+v, want nothing for an empty list", none)
+	}
+}

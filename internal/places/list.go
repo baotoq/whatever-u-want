@@ -26,6 +26,7 @@ type Filter struct {
 	PriceBands         []place.PriceBand
 	QueryKey           string
 	IncludeBlacklisted bool
+	Within             []uuid.UUID
 }
 
 func ParseFilter(q url.Values) (Filter, error) {
@@ -133,6 +134,9 @@ func filterPredicates(f Filter) []predicate.Place {
 	}
 	if len(f.PriceBands) > 0 {
 		preds = append(preds, place.PriceBandIn(f.PriceBands...))
+	}
+	if f.Within != nil {
+		preds = append(preds, place.IDIn(f.Within...))
 	}
 	if f.QueryKey != "" {
 		preds = append(preds, place.Or(place.NameKeyContains(f.QueryKey), place.DishesKeyContains(f.QueryKey)))

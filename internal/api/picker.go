@@ -15,7 +15,7 @@ import (
 	"github.com/google/uuid"
 )
 
-const maxExclude = 500
+const maxIDs = 500
 
 type suggestBody struct {
 	Filters struct {
@@ -24,7 +24,8 @@ type suggestBody struct {
 		Area   string   `json:"area"`
 		Price  []string `json:"price"`
 	} `json:"filters"`
-	Exclude []string `json:"exclude"`
+	Exclude []string  `json:"exclude"`
+	Within  *[]string `json:"within"`
 }
 
 func suggest(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
@@ -49,18 +50,10 @@ func parseSuggest(body suggestBody) (picker.SuggestInput, error) {
 			errs["status"] = "invalid"
 		}
 	}
-	exclude := make([]uuid.UUID, 0, len(body.Exclude))
-	if len(body.Exclude) > maxExclude {
-		errs["exclude"] = "too_many"
-	} else {
-		for _, raw := range body.Exclude {
-			id, err := uuid.Parse(raw)
-			if err != nil {
-				errs["exclude"] = "invalid"
-				break
-			}
-			exclude = append(exclude, id)
-		}
+	exclude := parseIDs(errs, "exclude", body.Exclude)
+	var within []uuid.UUID
+	if body.Within != nil {
+		within = parseIDs(errs, "within", *body.Within)
 	}
 	if len(errs) > 0 {
 		return picker.SuggestInput{}, errs
@@ -75,7 +68,25 @@ func parseSuggest(body suggestBody) (picker.SuggestInput, error) {
 	if err != nil {
 		return picker.SuggestInput{}, err
 	}
+	filter.Within = within
 	return picker.SuggestInput{Filter: filter, Exclude: exclude}, nil
+}
+
+func parseIDs(errs httpx.FieldErrors, field string, raw []string) []uuid.UUID {
+	if len(raw) > maxIDs {
+		errs[field] = "too_many"
+		return nil
+	}
+	ids := make([]uuid.UUID, 0, len(raw))
+	for _, r := range raw {
+		id, err := uuid.Parse(r)
+		if err != nil {
+			errs[field] = "invalid"
+			return nil
+		}
+		ids = append(ids, id)
+	}
+	return ids
 }
 
 type lockBody struct {

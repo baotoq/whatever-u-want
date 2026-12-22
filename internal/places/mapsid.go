@@ -81,3 +81,7 @@ func linkMatches(ctx context.Context, client *ent.Client, same predicate.Place, 
 	}
 	return matches, nil
 }
+
+func StoredMapsPlaceID(ctx context.Context, client *ent.Client, id uuid.UUID) (string, error) {
+	return client.Place.Query().Where(place.ID(id)).Select(place.FieldMapsPlaceID).String(ctx)
+}

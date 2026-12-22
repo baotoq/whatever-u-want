@@ -2,8 +2,8 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { placeHref, priceBandLabels, statusLabels, type Place } from "@/lib/places";
 
-export function PlaceCard({ place }: { place: Place }) {
-  const meta = [place.area, place.priceBand && priceBandLabels[place.priceBand]].filter(Boolean).join(" · ");
+export function PlaceCard({ place, distance }: { place: Place; distance?: string }) {
+  const meta = [distance, place.area, place.priceBand && priceBandLabels[place.priceBand]].filter(Boolean).join(" · ");
 
   return (
     <Link

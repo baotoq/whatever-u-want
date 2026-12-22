@@ -32,6 +32,7 @@ type PlaceQuery struct {
 	withCreator          *PartnerQuery
 	withUpdater          *PartnerQuery
 	withRemover          *PartnerQuery
+	withPositioner       *PartnerQuery
 	withTags             *TagQuery
 	withBlacklistEntries *BlacklistEntryQuery
 	withPicks            *PickQuery
@@ -131,6 +132,28 @@ func (_q *PlaceQuery) QueryRemover() *PartnerQuery {
 			sqlgraph.From(place.Table, place.FieldID, selector),
 			sqlgraph.To(partner.Table, partner.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, place.RemoverTable, place.RemoverColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryPositioner chains the current query on the "positioner" edge.
+func (_q *PlaceQuery) QueryPositioner() *PartnerQuery {
+	query := (&PartnerClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(place.Table, place.FieldID, selector),
+			sqlgraph.To(partner.Table, partner.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, place.PositionerTable, place.PositionerColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -399,6 +422,7 @@ func (_q *PlaceQuery) Clone() *PlaceQuery {
 		withCreator:          _q.withCreator.Clone(),
 		withUpdater:          _q.withUpdater.Clone(),
 		withRemover:          _q.withRemover.Clone(),
+		withPositioner:       _q.withPositioner.Clone(),
 		withTags:             _q.withTags.Clone(),
 		withBlacklistEntries: _q.withBlacklistEntries.Clone(),
 		withPicks:            _q.withPicks.Clone(),
@@ -439,6 +463,17 @@ func (_q *PlaceQuery) WithRemover(opts ...func(*PartnerQuery)) *PlaceQuery {
 		opt(query)
 	}
 	_q.withRemover = query
+	return _q
+}
+
+// WithPositioner tells the query-builder to eager-load the nodes that are connected to
+// the "positioner" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *PlaceQuery) WithPositioner(opts ...func(*PartnerQuery)) *PlaceQuery {
+	query := (&PartnerClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withPositioner = query
 	return _q
 }
 
@@ -553,10 +588,11 @@ func (_q *PlaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Place,
 	var (
 		nodes       = []*Place{}
 		_spec       = _q.querySpec()
-		loadedTypes = [6]bool{
+		loadedTypes = [7]bool{
 			_q.withCreator != nil,
 			_q.withUpdater != nil,
 			_q.withRemover != nil,
+			_q.withPositioner != nil,
 			_q.withTags != nil,
 			_q.withBlacklistEntries != nil,
 			_q.withPicks != nil,
@@ -598,6 +634,12 @@ func (_q *PlaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Place,
 	if query := _q.withRemover; query != nil {
 		if err := _q.loadRemover(ctx, query, nodes, nil,
 			func(n *Place, e *Partner) { n.Edges.Remover = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withPositioner; query != nil {
+		if err := _q.loadPositioner(ctx, query, nodes, nil,
+			func(n *Place, e *Partner) { n.Edges.Positioner = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -708,6 +750,38 @@ func (_q *PlaceQuery) loadRemover(ctx context.Context, query *PartnerQuery, node
 		nodes, ok := nodeids[n.ID]
 		if !ok {
 			return fmt.Errorf(`unexpected foreign-key "removed_by" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (_q *PlaceQuery) loadPositioner(ctx context.Context, query *PartnerQuery, nodes []*Place, init func(*Place), assign func(*Place, *Partner)) error {
+	ids := make([]int, 0, len(nodes))
+	nodeids := make(map[int][]*Place)
+	for i := range nodes {
+		if nodes[i].PositionBy == nil {
+			continue
+		}
+		fk := *nodes[i].PositionBy
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(partner.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "position_by" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -873,6 +947,9 @@ func (_q *PlaceQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withRemover != nil {
 			_spec.Node.AddColumnOnce(place.FieldRemovedBy)
+		}
+		if _q.withPositioner != nil {
+			_spec.Node.AddColumnOnce(place.FieldPositionBy)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {

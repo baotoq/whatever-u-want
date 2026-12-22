@@ -151,6 +151,10 @@ var (
 		{Name: "price_band", Type: field.TypeEnum, Nullable: true, Enums: []string{"under_100k", "from_100k_to_200k", "from_200k_to_500k", "over_500k"}},
 		{Name: "maps_url", Type: field.TypeString, Size: 2000, Default: ""},
 		{Name: "maps_place_id", Type: field.TypeString, Size: 40, Default: ""},
+		{Name: "lat", Type: field.TypeFloat64, Nullable: true},
+		{Name: "lng", Type: field.TypeFloat64, Nullable: true},
+		{Name: "position_source", Type: field.TypeEnum, Nullable: true, Enums: []string{"partner", "link", "place_id"}},
+		{Name: "position_rejected", Type: field.TypeString, Default: ""},
 		{Name: "note", Type: field.TypeString, Size: 1000, Default: ""},
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"want_to_try", "been_there", "blacklisted"}, Default: "want_to_try"},
 		{Name: "created_at", Type: field.TypeTime},
@@ -159,6 +163,7 @@ var (
 		{Name: "created_by", Type: field.TypeInt},
 		{Name: "updated_by", Type: field.TypeInt},
 		{Name: "removed_by", Type: field.TypeInt, Nullable: true},
+		{Name: "position_by", Type: field.TypeInt, Nullable: true},
 	}
 	// PlacesTable holds the schema information for the "places" table.
 	PlacesTable = &schema.Table{
@@ -168,19 +173,25 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "places_partners_created_places",
-				Columns:    []*schema.Column{PlacesColumns[15]},
+				Columns:    []*schema.Column{PlacesColumns[19]},
 				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "places_partners_updated_places",
-				Columns:    []*schema.Column{PlacesColumns[16]},
+				Columns:    []*schema.Column{PlacesColumns[20]},
 				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "places_partners_removed_places",
-				Columns:    []*schema.Column{PlacesColumns[17]},
+				Columns:    []*schema.Column{PlacesColumns[21]},
+				RefColumns: []*schema.Column{PartnersColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "places_partners_positioned_places",
+				Columns:    []*schema.Column{PlacesColumns[22]},
 				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -303,6 +314,7 @@ func init() {
 	PlacesTable.ForeignKeys[0].RefTable = PartnersTable
 	PlacesTable.ForeignKeys[1].RefTable = PartnersTable
 	PlacesTable.ForeignKeys[2].RefTable = PartnersTable
+	PlacesTable.ForeignKeys[3].RefTable = PartnersTable
 	SessionsTable.ForeignKeys[0].RefTable = PartnersTable
 	TagPlacesTable.ForeignKeys[0].RefTable = TagsTable
 	TagPlacesTable.ForeignKeys[1].RefTable = PlacesTable

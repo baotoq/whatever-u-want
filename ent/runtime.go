@@ -164,18 +164,22 @@ func init() {
 	place.DefaultMapsPlaceID = placeDescMapsPlaceID.Default.(string)
 	// place.MapsPlaceIDValidator is a validator for the "maps_place_id" field. It is called by the builders before save.
 	place.MapsPlaceIDValidator = placeDescMapsPlaceID.Validators[0].(func(string) error)
+	// placeDescPositionRejected is the schema descriptor for position_rejected field.
+	placeDescPositionRejected := placeFields[14].Descriptor()
+	// place.DefaultPositionRejected holds the default value on creation for the position_rejected field.
+	place.DefaultPositionRejected = placeDescPositionRejected.Default.(string)
 	// placeDescNote is the schema descriptor for note field.
-	placeDescNote := placeFields[10].Descriptor()
+	placeDescNote := placeFields[15].Descriptor()
 	// place.DefaultNote holds the default value on creation for the note field.
 	place.DefaultNote = placeDescNote.Default.(string)
 	// place.NoteValidator is a validator for the "note" field. It is called by the builders before save.
 	place.NoteValidator = placeDescNote.Validators[0].(func(string) error)
 	// placeDescCreatedAt is the schema descriptor for created_at field.
-	placeDescCreatedAt := placeFields[13].Descriptor()
+	placeDescCreatedAt := placeFields[18].Descriptor()
 	// place.DefaultCreatedAt holds the default value on creation for the created_at field.
 	place.DefaultCreatedAt = placeDescCreatedAt.Default.(func() time.Time)
 	// placeDescUpdatedAt is the schema descriptor for updated_at field.
-	placeDescUpdatedAt := placeFields[15].Descriptor()
+	placeDescUpdatedAt := placeFields[20].Descriptor()
 	// place.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	place.DefaultUpdatedAt = placeDescUpdatedAt.Default.(func() time.Time)
 	// placeDescID is the schema descriptor for id field.

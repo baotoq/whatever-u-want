@@ -41,7 +41,12 @@ export type Place = {
   removedAt: string | null;
   lastPick: PickRef | null;
   longUnpicked: LongUnpicked | null;
+  position: Position | null;
 };
+
+export type Point = { lat: number; lng: number };
+
+export type Position = Point & { exact: boolean; by: Partner | null };
 
 export type PickRef = { by: Partner; at: string };
 
@@ -56,6 +61,8 @@ export type PlaceInput = {
   priceBand: PriceBand | "";
   mapsUrl: string;
   mapsPlaceId?: string;
+  position?: Point | null;
+  dropPosition?: boolean;
   note: string;
   tags: string[];
 };

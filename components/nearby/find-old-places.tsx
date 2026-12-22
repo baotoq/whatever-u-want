@@ -1,0 +1,72 @@
+"use client";
+
+import { useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { api, ApiError } from "@/lib/api";
+import { useCanWrite } from "@/lib/connectivity";
+import { lookupFailure, looksLikeMapsLink } from "@/lib/maps-lookup";
+import type { Place } from "@/lib/places";
+
+type Progress = { done: number; total: number; missing: string[]; running: boolean; stopped?: string };
+
+export function FindOldPlaces({ places }: { places: Place[] }) {
+  const [progress, setProgress] = useState<Progress | null>(null);
+  const mounted = useRef(true);
+  const queryClient = useQueryClient();
+  const write = useCanWrite();
+  const waiting = places.filter((p) => looksLikeMapsLink(p.mapsUrl));
+
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  async function start() {
+    const missing: string[] = [];
+    let done = 0;
+    let stopped: string | undefined;
+    setProgress({ done, total: waiting.length, missing, running: true });
+    for (const place of waiting) {
+      if (!mounted.current) break;
+      try {
+        const res = await api<{ found: boolean }>(`/api/places/${place.id}/position/find`, { method: "POST" });
+        if (!res.found) missing.push(place.name);
+      } catch (e) {
+        if (!(e instanceof ApiError && e.status === 404)) {
+          stopped = lookupFailure(e);
+          break;
+        }
+      }
+      done++;
+      setProgress({ done, total: waiting.length, missing: [...missing], running: true });
+    }
+    await queryClient.invalidateQueries({ queryKey: ["places"] });
+    await queryClient.invalidateQueries({ queryKey: ["place"] });
+    setProgress({ done, total: waiting.length, missing, running: false, stopped });
+  }
+
+  if (waiting.length === 0 && !progress) return null;
+  return (
+    <div className="space-y-2 rounded-lg border p-3 text-sm">
+      {progress && (
+        <p role="status">
+          {progress.running
+            ? `Đang tìm ${progress.done}/${progress.total}…`
+            : `Tìm được ${progress.done - progress.missing.length}/${progress.total} quán.`}
+        </p>
+      )}
+      {progress && !progress.running && progress.missing.length > 0 && (
+        <p className="text-muted-foreground">Không tìm được: {progress.missing.join(", ")}</p>
+      )}
+      {progress?.stopped && <p className="text-muted-foreground">{progress.stopped}</p>}
+      {waiting.length > 0 && !progress?.running && (
+        <Button variant="outline" className="h-10" disabled={write.disabled} onClick={() => void start()}>
+          Tìm vị trí cho quán cũ
+        </Button>
+      )}
+    </div>
+  );
+}

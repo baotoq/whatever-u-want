@@ -332,6 +332,29 @@ func HasRemovedPlacesWith(preds ...predicate.Place) predicate.Partner {
 	})
 }
 
+// HasPositionedPlaces applies the HasEdge predicate on the "positioned_places" edge.
+func HasPositionedPlaces() predicate.Partner {
+	return predicate.Partner(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, PositionedPlacesTable, PositionedPlacesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasPositionedPlacesWith applies the HasEdge predicate on the "positioned_places" edge with a given conditions (other predicates).
+func HasPositionedPlacesWith(preds ...predicate.Place) predicate.Partner {
+	return predicate.Partner(func(s *sql.Selector) {
+		step := newPositionedPlacesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasBlacklistedEntries applies the HasEdge predicate on the "blacklisted_entries" edge.
 func HasBlacklistedEntries() predicate.Partner {
 	return predicate.Partner(func(s *sql.Selector) {

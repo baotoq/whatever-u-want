@@ -58,8 +58,9 @@ ent/schema/place.go               # + position columns
 ent/migrate/migrations/           # + generated migration
 
 internal/
+├── districts/                    # moved out of mapslink, so places can use it
+│   └── cell.go                   # new: place ID → position, checked against a district
 ├── mapslink/
-│   ├── cell.go                   # new: place ID → position, checked against a district
 │   ├── lookup.go                 # + position in the answer
 │   └── find.go                   # new: position for a stored place
 ├── places/
@@ -79,8 +80,8 @@ e2e/nearby.spec.ts, e2e/offline.spec.ts
 README.md
 ```
 
-**Structure Decision**: `places` owns the position and its rules. `mapslink` only turns links into positions; it already
-depends on `places`, so the place ID estimate is passed in on save.
+**Structure Decision**: `places` owns the position and its rules. The district
+boundaries and place IDs live in `internal/districts`, which depends on neither, because `places` needs them on save.
 
 ## Delivery Order
 

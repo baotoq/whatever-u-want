@@ -1,7 +1,7 @@
 // Command districts turns a geoBoundaries VNM ADM2 GeoJSON file into
-// internal/mapslink/districts.json: the pre-2025 districts of Ho Chi Minh City and Đà Lạt.
+// internal/districts/districts.json: the pre-2025 districts of Ho Chi Minh City and Đà Lạt.
 //
-// Usage: go run ./cmd/districts <geoBoundaries-VNM-ADM2.geojson> internal/mapslink/districts.json
+// Usage: go run ./cmd/districts <geoBoundaries-VNM-ADM2.geojson> internal/districts/districts.json
 package main
 
 import (

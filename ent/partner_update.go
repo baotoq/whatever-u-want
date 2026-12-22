@@ -122,6 +122,21 @@ func (_u *PartnerUpdate) AddRemovedPlaces(v ...*Place) *PartnerUpdate {
 	return _u.AddRemovedPlaceIDs(ids...)
 }
 
+// AddPositionedPlaceIDs adds the "positioned_places" edge to the Place entity by IDs.
+func (_u *PartnerUpdate) AddPositionedPlaceIDs(ids ...uuid.UUID) *PartnerUpdate {
+	_u.mutation.AddPositionedPlaceIDs(ids...)
+	return _u
+}
+
+// AddPositionedPlaces adds the "positioned_places" edges to the Place entity.
+func (_u *PartnerUpdate) AddPositionedPlaces(v ...*Place) *PartnerUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddPositionedPlaceIDs(ids...)
+}
+
 // AddBlacklistedEntryIDs adds the "blacklisted_entries" edge to the BlacklistEntry entity by IDs.
 func (_u *PartnerUpdate) AddBlacklistedEntryIDs(ids ...uuid.UUID) *PartnerUpdate {
 	_u.mutation.AddBlacklistedEntryIDs(ids...)
@@ -269,6 +284,27 @@ func (_u *PartnerUpdate) RemoveRemovedPlaces(v ...*Place) *PartnerUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRemovedPlaceIDs(ids...)
+}
+
+// ClearPositionedPlaces clears all "positioned_places" edges to the Place entity.
+func (_u *PartnerUpdate) ClearPositionedPlaces() *PartnerUpdate {
+	_u.mutation.ClearPositionedPlaces()
+	return _u
+}
+
+// RemovePositionedPlaceIDs removes the "positioned_places" edge to Place entities by IDs.
+func (_u *PartnerUpdate) RemovePositionedPlaceIDs(ids ...uuid.UUID) *PartnerUpdate {
+	_u.mutation.RemovePositionedPlaceIDs(ids...)
+	return _u
+}
+
+// RemovePositionedPlaces removes "positioned_places" edges to Place entities.
+func (_u *PartnerUpdate) RemovePositionedPlaces(v ...*Place) *PartnerUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemovePositionedPlaceIDs(ids...)
 }
 
 // ClearBlacklistedEntries clears all "blacklisted_entries" edges to the BlacklistEntry entity.
@@ -601,6 +637,51 @@ func (_u *PartnerUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.PositionedPlacesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.PositionedPlacesTable,
+			Columns: []string{partner.PositionedPlacesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(place.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedPositionedPlacesIDs(); len(nodes) > 0 && !_u.mutation.PositionedPlacesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.PositionedPlacesTable,
+			Columns: []string{partner.PositionedPlacesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(place.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.PositionedPlacesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.PositionedPlacesTable,
+			Columns: []string{partner.PositionedPlacesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(place.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.BlacklistedEntriesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -891,6 +972,21 @@ func (_u *PartnerUpdateOne) AddRemovedPlaces(v ...*Place) *PartnerUpdateOne {
 	return _u.AddRemovedPlaceIDs(ids...)
 }
 
+// AddPositionedPlaceIDs adds the "positioned_places" edge to the Place entity by IDs.
+func (_u *PartnerUpdateOne) AddPositionedPlaceIDs(ids ...uuid.UUID) *PartnerUpdateOne {
+	_u.mutation.AddPositionedPlaceIDs(ids...)
+	return _u
+}
+
+// AddPositionedPlaces adds the "positioned_places" edges to the Place entity.
+func (_u *PartnerUpdateOne) AddPositionedPlaces(v ...*Place) *PartnerUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddPositionedPlaceIDs(ids...)
+}
+
 // AddBlacklistedEntryIDs adds the "blacklisted_entries" edge to the BlacklistEntry entity by IDs.
 func (_u *PartnerUpdateOne) AddBlacklistedEntryIDs(ids ...uuid.UUID) *PartnerUpdateOne {
 	_u.mutation.AddBlacklistedEntryIDs(ids...)
@@ -1038,6 +1134,27 @@ func (_u *PartnerUpdateOne) RemoveRemovedPlaces(v ...*Place) *PartnerUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRemovedPlaceIDs(ids...)
+}
+
+// ClearPositionedPlaces clears all "positioned_places" edges to the Place entity.
+func (_u *PartnerUpdateOne) ClearPositionedPlaces() *PartnerUpdateOne {
+	_u.mutation.ClearPositionedPlaces()
+	return _u
+}
+
+// RemovePositionedPlaceIDs removes the "positioned_places" edge to Place entities by IDs.
+func (_u *PartnerUpdateOne) RemovePositionedPlaceIDs(ids ...uuid.UUID) *PartnerUpdateOne {
+	_u.mutation.RemovePositionedPlaceIDs(ids...)
+	return _u
+}
+
+// RemovePositionedPlaces removes "positioned_places" edges to Place entities.
+func (_u *PartnerUpdateOne) RemovePositionedPlaces(v ...*Place) *PartnerUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemovePositionedPlaceIDs(ids...)
 }
 
 // ClearBlacklistedEntries clears all "blacklisted_entries" edges to the BlacklistEntry entity.
@@ -1390,6 +1507,51 @@ func (_u *PartnerUpdateOne) sqlSave(ctx context.Context) (_node *Partner, err er
 			Inverse: false,
 			Table:   partner.RemovedPlacesTable,
 			Columns: []string{partner.RemovedPlacesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(place.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.PositionedPlacesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.PositionedPlacesTable,
+			Columns: []string{partner.PositionedPlacesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(place.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedPositionedPlacesIDs(); len(nodes) > 0 && !_u.mutation.PositionedPlacesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.PositionedPlacesTable,
+			Columns: []string{partner.PositionedPlacesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(place.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.PositionedPlacesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.PositionedPlacesTable,
+			Columns: []string{partner.PositionedPlacesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(place.FieldID, field.TypeUUID),

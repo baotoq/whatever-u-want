@@ -2111,6 +2111,9 @@ type PartnerMutation struct {
 	removed_places             map[uuid.UUID]struct{}
 	removedremoved_places      map[uuid.UUID]struct{}
 	clearedremoved_places      bool
+	positioned_places          map[uuid.UUID]struct{}
+	removedpositioned_places   map[uuid.UUID]struct{}
+	clearedpositioned_places   bool
 	blacklisted_entries        map[uuid.UUID]struct{}
 	removedblacklisted_entries map[uuid.UUID]struct{}
 	clearedblacklisted_entries bool
@@ -2556,6 +2559,60 @@ func (m *PartnerMutation) ResetRemovedPlaces() {
 	m.removedremoved_places = nil
 }
 
+// AddPositionedPlaceIDs adds the "positioned_places" edge to the Place entity by ids.
+func (m *PartnerMutation) AddPositionedPlaceIDs(ids ...uuid.UUID) {
+	if m.positioned_places == nil {
+		m.positioned_places = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.positioned_places[ids[i]] = struct{}{}
+	}
+}
+
+// ClearPositionedPlaces clears the "positioned_places" edge to the Place entity.
+func (m *PartnerMutation) ClearPositionedPlaces() {
+	m.clearedpositioned_places = true
+}
+
+// PositionedPlacesCleared reports if the "positioned_places" edge to the Place entity was cleared.
+func (m *PartnerMutation) PositionedPlacesCleared() bool {
+	return m.clearedpositioned_places
+}
+
+// RemovePositionedPlaceIDs removes the "positioned_places" edge to the Place entity by IDs.
+func (m *PartnerMutation) RemovePositionedPlaceIDs(ids ...uuid.UUID) {
+	if m.removedpositioned_places == nil {
+		m.removedpositioned_places = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.positioned_places, ids[i])
+		m.removedpositioned_places[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedPositionedPlaces returns the removed IDs of the "positioned_places" edge to the Place entity.
+func (m *PartnerMutation) RemovedPositionedPlacesIDs() (ids []uuid.UUID) {
+	for id := range m.removedpositioned_places {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// PositionedPlacesIDs returns the "positioned_places" edge IDs in the mutation.
+func (m *PartnerMutation) PositionedPlacesIDs() (ids []uuid.UUID) {
+	for id := range m.positioned_places {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetPositionedPlaces resets all changes to the "positioned_places" edge.
+func (m *PartnerMutation) ResetPositionedPlaces() {
+	m.positioned_places = nil
+	m.clearedpositioned_places = false
+	m.removedpositioned_places = nil
+}
+
 // AddBlacklistedEntryIDs adds the "blacklisted_entries" edge to the BlacklistEntry entity by ids.
 func (m *PartnerMutation) AddBlacklistedEntryIDs(ids ...uuid.UUID) {
 	if m.blacklisted_entries == nil {
@@ -2939,7 +2996,7 @@ func (m *PartnerMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *PartnerMutation) AddedEdges() []string {
-	edges := make([]string, 0, 8)
+	edges := make([]string, 0, 9)
 	if m.sessions != nil {
 		edges = append(edges, partner.EdgeSessions)
 	}
@@ -2951,6 +3008,9 @@ func (m *PartnerMutation) AddedEdges() []string {
 	}
 	if m.removed_places != nil {
 		edges = append(edges, partner.EdgeRemovedPlaces)
+	}
+	if m.positioned_places != nil {
+		edges = append(edges, partner.EdgePositionedPlaces)
 	}
 	if m.blacklisted_entries != nil {
 		edges = append(edges, partner.EdgeBlacklistedEntries)
@@ -2995,6 +3055,12 @@ func (m *PartnerMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case partner.EdgePositionedPlaces:
+		ids := make([]ent.Value, 0, len(m.positioned_places))
+		for id := range m.positioned_places {
+			ids = append(ids, id)
+		}
+		return ids
 	case partner.EdgeBlacklistedEntries:
 		ids := make([]ent.Value, 0, len(m.blacklisted_entries))
 		for id := range m.blacklisted_entries {
@@ -3025,7 +3091,7 @@ func (m *PartnerMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *PartnerMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 8)
+	edges := make([]string, 0, 9)
 	if m.removedsessions != nil {
 		edges = append(edges, partner.EdgeSessions)
 	}
@@ -3037,6 +3103,9 @@ func (m *PartnerMutation) RemovedEdges() []string {
 	}
 	if m.removedremoved_places != nil {
 		edges = append(edges, partner.EdgeRemovedPlaces)
+	}
+	if m.removedpositioned_places != nil {
+		edges = append(edges, partner.EdgePositionedPlaces)
 	}
 	if m.removedblacklisted_entries != nil {
 		edges = append(edges, partner.EdgeBlacklistedEntries)
@@ -3081,6 +3150,12 @@ func (m *PartnerMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case partner.EdgePositionedPlaces:
+		ids := make([]ent.Value, 0, len(m.removedpositioned_places))
+		for id := range m.removedpositioned_places {
+			ids = append(ids, id)
+		}
+		return ids
 	case partner.EdgeBlacklistedEntries:
 		ids := make([]ent.Value, 0, len(m.removedblacklisted_entries))
 		for id := range m.removedblacklisted_entries {
@@ -3111,7 +3186,7 @@ func (m *PartnerMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *PartnerMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 8)
+	edges := make([]string, 0, 9)
 	if m.clearedsessions {
 		edges = append(edges, partner.EdgeSessions)
 	}
@@ -3123,6 +3198,9 @@ func (m *PartnerMutation) ClearedEdges() []string {
 	}
 	if m.clearedremoved_places {
 		edges = append(edges, partner.EdgeRemovedPlaces)
+	}
+	if m.clearedpositioned_places {
+		edges = append(edges, partner.EdgePositionedPlaces)
 	}
 	if m.clearedblacklisted_entries {
 		edges = append(edges, partner.EdgeBlacklistedEntries)
@@ -3151,6 +3229,8 @@ func (m *PartnerMutation) EdgeCleared(name string) bool {
 		return m.clearedupdated_places
 	case partner.EdgeRemovedPlaces:
 		return m.clearedremoved_places
+	case partner.EdgePositionedPlaces:
+		return m.clearedpositioned_places
 	case partner.EdgeBlacklistedEntries:
 		return m.clearedblacklisted_entries
 	case partner.EdgeRestoredEntries:
@@ -3186,6 +3266,9 @@ func (m *PartnerMutation) ResetEdge(name string) error {
 		return nil
 	case partner.EdgeRemovedPlaces:
 		m.ResetRemovedPlaces()
+		return nil
+	case partner.EdgePositionedPlaces:
+		m.ResetPositionedPlaces()
 		return nil
 	case partner.EdgeBlacklistedEntries:
 		m.ResetBlacklistedEntries()
@@ -3833,6 +3916,12 @@ type PlaceMutation struct {
 	price_band               *place.PriceBand
 	maps_url                 *string
 	maps_place_id            *string
+	lat                      *float64
+	addlat                   *float64
+	lng                      *float64
+	addlng                   *float64
+	position_source          *place.PositionSource
+	position_rejected        *string
 	note                     *string
 	status                   *place.Status
 	created_at               *time.Time
@@ -3845,6 +3934,8 @@ type PlaceMutation struct {
 	clearedupdater           bool
 	remover                  *int
 	clearedremover           bool
+	positioner               *int
+	clearedpositioner        bool
 	tags                     map[uuid.UUID]struct{}
 	removedtags              map[uuid.UUID]struct{}
 	clearedtags              bool
@@ -4300,6 +4391,280 @@ func (m *PlaceMutation) ResetMapsPlaceID() {
 	m.maps_place_id = nil
 }
 
+// SetLat sets the "lat" field.
+func (m *PlaceMutation) SetLat(f float64) {
+	m.lat = &f
+	m.addlat = nil
+}
+
+// Lat returns the value of the "lat" field in the mutation.
+func (m *PlaceMutation) Lat() (r float64, exists bool) {
+	v := m.lat
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLat returns the old "lat" field's value of the Place entity.
+// If the Place object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlaceMutation) OldLat(ctx context.Context) (v *float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLat is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLat requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLat: %w", err)
+	}
+	return oldValue.Lat, nil
+}
+
+// AddLat adds f to the "lat" field.
+func (m *PlaceMutation) AddLat(f float64) {
+	if m.addlat != nil {
+		*m.addlat += f
+	} else {
+		m.addlat = &f
+	}
+}
+
+// AddedLat returns the value that was added to the "lat" field in this mutation.
+func (m *PlaceMutation) AddedLat() (r float64, exists bool) {
+	v := m.addlat
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLat clears the value of the "lat" field.
+func (m *PlaceMutation) ClearLat() {
+	m.lat = nil
+	m.addlat = nil
+	m.clearedFields[place.FieldLat] = struct{}{}
+}
+
+// LatCleared returns if the "lat" field was cleared in this mutation.
+func (m *PlaceMutation) LatCleared() bool {
+	_, ok := m.clearedFields[place.FieldLat]
+	return ok
+}
+
+// ResetLat resets all changes to the "lat" field.
+func (m *PlaceMutation) ResetLat() {
+	m.lat = nil
+	m.addlat = nil
+	delete(m.clearedFields, place.FieldLat)
+}
+
+// SetLng sets the "lng" field.
+func (m *PlaceMutation) SetLng(f float64) {
+	m.lng = &f
+	m.addlng = nil
+}
+
+// Lng returns the value of the "lng" field in the mutation.
+func (m *PlaceMutation) Lng() (r float64, exists bool) {
+	v := m.lng
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLng returns the old "lng" field's value of the Place entity.
+// If the Place object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlaceMutation) OldLng(ctx context.Context) (v *float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLng is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLng requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLng: %w", err)
+	}
+	return oldValue.Lng, nil
+}
+
+// AddLng adds f to the "lng" field.
+func (m *PlaceMutation) AddLng(f float64) {
+	if m.addlng != nil {
+		*m.addlng += f
+	} else {
+		m.addlng = &f
+	}
+}
+
+// AddedLng returns the value that was added to the "lng" field in this mutation.
+func (m *PlaceMutation) AddedLng() (r float64, exists bool) {
+	v := m.addlng
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLng clears the value of the "lng" field.
+func (m *PlaceMutation) ClearLng() {
+	m.lng = nil
+	m.addlng = nil
+	m.clearedFields[place.FieldLng] = struct{}{}
+}
+
+// LngCleared returns if the "lng" field was cleared in this mutation.
+func (m *PlaceMutation) LngCleared() bool {
+	_, ok := m.clearedFields[place.FieldLng]
+	return ok
+}
+
+// ResetLng resets all changes to the "lng" field.
+func (m *PlaceMutation) ResetLng() {
+	m.lng = nil
+	m.addlng = nil
+	delete(m.clearedFields, place.FieldLng)
+}
+
+// SetPositionSource sets the "position_source" field.
+func (m *PlaceMutation) SetPositionSource(ps place.PositionSource) {
+	m.position_source = &ps
+}
+
+// PositionSource returns the value of the "position_source" field in the mutation.
+func (m *PlaceMutation) PositionSource() (r place.PositionSource, exists bool) {
+	v := m.position_source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPositionSource returns the old "position_source" field's value of the Place entity.
+// If the Place object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlaceMutation) OldPositionSource(ctx context.Context) (v *place.PositionSource, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPositionSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPositionSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPositionSource: %w", err)
+	}
+	return oldValue.PositionSource, nil
+}
+
+// ClearPositionSource clears the value of the "position_source" field.
+func (m *PlaceMutation) ClearPositionSource() {
+	m.position_source = nil
+	m.clearedFields[place.FieldPositionSource] = struct{}{}
+}
+
+// PositionSourceCleared returns if the "position_source" field was cleared in this mutation.
+func (m *PlaceMutation) PositionSourceCleared() bool {
+	_, ok := m.clearedFields[place.FieldPositionSource]
+	return ok
+}
+
+// ResetPositionSource resets all changes to the "position_source" field.
+func (m *PlaceMutation) ResetPositionSource() {
+	m.position_source = nil
+	delete(m.clearedFields, place.FieldPositionSource)
+}
+
+// SetPositionBy sets the "position_by" field.
+func (m *PlaceMutation) SetPositionBy(i int) {
+	m.positioner = &i
+}
+
+// PositionBy returns the value of the "position_by" field in the mutation.
+func (m *PlaceMutation) PositionBy() (r int, exists bool) {
+	v := m.positioner
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPositionBy returns the old "position_by" field's value of the Place entity.
+// If the Place object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlaceMutation) OldPositionBy(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPositionBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPositionBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPositionBy: %w", err)
+	}
+	return oldValue.PositionBy, nil
+}
+
+// ClearPositionBy clears the value of the "position_by" field.
+func (m *PlaceMutation) ClearPositionBy() {
+	m.positioner = nil
+	m.clearedFields[place.FieldPositionBy] = struct{}{}
+}
+
+// PositionByCleared returns if the "position_by" field was cleared in this mutation.
+func (m *PlaceMutation) PositionByCleared() bool {
+	_, ok := m.clearedFields[place.FieldPositionBy]
+	return ok
+}
+
+// ResetPositionBy resets all changes to the "position_by" field.
+func (m *PlaceMutation) ResetPositionBy() {
+	m.positioner = nil
+	delete(m.clearedFields, place.FieldPositionBy)
+}
+
+// SetPositionRejected sets the "position_rejected" field.
+func (m *PlaceMutation) SetPositionRejected(s string) {
+	m.position_rejected = &s
+}
+
+// PositionRejected returns the value of the "position_rejected" field in the mutation.
+func (m *PlaceMutation) PositionRejected() (r string, exists bool) {
+	v := m.position_rejected
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPositionRejected returns the old "position_rejected" field's value of the Place entity.
+// If the Place object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlaceMutation) OldPositionRejected(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPositionRejected is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPositionRejected requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPositionRejected: %w", err)
+	}
+	return oldValue.PositionRejected, nil
+}
+
+// ResetPositionRejected resets all changes to the "position_rejected" field.
+func (m *PlaceMutation) ResetPositionRejected() {
+	m.position_rejected = nil
+}
+
 // SetNote sets the "note" field.
 func (m *PlaceMutation) SetNote(s string) {
 	m.note = &s
@@ -4734,6 +5099,46 @@ func (m *PlaceMutation) ResetRemover() {
 	m.clearedremover = false
 }
 
+// SetPositionerID sets the "positioner" edge to the Partner entity by id.
+func (m *PlaceMutation) SetPositionerID(id int) {
+	m.positioner = &id
+}
+
+// ClearPositioner clears the "positioner" edge to the Partner entity.
+func (m *PlaceMutation) ClearPositioner() {
+	m.clearedpositioner = true
+	m.clearedFields[place.FieldPositionBy] = struct{}{}
+}
+
+// PositionerCleared reports if the "positioner" edge to the Partner entity was cleared.
+func (m *PlaceMutation) PositionerCleared() bool {
+	return m.PositionByCleared() || m.clearedpositioner
+}
+
+// PositionerID returns the "positioner" edge ID in the mutation.
+func (m *PlaceMutation) PositionerID() (id int, exists bool) {
+	if m.positioner != nil {
+		return *m.positioner, true
+	}
+	return
+}
+
+// PositionerIDs returns the "positioner" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// PositionerID instead. It exists only for internal usage by the builders.
+func (m *PlaceMutation) PositionerIDs() (ids []int) {
+	if id := m.positioner; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetPositioner resets all changes to the "positioner" edge.
+func (m *PlaceMutation) ResetPositioner() {
+	m.positioner = nil
+	m.clearedpositioner = false
+}
+
 // AddTagIDs adds the "tags" edge to the Tag entity by ids.
 func (m *PlaceMutation) AddTagIDs(ids ...uuid.UUID) {
 	if m.tags == nil {
@@ -4930,7 +5335,7 @@ func (m *PlaceMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *PlaceMutation) Fields() []string {
-	fields := make([]string, 0, 17)
+	fields := make([]string, 0, 22)
 	if m.name != nil {
 		fields = append(fields, place.FieldName)
 	}
@@ -4957,6 +5362,21 @@ func (m *PlaceMutation) Fields() []string {
 	}
 	if m.maps_place_id != nil {
 		fields = append(fields, place.FieldMapsPlaceID)
+	}
+	if m.lat != nil {
+		fields = append(fields, place.FieldLat)
+	}
+	if m.lng != nil {
+		fields = append(fields, place.FieldLng)
+	}
+	if m.position_source != nil {
+		fields = append(fields, place.FieldPositionSource)
+	}
+	if m.positioner != nil {
+		fields = append(fields, place.FieldPositionBy)
+	}
+	if m.position_rejected != nil {
+		fields = append(fields, place.FieldPositionRejected)
 	}
 	if m.note != nil {
 		fields = append(fields, place.FieldNote)
@@ -5008,6 +5428,16 @@ func (m *PlaceMutation) Field(name string) (ent.Value, bool) {
 		return m.MapsURL()
 	case place.FieldMapsPlaceID:
 		return m.MapsPlaceID()
+	case place.FieldLat:
+		return m.Lat()
+	case place.FieldLng:
+		return m.Lng()
+	case place.FieldPositionSource:
+		return m.PositionSource()
+	case place.FieldPositionBy:
+		return m.PositionBy()
+	case place.FieldPositionRejected:
+		return m.PositionRejected()
 	case place.FieldNote:
 		return m.Note()
 	case place.FieldStatus:
@@ -5051,6 +5481,16 @@ func (m *PlaceMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldMapsURL(ctx)
 	case place.FieldMapsPlaceID:
 		return m.OldMapsPlaceID(ctx)
+	case place.FieldLat:
+		return m.OldLat(ctx)
+	case place.FieldLng:
+		return m.OldLng(ctx)
+	case place.FieldPositionSource:
+		return m.OldPositionSource(ctx)
+	case place.FieldPositionBy:
+		return m.OldPositionBy(ctx)
+	case place.FieldPositionRejected:
+		return m.OldPositionRejected(ctx)
 	case place.FieldNote:
 		return m.OldNote(ctx)
 	case place.FieldStatus:
@@ -5139,6 +5579,41 @@ func (m *PlaceMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetMapsPlaceID(v)
 		return nil
+	case place.FieldLat:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLat(v)
+		return nil
+	case place.FieldLng:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLng(v)
+		return nil
+	case place.FieldPositionSource:
+		v, ok := value.(place.PositionSource)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPositionSource(v)
+		return nil
+	case place.FieldPositionBy:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPositionBy(v)
+		return nil
+	case place.FieldPositionRejected:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPositionRejected(v)
+		return nil
 	case place.FieldNote:
 		v, ok := value.(string)
 		if !ok {
@@ -5203,6 +5678,12 @@ func (m *PlaceMutation) SetField(name string, value ent.Value) error {
 // this mutation.
 func (m *PlaceMutation) AddedFields() []string {
 	var fields []string
+	if m.addlat != nil {
+		fields = append(fields, place.FieldLat)
+	}
+	if m.addlng != nil {
+		fields = append(fields, place.FieldLng)
+	}
 	return fields
 }
 
@@ -5211,6 +5692,10 @@ func (m *PlaceMutation) AddedFields() []string {
 // was not set, or was not defined in the schema.
 func (m *PlaceMutation) AddedField(name string) (ent.Value, bool) {
 	switch name {
+	case place.FieldLat:
+		return m.AddedLat()
+	case place.FieldLng:
+		return m.AddedLng()
 	}
 	return nil, false
 }
@@ -5220,6 +5705,20 @@ func (m *PlaceMutation) AddedField(name string) (ent.Value, bool) {
 // type.
 func (m *PlaceMutation) AddField(name string, value ent.Value) error {
 	switch name {
+	case place.FieldLat:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLat(v)
+		return nil
+	case place.FieldLng:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLng(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Place numeric field %s", name)
 }
@@ -5230,6 +5729,18 @@ func (m *PlaceMutation) ClearedFields() []string {
 	var fields []string
 	if m.FieldCleared(place.FieldPriceBand) {
 		fields = append(fields, place.FieldPriceBand)
+	}
+	if m.FieldCleared(place.FieldLat) {
+		fields = append(fields, place.FieldLat)
+	}
+	if m.FieldCleared(place.FieldLng) {
+		fields = append(fields, place.FieldLng)
+	}
+	if m.FieldCleared(place.FieldPositionSource) {
+		fields = append(fields, place.FieldPositionSource)
+	}
+	if m.FieldCleared(place.FieldPositionBy) {
+		fields = append(fields, place.FieldPositionBy)
 	}
 	if m.FieldCleared(place.FieldRemovedAt) {
 		fields = append(fields, place.FieldRemovedAt)
@@ -5253,6 +5764,18 @@ func (m *PlaceMutation) ClearField(name string) error {
 	switch name {
 	case place.FieldPriceBand:
 		m.ClearPriceBand()
+		return nil
+	case place.FieldLat:
+		m.ClearLat()
+		return nil
+	case place.FieldLng:
+		m.ClearLng()
+		return nil
+	case place.FieldPositionSource:
+		m.ClearPositionSource()
+		return nil
+	case place.FieldPositionBy:
+		m.ClearPositionBy()
 		return nil
 	case place.FieldRemovedAt:
 		m.ClearRemovedAt()
@@ -5295,6 +5818,21 @@ func (m *PlaceMutation) ResetField(name string) error {
 	case place.FieldMapsPlaceID:
 		m.ResetMapsPlaceID()
 		return nil
+	case place.FieldLat:
+		m.ResetLat()
+		return nil
+	case place.FieldLng:
+		m.ResetLng()
+		return nil
+	case place.FieldPositionSource:
+		m.ResetPositionSource()
+		return nil
+	case place.FieldPositionBy:
+		m.ResetPositionBy()
+		return nil
+	case place.FieldPositionRejected:
+		m.ResetPositionRejected()
+		return nil
 	case place.FieldNote:
 		m.ResetNote()
 		return nil
@@ -5325,7 +5863,7 @@ func (m *PlaceMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *PlaceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 7)
 	if m.creator != nil {
 		edges = append(edges, place.EdgeCreator)
 	}
@@ -5334,6 +5872,9 @@ func (m *PlaceMutation) AddedEdges() []string {
 	}
 	if m.remover != nil {
 		edges = append(edges, place.EdgeRemover)
+	}
+	if m.positioner != nil {
+		edges = append(edges, place.EdgePositioner)
 	}
 	if m.tags != nil {
 		edges = append(edges, place.EdgeTags)
@@ -5363,6 +5904,10 @@ func (m *PlaceMutation) AddedIDs(name string) []ent.Value {
 		if id := m.remover; id != nil {
 			return []ent.Value{*id}
 		}
+	case place.EdgePositioner:
+		if id := m.positioner; id != nil {
+			return []ent.Value{*id}
+		}
 	case place.EdgeTags:
 		ids := make([]ent.Value, 0, len(m.tags))
 		for id := range m.tags {
@@ -5387,7 +5932,7 @@ func (m *PlaceMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *PlaceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 7)
 	if m.removedtags != nil {
 		edges = append(edges, place.EdgeTags)
 	}
@@ -5428,7 +5973,7 @@ func (m *PlaceMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *PlaceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 6)
+	edges := make([]string, 0, 7)
 	if m.clearedcreator {
 		edges = append(edges, place.EdgeCreator)
 	}
@@ -5437,6 +5982,9 @@ func (m *PlaceMutation) ClearedEdges() []string {
 	}
 	if m.clearedremover {
 		edges = append(edges, place.EdgeRemover)
+	}
+	if m.clearedpositioner {
+		edges = append(edges, place.EdgePositioner)
 	}
 	if m.clearedtags {
 		edges = append(edges, place.EdgeTags)
@@ -5460,6 +6008,8 @@ func (m *PlaceMutation) EdgeCleared(name string) bool {
 		return m.clearedupdater
 	case place.EdgeRemover:
 		return m.clearedremover
+	case place.EdgePositioner:
+		return m.clearedpositioner
 	case place.EdgeTags:
 		return m.clearedtags
 	case place.EdgeBlacklistEntries:
@@ -5483,6 +6033,9 @@ func (m *PlaceMutation) ClearEdge(name string) error {
 	case place.EdgeRemover:
 		m.ClearRemover()
 		return nil
+	case place.EdgePositioner:
+		m.ClearPositioner()
+		return nil
 	}
 	return fmt.Errorf("unknown Place unique edge %s", name)
 }
@@ -5499,6 +6052,9 @@ func (m *PlaceMutation) ResetEdge(name string) error {
 		return nil
 	case place.EdgeRemover:
 		m.ResetRemover()
+		return nil
+	case place.EdgePositioner:
+		m.ResetPositioner()
 		return nil
 	case place.EdgeTags:
 		m.ResetTags()

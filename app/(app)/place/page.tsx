@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { toast } from "sonner";
 import { PlacePhotos } from "@/components/history/place-photos";
+import { PositionControls } from "@/components/nearby/position-controls";
 import { BlacklistDialog, usePlaceAction } from "@/components/places/place-actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -177,6 +178,8 @@ function PlaceDetail({ place }: { place: Place }) {
           </a>
         </Button>
       )}
+
+      {!place.removedAt && <PositionControls place={place} />}
 
       {write.reason && <p className="text-sm text-muted-foreground">{write.reason}</p>}
 

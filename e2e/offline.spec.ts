@@ -136,3 +136,24 @@ test("signing out offline leaves no place on the device", async ({ page, context
   await page.waitForURL("**/signin");
   await expect.poll(async () => (await page.request.get("/api/auth/me")).status()).toBe(401);
 });
+
+test("the nearby list works offline", async ({ page, context }) => {
+  const run = `gan${Date.now().toString(36)}`;
+
+  // Arrange
+  await context.grantPermissions(["geolocation"]);
+  await context.setGeolocation({ latitude: 10.771234, longitude: 106.691234 });
+  await signIn(page);
+  const mapsUrl = "https://www.google.com/maps/place/X/@10,106,7z/data=!4m6!3m5!1s0x1:0x2!8m2!3d10.7739!4d106.6912";
+  expect((await page.request.post("/api/places", { data: { name: `Quán gần ${run}`, mapsUrl } })).ok()).toBeTruthy();
+  await addPlaces(page, run);
+  await readyOffline(page, run);
+
+  // Act
+  await context.setOffline(true);
+  await page.goto("/nearby");
+
+  // Assert
+  const entry = page.getByRole("list", { name: "Quán gần đây" }).getByRole("listitem").filter({ hasText: run });
+  await expect(entry).toContainText("300 m");
+});

@@ -39,6 +39,8 @@ type PartnerEdges struct {
 	UpdatedPlaces []*Place `json:"updated_places,omitempty"`
 	// RemovedPlaces holds the value of the removed_places edge.
 	RemovedPlaces []*Place `json:"removed_places,omitempty"`
+	// PositionedPlaces holds the value of the positioned_places edge.
+	PositionedPlaces []*Place `json:"positioned_places,omitempty"`
 	// BlacklistedEntries holds the value of the blacklisted_entries edge.
 	BlacklistedEntries []*BlacklistEntry `json:"blacklisted_entries,omitempty"`
 	// RestoredEntries holds the value of the restored_entries edge.
@@ -49,7 +51,7 @@ type PartnerEdges struct {
 	AddedPhotos []*MealPhoto `json:"added_photos,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [8]bool
+	loadedTypes [9]bool
 }
 
 // SessionsOrErr returns the Sessions value or an error if the edge
@@ -88,10 +90,19 @@ func (e PartnerEdges) RemovedPlacesOrErr() ([]*Place, error) {
 	return nil, &NotLoadedError{edge: "removed_places"}
 }
 
+// PositionedPlacesOrErr returns the PositionedPlaces value or an error if the edge
+// was not loaded in eager-loading.
+func (e PartnerEdges) PositionedPlacesOrErr() ([]*Place, error) {
+	if e.loadedTypes[4] {
+		return e.PositionedPlaces, nil
+	}
+	return nil, &NotLoadedError{edge: "positioned_places"}
+}
+
 // BlacklistedEntriesOrErr returns the BlacklistedEntries value or an error if the edge
 // was not loaded in eager-loading.
 func (e PartnerEdges) BlacklistedEntriesOrErr() ([]*BlacklistEntry, error) {
-	if e.loadedTypes[4] {
+	if e.loadedTypes[5] {
 		return e.BlacklistedEntries, nil
 	}
 	return nil, &NotLoadedError{edge: "blacklisted_entries"}
@@ -100,7 +111,7 @@ func (e PartnerEdges) BlacklistedEntriesOrErr() ([]*BlacklistEntry, error) {
 // RestoredEntriesOrErr returns the RestoredEntries value or an error if the edge
 // was not loaded in eager-loading.
 func (e PartnerEdges) RestoredEntriesOrErr() ([]*BlacklistEntry, error) {
-	if e.loadedTypes[5] {
+	if e.loadedTypes[6] {
 		return e.RestoredEntries, nil
 	}
 	return nil, &NotLoadedError{edge: "restored_entries"}
@@ -109,7 +120,7 @@ func (e PartnerEdges) RestoredEntriesOrErr() ([]*BlacklistEntry, error) {
 // PicksOrErr returns the Picks value or an error if the edge
 // was not loaded in eager-loading.
 func (e PartnerEdges) PicksOrErr() ([]*Pick, error) {
-	if e.loadedTypes[6] {
+	if e.loadedTypes[7] {
 		return e.Picks, nil
 	}
 	return nil, &NotLoadedError{edge: "picks"}
@@ -118,7 +129,7 @@ func (e PartnerEdges) PicksOrErr() ([]*Pick, error) {
 // AddedPhotosOrErr returns the AddedPhotos value or an error if the edge
 // was not loaded in eager-loading.
 func (e PartnerEdges) AddedPhotosOrErr() ([]*MealPhoto, error) {
-	if e.loadedTypes[7] {
+	if e.loadedTypes[8] {
 		return e.AddedPhotos, nil
 	}
 	return nil, &NotLoadedError{edge: "added_photos"}
@@ -205,6 +216,11 @@ func (_m *Partner) QueryUpdatedPlaces() *PlaceQuery {
 // QueryRemovedPlaces queries the "removed_places" edge of the Partner entity.
 func (_m *Partner) QueryRemovedPlaces() *PlaceQuery {
 	return NewPartnerClient(_m.config).QueryRemovedPlaces(_m)
+}
+
+// QueryPositionedPlaces queries the "positioned_places" edge of the Partner entity.
+func (_m *Partner) QueryPositionedPlaces() *PlaceQuery {
+	return NewPartnerClient(_m.config).QueryPositionedPlaces(_m)
 }
 
 // QueryBlacklistedEntries queries the "blacklisted_entries" edge of the Partner entity.

@@ -96,6 +96,26 @@ func MapsPlaceID(v string) predicate.Place {
 	return predicate.Place(sql.FieldEQ(FieldMapsPlaceID, v))
 }
 
+// Lat applies equality check predicate on the "lat" field. It's identical to LatEQ.
+func Lat(v float64) predicate.Place {
+	return predicate.Place(sql.FieldEQ(FieldLat, v))
+}
+
+// Lng applies equality check predicate on the "lng" field. It's identical to LngEQ.
+func Lng(v float64) predicate.Place {
+	return predicate.Place(sql.FieldEQ(FieldLng, v))
+}
+
+// PositionBy applies equality check predicate on the "position_by" field. It's identical to PositionByEQ.
+func PositionBy(v int) predicate.Place {
+	return predicate.Place(sql.FieldEQ(FieldPositionBy, v))
+}
+
+// PositionRejected applies equality check predicate on the "position_rejected" field. It's identical to PositionRejectedEQ.
+func PositionRejected(v string) predicate.Place {
+	return predicate.Place(sql.FieldEQ(FieldPositionRejected, v))
+}
+
 // Note applies equality check predicate on the "note" field. It's identical to NoteEQ.
 func Note(v string) predicate.Place {
 	return predicate.Place(sql.FieldEQ(FieldNote, v))
@@ -681,6 +701,231 @@ func MapsPlaceIDContainsFold(v string) predicate.Place {
 	return predicate.Place(sql.FieldContainsFold(FieldMapsPlaceID, v))
 }
 
+// LatEQ applies the EQ predicate on the "lat" field.
+func LatEQ(v float64) predicate.Place {
+	return predicate.Place(sql.FieldEQ(FieldLat, v))
+}
+
+// LatNEQ applies the NEQ predicate on the "lat" field.
+func LatNEQ(v float64) predicate.Place {
+	return predicate.Place(sql.FieldNEQ(FieldLat, v))
+}
+
+// LatIn applies the In predicate on the "lat" field.
+func LatIn(vs ...float64) predicate.Place {
+	return predicate.Place(sql.FieldIn(FieldLat, vs...))
+}
+
+// LatNotIn applies the NotIn predicate on the "lat" field.
+func LatNotIn(vs ...float64) predicate.Place {
+	return predicate.Place(sql.FieldNotIn(FieldLat, vs...))
+}
+
+// LatGT applies the GT predicate on the "lat" field.
+func LatGT(v float64) predicate.Place {
+	return predicate.Place(sql.FieldGT(FieldLat, v))
+}
+
+// LatGTE applies the GTE predicate on the "lat" field.
+func LatGTE(v float64) predicate.Place {
+	return predicate.Place(sql.FieldGTE(FieldLat, v))
+}
+
+// LatLT applies the LT predicate on the "lat" field.
+func LatLT(v float64) predicate.Place {
+	return predicate.Place(sql.FieldLT(FieldLat, v))
+}
+
+// LatLTE applies the LTE predicate on the "lat" field.
+func LatLTE(v float64) predicate.Place {
+	return predicate.Place(sql.FieldLTE(FieldLat, v))
+}
+
+// LatIsNil applies the IsNil predicate on the "lat" field.
+func LatIsNil() predicate.Place {
+	return predicate.Place(sql.FieldIsNull(FieldLat))
+}
+
+// LatNotNil applies the NotNil predicate on the "lat" field.
+func LatNotNil() predicate.Place {
+	return predicate.Place(sql.FieldNotNull(FieldLat))
+}
+
+// LngEQ applies the EQ predicate on the "lng" field.
+func LngEQ(v float64) predicate.Place {
+	return predicate.Place(sql.FieldEQ(FieldLng, v))
+}
+
+// LngNEQ applies the NEQ predicate on the "lng" field.
+func LngNEQ(v float64) predicate.Place {
+	return predicate.Place(sql.FieldNEQ(FieldLng, v))
+}
+
+// LngIn applies the In predicate on the "lng" field.
+func LngIn(vs ...float64) predicate.Place {
+	return predicate.Place(sql.FieldIn(FieldLng, vs...))
+}
+
+// LngNotIn applies the NotIn predicate on the "lng" field.
+func LngNotIn(vs ...float64) predicate.Place {
+	return predicate.Place(sql.FieldNotIn(FieldLng, vs...))
+}
+
+// LngGT applies the GT predicate on the "lng" field.
+func LngGT(v float64) predicate.Place {
+	return predicate.Place(sql.FieldGT(FieldLng, v))
+}
+
+// LngGTE applies the GTE predicate on the "lng" field.
+func LngGTE(v float64) predicate.Place {
+	return predicate.Place(sql.FieldGTE(FieldLng, v))
+}
+
+// LngLT applies the LT predicate on the "lng" field.
+func LngLT(v float64) predicate.Place {
+	return predicate.Place(sql.FieldLT(FieldLng, v))
+}
+
+// LngLTE applies the LTE predicate on the "lng" field.
+func LngLTE(v float64) predicate.Place {
+	return predicate.Place(sql.FieldLTE(FieldLng, v))
+}
+
+// LngIsNil applies the IsNil predicate on the "lng" field.
+func LngIsNil() predicate.Place {
+	return predicate.Place(sql.FieldIsNull(FieldLng))
+}
+
+// LngNotNil applies the NotNil predicate on the "lng" field.
+func LngNotNil() predicate.Place {
+	return predicate.Place(sql.FieldNotNull(FieldLng))
+}
+
+// PositionSourceEQ applies the EQ predicate on the "position_source" field.
+func PositionSourceEQ(v PositionSource) predicate.Place {
+	return predicate.Place(sql.FieldEQ(FieldPositionSource, v))
+}
+
+// PositionSourceNEQ applies the NEQ predicate on the "position_source" field.
+func PositionSourceNEQ(v PositionSource) predicate.Place {
+	return predicate.Place(sql.FieldNEQ(FieldPositionSource, v))
+}
+
+// PositionSourceIn applies the In predicate on the "position_source" field.
+func PositionSourceIn(vs ...PositionSource) predicate.Place {
+	return predicate.Place(sql.FieldIn(FieldPositionSource, vs...))
+}
+
+// PositionSourceNotIn applies the NotIn predicate on the "position_source" field.
+func PositionSourceNotIn(vs ...PositionSource) predicate.Place {
+	return predicate.Place(sql.FieldNotIn(FieldPositionSource, vs...))
+}
+
+// PositionSourceIsNil applies the IsNil predicate on the "position_source" field.
+func PositionSourceIsNil() predicate.Place {
+	return predicate.Place(sql.FieldIsNull(FieldPositionSource))
+}
+
+// PositionSourceNotNil applies the NotNil predicate on the "position_source" field.
+func PositionSourceNotNil() predicate.Place {
+	return predicate.Place(sql.FieldNotNull(FieldPositionSource))
+}
+
+// PositionByEQ applies the EQ predicate on the "position_by" field.
+func PositionByEQ(v int) predicate.Place {
+	return predicate.Place(sql.FieldEQ(FieldPositionBy, v))
+}
+
+// PositionByNEQ applies the NEQ predicate on the "position_by" field.
+func PositionByNEQ(v int) predicate.Place {
+	return predicate.Place(sql.FieldNEQ(FieldPositionBy, v))
+}
+
+// PositionByIn applies the In predicate on the "position_by" field.
+func PositionByIn(vs ...int) predicate.Place {
+	return predicate.Place(sql.FieldIn(FieldPositionBy, vs...))
+}
+
+// PositionByNotIn applies the NotIn predicate on the "position_by" field.
+func PositionByNotIn(vs ...int) predicate.Place {
+	return predicate.Place(sql.FieldNotIn(FieldPositionBy, vs...))
+}
+
+// PositionByIsNil applies the IsNil predicate on the "position_by" field.
+func PositionByIsNil() predicate.Place {
+	return predicate.Place(sql.FieldIsNull(FieldPositionBy))
+}
+
+// PositionByNotNil applies the NotNil predicate on the "position_by" field.
+func PositionByNotNil() predicate.Place {
+	return predicate.Place(sql.FieldNotNull(FieldPositionBy))
+}
+
+// PositionRejectedEQ applies the EQ predicate on the "position_rejected" field.
+func PositionRejectedEQ(v string) predicate.Place {
+	return predicate.Place(sql.FieldEQ(FieldPositionRejected, v))
+}
+
+// PositionRejectedNEQ applies the NEQ predicate on the "position_rejected" field.
+func PositionRejectedNEQ(v string) predicate.Place {
+	return predicate.Place(sql.FieldNEQ(FieldPositionRejected, v))
+}
+
+// PositionRejectedIn applies the In predicate on the "position_rejected" field.
+func PositionRejectedIn(vs ...string) predicate.Place {
+	return predicate.Place(sql.FieldIn(FieldPositionRejected, vs...))
+}
+
+// PositionRejectedNotIn applies the NotIn predicate on the "position_rejected" field.
+func PositionRejectedNotIn(vs ...string) predicate.Place {
+	return predicate.Place(sql.FieldNotIn(FieldPositionRejected, vs...))
+}
+
+// PositionRejectedGT applies the GT predicate on the "position_rejected" field.
+func PositionRejectedGT(v string) predicate.Place {
+	return predicate.Place(sql.FieldGT(FieldPositionRejected, v))
+}
+
+// PositionRejectedGTE applies the GTE predicate on the "position_rejected" field.
+func PositionRejectedGTE(v string) predicate.Place {
+	return predicate.Place(sql.FieldGTE(FieldPositionRejected, v))
+}
+
+// PositionRejectedLT applies the LT predicate on the "position_rejected" field.
+func PositionRejectedLT(v string) predicate.Place {
+	return predicate.Place(sql.FieldLT(FieldPositionRejected, v))
+}
+
+// PositionRejectedLTE applies the LTE predicate on the "position_rejected" field.
+func PositionRejectedLTE(v string) predicate.Place {
+	return predicate.Place(sql.FieldLTE(FieldPositionRejected, v))
+}
+
+// PositionRejectedContains applies the Contains predicate on the "position_rejected" field.
+func PositionRejectedContains(v string) predicate.Place {
+	return predicate.Place(sql.FieldContains(FieldPositionRejected, v))
+}
+
+// PositionRejectedHasPrefix applies the HasPrefix predicate on the "position_rejected" field.
+func PositionRejectedHasPrefix(v string) predicate.Place {
+	return predicate.Place(sql.FieldHasPrefix(FieldPositionRejected, v))
+}
+
+// PositionRejectedHasSuffix applies the HasSuffix predicate on the "position_rejected" field.
+func PositionRejectedHasSuffix(v string) predicate.Place {
+	return predicate.Place(sql.FieldHasSuffix(FieldPositionRejected, v))
+}
+
+// PositionRejectedEqualFold applies the EqualFold predicate on the "position_rejected" field.
+func PositionRejectedEqualFold(v string) predicate.Place {
+	return predicate.Place(sql.FieldEqualFold(FieldPositionRejected, v))
+}
+
+// PositionRejectedContainsFold applies the ContainsFold predicate on the "position_rejected" field.
+func PositionRejectedContainsFold(v string) predicate.Place {
+	return predicate.Place(sql.FieldContainsFold(FieldPositionRejected, v))
+}
+
 // NoteEQ applies the EQ predicate on the "note" field.
 func NoteEQ(v string) predicate.Place {
 	return predicate.Place(sql.FieldEQ(FieldNote, v))
@@ -1027,6 +1272,29 @@ func HasRemover() predicate.Place {
 func HasRemoverWith(preds ...predicate.Partner) predicate.Place {
 	return predicate.Place(func(s *sql.Selector) {
 		step := newRemoverStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasPositioner applies the HasEdge predicate on the "positioner" edge.
+func HasPositioner() predicate.Place {
+	return predicate.Place(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, PositionerTable, PositionerColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasPositionerWith applies the HasEdge predicate on the "positioner" edge with a given conditions (other predicates).
+func HasPositionerWith(preds ...predicate.Partner) predicate.Place {
+	return predicate.Place(func(s *sql.Selector) {
+		step := newPositionerStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

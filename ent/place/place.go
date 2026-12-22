@@ -34,6 +34,16 @@ const (
 	FieldMapsURL = "maps_url"
 	// FieldMapsPlaceID holds the string denoting the maps_place_id field in the database.
 	FieldMapsPlaceID = "maps_place_id"
+	// FieldLat holds the string denoting the lat field in the database.
+	FieldLat = "lat"
+	// FieldLng holds the string denoting the lng field in the database.
+	FieldLng = "lng"
+	// FieldPositionSource holds the string denoting the position_source field in the database.
+	FieldPositionSource = "position_source"
+	// FieldPositionBy holds the string denoting the position_by field in the database.
+	FieldPositionBy = "position_by"
+	// FieldPositionRejected holds the string denoting the position_rejected field in the database.
+	FieldPositionRejected = "position_rejected"
 	// FieldNote holds the string denoting the note field in the database.
 	FieldNote = "note"
 	// FieldStatus holds the string denoting the status field in the database.
@@ -56,6 +66,8 @@ const (
 	EdgeUpdater = "updater"
 	// EdgeRemover holds the string denoting the remover edge name in mutations.
 	EdgeRemover = "remover"
+	// EdgePositioner holds the string denoting the positioner edge name in mutations.
+	EdgePositioner = "positioner"
 	// EdgeTags holds the string denoting the tags edge name in mutations.
 	EdgeTags = "tags"
 	// EdgeBlacklistEntries holds the string denoting the blacklist_entries edge name in mutations.
@@ -85,6 +97,13 @@ const (
 	RemoverInverseTable = "partners"
 	// RemoverColumn is the table column denoting the remover relation/edge.
 	RemoverColumn = "removed_by"
+	// PositionerTable is the table that holds the positioner relation/edge.
+	PositionerTable = "places"
+	// PositionerInverseTable is the table name for the Partner entity.
+	// It exists in this package in order to avoid circular dependency with the "partner" package.
+	PositionerInverseTable = "partners"
+	// PositionerColumn is the table column denoting the positioner relation/edge.
+	PositionerColumn = "position_by"
 	// TagsTable is the table that holds the tags relation/edge. The primary key declared below.
 	TagsTable = "tag_places"
 	// TagsInverseTable is the table name for the Tag entity.
@@ -118,6 +137,11 @@ var Columns = []string{
 	FieldPriceBand,
 	FieldMapsURL,
 	FieldMapsPlaceID,
+	FieldLat,
+	FieldLng,
+	FieldPositionSource,
+	FieldPositionBy,
+	FieldPositionRejected,
 	FieldNote,
 	FieldStatus,
 	FieldCreatedBy,
@@ -167,6 +191,8 @@ var (
 	DefaultMapsPlaceID string
 	// MapsPlaceIDValidator is a validator for the "maps_place_id" field. It is called by the builders before save.
 	MapsPlaceIDValidator func(string) error
+	// DefaultPositionRejected holds the default value on creation for the "position_rejected" field.
+	DefaultPositionRejected string
 	// DefaultNote holds the default value on creation for the "note" field.
 	DefaultNote string
 	// NoteValidator is a validator for the "note" field. It is called by the builders before save.
@@ -201,6 +227,30 @@ func PriceBandValidator(pb PriceBand) error {
 		return nil
 	default:
 		return fmt.Errorf("place: invalid enum value for price_band field: %q", pb)
+	}
+}
+
+// PositionSource defines the type for the "position_source" enum field.
+type PositionSource string
+
+// PositionSource values.
+const (
+	PositionSourcePartner PositionSource = "partner"
+	PositionSourceLink    PositionSource = "link"
+	PositionSourcePlaceID PositionSource = "place_id"
+)
+
+func (ps PositionSource) String() string {
+	return string(ps)
+}
+
+// PositionSourceValidator is a validator for the "position_source" field enum values. It is called by the builders before save.
+func PositionSourceValidator(ps PositionSource) error {
+	switch ps {
+	case PositionSourcePartner, PositionSourceLink, PositionSourcePlaceID:
+		return nil
+	default:
+		return fmt.Errorf("place: invalid enum value for position_source field: %q", ps)
 	}
 }
 
@@ -284,6 +334,31 @@ func ByMapsPlaceID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldMapsPlaceID, opts...).ToFunc()
 }
 
+// ByLat orders the results by the lat field.
+func ByLat(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLat, opts...).ToFunc()
+}
+
+// ByLng orders the results by the lng field.
+func ByLng(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldLng, opts...).ToFunc()
+}
+
+// ByPositionSource orders the results by the position_source field.
+func ByPositionSource(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPositionSource, opts...).ToFunc()
+}
+
+// ByPositionBy orders the results by the position_by field.
+func ByPositionBy(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPositionBy, opts...).ToFunc()
+}
+
+// ByPositionRejected orders the results by the position_rejected field.
+func ByPositionRejected(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPositionRejected, opts...).ToFunc()
+}
+
 // ByNote orders the results by the note field.
 func ByNote(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldNote, opts...).ToFunc()
@@ -342,6 +417,13 @@ func ByUpdaterField(field string, opts ...sql.OrderTermOption) OrderOption {
 func ByRemoverField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newRemoverStep(), sql.OrderByField(field, opts...))
+	}
+}
+
+// ByPositionerField orders the results by positioner field.
+func ByPositionerField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newPositionerStep(), sql.OrderByField(field, opts...))
 	}
 }
 
@@ -405,6 +487,13 @@ func newRemoverStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(RemoverInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, RemoverTable, RemoverColumn),
+	)
+}
+func newPositionerStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(PositionerInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.M2O, true, PositionerTable, PositionerColumn),
 	)
 }
 func newTagsStep() *sqlgraph.Step {

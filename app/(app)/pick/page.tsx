@@ -29,6 +29,8 @@ import {
 } from "@/lib/picker-round";
 import { placeHref, type Pick, type Place, type SuggestResult } from "@/lib/places";
 import { needsConnection, useCanWrite, useOnline } from "@/lib/connectivity";
+import { LocationError, locationMessage } from "@/lib/location";
+import { nextLimit, placesWithin } from "@/lib/nearby";
 import { usePlace, useTodayPick } from "@/lib/offline-data";
 import { queryKeys } from "@/lib/query-keys";
 
@@ -54,6 +56,7 @@ function Picker() {
   const [filters, setFilters] = useState<PlaceFilters>(() => loadPickerFilters());
   const [round, setRound] = useState<Round>(() => loadRound(filtersKeyOf(filters)));
   const [outcome, setOutcome] = useState<Outcome | null>(null);
+  const [unknown, setUnknown] = useState(0);
 
   const me = useQuery({
     queryKey: queryKeys.me,
@@ -64,11 +67,19 @@ function Picker() {
   const today = useTodayPick();
 
   const suggest = useMutation({
-    mutationFn: ({ filters: f, exclude }: SuggestRequest) =>
-      api<SuggestResult>("/api/picker/suggest", {
+    mutationFn: async ({ filters: f, exclude }: SuggestRequest) => {
+      const reach = f.withinKm ? await placesWithin(f, f.withinKm) : null;
+      setUnknown(reach?.unknown ?? 0);
+      if (reach?.ids.length === 0) return { place: null, poolSize: 0, remaining: 0 };
+      return api<SuggestResult>("/api/picker/suggest", {
         method: "POST",
-        body: { filters: { status: f.status, tags: f.tag, area: f.area.trim(), price: f.price }, exclude },
-      }),
+        body: {
+          filters: { status: f.status, tags: f.tag, area: f.area.trim(), price: f.price },
+          exclude,
+          ...(reach ? { within: reach.ids } : {}),
+        },
+      });
+    },
     onSuccess: (res) => {
       if (res.place) {
         queryClient.setQueryData(queryKeys.place(res.place.id), res.place);
@@ -142,6 +153,12 @@ function Picker() {
     setOutcome(null);
   };
 
+  const limitTo = (withinKm: PlaceFilters["withinKm"]) => {
+    suggest.reset();
+    changeFilters({ ...filters, withinKm });
+  };
+  const wider = filters.withinKm && nextLimit(filters.withinKm);
+
   const filterCount = sheetFilterCount(filters);
   const canUndo = round.history.length > 0;
   const clearFiltersButton = filterCount > 0 && (
@@ -159,7 +176,7 @@ function Picker() {
           </Link>
         </Button>
         <h1 className="text-lg font-semibold">Hôm nay ăn gì?</h1>
-        <FilterSheet value={filters} onChange={changeFilters}>
+        <FilterSheet value={filters} onChange={changeFilters} showDistance>
           <Button variant="outline" className="ml-auto h-10 gap-1.5" aria-label="Bộ lọc">
             <SlidersHorizontal />
             Lọc
@@ -170,10 +187,26 @@ function Picker() {
 
       {today.data && <TodayPick pick={today.data} />}
 
+      {filters.withinKm && unknown > 0 && (
+        <p className="text-sm text-muted-foreground">
+          {unknown} quán <Link href="/nearby" className="underline underline-offset-4">chưa có vị trí</Link> nên không tính.
+        </p>
+      )}
+
       {!online && !(current.data && !gone) ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
           <p className="text-4xl">📵</p>
           <p className="font-medium">Cần có mạng để chọn quán</p>
+        </div>
+      ) : suggest.error instanceof LocationError ? (
+        <div className="flex flex-col items-center gap-3 py-8 text-center">
+          <p role="alert">{locationMessage(suggest.error)}</p>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => suggest.reset()}>
+              Thử lại
+            </Button>
+            <Button onClick={() => limitTo(null)}>Bỏ giới hạn khoảng cách</Button>
+          </div>
         </div>
       ) : suggest.isError ? (
         <div className="flex flex-col items-start gap-2">
@@ -181,6 +214,12 @@ function Picker() {
           <Button variant="outline" onClick={() => suggest.reset()}>
             Thử lại
           </Button>
+        </div>
+      ) : outcome?.kind === "empty" && filters.withinKm ? (
+        <div className="flex flex-col items-center gap-3 py-8 text-center">
+          <p className="text-4xl">🚶</p>
+          <p className="font-medium">Không có quán nào trong {filters.withinKm} km</p>
+          <Button onClick={() => limitTo(wider)}>{wider ? `Tìm trong ${wider} km` : "Bỏ giới hạn khoảng cách"}</Button>
         </div>
       ) : outcome?.kind === "empty" && filterCount > 0 ? (
         <div className="flex flex-col items-center gap-3 py-8 text-center">

@@ -56,6 +56,7 @@ export default function EditPlacePage() {
         <PlaceForm
           placeId={place.data.id}
           initial={toInput(place.data)}
+          positionBy={place.data.position?.by?.displayName}
           submitLabel="Lưu thay đổi"
           save={(input) =>
             api<Place>(`/api/places/${place.data.id}`, {

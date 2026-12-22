@@ -39,6 +39,7 @@ type CreateInput struct {
 	MapsPlaceID *string  `json:"mapsPlaceId"`
 	Note        *string  `json:"note"`
 	Tags        []string `json:"tags"`
+	Position    *Point   `json:"position"`
 }
 
 type BlacklistInfo struct {
@@ -71,6 +72,7 @@ type Place struct {
 	RemovedAt    *time.Time     `json:"removedAt"`
 	LastPick     *PickRef       `json:"lastPick"`
 	LongUnpicked *Gap           `json:"longUnpicked"`
+	Position     *Position      `json:"position"`
 }
 
 type Duplicate struct {
@@ -83,6 +85,7 @@ type Duplicate struct {
 type fields struct {
 	name, dishes, area, mapsURL, mapsPlaceID, note string
 	priceBand                                      *place.PriceBand
+	linkPoint                                      *Point
 }
 
 func Create(ctx context.Context, client *ent.Client, partnerID int, in CreateInput, now time.Time) (*Place, error) {
@@ -101,6 +104,7 @@ func Create(ctx context.Context, client *ent.Client, partnerID int, in CreateInp
 	if err != nil {
 		return nil, err
 	}
+	pos := positionFromLink(f, "")
 	created, err := tx.Place.Create().
 		SetName(f.name).
 		SetNameKey(textkey.Fold(f.name)).
@@ -116,6 +120,9 @@ func Create(ctx context.Context, client *ent.Client, partnerID int, in CreateInp
 		SetCreatedAt(now).
 		SetUpdatedBy(partnerID).
 		SetUpdatedAt(now).
+		SetNillableLat(pos.lat).
+		SetNillableLng(pos.lng).
+		SetNillablePositionSource(pos.source).
 		AddTags(linked...).
 		Save(ctx)
 	if err != nil {
@@ -186,6 +193,7 @@ func withEdges(q *ent.PlaceQuery) *ent.PlaceQuery {
 	return q.
 		WithCreator().
 		WithUpdater().
+		WithPositioner().
 		WithTags(func(tq *ent.TagQuery) { tq.Order(ent.Asc(tag.FieldNameKey)) }).
 		WithBlacklistEntries(func(bq *ent.BlacklistEntryQuery) {
 			bq.Where(blacklistentry.RestoredAtIsNil()).WithBlacklister()
@@ -226,6 +234,13 @@ func validate(in CreateInput) (fields, error) {
 	}
 	if f.mapsURL == "" {
 		f.mapsPlaceID = ""
+	}
+	f.linkPoint = pointFromURL(f.mapsURL)
+	if f.linkPoint == nil && f.mapsURL != "" && in.Position != nil {
+		if !in.Position.inVietnam() {
+			errs["position"] = "invalid"
+		}
+		f.linkPoint = in.Position
 	}
 	for _, raw := range in.Tags {
 		if _, _, code := tags.NormalizeName(raw); code != "" {
@@ -303,6 +318,7 @@ func toPlace(p *ent.Place) Place {
 		UpdatedBy: partnerRef(p.Edges.Updater),
 		UpdatedAt: p.UpdatedAt.UTC(),
 		RemovedAt: utc(p.RemovedAt),
+		Position:  toPosition(p),
 	}
 	if p.PriceBand != nil {
 		band := string(*p.PriceBand)

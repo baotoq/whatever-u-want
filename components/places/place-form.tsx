@@ -9,6 +9,7 @@ import { PlaceMatchWarning } from "@/components/places/place-match-warning";
 import { TagPicker } from "@/components/places/tag-picker";
 import { useTikTokLookup, type TikTokState } from "@/components/places/use-tiktok-lookup";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -33,6 +34,7 @@ import {
   type Duplicate,
   type Place,
   type PlaceInput,
+  type Point,
 } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
 import { findTikTokLink, type LinkField, type TikTokReason } from "@/lib/tiktok-lookup";
@@ -83,6 +85,7 @@ function maxLength(limit: number) {
 
 type PlaceFormProps = {
   placeId?: string;
+  positionBy?: string;
   initial?: PlaceInput;
   submitLabel: string;
   save: (input: PlaceInput) => Promise<Place>;
@@ -90,9 +93,11 @@ type PlaceFormProps = {
   onValuesChange?: (values: PlaceInput) => void;
 };
 
-export function PlaceForm({ placeId, initial = emptyInput, submitLabel, save, onSaved, onValuesChange }: PlaceFormProps) {
+export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLabel, save, onSaved, onValuesChange }: PlaceFormProps) {
   const saved = useRef<Place | null>(null);
   const mapsPlaceId = useRef<string | undefined>(undefined);
+  const mapsPosition = useRef<Point | null>(null);
+  const [keepPosition, setKeepPosition] = useState(true);
   const filled = useRef<Filled>({});
   const lookupFor = useRef<string | null>(null);
   const lookupTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -109,7 +114,12 @@ export function PlaceForm({ placeId, initial = emptyInput, submitLabel, save, on
         clearTimeout(lookupTimer.current);
         tiktok.cancel();
         try {
-          saved.current = await save({ ...value, mapsPlaceId: mapsPlaceId.current });
+          saved.current = await save({
+            ...value,
+            mapsPlaceId: mapsPlaceId.current,
+            position: mapsPosition.current,
+            ...(placeId ? { dropPosition: !keepPosition } : {}),
+          });
           return null;
         } catch (e) {
           if (e instanceof ApiError && e.code === "validation_failed") {
@@ -185,6 +195,7 @@ export function PlaceForm({ placeId, initial = emptyInput, submitLabel, save, on
         form.setFieldValue("mapsUrl", result.link);
       }
       mapsPlaceId.current = result.mapsPlaceId ?? undefined;
+      mapsPosition.current = result.position;
       const current = { name: form.getFieldValue("name"), area: form.getFieldValue("area") };
       const replaceable = { ...filled.current };
       for (const field of ["name", "area"] as const) {
@@ -217,6 +228,7 @@ export function PlaceForm({ placeId, initial = emptyInput, submitLabel, save, on
   function onMapsChange(value: string, pasted: boolean) {
     clearTimeout(lookupTimer.current);
     mapsPlaceId.current = undefined;
+    mapsPosition.current = null;
     lookupFor.current = null;
     setLookup({ kind: "idle" });
     if (!looksLikeMapsLink(value)) return;
@@ -388,6 +400,18 @@ export function PlaceForm({ placeId, initial = emptyInput, submitLabel, save, on
               <Button type="button" variant="outline" size="sm" onClick={() => void runLookup(field.state.value.trim())}>
                 Lấy từ link
               </Button>
+            )}
+            {positionBy && field.state.value.trim() !== initial.mapsUrl && (
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="keep-position"
+                  checked={keepPosition}
+                  onCheckedChange={(checked) => setKeepPosition(checked === true)}
+                />
+                <Label htmlFor="keep-position" className="font-normal">
+                  Giữ vị trí {positionBy} đã đặt
+                </Label>
+              </div>
             )}
             <LookupStatus state={lookup} />
             {lookup.kind === "done" && lookup.result.matches.length > 0 && (

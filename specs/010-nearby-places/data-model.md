@@ -9,7 +9,7 @@
 | `lat`, `lng` | double, nullable | Both or neither; within Vietnam (8–24, 102–110) |
 | `position_source` | enum `partner`, `link`, `place_id`, nullable | Set exactly when there is a position |
 | `position_by` | int, nullable | Partner; only with `partner` |
-| `position_rejected` | text, default `''` | The place ID whose estimate a partner dropped, so it does not come back |
+| `position_rejected` | text, default `''` | The link whose position a partner dropped, so it does not come back |
 
 One migration, no data change. Exact: `partner`, `link`. Approximate: `place_id`.
 
@@ -22,8 +22,8 @@ One migration, no data change. Exact: `partner`, `link`. Approximate: `place_id`
 | The link changes | Position taken again from the new link; a `partner` position stays unless the partner chose otherwise |
 | The link is removed | `link` and `place_id` positions go, `partner` stays |
 | "Đang ở quán này" | `partner`, replaces anything |
-| "Sai vị trí" | Position removed; for `place_id` the ID is remembered as rejected |
-| Area, name or other fields change | No change |
+| "Sai vị trí" | Position removed; one that came from a link is not taken from that link again |
+| Area, name or other fields change | An existing position stays; a place without one is tried again |
 
 ## Sent to the phone
 

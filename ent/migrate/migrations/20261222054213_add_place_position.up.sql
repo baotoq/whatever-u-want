@@ -1,0 +1,2 @@
+-- modify "places" table
+ALTER TABLE "places" ADD COLUMN "lat" double precision NULL, ADD COLUMN "lng" double precision NULL, ADD COLUMN "position_source" character varying NULL, ADD COLUMN "position_rejected" character varying NOT NULL DEFAULT '', ADD COLUMN "position_by" bigint NULL, ADD CONSTRAINT "places_partners_positioned_places" FOREIGN KEY ("position_by") REFERENCES "partners" ("id") ON UPDATE NO ACTION ON DELETE SET NULL;

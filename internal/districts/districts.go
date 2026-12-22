@@ -1,4 +1,4 @@
-package mapslink
+package districts
 
 import (
 	_ "embed"
@@ -22,7 +22,7 @@ var numbered = regexp.MustCompile(`^quan (\d+)$`)
 var loadDistricts = sync.OnceValues(func() ([]district, map[string]string) {
 	var ds []district
 	if err := json.Unmarshal(districtsJSON, &ds); err != nil {
-		panic("mapslink: bad districts.json: " + err.Error())
+		panic("districts: bad districts.json: " + err.Error())
 	}
 	aliases := map[string]string{}
 	for _, d := range ds {
@@ -82,7 +82,7 @@ func inRing(ring [][2]float64, x, y float64) bool {
 	return inside
 }
 
-func DistrictNames() []string {
+func Names() []string {
 	ds, _ := loadDistricts()
 	names := make([]string, len(ds))
 	for i, d := range ds {

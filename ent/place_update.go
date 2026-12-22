@@ -166,6 +166,114 @@ func (_u *PlaceUpdate) SetNillableMapsPlaceID(v *string) *PlaceUpdate {
 	return _u
 }
 
+// SetLat sets the "lat" field.
+func (_u *PlaceUpdate) SetLat(v float64) *PlaceUpdate {
+	_u.mutation.ResetLat()
+	_u.mutation.SetLat(v)
+	return _u
+}
+
+// SetNillableLat sets the "lat" field if the given value is not nil.
+func (_u *PlaceUpdate) SetNillableLat(v *float64) *PlaceUpdate {
+	if v != nil {
+		_u.SetLat(*v)
+	}
+	return _u
+}
+
+// AddLat adds value to the "lat" field.
+func (_u *PlaceUpdate) AddLat(v float64) *PlaceUpdate {
+	_u.mutation.AddLat(v)
+	return _u
+}
+
+// ClearLat clears the value of the "lat" field.
+func (_u *PlaceUpdate) ClearLat() *PlaceUpdate {
+	_u.mutation.ClearLat()
+	return _u
+}
+
+// SetLng sets the "lng" field.
+func (_u *PlaceUpdate) SetLng(v float64) *PlaceUpdate {
+	_u.mutation.ResetLng()
+	_u.mutation.SetLng(v)
+	return _u
+}
+
+// SetNillableLng sets the "lng" field if the given value is not nil.
+func (_u *PlaceUpdate) SetNillableLng(v *float64) *PlaceUpdate {
+	if v != nil {
+		_u.SetLng(*v)
+	}
+	return _u
+}
+
+// AddLng adds value to the "lng" field.
+func (_u *PlaceUpdate) AddLng(v float64) *PlaceUpdate {
+	_u.mutation.AddLng(v)
+	return _u
+}
+
+// ClearLng clears the value of the "lng" field.
+func (_u *PlaceUpdate) ClearLng() *PlaceUpdate {
+	_u.mutation.ClearLng()
+	return _u
+}
+
+// SetPositionSource sets the "position_source" field.
+func (_u *PlaceUpdate) SetPositionSource(v place.PositionSource) *PlaceUpdate {
+	_u.mutation.SetPositionSource(v)
+	return _u
+}
+
+// SetNillablePositionSource sets the "position_source" field if the given value is not nil.
+func (_u *PlaceUpdate) SetNillablePositionSource(v *place.PositionSource) *PlaceUpdate {
+	if v != nil {
+		_u.SetPositionSource(*v)
+	}
+	return _u
+}
+
+// ClearPositionSource clears the value of the "position_source" field.
+func (_u *PlaceUpdate) ClearPositionSource() *PlaceUpdate {
+	_u.mutation.ClearPositionSource()
+	return _u
+}
+
+// SetPositionBy sets the "position_by" field.
+func (_u *PlaceUpdate) SetPositionBy(v int) *PlaceUpdate {
+	_u.mutation.SetPositionBy(v)
+	return _u
+}
+
+// SetNillablePositionBy sets the "position_by" field if the given value is not nil.
+func (_u *PlaceUpdate) SetNillablePositionBy(v *int) *PlaceUpdate {
+	if v != nil {
+		_u.SetPositionBy(*v)
+	}
+	return _u
+}
+
+// ClearPositionBy clears the value of the "position_by" field.
+func (_u *PlaceUpdate) ClearPositionBy() *PlaceUpdate {
+	_u.mutation.ClearPositionBy()
+	return _u
+}
+
+// SetPositionRejected sets the "position_rejected" field.
+func (_u *PlaceUpdate) SetPositionRejected(v string) *PlaceUpdate {
+	_u.mutation.SetPositionRejected(v)
+	return _u
+}
+
+// SetNillablePositionRejected sets the "position_rejected" field if the given value is not nil.
+func (_u *PlaceUpdate) SetNillablePositionRejected(v *string) *PlaceUpdate {
+	if v != nil {
+		_u.SetPositionRejected(*v)
+	}
+	return _u
+}
+
 // SetNote sets the "note" field.
 func (_u *PlaceUpdate) SetNote(v string) *PlaceUpdate {
 	_u.mutation.SetNote(v)
@@ -292,6 +400,25 @@ func (_u *PlaceUpdate) SetRemover(v *Partner) *PlaceUpdate {
 	return _u.SetRemoverID(v.ID)
 }
 
+// SetPositionerID sets the "positioner" edge to the Partner entity by ID.
+func (_u *PlaceUpdate) SetPositionerID(id int) *PlaceUpdate {
+	_u.mutation.SetPositionerID(id)
+	return _u
+}
+
+// SetNillablePositionerID sets the "positioner" edge to the Partner entity by ID if the given value is not nil.
+func (_u *PlaceUpdate) SetNillablePositionerID(id *int) *PlaceUpdate {
+	if id != nil {
+		_u = _u.SetPositionerID(*id)
+	}
+	return _u
+}
+
+// SetPositioner sets the "positioner" edge to the Partner entity.
+func (_u *PlaceUpdate) SetPositioner(v *Partner) *PlaceUpdate {
+	return _u.SetPositionerID(v.ID)
+}
+
 // AddTagIDs adds the "tags" edge to the Tag entity by IDs.
 func (_u *PlaceUpdate) AddTagIDs(ids ...uuid.UUID) *PlaceUpdate {
 	_u.mutation.AddTagIDs(ids...)
@@ -351,6 +478,12 @@ func (_u *PlaceUpdate) ClearUpdater() *PlaceUpdate {
 // ClearRemover clears the "remover" edge to the Partner entity.
 func (_u *PlaceUpdate) ClearRemover() *PlaceUpdate {
 	_u.mutation.ClearRemover()
+	return _u
+}
+
+// ClearPositioner clears the "positioner" edge to the Partner entity.
+func (_u *PlaceUpdate) ClearPositioner() *PlaceUpdate {
+	_u.mutation.ClearPositioner()
 	return _u
 }
 
@@ -476,6 +609,11 @@ func (_u *PlaceUpdate) check() error {
 			return &ValidationError{Name: "maps_place_id", err: fmt.Errorf(`ent: validator failed for field "Place.maps_place_id": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.PositionSource(); ok {
+		if err := place.PositionSourceValidator(v); err != nil {
+			return &ValidationError{Name: "position_source", err: fmt.Errorf(`ent: validator failed for field "Place.position_source": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Note(); ok {
 		if err := place.NoteValidator(v); err != nil {
 			return &ValidationError{Name: "note", err: fmt.Errorf(`ent: validator failed for field "Place.note": %w`, err)}
@@ -543,6 +681,33 @@ func (_u *PlaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.MapsPlaceID(); ok {
 		_spec.SetField(place.FieldMapsPlaceID, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.Lat(); ok {
+		_spec.SetField(place.FieldLat, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedLat(); ok {
+		_spec.AddField(place.FieldLat, field.TypeFloat64, value)
+	}
+	if _u.mutation.LatCleared() {
+		_spec.ClearField(place.FieldLat, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.Lng(); ok {
+		_spec.SetField(place.FieldLng, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedLng(); ok {
+		_spec.AddField(place.FieldLng, field.TypeFloat64, value)
+	}
+	if _u.mutation.LngCleared() {
+		_spec.ClearField(place.FieldLng, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.PositionSource(); ok {
+		_spec.SetField(place.FieldPositionSource, field.TypeEnum, value)
+	}
+	if _u.mutation.PositionSourceCleared() {
+		_spec.ClearField(place.FieldPositionSource, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.PositionRejected(); ok {
+		_spec.SetField(place.FieldPositionRejected, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.Note(); ok {
 		_spec.SetField(place.FieldNote, field.TypeString, value)
 	}
@@ -606,6 +771,35 @@ func (_u *PlaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Inverse: true,
 			Table:   place.RemoverTable,
 			Columns: []string{place.RemoverColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(partner.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.PositionerCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   place.PositionerTable,
+			Columns: []string{place.PositionerColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(partner.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.PositionerIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   place.PositionerTable,
+			Columns: []string{place.PositionerColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(partner.FieldID, field.TypeInt),
@@ -905,6 +1099,114 @@ func (_u *PlaceUpdateOne) SetNillableMapsPlaceID(v *string) *PlaceUpdateOne {
 	return _u
 }
 
+// SetLat sets the "lat" field.
+func (_u *PlaceUpdateOne) SetLat(v float64) *PlaceUpdateOne {
+	_u.mutation.ResetLat()
+	_u.mutation.SetLat(v)
+	return _u
+}
+
+// SetNillableLat sets the "lat" field if the given value is not nil.
+func (_u *PlaceUpdateOne) SetNillableLat(v *float64) *PlaceUpdateOne {
+	if v != nil {
+		_u.SetLat(*v)
+	}
+	return _u
+}
+
+// AddLat adds value to the "lat" field.
+func (_u *PlaceUpdateOne) AddLat(v float64) *PlaceUpdateOne {
+	_u.mutation.AddLat(v)
+	return _u
+}
+
+// ClearLat clears the value of the "lat" field.
+func (_u *PlaceUpdateOne) ClearLat() *PlaceUpdateOne {
+	_u.mutation.ClearLat()
+	return _u
+}
+
+// SetLng sets the "lng" field.
+func (_u *PlaceUpdateOne) SetLng(v float64) *PlaceUpdateOne {
+	_u.mutation.ResetLng()
+	_u.mutation.SetLng(v)
+	return _u
+}
+
+// SetNillableLng sets the "lng" field if the given value is not nil.
+func (_u *PlaceUpdateOne) SetNillableLng(v *float64) *PlaceUpdateOne {
+	if v != nil {
+		_u.SetLng(*v)
+	}
+	return _u
+}
+
+// AddLng adds value to the "lng" field.
+func (_u *PlaceUpdateOne) AddLng(v float64) *PlaceUpdateOne {
+	_u.mutation.AddLng(v)
+	return _u
+}
+
+// ClearLng clears the value of the "lng" field.
+func (_u *PlaceUpdateOne) ClearLng() *PlaceUpdateOne {
+	_u.mutation.ClearLng()
+	return _u
+}
+
+// SetPositionSource sets the "position_source" field.
+func (_u *PlaceUpdateOne) SetPositionSource(v place.PositionSource) *PlaceUpdateOne {
+	_u.mutation.SetPositionSource(v)
+	return _u
+}
+
+// SetNillablePositionSource sets the "position_source" field if the given value is not nil.
+func (_u *PlaceUpdateOne) SetNillablePositionSource(v *place.PositionSource) *PlaceUpdateOne {
+	if v != nil {
+		_u.SetPositionSource(*v)
+	}
+	return _u
+}
+
+// ClearPositionSource clears the value of the "position_source" field.
+func (_u *PlaceUpdateOne) ClearPositionSource() *PlaceUpdateOne {
+	_u.mutation.ClearPositionSource()
+	return _u
+}
+
+// SetPositionBy sets the "position_by" field.
+func (_u *PlaceUpdateOne) SetPositionBy(v int) *PlaceUpdateOne {
+	_u.mutation.SetPositionBy(v)
+	return _u
+}
+
+// SetNillablePositionBy sets the "position_by" field if the given value is not nil.
+func (_u *PlaceUpdateOne) SetNillablePositionBy(v *int) *PlaceUpdateOne {
+	if v != nil {
+		_u.SetPositionBy(*v)
+	}
+	return _u
+}
+
+// ClearPositionBy clears the value of the "position_by" field.
+func (_u *PlaceUpdateOne) ClearPositionBy() *PlaceUpdateOne {
+	_u.mutation.ClearPositionBy()
+	return _u
+}
+
+// SetPositionRejected sets the "position_rejected" field.
+func (_u *PlaceUpdateOne) SetPositionRejected(v string) *PlaceUpdateOne {
+	_u.mutation.SetPositionRejected(v)
+	return _u
+}
+
+// SetNillablePositionRejected sets the "position_rejected" field if the given value is not nil.
+func (_u *PlaceUpdateOne) SetNillablePositionRejected(v *string) *PlaceUpdateOne {
+	if v != nil {
+		_u.SetPositionRejected(*v)
+	}
+	return _u
+}
+
 // SetNote sets the "note" field.
 func (_u *PlaceUpdateOne) SetNote(v string) *PlaceUpdateOne {
 	_u.mutation.SetNote(v)
@@ -1031,6 +1333,25 @@ func (_u *PlaceUpdateOne) SetRemover(v *Partner) *PlaceUpdateOne {
 	return _u.SetRemoverID(v.ID)
 }
 
+// SetPositionerID sets the "positioner" edge to the Partner entity by ID.
+func (_u *PlaceUpdateOne) SetPositionerID(id int) *PlaceUpdateOne {
+	_u.mutation.SetPositionerID(id)
+	return _u
+}
+
+// SetNillablePositionerID sets the "positioner" edge to the Partner entity by ID if the given value is not nil.
+func (_u *PlaceUpdateOne) SetNillablePositionerID(id *int) *PlaceUpdateOne {
+	if id != nil {
+		_u = _u.SetPositionerID(*id)
+	}
+	return _u
+}
+
+// SetPositioner sets the "positioner" edge to the Partner entity.
+func (_u *PlaceUpdateOne) SetPositioner(v *Partner) *PlaceUpdateOne {
+	return _u.SetPositionerID(v.ID)
+}
+
 // AddTagIDs adds the "tags" edge to the Tag entity by IDs.
 func (_u *PlaceUpdateOne) AddTagIDs(ids ...uuid.UUID) *PlaceUpdateOne {
 	_u.mutation.AddTagIDs(ids...)
@@ -1090,6 +1411,12 @@ func (_u *PlaceUpdateOne) ClearUpdater() *PlaceUpdateOne {
 // ClearRemover clears the "remover" edge to the Partner entity.
 func (_u *PlaceUpdateOne) ClearRemover() *PlaceUpdateOne {
 	_u.mutation.ClearRemover()
+	return _u
+}
+
+// ClearPositioner clears the "positioner" edge to the Partner entity.
+func (_u *PlaceUpdateOne) ClearPositioner() *PlaceUpdateOne {
+	_u.mutation.ClearPositioner()
 	return _u
 }
 
@@ -1228,6 +1555,11 @@ func (_u *PlaceUpdateOne) check() error {
 			return &ValidationError{Name: "maps_place_id", err: fmt.Errorf(`ent: validator failed for field "Place.maps_place_id": %w`, err)}
 		}
 	}
+	if v, ok := _u.mutation.PositionSource(); ok {
+		if err := place.PositionSourceValidator(v); err != nil {
+			return &ValidationError{Name: "position_source", err: fmt.Errorf(`ent: validator failed for field "Place.position_source": %w`, err)}
+		}
+	}
 	if v, ok := _u.mutation.Note(); ok {
 		if err := place.NoteValidator(v); err != nil {
 			return &ValidationError{Name: "note", err: fmt.Errorf(`ent: validator failed for field "Place.note": %w`, err)}
@@ -1312,6 +1644,33 @@ func (_u *PlaceUpdateOne) sqlSave(ctx context.Context) (_node *Place, err error)
 	if value, ok := _u.mutation.MapsPlaceID(); ok {
 		_spec.SetField(place.FieldMapsPlaceID, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.Lat(); ok {
+		_spec.SetField(place.FieldLat, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedLat(); ok {
+		_spec.AddField(place.FieldLat, field.TypeFloat64, value)
+	}
+	if _u.mutation.LatCleared() {
+		_spec.ClearField(place.FieldLat, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.Lng(); ok {
+		_spec.SetField(place.FieldLng, field.TypeFloat64, value)
+	}
+	if value, ok := _u.mutation.AddedLng(); ok {
+		_spec.AddField(place.FieldLng, field.TypeFloat64, value)
+	}
+	if _u.mutation.LngCleared() {
+		_spec.ClearField(place.FieldLng, field.TypeFloat64)
+	}
+	if value, ok := _u.mutation.PositionSource(); ok {
+		_spec.SetField(place.FieldPositionSource, field.TypeEnum, value)
+	}
+	if _u.mutation.PositionSourceCleared() {
+		_spec.ClearField(place.FieldPositionSource, field.TypeEnum)
+	}
+	if value, ok := _u.mutation.PositionRejected(); ok {
+		_spec.SetField(place.FieldPositionRejected, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.Note(); ok {
 		_spec.SetField(place.FieldNote, field.TypeString, value)
 	}
@@ -1375,6 +1734,35 @@ func (_u *PlaceUpdateOne) sqlSave(ctx context.Context) (_node *Place, err error)
 			Inverse: true,
 			Table:   place.RemoverTable,
 			Columns: []string{place.RemoverColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(partner.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.PositionerCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   place.PositionerTable,
+			Columns: []string{place.PositionerColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(partner.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.PositionerIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   place.PositionerTable,
+			Columns: []string{place.PositionerColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(partner.FieldID, field.TypeInt),

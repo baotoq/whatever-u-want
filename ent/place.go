@@ -37,6 +37,16 @@ type Place struct {
 	MapsURL string `json:"maps_url,omitempty"`
 	// MapsPlaceID holds the value of the "maps_place_id" field.
 	MapsPlaceID string `json:"maps_place_id,omitempty"`
+	// Lat holds the value of the "lat" field.
+	Lat *float64 `json:"lat,omitempty"`
+	// Lng holds the value of the "lng" field.
+	Lng *float64 `json:"lng,omitempty"`
+	// PositionSource holds the value of the "position_source" field.
+	PositionSource *place.PositionSource `json:"position_source,omitempty"`
+	// PositionBy holds the value of the "position_by" field.
+	PositionBy *int `json:"position_by,omitempty"`
+	// PositionRejected holds the value of the "position_rejected" field.
+	PositionRejected string `json:"position_rejected,omitempty"`
 	// Note holds the value of the "note" field.
 	Note string `json:"note,omitempty"`
 	// Status holds the value of the "status" field.
@@ -67,6 +77,8 @@ type PlaceEdges struct {
 	Updater *Partner `json:"updater,omitempty"`
 	// Remover holds the value of the remover edge.
 	Remover *Partner `json:"remover,omitempty"`
+	// Positioner holds the value of the positioner edge.
+	Positioner *Partner `json:"positioner,omitempty"`
 	// Tags holds the value of the tags edge.
 	Tags []*Tag `json:"tags,omitempty"`
 	// BlacklistEntries holds the value of the blacklist_entries edge.
@@ -75,7 +87,7 @@ type PlaceEdges struct {
 	Picks []*Pick `json:"picks,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [6]bool
+	loadedTypes [7]bool
 }
 
 // CreatorOrErr returns the Creator value or an error if the edge
@@ -111,10 +123,21 @@ func (e PlaceEdges) RemoverOrErr() (*Partner, error) {
 	return nil, &NotLoadedError{edge: "remover"}
 }
 
+// PositionerOrErr returns the Positioner value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e PlaceEdges) PositionerOrErr() (*Partner, error) {
+	if e.Positioner != nil {
+		return e.Positioner, nil
+	} else if e.loadedTypes[3] {
+		return nil, &NotFoundError{label: partner.Label}
+	}
+	return nil, &NotLoadedError{edge: "positioner"}
+}
+
 // TagsOrErr returns the Tags value or an error if the edge
 // was not loaded in eager-loading.
 func (e PlaceEdges) TagsOrErr() ([]*Tag, error) {
-	if e.loadedTypes[3] {
+	if e.loadedTypes[4] {
 		return e.Tags, nil
 	}
 	return nil, &NotLoadedError{edge: "tags"}
@@ -123,7 +146,7 @@ func (e PlaceEdges) TagsOrErr() ([]*Tag, error) {
 // BlacklistEntriesOrErr returns the BlacklistEntries value or an error if the edge
 // was not loaded in eager-loading.
 func (e PlaceEdges) BlacklistEntriesOrErr() ([]*BlacklistEntry, error) {
-	if e.loadedTypes[4] {
+	if e.loadedTypes[5] {
 		return e.BlacklistEntries, nil
 	}
 	return nil, &NotLoadedError{edge: "blacklist_entries"}
@@ -132,7 +155,7 @@ func (e PlaceEdges) BlacklistEntriesOrErr() ([]*BlacklistEntry, error) {
 // PicksOrErr returns the Picks value or an error if the edge
 // was not loaded in eager-loading.
 func (e PlaceEdges) PicksOrErr() ([]*Pick, error) {
-	if e.loadedTypes[5] {
+	if e.loadedTypes[6] {
 		return e.Picks, nil
 	}
 	return nil, &NotLoadedError{edge: "picks"}
@@ -143,9 +166,11 @@ func (*Place) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case place.FieldCreatedBy, place.FieldUpdatedBy, place.FieldRemovedBy:
+		case place.FieldLat, place.FieldLng:
+			values[i] = new(sql.NullFloat64)
+		case place.FieldPositionBy, place.FieldCreatedBy, place.FieldUpdatedBy, place.FieldRemovedBy:
 			values[i] = new(sql.NullInt64)
-		case place.FieldName, place.FieldNameKey, place.FieldDishes, place.FieldDishesKey, place.FieldArea, place.FieldAreaKey, place.FieldPriceBand, place.FieldMapsURL, place.FieldMapsPlaceID, place.FieldNote, place.FieldStatus:
+		case place.FieldName, place.FieldNameKey, place.FieldDishes, place.FieldDishesKey, place.FieldArea, place.FieldAreaKey, place.FieldPriceBand, place.FieldMapsURL, place.FieldMapsPlaceID, place.FieldPositionSource, place.FieldPositionRejected, place.FieldNote, place.FieldStatus:
 			values[i] = new(sql.NullString)
 		case place.FieldCreatedAt, place.FieldUpdatedAt, place.FieldRemovedAt:
 			values[i] = new(sql.NullTime)
@@ -227,6 +252,40 @@ func (_m *Place) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.MapsPlaceID = value.String
 			}
+		case place.FieldLat:
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
+				return fmt.Errorf("unexpected type %T for field lat", values[i])
+			} else if value.Valid {
+				_m.Lat = new(float64)
+				*_m.Lat = value.Float64
+			}
+		case place.FieldLng:
+			if value, ok := values[i].(*sql.NullFloat64); !ok {
+				return fmt.Errorf("unexpected type %T for field lng", values[i])
+			} else if value.Valid {
+				_m.Lng = new(float64)
+				*_m.Lng = value.Float64
+			}
+		case place.FieldPositionSource:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field position_source", values[i])
+			} else if value.Valid {
+				_m.PositionSource = new(place.PositionSource)
+				*_m.PositionSource = place.PositionSource(value.String)
+			}
+		case place.FieldPositionBy:
+			if value, ok := values[i].(*sql.NullInt64); !ok {
+				return fmt.Errorf("unexpected type %T for field position_by", values[i])
+			} else if value.Valid {
+				_m.PositionBy = new(int)
+				*_m.PositionBy = int(value.Int64)
+			}
+		case place.FieldPositionRejected:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field position_rejected", values[i])
+			} else if value.Valid {
+				_m.PositionRejected = value.String
+			}
 		case place.FieldNote:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field note", values[i])
@@ -305,6 +364,11 @@ func (_m *Place) QueryRemover() *PartnerQuery {
 	return NewPlaceClient(_m.config).QueryRemover(_m)
 }
 
+// QueryPositioner queries the "positioner" edge of the Place entity.
+func (_m *Place) QueryPositioner() *PartnerQuery {
+	return NewPlaceClient(_m.config).QueryPositioner(_m)
+}
+
 // QueryTags queries the "tags" edge of the Place entity.
 func (_m *Place) QueryTags() *TagQuery {
 	return NewPlaceClient(_m.config).QueryTags(_m)
@@ -371,6 +435,29 @@ func (_m *Place) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("maps_place_id=")
 	builder.WriteString(_m.MapsPlaceID)
+	builder.WriteString(", ")
+	if v := _m.Lat; v != nil {
+		builder.WriteString("lat=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.Lng; v != nil {
+		builder.WriteString("lng=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.PositionSource; v != nil {
+		builder.WriteString("position_source=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.PositionBy; v != nil {
+		builder.WriteString("position_by=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	builder.WriteString("position_rejected=")
+	builder.WriteString(_m.PositionRejected)
 	builder.WriteString(", ")
 	builder.WriteString("note=")
 	builder.WriteString(_m.Note)

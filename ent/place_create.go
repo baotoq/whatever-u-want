@@ -138,6 +138,76 @@ func (_c *PlaceCreate) SetNillableMapsPlaceID(v *string) *PlaceCreate {
 	return _c
 }
 
+// SetLat sets the "lat" field.
+func (_c *PlaceCreate) SetLat(v float64) *PlaceCreate {
+	_c.mutation.SetLat(v)
+	return _c
+}
+
+// SetNillableLat sets the "lat" field if the given value is not nil.
+func (_c *PlaceCreate) SetNillableLat(v *float64) *PlaceCreate {
+	if v != nil {
+		_c.SetLat(*v)
+	}
+	return _c
+}
+
+// SetLng sets the "lng" field.
+func (_c *PlaceCreate) SetLng(v float64) *PlaceCreate {
+	_c.mutation.SetLng(v)
+	return _c
+}
+
+// SetNillableLng sets the "lng" field if the given value is not nil.
+func (_c *PlaceCreate) SetNillableLng(v *float64) *PlaceCreate {
+	if v != nil {
+		_c.SetLng(*v)
+	}
+	return _c
+}
+
+// SetPositionSource sets the "position_source" field.
+func (_c *PlaceCreate) SetPositionSource(v place.PositionSource) *PlaceCreate {
+	_c.mutation.SetPositionSource(v)
+	return _c
+}
+
+// SetNillablePositionSource sets the "position_source" field if the given value is not nil.
+func (_c *PlaceCreate) SetNillablePositionSource(v *place.PositionSource) *PlaceCreate {
+	if v != nil {
+		_c.SetPositionSource(*v)
+	}
+	return _c
+}
+
+// SetPositionBy sets the "position_by" field.
+func (_c *PlaceCreate) SetPositionBy(v int) *PlaceCreate {
+	_c.mutation.SetPositionBy(v)
+	return _c
+}
+
+// SetNillablePositionBy sets the "position_by" field if the given value is not nil.
+func (_c *PlaceCreate) SetNillablePositionBy(v *int) *PlaceCreate {
+	if v != nil {
+		_c.SetPositionBy(*v)
+	}
+	return _c
+}
+
+// SetPositionRejected sets the "position_rejected" field.
+func (_c *PlaceCreate) SetPositionRejected(v string) *PlaceCreate {
+	_c.mutation.SetPositionRejected(v)
+	return _c
+}
+
+// SetNillablePositionRejected sets the "position_rejected" field if the given value is not nil.
+func (_c *PlaceCreate) SetNillablePositionRejected(v *string) *PlaceCreate {
+	if v != nil {
+		_c.SetPositionRejected(*v)
+	}
+	return _c
+}
+
 // SetNote sets the "note" field.
 func (_c *PlaceCreate) SetNote(v string) *PlaceCreate {
 	_c.mutation.SetNote(v)
@@ -289,6 +359,25 @@ func (_c *PlaceCreate) SetRemover(v *Partner) *PlaceCreate {
 	return _c.SetRemoverID(v.ID)
 }
 
+// SetPositionerID sets the "positioner" edge to the Partner entity by ID.
+func (_c *PlaceCreate) SetPositionerID(id int) *PlaceCreate {
+	_c.mutation.SetPositionerID(id)
+	return _c
+}
+
+// SetNillablePositionerID sets the "positioner" edge to the Partner entity by ID if the given value is not nil.
+func (_c *PlaceCreate) SetNillablePositionerID(id *int) *PlaceCreate {
+	if id != nil {
+		_c = _c.SetPositionerID(*id)
+	}
+	return _c
+}
+
+// SetPositioner sets the "positioner" edge to the Partner entity.
+func (_c *PlaceCreate) SetPositioner(v *Partner) *PlaceCreate {
+	return _c.SetPositionerID(v.ID)
+}
+
 // AddTagIDs adds the "tags" edge to the Tag entity by IDs.
 func (_c *PlaceCreate) AddTagIDs(ids ...uuid.UUID) *PlaceCreate {
 	_c.mutation.AddTagIDs(ids...)
@@ -393,6 +482,10 @@ func (_c *PlaceCreate) defaults() {
 		v := place.DefaultMapsPlaceID
 		_c.mutation.SetMapsPlaceID(v)
 	}
+	if _, ok := _c.mutation.PositionRejected(); !ok {
+		v := place.DefaultPositionRejected
+		_c.mutation.SetPositionRejected(v)
+	}
 	if _, ok := _c.mutation.Note(); !ok {
 		v := place.DefaultNote
 		_c.mutation.SetNote(v)
@@ -470,6 +563,14 @@ func (_c *PlaceCreate) check() error {
 		if err := place.MapsPlaceIDValidator(v); err != nil {
 			return &ValidationError{Name: "maps_place_id", err: fmt.Errorf(`ent: validator failed for field "Place.maps_place_id": %w`, err)}
 		}
+	}
+	if v, ok := _c.mutation.PositionSource(); ok {
+		if err := place.PositionSourceValidator(v); err != nil {
+			return &ValidationError{Name: "position_source", err: fmt.Errorf(`ent: validator failed for field "Place.position_source": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.PositionRejected(); !ok {
+		return &ValidationError{Name: "position_rejected", err: errors.New(`ent: missing required field "Place.position_rejected"`)}
 	}
 	if _, ok := _c.mutation.Note(); !ok {
 		return &ValidationError{Name: "note", err: errors.New(`ent: missing required field "Place.note"`)}
@@ -577,6 +678,22 @@ func (_c *PlaceCreate) createSpec() (*Place, *sqlgraph.CreateSpec) {
 		_spec.SetField(place.FieldMapsPlaceID, field.TypeString, value)
 		_node.MapsPlaceID = value
 	}
+	if value, ok := _c.mutation.Lat(); ok {
+		_spec.SetField(place.FieldLat, field.TypeFloat64, value)
+		_node.Lat = &value
+	}
+	if value, ok := _c.mutation.Lng(); ok {
+		_spec.SetField(place.FieldLng, field.TypeFloat64, value)
+		_node.Lng = &value
+	}
+	if value, ok := _c.mutation.PositionSource(); ok {
+		_spec.SetField(place.FieldPositionSource, field.TypeEnum, value)
+		_node.PositionSource = &value
+	}
+	if value, ok := _c.mutation.PositionRejected(); ok {
+		_spec.SetField(place.FieldPositionRejected, field.TypeString, value)
+		_node.PositionRejected = value
+	}
 	if value, ok := _c.mutation.Note(); ok {
 		_spec.SetField(place.FieldNote, field.TypeString, value)
 		_node.Note = value
@@ -646,6 +763,23 @@ func (_c *PlaceCreate) createSpec() (*Place, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.RemovedBy = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.PositionerIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.M2O,
+			Inverse: true,
+			Table:   place.PositionerTable,
+			Columns: []string{place.PositionerColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(partner.FieldID, field.TypeInt),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.PositionBy = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.TagsIDs(); len(nodes) > 0 {
@@ -859,6 +993,102 @@ func (u *PlaceUpsert) SetMapsPlaceID(v string) *PlaceUpsert {
 // UpdateMapsPlaceID sets the "maps_place_id" field to the value that was provided on create.
 func (u *PlaceUpsert) UpdateMapsPlaceID() *PlaceUpsert {
 	u.SetExcluded(place.FieldMapsPlaceID)
+	return u
+}
+
+// SetLat sets the "lat" field.
+func (u *PlaceUpsert) SetLat(v float64) *PlaceUpsert {
+	u.Set(place.FieldLat, v)
+	return u
+}
+
+// UpdateLat sets the "lat" field to the value that was provided on create.
+func (u *PlaceUpsert) UpdateLat() *PlaceUpsert {
+	u.SetExcluded(place.FieldLat)
+	return u
+}
+
+// AddLat adds v to the "lat" field.
+func (u *PlaceUpsert) AddLat(v float64) *PlaceUpsert {
+	u.Add(place.FieldLat, v)
+	return u
+}
+
+// ClearLat clears the value of the "lat" field.
+func (u *PlaceUpsert) ClearLat() *PlaceUpsert {
+	u.SetNull(place.FieldLat)
+	return u
+}
+
+// SetLng sets the "lng" field.
+func (u *PlaceUpsert) SetLng(v float64) *PlaceUpsert {
+	u.Set(place.FieldLng, v)
+	return u
+}
+
+// UpdateLng sets the "lng" field to the value that was provided on create.
+func (u *PlaceUpsert) UpdateLng() *PlaceUpsert {
+	u.SetExcluded(place.FieldLng)
+	return u
+}
+
+// AddLng adds v to the "lng" field.
+func (u *PlaceUpsert) AddLng(v float64) *PlaceUpsert {
+	u.Add(place.FieldLng, v)
+	return u
+}
+
+// ClearLng clears the value of the "lng" field.
+func (u *PlaceUpsert) ClearLng() *PlaceUpsert {
+	u.SetNull(place.FieldLng)
+	return u
+}
+
+// SetPositionSource sets the "position_source" field.
+func (u *PlaceUpsert) SetPositionSource(v place.PositionSource) *PlaceUpsert {
+	u.Set(place.FieldPositionSource, v)
+	return u
+}
+
+// UpdatePositionSource sets the "position_source" field to the value that was provided on create.
+func (u *PlaceUpsert) UpdatePositionSource() *PlaceUpsert {
+	u.SetExcluded(place.FieldPositionSource)
+	return u
+}
+
+// ClearPositionSource clears the value of the "position_source" field.
+func (u *PlaceUpsert) ClearPositionSource() *PlaceUpsert {
+	u.SetNull(place.FieldPositionSource)
+	return u
+}
+
+// SetPositionBy sets the "position_by" field.
+func (u *PlaceUpsert) SetPositionBy(v int) *PlaceUpsert {
+	u.Set(place.FieldPositionBy, v)
+	return u
+}
+
+// UpdatePositionBy sets the "position_by" field to the value that was provided on create.
+func (u *PlaceUpsert) UpdatePositionBy() *PlaceUpsert {
+	u.SetExcluded(place.FieldPositionBy)
+	return u
+}
+
+// ClearPositionBy clears the value of the "position_by" field.
+func (u *PlaceUpsert) ClearPositionBy() *PlaceUpsert {
+	u.SetNull(place.FieldPositionBy)
+	return u
+}
+
+// SetPositionRejected sets the "position_rejected" field.
+func (u *PlaceUpsert) SetPositionRejected(v string) *PlaceUpsert {
+	u.Set(place.FieldPositionRejected, v)
+	return u
+}
+
+// UpdatePositionRejected sets the "position_rejected" field to the value that was provided on create.
+func (u *PlaceUpsert) UpdatePositionRejected() *PlaceUpsert {
+	u.SetExcluded(place.FieldPositionRejected)
 	return u
 }
 
@@ -1130,6 +1360,118 @@ func (u *PlaceUpsertOne) SetMapsPlaceID(v string) *PlaceUpsertOne {
 func (u *PlaceUpsertOne) UpdateMapsPlaceID() *PlaceUpsertOne {
 	return u.Update(func(s *PlaceUpsert) {
 		s.UpdateMapsPlaceID()
+	})
+}
+
+// SetLat sets the "lat" field.
+func (u *PlaceUpsertOne) SetLat(v float64) *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.SetLat(v)
+	})
+}
+
+// AddLat adds v to the "lat" field.
+func (u *PlaceUpsertOne) AddLat(v float64) *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.AddLat(v)
+	})
+}
+
+// UpdateLat sets the "lat" field to the value that was provided on create.
+func (u *PlaceUpsertOne) UpdateLat() *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.UpdateLat()
+	})
+}
+
+// ClearLat clears the value of the "lat" field.
+func (u *PlaceUpsertOne) ClearLat() *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.ClearLat()
+	})
+}
+
+// SetLng sets the "lng" field.
+func (u *PlaceUpsertOne) SetLng(v float64) *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.SetLng(v)
+	})
+}
+
+// AddLng adds v to the "lng" field.
+func (u *PlaceUpsertOne) AddLng(v float64) *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.AddLng(v)
+	})
+}
+
+// UpdateLng sets the "lng" field to the value that was provided on create.
+func (u *PlaceUpsertOne) UpdateLng() *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.UpdateLng()
+	})
+}
+
+// ClearLng clears the value of the "lng" field.
+func (u *PlaceUpsertOne) ClearLng() *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.ClearLng()
+	})
+}
+
+// SetPositionSource sets the "position_source" field.
+func (u *PlaceUpsertOne) SetPositionSource(v place.PositionSource) *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.SetPositionSource(v)
+	})
+}
+
+// UpdatePositionSource sets the "position_source" field to the value that was provided on create.
+func (u *PlaceUpsertOne) UpdatePositionSource() *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.UpdatePositionSource()
+	})
+}
+
+// ClearPositionSource clears the value of the "position_source" field.
+func (u *PlaceUpsertOne) ClearPositionSource() *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.ClearPositionSource()
+	})
+}
+
+// SetPositionBy sets the "position_by" field.
+func (u *PlaceUpsertOne) SetPositionBy(v int) *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.SetPositionBy(v)
+	})
+}
+
+// UpdatePositionBy sets the "position_by" field to the value that was provided on create.
+func (u *PlaceUpsertOne) UpdatePositionBy() *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.UpdatePositionBy()
+	})
+}
+
+// ClearPositionBy clears the value of the "position_by" field.
+func (u *PlaceUpsertOne) ClearPositionBy() *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.ClearPositionBy()
+	})
+}
+
+// SetPositionRejected sets the "position_rejected" field.
+func (u *PlaceUpsertOne) SetPositionRejected(v string) *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.SetPositionRejected(v)
+	})
+}
+
+// UpdatePositionRejected sets the "position_rejected" field to the value that was provided on create.
+func (u *PlaceUpsertOne) UpdatePositionRejected() *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.UpdatePositionRejected()
 	})
 }
 
@@ -1582,6 +1924,118 @@ func (u *PlaceUpsertBulk) SetMapsPlaceID(v string) *PlaceUpsertBulk {
 func (u *PlaceUpsertBulk) UpdateMapsPlaceID() *PlaceUpsertBulk {
 	return u.Update(func(s *PlaceUpsert) {
 		s.UpdateMapsPlaceID()
+	})
+}
+
+// SetLat sets the "lat" field.
+func (u *PlaceUpsertBulk) SetLat(v float64) *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.SetLat(v)
+	})
+}
+
+// AddLat adds v to the "lat" field.
+func (u *PlaceUpsertBulk) AddLat(v float64) *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.AddLat(v)
+	})
+}
+
+// UpdateLat sets the "lat" field to the value that was provided on create.
+func (u *PlaceUpsertBulk) UpdateLat() *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.UpdateLat()
+	})
+}
+
+// ClearLat clears the value of the "lat" field.
+func (u *PlaceUpsertBulk) ClearLat() *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.ClearLat()
+	})
+}
+
+// SetLng sets the "lng" field.
+func (u *PlaceUpsertBulk) SetLng(v float64) *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.SetLng(v)
+	})
+}
+
+// AddLng adds v to the "lng" field.
+func (u *PlaceUpsertBulk) AddLng(v float64) *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.AddLng(v)
+	})
+}
+
+// UpdateLng sets the "lng" field to the value that was provided on create.
+func (u *PlaceUpsertBulk) UpdateLng() *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.UpdateLng()
+	})
+}
+
+// ClearLng clears the value of the "lng" field.
+func (u *PlaceUpsertBulk) ClearLng() *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.ClearLng()
+	})
+}
+
+// SetPositionSource sets the "position_source" field.
+func (u *PlaceUpsertBulk) SetPositionSource(v place.PositionSource) *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.SetPositionSource(v)
+	})
+}
+
+// UpdatePositionSource sets the "position_source" field to the value that was provided on create.
+func (u *PlaceUpsertBulk) UpdatePositionSource() *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.UpdatePositionSource()
+	})
+}
+
+// ClearPositionSource clears the value of the "position_source" field.
+func (u *PlaceUpsertBulk) ClearPositionSource() *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.ClearPositionSource()
+	})
+}
+
+// SetPositionBy sets the "position_by" field.
+func (u *PlaceUpsertBulk) SetPositionBy(v int) *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.SetPositionBy(v)
+	})
+}
+
+// UpdatePositionBy sets the "position_by" field to the value that was provided on create.
+func (u *PlaceUpsertBulk) UpdatePositionBy() *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.UpdatePositionBy()
+	})
+}
+
+// ClearPositionBy clears the value of the "position_by" field.
+func (u *PlaceUpsertBulk) ClearPositionBy() *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.ClearPositionBy()
+	})
+}
+
+// SetPositionRejected sets the "position_rejected" field.
+func (u *PlaceUpsertBulk) SetPositionRejected(v string) *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.SetPositionRejected(v)
+	})
+}
+
+// UpdatePositionRejected sets the "position_rejected" field to the value that was provided on create.
+func (u *PlaceUpsertBulk) UpdatePositionRejected() *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.UpdatePositionRejected()
 	})
 }
 

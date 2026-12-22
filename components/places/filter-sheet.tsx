@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { api } from "@/lib/api";
-import { emptyFilters, statusFilters, toggle, type PlaceFilters } from "@/lib/filters";
+import { distanceLimits, emptyFilters, statusFilters, toggle, type PlaceFilters } from "@/lib/filters";
 import { priceBandLabels, priceBands, statusLabels, type TagWithCount } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
 import { fold } from "@/lib/text";
@@ -17,10 +17,11 @@ import { fold } from "@/lib/text";
 type FilterSheetProps = {
   value: PlaceFilters;
   onChange: (filters: PlaceFilters) => void;
+  showDistance?: boolean;
   children: ReactNode;
 };
 
-export function FilterSheet({ value, onChange, children }: FilterSheetProps) {
+export function FilterSheet({ value, onChange, showDistance = false, children }: FilterSheetProps) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(value);
   const tags = useQuery({
@@ -63,6 +64,20 @@ export function FilterSheet({ value, onChange, children }: FilterSheetProps) {
               </Chip>
             ))}
           </Section>
+
+          {showDistance && (
+            <Section title="Cách chỗ đang đứng">
+              {distanceLimits.map((km) => (
+                <Chip
+                  key={km}
+                  selected={draft.withinKm === km}
+                  onClick={() => setDraft((d) => ({ ...d, withinKm: d.withinKm === km ? null : km }))}
+                >
+                  Trong {km} km
+                </Chip>
+              ))}
+            </Section>
+          )}
 
           <Section title="Tag (phải có hết)">
             {(tags.data ?? []).map((t) => (

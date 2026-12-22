@@ -1,6 +1,6 @@
 "use client";
 
-import { Dices, Plus } from "lucide-react";
+import { Dices, LocateFixed, Plus } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
@@ -18,12 +18,20 @@ export default function PlacesPage() {
   const online = useOnline();
   return (
     <div className="flex flex-1 flex-col gap-3 pb-20">
-      <Button asChild size="lg" className="h-12 w-full text-base">
-        <Link href="/pick">
-          <Dices />
-          Hôm nay ăn gì?
-        </Link>
-      </Button>
+      <div className="flex gap-2">
+        <Button asChild size="lg" className="h-12 flex-1 text-base">
+          <Link href="/pick">
+            <Dices />
+            Hôm nay ăn gì?
+          </Link>
+        </Button>
+        <Button asChild size="lg" variant="outline" className="h-12 text-base">
+          <Link href="/nearby">
+            <LocateFixed />
+            Gần đây
+          </Link>
+        </Button>
+      </div>
       <Suspense fallback={<p className="text-muted-foreground">Đang tải...</p>}>
         <PlaceList />
       </Suspense>

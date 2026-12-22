@@ -53,7 +53,7 @@ estimates; SC-003 and SC-004 were lowered.
 
 ## R2. Reading the cell number
 
-**Decision**: about 40 lines of Go in `internal/mapslink`, tested against known pairs. The library `golang/geo` would do
+**Decision**: about 60 lines of Go in `internal/districts`, tested against known pairs. The library `golang/geo` would do
 it too, but a new dependency for one function needs the owner's approval and brings nothing more.
 
 ## R3. Distance on the phone

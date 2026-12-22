@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/baotoq/whatever-u-want/ent"
+	"github.com/baotoq/whatever-u-want/internal/districts"
 	"github.com/baotoq/whatever-u-want/internal/places"
 	"github.com/baotoq/whatever-u-want/internal/platform/redirect"
 	"github.com/baotoq/whatever-u-want/internal/quota"
@@ -48,6 +49,7 @@ type Result struct {
 	Name        *string            `json:"name"`
 	Area        *string            `json:"area"`
 	MapsPlaceID *string            `json:"mapsPlaceId"`
+	Position    *places.Point      `json:"position"`
 	Matches     []places.LinkMatch `json:"matches"`
 	Reason      *string            `json:"reason"`
 }
@@ -87,6 +89,7 @@ func Lookup(ctx context.Context, client *ent.Client, deps Deps, partnerID int, t
 	if !target.IsPlace() {
 		return res.because(ReasonNotAPlace), nil
 	}
+	res.Position = target.point()
 	if target.Name != "" {
 		res.Name = &target.Name
 	}
@@ -118,10 +121,10 @@ func Lookup(ctx context.Context, client *ent.Client, deps Deps, partnerID int, t
 
 func findArea(network context.Context, deps Deps, t Target, charge func() error) (area string, outside bool, err error) {
 	if t.HasPoint {
-		name, ok := ByPoint(t.Lat, t.Lng)
+		name, ok := districts.ByPoint(t.Lat, t.Lng)
 		return name, !ok, nil
 	}
-	if name, ok := ByAddress(t.Address); ok {
+	if name, ok := districts.ByAddress(t.Address); ok {
 		return name, false, nil
 	}
 	if !coveredArea.MatchString(textkey.Fold(strings.Join(t.Address, ", "))) {
@@ -134,7 +137,7 @@ func findArea(network context.Context, deps Deps, t Target, charge func() error)
 	if err != nil || !found {
 		return "", false, nil
 	}
-	name, ok := ByPoint(lat, lng)
+	name, ok := districts.ByPoint(lat, lng)
 	return name, !ok, nil
 }
 

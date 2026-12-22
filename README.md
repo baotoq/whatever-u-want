@@ -10,7 +10,9 @@ have been to but not picked for over 30 days come up twice as often and are list
 "Nhớ quán cũ". "Lịch sử ăn uống" lists every lock-in by day with a small monthly summary, and
 either partner can delete a wrong one. Each lock-in can carry one photo, shrunk on the phone,
 stripped of location data and stored in Postgres (at most 750 MB in all), and a place shows the
-photos of past meals there. Pasting a Google
+photos of past meals there. "Gần đây" lists places by distance from the phone, whose location is
+not sent to the server, and the picker can be limited to 1, 3 or 5 km; a place's position comes from
+its Maps link, as an estimate from the place ID in it, or from a partner standing there. Pasting a Google
 Maps link fills in the place's name and, for Ho Chi Minh City and Đà Lạt, its district as it was
 before the 2025 reform, and warns when the place is already on the list. A TikTok link
 fills in tags, dishes, area and note from the public caption and the location tagged on the video,
@@ -31,8 +33,9 @@ the phone and never reaches the server before saving.
   [005 meal history](specs/005-meal-history/spec.md),
   [006 share from other apps](specs/006-share-target/spec.md),
   [007 offline viewing](specs/007-offline-view/spec.md),
-  [008 TikTok link autofill](specs/008-tiktok-link-autofill/spec.md) and
-  [009 meal photos](specs/009-meal-photos/spec.md), built with Spec Kit.
+  [008 TikTok link autofill](specs/008-tiktok-link-autofill/spec.md),
+  [009 meal photos](specs/009-meal-photos/spec.md) and
+  [010 places near me](specs/010-nearby-places/spec.md), built with Spec Kit.
   Project rules live in the [constitution](.specify/memory/constitution.md).
 
 ## Local setup
@@ -112,7 +115,7 @@ pnpm test:e2e
 
 Playwright (`e2e/`, `playwright.config.ts`) covers sign-in, adding a place and blacklisting it,
 the picker (filter, skip, undo, lock in) and pasting a full Maps link (filled in, duplicate
-warning; no network call), a TikTok link (answer stubbed) and the history (a lock-in shows under today, then is deleted) a meal photo (added after a failed try, shown on the place, removed) and "Nhớ quán cũ" (a place 31 days old shows, one 30 days old does not) on a
+warning; no network call), a TikTok link (answer stubbed) and the history (a lock-in shows under today, then is deleted) the nearby list, positions and the distance limit (with a location set by the test), a meal photo (added after a failed try, shown on the place, removed) and "Nhớ quán cũ" (a place 31 days old shows, one 30 days old does not) on a
 phone-sized Chromium. Global setup drops and recreates the local `whatever_u_want_e2e`
 database (it refuses any non-local host), migrates it and sets two test partners, then starts
 `next dev` on port 3100 against it, building into `.next-e2e` so it can run next to your own
@@ -157,10 +160,10 @@ use `pnpm build && pnpm start`, not `pnpm dev`.
 
 ## Data sources
 
-- District boundaries in `internal/mapslink/districts.json`: [geoBoundaries](https://www.geoboundaries.org)
+- District boundaries in `internal/districts/districts.json`: [geoBoundaries](https://www.geoboundaries.org)
   VNM ADM2 (OCHA ROAP, Government of Viet Nam, 2020), licensed
   [CC BY 3.0 IGO](https://creativecommons.org/licenses/by/3.0/igo/). Regenerate with
-  `go run ./cmd/districts <geoBoundaries-VNM-ADM2.geojson> internal/mapslink/districts.json`.
+  `go run ./cmd/districts <geoBoundaries-VNM-ADM2.geojson> internal/districts/districts.json`.
 - Addresses without a district are located with [Nominatim](https://nominatim.org) on
   OpenStreetMap data, © OpenStreetMap contributors, under its
   [usage policy](https://operations.osmfoundation.org/policies/nominatim/).

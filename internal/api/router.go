@@ -38,6 +38,10 @@ func Handler() http.Handler {
 		mux.HandleFunc("POST /api/places/{id}/blacklist", authed(blacklist))
 		mux.HandleFunc("DELETE /api/places/{id}/blacklist", authed(restoreFromBlacklist))
 
+		mux.HandleFunc("PUT /api/places/{id}/position", authed(setPosition))
+		mux.HandleFunc("DELETE /api/places/{id}/position", authed(dropPosition))
+		mux.HandleFunc("POST /api/places/{id}/position/find", authed(findPosition))
+
 		mux.HandleFunc("GET /api/areas", authed(areas))
 		mux.HandleFunc("POST /api/maps/lookup", authed(lookupMapsLink))
 		mux.HandleFunc("POST /api/tiktok/lookup", authed(lookupTikTokLink))

@@ -1,5 +1,5 @@
 import { api, ApiError, type Partner } from "@/lib/api";
-import type { PlaceStatus } from "@/lib/places";
+import type { PlaceStatus, Point } from "@/lib/places";
 
 export type LinkMatch = {
   id: string;
@@ -16,6 +16,7 @@ export type MapsLookup = {
   name: string | null;
   area: string | null;
   mapsPlaceId: string | null;
+  position: Point | null;
   matches: LinkMatch[];
   reason: LookupReason | null;
 };

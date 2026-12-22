@@ -120,6 +120,21 @@ func (_c *PartnerCreate) AddRemovedPlaces(v ...*Place) *PartnerCreate {
 	return _c.AddRemovedPlaceIDs(ids...)
 }
 
+// AddPositionedPlaceIDs adds the "positioned_places" edge to the Place entity by IDs.
+func (_c *PartnerCreate) AddPositionedPlaceIDs(ids ...uuid.UUID) *PartnerCreate {
+	_c.mutation.AddPositionedPlaceIDs(ids...)
+	return _c
+}
+
+// AddPositionedPlaces adds the "positioned_places" edges to the Place entity.
+func (_c *PartnerCreate) AddPositionedPlaces(v ...*Place) *PartnerCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddPositionedPlaceIDs(ids...)
+}
+
 // AddBlacklistedEntryIDs adds the "blacklisted_entries" edge to the BlacklistEntry entity by IDs.
 func (_c *PartnerCreate) AddBlacklistedEntryIDs(ids ...uuid.UUID) *PartnerCreate {
 	_c.mutation.AddBlacklistedEntryIDs(ids...)
@@ -346,6 +361,22 @@ func (_c *PartnerCreate) createSpec() (*Partner, *sqlgraph.CreateSpec) {
 			Inverse: false,
 			Table:   partner.RemovedPlacesTable,
 			Columns: []string{partner.RemovedPlacesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(place.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.PositionedPlacesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.PositionedPlacesTable,
+			Columns: []string{partner.PositionedPlacesColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(place.FieldID, field.TypeUUID),

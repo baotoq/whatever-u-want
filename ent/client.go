@@ -925,6 +925,22 @@ func (c *PartnerClient) QueryRemovedPlaces(_m *Partner) *PlaceQuery {
 	return query
 }
 
+// QueryPositionedPlaces queries the positioned_places edge of a Partner.
+func (c *PartnerClient) QueryPositionedPlaces(_m *Partner) *PlaceQuery {
+	query := (&PlaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(partner.Table, partner.FieldID, id),
+			sqlgraph.To(place.Table, place.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, partner.PositionedPlacesTable, partner.PositionedPlacesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryBlacklistedEntries queries the blacklisted_entries edge of a Partner.
 func (c *PartnerClient) QueryBlacklistedEntries(_m *Partner) *BlacklistEntryQuery {
 	query := (&BlacklistEntryClient{config: c.config}).Query()
@@ -1344,6 +1360,22 @@ func (c *PlaceClient) QueryRemover(_m *Place) *PartnerQuery {
 			sqlgraph.From(place.Table, place.FieldID, id),
 			sqlgraph.To(partner.Table, partner.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, place.RemoverTable, place.RemoverColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryPositioner queries the positioner edge of a Place.
+func (c *PlaceClient) QueryPositioner(_m *Place) *PartnerQuery {
+	query := (&PartnerClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(place.Table, place.FieldID, id),
+			sqlgraph.To(partner.Table, partner.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, place.PositionerTable, place.PositionerColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil

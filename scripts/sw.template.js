@@ -12,6 +12,7 @@ const SHELL_ROUTES = [
   "/removed",
   "/tags",
   "/share",
+  "/nearby",
 ];
 const SHARE_CACHE = "wuw-share";
 const SHARE_ENTRY = "/__share";

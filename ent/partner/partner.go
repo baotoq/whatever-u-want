@@ -28,6 +28,8 @@ const (
 	EdgeUpdatedPlaces = "updated_places"
 	// EdgeRemovedPlaces holds the string denoting the removed_places edge name in mutations.
 	EdgeRemovedPlaces = "removed_places"
+	// EdgePositionedPlaces holds the string denoting the positioned_places edge name in mutations.
+	EdgePositionedPlaces = "positioned_places"
 	// EdgeBlacklistedEntries holds the string denoting the blacklisted_entries edge name in mutations.
 	EdgeBlacklistedEntries = "blacklisted_entries"
 	// EdgeRestoredEntries holds the string denoting the restored_entries edge name in mutations.
@@ -66,6 +68,13 @@ const (
 	RemovedPlacesInverseTable = "places"
 	// RemovedPlacesColumn is the table column denoting the removed_places relation/edge.
 	RemovedPlacesColumn = "removed_by"
+	// PositionedPlacesTable is the table that holds the positioned_places relation/edge.
+	PositionedPlacesTable = "places"
+	// PositionedPlacesInverseTable is the table name for the Place entity.
+	// It exists in this package in order to avoid circular dependency with the "place" package.
+	PositionedPlacesInverseTable = "places"
+	// PositionedPlacesColumn is the table column denoting the positioned_places relation/edge.
+	PositionedPlacesColumn = "position_by"
 	// BlacklistedEntriesTable is the table that holds the blacklisted_entries relation/edge.
 	BlacklistedEntriesTable = "blacklist_entries"
 	// BlacklistedEntriesInverseTable is the table name for the BlacklistEntry entity.
@@ -204,6 +213,20 @@ func ByRemovedPlaces(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByPositionedPlacesCount orders the results by positioned_places count.
+func ByPositionedPlacesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newPositionedPlacesStep(), opts...)
+	}
+}
+
+// ByPositionedPlaces orders the results by positioned_places terms.
+func ByPositionedPlaces(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newPositionedPlacesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByBlacklistedEntriesCount orders the results by blacklisted_entries count.
 func ByBlacklistedEntriesCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -285,6 +308,13 @@ func newRemovedPlacesStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(RemovedPlacesInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, RemovedPlacesTable, RemovedPlacesColumn),
+	)
+}
+func newPositionedPlacesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(PositionedPlacesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, PositionedPlacesTable, PositionedPlacesColumn),
 	)
 }
 func newBlacklistedEntriesStep() *sqlgraph.Step {

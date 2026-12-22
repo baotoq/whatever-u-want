@@ -18,14 +18,16 @@ import (
 const maxReasonLen = 500
 
 type UpdateInput struct {
-	Name        Optional[string]   `json:"name"`
-	Dishes      Optional[string]   `json:"dishes"`
-	Area        Optional[string]   `json:"area"`
-	PriceBand   Optional[string]   `json:"priceBand"`
-	MapsURL     Optional[string]   `json:"mapsUrl"`
-	MapsPlaceID Optional[string]   `json:"mapsPlaceId"`
-	Note        Optional[string]   `json:"note"`
-	Tags        Optional[[]string] `json:"tags"`
+	Name         Optional[string]   `json:"name"`
+	Dishes       Optional[string]   `json:"dishes"`
+	Area         Optional[string]   `json:"area"`
+	PriceBand    Optional[string]   `json:"priceBand"`
+	MapsURL      Optional[string]   `json:"mapsUrl"`
+	MapsPlaceID  Optional[string]   `json:"mapsPlaceId"`
+	Note         Optional[string]   `json:"note"`
+	Tags         Optional[[]string] `json:"tags"`
+	Position     *Point             `json:"position"`
+	DropPosition bool               `json:"dropPosition"`
 }
 
 type StatusInput struct {
@@ -45,6 +47,7 @@ func Update(ctx context.Context, client *ent.Client, partnerID int, rawID string
 			MapsURL:     &cur.MapsURL,
 			MapsPlaceID: &cur.MapsPlaceID,
 			Note:        &cur.Note,
+			Position:    in.Position,
 		}
 		if cur.PriceBand != nil {
 			band := string(*cur.PriceBand)
@@ -97,6 +100,9 @@ func Update(ctx context.Context, client *ent.Client, partnerID int, rawID string
 			u.SetPriceBand(*f.priceBand)
 		} else {
 			u.ClearPriceBand()
+		}
+		if pos, changed := positionAfterUpdate(cur, f, in.DropPosition); changed {
+			pos.apply(u)
 		}
 		if in.Tags.Set {
 			linked, err := tags.EnsureByNames(ctx, tx.Client(), merged.Tags)

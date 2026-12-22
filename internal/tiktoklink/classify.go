@@ -10,7 +10,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/baotoq/whatever-u-want/internal/mapslink"
+	"github.com/baotoq/whatever-u-want/internal/districts"
 	"github.com/baotoq/whatever-u-want/internal/textkey"
 )
 
@@ -86,7 +86,7 @@ var loadVocabulary = sync.OnceValue(func() vocabulary {
 	}
 	slices.SortStableFunc(v.dishes, func(a, b dish) int { return len(b.words) - len(a.words) })
 
-	for _, name := range append(mapslink.DistrictNames(), hanoiDistricts...) {
+	for _, name := range append(districts.Names(), hanoiDistricts...) {
 		v.districts = append(v.districts, newDistrictRule(name))
 	}
 	return v
