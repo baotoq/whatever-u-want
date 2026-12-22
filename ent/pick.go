@@ -9,6 +9,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/baotoq/whatever-u-want/ent/mealphoto"
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
@@ -38,9 +39,11 @@ type PickEdges struct {
 	Place *Place `json:"place,omitempty"`
 	// Picker holds the value of the picker edge.
 	Picker *Partner `json:"picker,omitempty"`
+	// Photo holds the value of the photo edge.
+	Photo *MealPhoto `json:"photo,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [3]bool
 }
 
 // PlaceOrErr returns the Place value or an error if the edge
@@ -63,6 +66,17 @@ func (e PickEdges) PickerOrErr() (*Partner, error) {
 		return nil, &NotFoundError{label: partner.Label}
 	}
 	return nil, &NotLoadedError{edge: "picker"}
+}
+
+// PhotoOrErr returns the Photo value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e PickEdges) PhotoOrErr() (*MealPhoto, error) {
+	if e.Photo != nil {
+		return e.Photo, nil
+	} else if e.loadedTypes[2] {
+		return nil, &NotFoundError{label: mealphoto.Label}
+	}
+	return nil, &NotLoadedError{edge: "photo"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -136,6 +150,11 @@ func (_m *Pick) QueryPlace() *PlaceQuery {
 // QueryPicker queries the "picker" edge of the Pick entity.
 func (_m *Pick) QueryPicker() *PartnerQuery {
 	return NewPickClient(_m.config).QueryPicker(_m)
+}
+
+// QueryPhoto queries the "photo" edge of the Pick entity.
+func (_m *Pick) QueryPhoto() *MealPhotoQuery {
+	return NewPickClient(_m.config).QueryPhoto(_m)
 }
 
 // Update returns a builder for updating this Pick.

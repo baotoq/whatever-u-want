@@ -61,7 +61,8 @@ lib/
 └── api.ts                        # sends FormData as it is
 components/history/
 ├── history-entry.tsx             # small photo, add button, menu
-├── meal-photo.tsx                # new: add, change, remove, retry, full screen
+├── meal-photo.tsx                # new: add, change, remove, retry
+├── photo-view.tsx                # new: small photo and full screen, shared
 └── place-photos.tsx              # new: photos on the place's detail view
 app/(app)/place/page.tsx          # + place photos
 e2e/meal-photo.spec.ts

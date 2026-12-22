@@ -4,6 +4,7 @@ package ent
 
 import (
 	"context"
+	"database/sql/driver"
 	"fmt"
 	"math"
 
@@ -12,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/baotoq/whatever-u-want/ent/mealphoto"
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
@@ -28,6 +30,7 @@ type PickQuery struct {
 	predicates []predicate.Pick
 	withPlace  *PlaceQuery
 	withPicker *PartnerQuery
+	withPhoto  *MealPhotoQuery
 	modifiers  []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -102,6 +105,28 @@ func (_q *PickQuery) QueryPicker() *PartnerQuery {
 			sqlgraph.From(pick.Table, pick.FieldID, selector),
 			sqlgraph.To(partner.Table, partner.FieldID),
 			sqlgraph.Edge(sqlgraph.M2O, true, pick.PickerTable, pick.PickerColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryPhoto chains the current query on the "photo" edge.
+func (_q *PickQuery) QueryPhoto() *MealPhotoQuery {
+	query := (&MealPhotoClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(pick.Table, pick.FieldID, selector),
+			sqlgraph.To(mealphoto.Table, mealphoto.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, pick.PhotoTable, pick.PhotoColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -303,6 +328,7 @@ func (_q *PickQuery) Clone() *PickQuery {
 		predicates: append([]predicate.Pick{}, _q.predicates...),
 		withPlace:  _q.withPlace.Clone(),
 		withPicker: _q.withPicker.Clone(),
+		withPhoto:  _q.withPhoto.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -329,6 +355,17 @@ func (_q *PickQuery) WithPicker(opts ...func(*PartnerQuery)) *PickQuery {
 		opt(query)
 	}
 	_q.withPicker = query
+	return _q
+}
+
+// WithPhoto tells the query-builder to eager-load the nodes that are connected to
+// the "photo" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *PickQuery) WithPhoto(opts ...func(*MealPhotoQuery)) *PickQuery {
+	query := (&MealPhotoClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withPhoto = query
 	return _q
 }
 
@@ -410,9 +447,10 @@ func (_q *PickQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Pick, e
 	var (
 		nodes       = []*Pick{}
 		_spec       = _q.querySpec()
-		loadedTypes = [2]bool{
+		loadedTypes = [3]bool{
 			_q.withPlace != nil,
 			_q.withPicker != nil,
+			_q.withPhoto != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -445,6 +483,12 @@ func (_q *PickQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Pick, e
 	if query := _q.withPicker; query != nil {
 		if err := _q.loadPicker(ctx, query, nodes, nil,
 			func(n *Pick, e *Partner) { n.Edges.Picker = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withPhoto; query != nil {
+		if err := _q.loadPhoto(ctx, query, nodes, nil,
+			func(n *Pick, e *MealPhoto) { n.Edges.Photo = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -506,6 +550,33 @@ func (_q *PickQuery) loadPicker(ctx context.Context, query *PartnerQuery, nodes 
 		for i := range nodes {
 			assign(nodes[i], n)
 		}
+	}
+	return nil
+}
+func (_q *PickQuery) loadPhoto(ctx context.Context, query *MealPhotoQuery, nodes []*Pick, init func(*Pick), assign func(*Pick, *MealPhoto)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uuid.UUID]*Pick)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(mealphoto.FieldPickID)
+	}
+	query.Where(predicate.MealPhoto(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(pick.PhotoColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.PickID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "pick_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
 	}
 	return nil
 }

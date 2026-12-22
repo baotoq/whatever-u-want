@@ -34,6 +34,8 @@ const (
 	EdgeRestoredEntries = "restored_entries"
 	// EdgePicks holds the string denoting the picks edge name in mutations.
 	EdgePicks = "picks"
+	// EdgeAddedPhotos holds the string denoting the added_photos edge name in mutations.
+	EdgeAddedPhotos = "added_photos"
 	// Table holds the table name of the partner in the database.
 	Table = "partners"
 	// SessionsTable is the table that holds the sessions relation/edge.
@@ -85,6 +87,13 @@ const (
 	PicksInverseTable = "picks"
 	// PicksColumn is the table column denoting the picks relation/edge.
 	PicksColumn = "picked_by"
+	// AddedPhotosTable is the table that holds the added_photos relation/edge.
+	AddedPhotosTable = "meal_photos"
+	// AddedPhotosInverseTable is the table name for the MealPhoto entity.
+	// It exists in this package in order to avoid circular dependency with the "mealphoto" package.
+	AddedPhotosInverseTable = "meal_photos"
+	// AddedPhotosColumn is the table column denoting the added_photos relation/edge.
+	AddedPhotosColumn = "added_by"
 )
 
 // Columns holds all SQL columns for partner fields.
@@ -236,6 +245,20 @@ func ByPicks(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newPicksStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByAddedPhotosCount orders the results by added_photos count.
+func ByAddedPhotosCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAddedPhotosStep(), opts...)
+	}
+}
+
+// ByAddedPhotos orders the results by added_photos terms.
+func ByAddedPhotos(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAddedPhotosStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newSessionsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -283,5 +306,12 @@ func newPicksStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(PicksInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, PicksTable, PicksColumn),
+	)
+}
+func newAddedPhotosStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AddedPhotosInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AddedPhotosTable, AddedPhotosColumn),
 	)
 }

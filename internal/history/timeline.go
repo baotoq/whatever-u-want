@@ -10,6 +10,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/internal/auth"
+	"github.com/baotoq/whatever-u-want/internal/photos"
 	"github.com/baotoq/whatever-u-want/internal/places"
 	"github.com/baotoq/whatever-u-want/internal/platform/httpx"
 	"github.com/google/uuid"
@@ -27,11 +28,12 @@ type EntryPlace struct {
 }
 
 type Entry struct {
-	ID    uuid.UUID    `json:"id"`
-	At    time.Time    `json:"at"`
-	By    auth.Partner `json:"by"`
-	Day   string       `json:"day"`
-	Place EntryPlace   `json:"place"`
+	ID    uuid.UUID     `json:"id"`
+	At    time.Time     `json:"at"`
+	By    auth.Partner  `json:"by"`
+	Day   string        `json:"day"`
+	Place EntryPlace    `json:"place"`
+	Photo *photos.Photo `json:"photo"`
 }
 
 type Page struct {
@@ -59,6 +61,7 @@ func Timeline(ctx context.Context, client *ent.Client, before string, now time.T
 	rows, err := q.
 		WithPlace().
 		WithPicker().
+		WithPhoto(photos.WithoutImages).
 		Order(ent.Desc(pick.FieldPickedAt), ent.Desc(pick.FieldID)).
 		Limit(PageSize + 1).
 		All(ctx)
@@ -82,7 +85,7 @@ func Timeline(ctx context.Context, client *ent.Client, before string, now time.T
 func toEntry(row *ent.Pick, now time.Time) Entry {
 	p := row.Edges.Place
 	picker := row.Edges.Picker
-	return Entry{
+	entry := Entry{
 		ID:  row.ID,
 		At:  row.PickedAt.UTC(),
 		By:  auth.Partner{ID: picker.ID, DisplayName: picker.DisplayName},
@@ -96,6 +99,11 @@ func toEntry(row *ent.Pick, now time.Time) Entry {
 			Restorable: p.RemovedAt != nil && p.RemovedAt.After(now.Add(-places.RestoreWindow)),
 		},
 	}
+	if row.Edges.Photo != nil {
+		photo := photos.Describe(row.Edges.Photo, row.PickedAt)
+		entry.Photo = &photo
+	}
+	return entry
 }
 
 func encodeCursor(at time.Time, id uuid.UUID) string {

@@ -213,3 +213,27 @@ func TestDeleteFallsBackToTheEarlierPickOfTheDay(t *testing.T) {
 		t.Errorf("today's pick = %+v, want the earlier pick of Phở Thìn", today)
 	}
 }
+
+func TestTimelineNamesTheMealsPhoto(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	p := addPlace(t, client, "Phở Thìn", "Quận 1")
+	without := addPick(t, client, p.ID, 1, t0.Add(-time.Hour))
+	with := addPick(t, client, p.ID, 1, t0)
+	photo := client.MealPhoto.Create().SetPickID(with).SetAddedBy(2).SetLarge([]byte{1}).SetSmall([]byte{1}).SetBytes(2).SaveX(ctx)
+
+	// Act
+	page, err := Timeline(ctx, client, "", t0)
+
+	// Assert
+	if err != nil {
+		t.Fatalf("Timeline: %v", err)
+	}
+	if got := page.Items[0].Photo; got == nil || got.ID != photo.ID || got.By.DisplayName != "Em" {
+		t.Errorf("photo = %+v", got)
+	}
+	if page.Items[1].ID != without || page.Items[1].Photo != nil {
+		t.Errorf("entry without photo = %+v", page.Items[1])
+	}
+}

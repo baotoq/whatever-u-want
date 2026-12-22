@@ -28,5 +28,5 @@ place removed or blacklisted ⇒ photo stays
 
 ## Client only
 
-- **Chosen photo**: the two shrunk versions and a preview, held in memory while the entry is on screen. Used again for a
-  retry; gone when the screen closes.
+- **Chosen photo**: the two shrunk versions and a preview, held in memory until sent, dropped or signed out. It
+  outlives the history screen, because a failed sending can switch the app to offline and close that screen.

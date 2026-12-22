@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
 	"github.com/baotoq/whatever-u-want/ent/lookupquota"
+	"github.com/baotoq/whatever-u-want/ent/mealphoto"
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
@@ -34,6 +35,7 @@ const (
 	// Node types.
 	TypeBlacklistEntry = "BlacklistEntry"
 	TypeLookupQuota    = "LookupQuota"
+	TypeMealPhoto      = "MealPhoto"
 	TypePartner        = "Partner"
 	TypePick           = "Pick"
 	TypePlace          = "Place"
@@ -1336,6 +1338,757 @@ func (m *LookupQuotaMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown LookupQuota edge %s", name)
 }
 
+// MealPhotoMutation represents an operation that mutates the MealPhoto nodes in the graph.
+type MealPhotoMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *uuid.UUID
+	added_at      *time.Time
+	large         *[]byte
+	small         *[]byte
+	bytes         *int
+	addbytes      *int
+	clearedFields map[string]struct{}
+	pick          *uuid.UUID
+	clearedpick   bool
+	adder         *int
+	clearedadder  bool
+	done          bool
+	oldValue      func(context.Context) (*MealPhoto, error)
+	predicates    []predicate.MealPhoto
+}
+
+var _ ent.Mutation = (*MealPhotoMutation)(nil)
+
+// mealphotoOption allows management of the mutation configuration using functional options.
+type mealphotoOption func(*MealPhotoMutation)
+
+// newMealPhotoMutation creates new mutation for the MealPhoto entity.
+func newMealPhotoMutation(c config, op Op, opts ...mealphotoOption) *MealPhotoMutation {
+	m := &MealPhotoMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeMealPhoto,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withMealPhotoID sets the ID field of the mutation.
+func withMealPhotoID(id uuid.UUID) mealphotoOption {
+	return func(m *MealPhotoMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *MealPhoto
+		)
+		m.oldValue = func(ctx context.Context) (*MealPhoto, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().MealPhoto.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withMealPhoto sets the old MealPhoto of the mutation.
+func withMealPhoto(node *MealPhoto) mealphotoOption {
+	return func(m *MealPhotoMutation) {
+		m.oldValue = func(context.Context) (*MealPhoto, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m MealPhotoMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m MealPhotoMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of MealPhoto entities.
+func (m *MealPhotoMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *MealPhotoMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *MealPhotoMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().MealPhoto.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetPickID sets the "pick_id" field.
+func (m *MealPhotoMutation) SetPickID(u uuid.UUID) {
+	m.pick = &u
+}
+
+// PickID returns the value of the "pick_id" field in the mutation.
+func (m *MealPhotoMutation) PickID() (r uuid.UUID, exists bool) {
+	v := m.pick
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPickID returns the old "pick_id" field's value of the MealPhoto entity.
+// If the MealPhoto object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MealPhotoMutation) OldPickID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPickID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPickID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPickID: %w", err)
+	}
+	return oldValue.PickID, nil
+}
+
+// ResetPickID resets all changes to the "pick_id" field.
+func (m *MealPhotoMutation) ResetPickID() {
+	m.pick = nil
+}
+
+// SetAddedBy sets the "added_by" field.
+func (m *MealPhotoMutation) SetAddedBy(i int) {
+	m.adder = &i
+}
+
+// AddedBy returns the value of the "added_by" field in the mutation.
+func (m *MealPhotoMutation) AddedBy() (r int, exists bool) {
+	v := m.adder
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAddedBy returns the old "added_by" field's value of the MealPhoto entity.
+// If the MealPhoto object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MealPhotoMutation) OldAddedBy(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAddedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAddedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAddedBy: %w", err)
+	}
+	return oldValue.AddedBy, nil
+}
+
+// ResetAddedBy resets all changes to the "added_by" field.
+func (m *MealPhotoMutation) ResetAddedBy() {
+	m.adder = nil
+}
+
+// SetAddedAt sets the "added_at" field.
+func (m *MealPhotoMutation) SetAddedAt(t time.Time) {
+	m.added_at = &t
+}
+
+// AddedAt returns the value of the "added_at" field in the mutation.
+func (m *MealPhotoMutation) AddedAt() (r time.Time, exists bool) {
+	v := m.added_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAddedAt returns the old "added_at" field's value of the MealPhoto entity.
+// If the MealPhoto object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MealPhotoMutation) OldAddedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAddedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAddedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAddedAt: %w", err)
+	}
+	return oldValue.AddedAt, nil
+}
+
+// ResetAddedAt resets all changes to the "added_at" field.
+func (m *MealPhotoMutation) ResetAddedAt() {
+	m.added_at = nil
+}
+
+// SetLarge sets the "large" field.
+func (m *MealPhotoMutation) SetLarge(b []byte) {
+	m.large = &b
+}
+
+// Large returns the value of the "large" field in the mutation.
+func (m *MealPhotoMutation) Large() (r []byte, exists bool) {
+	v := m.large
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLarge returns the old "large" field's value of the MealPhoto entity.
+// If the MealPhoto object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MealPhotoMutation) OldLarge(ctx context.Context) (v []byte, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLarge is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLarge requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLarge: %w", err)
+	}
+	return oldValue.Large, nil
+}
+
+// ResetLarge resets all changes to the "large" field.
+func (m *MealPhotoMutation) ResetLarge() {
+	m.large = nil
+}
+
+// SetSmall sets the "small" field.
+func (m *MealPhotoMutation) SetSmall(b []byte) {
+	m.small = &b
+}
+
+// Small returns the value of the "small" field in the mutation.
+func (m *MealPhotoMutation) Small() (r []byte, exists bool) {
+	v := m.small
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSmall returns the old "small" field's value of the MealPhoto entity.
+// If the MealPhoto object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MealPhotoMutation) OldSmall(ctx context.Context) (v []byte, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSmall is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSmall requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSmall: %w", err)
+	}
+	return oldValue.Small, nil
+}
+
+// ResetSmall resets all changes to the "small" field.
+func (m *MealPhotoMutation) ResetSmall() {
+	m.small = nil
+}
+
+// SetBytes sets the "bytes" field.
+func (m *MealPhotoMutation) SetBytes(i int) {
+	m.bytes = &i
+	m.addbytes = nil
+}
+
+// Bytes returns the value of the "bytes" field in the mutation.
+func (m *MealPhotoMutation) Bytes() (r int, exists bool) {
+	v := m.bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBytes returns the old "bytes" field's value of the MealPhoto entity.
+// If the MealPhoto object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MealPhotoMutation) OldBytes(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBytes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBytes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBytes: %w", err)
+	}
+	return oldValue.Bytes, nil
+}
+
+// AddBytes adds i to the "bytes" field.
+func (m *MealPhotoMutation) AddBytes(i int) {
+	if m.addbytes != nil {
+		*m.addbytes += i
+	} else {
+		m.addbytes = &i
+	}
+}
+
+// AddedBytes returns the value that was added to the "bytes" field in this mutation.
+func (m *MealPhotoMutation) AddedBytes() (r int, exists bool) {
+	v := m.addbytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetBytes resets all changes to the "bytes" field.
+func (m *MealPhotoMutation) ResetBytes() {
+	m.bytes = nil
+	m.addbytes = nil
+}
+
+// ClearPick clears the "pick" edge to the Pick entity.
+func (m *MealPhotoMutation) ClearPick() {
+	m.clearedpick = true
+	m.clearedFields[mealphoto.FieldPickID] = struct{}{}
+}
+
+// PickCleared reports if the "pick" edge to the Pick entity was cleared.
+func (m *MealPhotoMutation) PickCleared() bool {
+	return m.clearedpick
+}
+
+// PickIDs returns the "pick" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// PickID instead. It exists only for internal usage by the builders.
+func (m *MealPhotoMutation) PickIDs() (ids []uuid.UUID) {
+	if id := m.pick; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetPick resets all changes to the "pick" edge.
+func (m *MealPhotoMutation) ResetPick() {
+	m.pick = nil
+	m.clearedpick = false
+}
+
+// SetAdderID sets the "adder" edge to the Partner entity by id.
+func (m *MealPhotoMutation) SetAdderID(id int) {
+	m.adder = &id
+}
+
+// ClearAdder clears the "adder" edge to the Partner entity.
+func (m *MealPhotoMutation) ClearAdder() {
+	m.clearedadder = true
+	m.clearedFields[mealphoto.FieldAddedBy] = struct{}{}
+}
+
+// AdderCleared reports if the "adder" edge to the Partner entity was cleared.
+func (m *MealPhotoMutation) AdderCleared() bool {
+	return m.clearedadder
+}
+
+// AdderID returns the "adder" edge ID in the mutation.
+func (m *MealPhotoMutation) AdderID() (id int, exists bool) {
+	if m.adder != nil {
+		return *m.adder, true
+	}
+	return
+}
+
+// AdderIDs returns the "adder" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AdderID instead. It exists only for internal usage by the builders.
+func (m *MealPhotoMutation) AdderIDs() (ids []int) {
+	if id := m.adder; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAdder resets all changes to the "adder" edge.
+func (m *MealPhotoMutation) ResetAdder() {
+	m.adder = nil
+	m.clearedadder = false
+}
+
+// Where appends a list predicates to the MealPhotoMutation builder.
+func (m *MealPhotoMutation) Where(ps ...predicate.MealPhoto) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the MealPhotoMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *MealPhotoMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.MealPhoto, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *MealPhotoMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *MealPhotoMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (MealPhoto).
+func (m *MealPhotoMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *MealPhotoMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.pick != nil {
+		fields = append(fields, mealphoto.FieldPickID)
+	}
+	if m.adder != nil {
+		fields = append(fields, mealphoto.FieldAddedBy)
+	}
+	if m.added_at != nil {
+		fields = append(fields, mealphoto.FieldAddedAt)
+	}
+	if m.large != nil {
+		fields = append(fields, mealphoto.FieldLarge)
+	}
+	if m.small != nil {
+		fields = append(fields, mealphoto.FieldSmall)
+	}
+	if m.bytes != nil {
+		fields = append(fields, mealphoto.FieldBytes)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *MealPhotoMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case mealphoto.FieldPickID:
+		return m.PickID()
+	case mealphoto.FieldAddedBy:
+		return m.AddedBy()
+	case mealphoto.FieldAddedAt:
+		return m.AddedAt()
+	case mealphoto.FieldLarge:
+		return m.Large()
+	case mealphoto.FieldSmall:
+		return m.Small()
+	case mealphoto.FieldBytes:
+		return m.Bytes()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *MealPhotoMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case mealphoto.FieldPickID:
+		return m.OldPickID(ctx)
+	case mealphoto.FieldAddedBy:
+		return m.OldAddedBy(ctx)
+	case mealphoto.FieldAddedAt:
+		return m.OldAddedAt(ctx)
+	case mealphoto.FieldLarge:
+		return m.OldLarge(ctx)
+	case mealphoto.FieldSmall:
+		return m.OldSmall(ctx)
+	case mealphoto.FieldBytes:
+		return m.OldBytes(ctx)
+	}
+	return nil, fmt.Errorf("unknown MealPhoto field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MealPhotoMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case mealphoto.FieldPickID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPickID(v)
+		return nil
+	case mealphoto.FieldAddedBy:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAddedBy(v)
+		return nil
+	case mealphoto.FieldAddedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAddedAt(v)
+		return nil
+	case mealphoto.FieldLarge:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLarge(v)
+		return nil
+	case mealphoto.FieldSmall:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSmall(v)
+		return nil
+	case mealphoto.FieldBytes:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBytes(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MealPhoto field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *MealPhotoMutation) AddedFields() []string {
+	var fields []string
+	if m.addbytes != nil {
+		fields = append(fields, mealphoto.FieldBytes)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *MealPhotoMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case mealphoto.FieldBytes:
+		return m.AddedBytes()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *MealPhotoMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case mealphoto.FieldBytes:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddBytes(v)
+		return nil
+	}
+	return fmt.Errorf("unknown MealPhoto numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *MealPhotoMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *MealPhotoMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *MealPhotoMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown MealPhoto nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *MealPhotoMutation) ResetField(name string) error {
+	switch name {
+	case mealphoto.FieldPickID:
+		m.ResetPickID()
+		return nil
+	case mealphoto.FieldAddedBy:
+		m.ResetAddedBy()
+		return nil
+	case mealphoto.FieldAddedAt:
+		m.ResetAddedAt()
+		return nil
+	case mealphoto.FieldLarge:
+		m.ResetLarge()
+		return nil
+	case mealphoto.FieldSmall:
+		m.ResetSmall()
+		return nil
+	case mealphoto.FieldBytes:
+		m.ResetBytes()
+		return nil
+	}
+	return fmt.Errorf("unknown MealPhoto field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *MealPhotoMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.pick != nil {
+		edges = append(edges, mealphoto.EdgePick)
+	}
+	if m.adder != nil {
+		edges = append(edges, mealphoto.EdgeAdder)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *MealPhotoMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case mealphoto.EdgePick:
+		if id := m.pick; id != nil {
+			return []ent.Value{*id}
+		}
+	case mealphoto.EdgeAdder:
+		if id := m.adder; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *MealPhotoMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *MealPhotoMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *MealPhotoMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.clearedpick {
+		edges = append(edges, mealphoto.EdgePick)
+	}
+	if m.clearedadder {
+		edges = append(edges, mealphoto.EdgeAdder)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *MealPhotoMutation) EdgeCleared(name string) bool {
+	switch name {
+	case mealphoto.EdgePick:
+		return m.clearedpick
+	case mealphoto.EdgeAdder:
+		return m.clearedadder
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *MealPhotoMutation) ClearEdge(name string) error {
+	switch name {
+	case mealphoto.EdgePick:
+		m.ClearPick()
+		return nil
+	case mealphoto.EdgeAdder:
+		m.ClearAdder()
+		return nil
+	}
+	return fmt.Errorf("unknown MealPhoto unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *MealPhotoMutation) ResetEdge(name string) error {
+	switch name {
+	case mealphoto.EdgePick:
+		m.ResetPick()
+		return nil
+	case mealphoto.EdgeAdder:
+		m.ResetAdder()
+		return nil
+	}
+	return fmt.Errorf("unknown MealPhoto edge %s", name)
+}
+
 // PartnerMutation represents an operation that mutates the Partner nodes in the graph.
 type PartnerMutation struct {
 	config
@@ -1367,6 +2120,9 @@ type PartnerMutation struct {
 	picks                      map[uuid.UUID]struct{}
 	removedpicks               map[uuid.UUID]struct{}
 	clearedpicks               bool
+	added_photos               map[uuid.UUID]struct{}
+	removedadded_photos        map[uuid.UUID]struct{}
+	clearedadded_photos        bool
 	done                       bool
 	oldValue                   func(context.Context) (*Partner, error)
 	predicates                 []predicate.Partner
@@ -1962,6 +2718,60 @@ func (m *PartnerMutation) ResetPicks() {
 	m.removedpicks = nil
 }
 
+// AddAddedPhotoIDs adds the "added_photos" edge to the MealPhoto entity by ids.
+func (m *PartnerMutation) AddAddedPhotoIDs(ids ...uuid.UUID) {
+	if m.added_photos == nil {
+		m.added_photos = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.added_photos[ids[i]] = struct{}{}
+	}
+}
+
+// ClearAddedPhotos clears the "added_photos" edge to the MealPhoto entity.
+func (m *PartnerMutation) ClearAddedPhotos() {
+	m.clearedadded_photos = true
+}
+
+// AddedPhotosCleared reports if the "added_photos" edge to the MealPhoto entity was cleared.
+func (m *PartnerMutation) AddedPhotosCleared() bool {
+	return m.clearedadded_photos
+}
+
+// RemoveAddedPhotoIDs removes the "added_photos" edge to the MealPhoto entity by IDs.
+func (m *PartnerMutation) RemoveAddedPhotoIDs(ids ...uuid.UUID) {
+	if m.removedadded_photos == nil {
+		m.removedadded_photos = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.added_photos, ids[i])
+		m.removedadded_photos[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedAddedPhotos returns the removed IDs of the "added_photos" edge to the MealPhoto entity.
+func (m *PartnerMutation) RemovedAddedPhotosIDs() (ids []uuid.UUID) {
+	for id := range m.removedadded_photos {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// AddedPhotosIDs returns the "added_photos" edge IDs in the mutation.
+func (m *PartnerMutation) AddedPhotosIDs() (ids []uuid.UUID) {
+	for id := range m.added_photos {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetAddedPhotos resets all changes to the "added_photos" edge.
+func (m *PartnerMutation) ResetAddedPhotos() {
+	m.added_photos = nil
+	m.clearedadded_photos = false
+	m.removedadded_photos = nil
+}
+
 // Where appends a list predicates to the PartnerMutation builder.
 func (m *PartnerMutation) Where(ps ...predicate.Partner) {
 	m.predicates = append(m.predicates, ps...)
@@ -2129,7 +2939,7 @@ func (m *PartnerMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *PartnerMutation) AddedEdges() []string {
-	edges := make([]string, 0, 7)
+	edges := make([]string, 0, 8)
 	if m.sessions != nil {
 		edges = append(edges, partner.EdgeSessions)
 	}
@@ -2150,6 +2960,9 @@ func (m *PartnerMutation) AddedEdges() []string {
 	}
 	if m.picks != nil {
 		edges = append(edges, partner.EdgePicks)
+	}
+	if m.added_photos != nil {
+		edges = append(edges, partner.EdgeAddedPhotos)
 	}
 	return edges
 }
@@ -2200,13 +3013,19 @@ func (m *PartnerMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case partner.EdgeAddedPhotos:
+		ids := make([]ent.Value, 0, len(m.added_photos))
+		for id := range m.added_photos {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *PartnerMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 7)
+	edges := make([]string, 0, 8)
 	if m.removedsessions != nil {
 		edges = append(edges, partner.EdgeSessions)
 	}
@@ -2227,6 +3046,9 @@ func (m *PartnerMutation) RemovedEdges() []string {
 	}
 	if m.removedpicks != nil {
 		edges = append(edges, partner.EdgePicks)
+	}
+	if m.removedadded_photos != nil {
+		edges = append(edges, partner.EdgeAddedPhotos)
 	}
 	return edges
 }
@@ -2277,13 +3099,19 @@ func (m *PartnerMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case partner.EdgeAddedPhotos:
+		ids := make([]ent.Value, 0, len(m.removedadded_photos))
+		for id := range m.removedadded_photos {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *PartnerMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 7)
+	edges := make([]string, 0, 8)
 	if m.clearedsessions {
 		edges = append(edges, partner.EdgeSessions)
 	}
@@ -2304,6 +3132,9 @@ func (m *PartnerMutation) ClearedEdges() []string {
 	}
 	if m.clearedpicks {
 		edges = append(edges, partner.EdgePicks)
+	}
+	if m.clearedadded_photos {
+		edges = append(edges, partner.EdgeAddedPhotos)
 	}
 	return edges
 }
@@ -2326,6 +3157,8 @@ func (m *PartnerMutation) EdgeCleared(name string) bool {
 		return m.clearedrestored_entries
 	case partner.EdgePicks:
 		return m.clearedpicks
+	case partner.EdgeAddedPhotos:
+		return m.clearedadded_photos
 	}
 	return false
 }
@@ -2363,6 +3196,9 @@ func (m *PartnerMutation) ResetEdge(name string) error {
 	case partner.EdgePicks:
 		m.ResetPicks()
 		return nil
+	case partner.EdgeAddedPhotos:
+		m.ResetAddedPhotos()
+		return nil
 	}
 	return fmt.Errorf("unknown Partner edge %s", name)
 }
@@ -2379,6 +3215,8 @@ type PickMutation struct {
 	clearedplace  bool
 	picker        *int
 	clearedpicker bool
+	photo         *uuid.UUID
+	clearedphoto  bool
 	done          bool
 	oldValue      func(context.Context) (*Pick, error)
 	predicates    []predicate.Pick
@@ -2663,6 +3501,45 @@ func (m *PickMutation) ResetPicker() {
 	m.clearedpicker = false
 }
 
+// SetPhotoID sets the "photo" edge to the MealPhoto entity by id.
+func (m *PickMutation) SetPhotoID(id uuid.UUID) {
+	m.photo = &id
+}
+
+// ClearPhoto clears the "photo" edge to the MealPhoto entity.
+func (m *PickMutation) ClearPhoto() {
+	m.clearedphoto = true
+}
+
+// PhotoCleared reports if the "photo" edge to the MealPhoto entity was cleared.
+func (m *PickMutation) PhotoCleared() bool {
+	return m.clearedphoto
+}
+
+// PhotoID returns the "photo" edge ID in the mutation.
+func (m *PickMutation) PhotoID() (id uuid.UUID, exists bool) {
+	if m.photo != nil {
+		return *m.photo, true
+	}
+	return
+}
+
+// PhotoIDs returns the "photo" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// PhotoID instead. It exists only for internal usage by the builders.
+func (m *PickMutation) PhotoIDs() (ids []uuid.UUID) {
+	if id := m.photo; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetPhoto resets all changes to the "photo" edge.
+func (m *PickMutation) ResetPhoto() {
+	m.photo = nil
+	m.clearedphoto = false
+}
+
 // Where appends a list predicates to the PickMutation builder.
 func (m *PickMutation) Where(ps ...predicate.Pick) {
 	m.predicates = append(m.predicates, ps...)
@@ -2833,12 +3710,15 @@ func (m *PickMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *PickMutation) AddedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.place != nil {
 		edges = append(edges, pick.EdgePlace)
 	}
 	if m.picker != nil {
 		edges = append(edges, pick.EdgePicker)
+	}
+	if m.photo != nil {
+		edges = append(edges, pick.EdgePhoto)
 	}
 	return edges
 }
@@ -2855,13 +3735,17 @@ func (m *PickMutation) AddedIDs(name string) []ent.Value {
 		if id := m.picker; id != nil {
 			return []ent.Value{*id}
 		}
+	case pick.EdgePhoto:
+		if id := m.photo; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *PickMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	return edges
 }
 
@@ -2873,12 +3757,15 @@ func (m *PickMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *PickMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 2)
+	edges := make([]string, 0, 3)
 	if m.clearedplace {
 		edges = append(edges, pick.EdgePlace)
 	}
 	if m.clearedpicker {
 		edges = append(edges, pick.EdgePicker)
+	}
+	if m.clearedphoto {
+		edges = append(edges, pick.EdgePhoto)
 	}
 	return edges
 }
@@ -2891,6 +3778,8 @@ func (m *PickMutation) EdgeCleared(name string) bool {
 		return m.clearedplace
 	case pick.EdgePicker:
 		return m.clearedpicker
+	case pick.EdgePhoto:
+		return m.clearedphoto
 	}
 	return false
 }
@@ -2905,6 +3794,9 @@ func (m *PickMutation) ClearEdge(name string) error {
 	case pick.EdgePicker:
 		m.ClearPicker()
 		return nil
+	case pick.EdgePhoto:
+		m.ClearPhoto()
+		return nil
 	}
 	return fmt.Errorf("unknown Pick unique edge %s", name)
 }
@@ -2918,6 +3810,9 @@ func (m *PickMutation) ResetEdge(name string) error {
 		return nil
 	case pick.EdgePicker:
 		m.ResetPicker()
+		return nil
+	case pick.EdgePhoto:
+		m.ResetPhoto()
 		return nil
 	}
 	return fmt.Errorf("unknown Pick edge %s", name)

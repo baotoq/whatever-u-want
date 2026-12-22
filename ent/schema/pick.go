@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
@@ -27,6 +28,7 @@ func (Pick) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("place", Place.Type).Ref("picks").Field("place_id").Unique().Required().Immutable(),
 		edge.From("picker", Partner.Type).Ref("picks").Field("picked_by").Unique().Required().Immutable(),
+		edge.To("photo", MealPhoto.Type).Unique().Annotations(entsql.OnDelete(entsql.Cascade)),
 	}
 }
 

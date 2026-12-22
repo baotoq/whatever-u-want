@@ -1,4 +1,5 @@
 import type { Partner } from "@/lib/api";
+import type { MealPhoto } from "@/lib/photos";
 import type { PlaceStatus } from "@/lib/places";
 
 export type HistoryEntry = {
@@ -14,6 +15,7 @@ export type HistoryEntry = {
     removed: boolean;
     restorable: boolean;
   };
+  photo: MealPhoto | null;
 };
 
 export type HistoryPage = { items: HistoryEntry[]; next: string | null; today: string };
@@ -46,6 +48,11 @@ function previousDay(day: string) {
   const d = new Date(`${day}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() - 1);
   return d.toISOString().slice(0, 10);
+}
+
+export function shortDate(day: string) {
+  const [year, month, date] = day.split("-").map(Number);
+  return `${date}/${month}/${year}`;
 }
 
 function dayLabel(day: string, today: string) {

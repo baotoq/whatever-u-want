@@ -12,6 +12,9 @@ type BlacklistEntry func(*sql.Selector)
 // LookupQuota is the predicate function for lookupquota builders.
 type LookupQuota func(*sql.Selector)
 
+// MealPhoto is the predicate function for mealphoto builders.
+type MealPhoto func(*sql.Selector)
+
 // Partner is the predicate function for partner builders.
 type Partner func(*sql.Selector)
 

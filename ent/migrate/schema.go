@@ -57,6 +57,36 @@ var (
 		Columns:    LookupQuotaColumns,
 		PrimaryKey: []*schema.Column{LookupQuotaColumns[0]},
 	}
+	// MealPhotosColumns holds the columns for the "meal_photos" table.
+	MealPhotosColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "added_at", Type: field.TypeTime},
+		{Name: "large", Type: field.TypeBytes},
+		{Name: "small", Type: field.TypeBytes},
+		{Name: "bytes", Type: field.TypeInt},
+		{Name: "added_by", Type: field.TypeInt},
+		{Name: "pick_id", Type: field.TypeUUID, Unique: true},
+	}
+	// MealPhotosTable holds the schema information for the "meal_photos" table.
+	MealPhotosTable = &schema.Table{
+		Name:       "meal_photos",
+		Columns:    MealPhotosColumns,
+		PrimaryKey: []*schema.Column{MealPhotosColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "meal_photos_partners_added_photos",
+				Columns:    []*schema.Column{MealPhotosColumns[5]},
+				RefColumns: []*schema.Column{PartnersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "meal_photos_picks_photo",
+				Columns:    []*schema.Column{MealPhotosColumns[6]},
+				RefColumns: []*schema.Column{PicksColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
 	// PartnersColumns holds the columns for the "partners" table.
 	PartnersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -251,6 +281,7 @@ var (
 	Tables = []*schema.Table{
 		BlacklistEntriesTable,
 		LookupQuotaTable,
+		MealPhotosTable,
 		PartnersTable,
 		PicksTable,
 		PlacesTable,
@@ -265,6 +296,8 @@ func init() {
 	BlacklistEntriesTable.ForeignKeys[0].RefTable = PartnersTable
 	BlacklistEntriesTable.ForeignKeys[1].RefTable = PartnersTable
 	BlacklistEntriesTable.ForeignKeys[2].RefTable = PlacesTable
+	MealPhotosTable.ForeignKeys[0].RefTable = PartnersTable
+	MealPhotosTable.ForeignKeys[1].RefTable = PicksTable
 	PicksTable.ForeignKeys[0].RefTable = PartnersTable
 	PicksTable.ForeignKeys[1].RefTable = PlacesTable
 	PlacesTable.ForeignKeys[0].RefTable = PartnersTable

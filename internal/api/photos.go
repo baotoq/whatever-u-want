@@ -1,0 +1,82 @@
+package api
+
+import (
+	"errors"
+	"io"
+	"log/slog"
+	"net/http"
+	"strconv"
+	"time"
+
+	"github.com/baotoq/whatever-u-want/ent"
+	"github.com/baotoq/whatever-u-want/internal/auth"
+	"github.com/baotoq/whatever-u-want/internal/photos"
+	"github.com/baotoq/whatever-u-want/internal/platform/httpx"
+)
+
+const maxPhotoBody = 1200 << 10
+
+func savePhoto(w http.ResponseWriter, r *http.Request, client *ent.Client, partner auth.Partner) {
+	r.Body = http.MaxBytesReader(w, r.Body, maxPhotoBody)
+	if err := r.ParseMultipartForm(maxPhotoBody); err != nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			httpx.WriteJSON(w, http.StatusRequestEntityTooLarge, httpx.ErrorBody{Error: "too_large"})
+			return
+		}
+		httpx.WriteJSON(w, http.StatusBadRequest, httpx.ErrorBody{Error: "invalid_body"})
+		return
+	}
+	defer func() { _ = r.MultipartForm.RemoveAll() }()
+
+	missing := httpx.FieldErrors{}
+	var up photos.Upload
+	for name, dst := range map[string]*[]byte{"large": &up.Large, "small": &up.Small} {
+		f, _, err := r.FormFile(name)
+		if err != nil {
+			missing[name] = "required"
+			continue
+		}
+		*dst, err = io.ReadAll(f)
+		_ = f.Close()
+		if err != nil {
+			missing[name] = "invalid"
+		}
+	}
+	if len(missing) > 0 {
+		httpx.WriteError(w, r, missing)
+		return
+	}
+
+	photo, err := photos.Save(r.Context(), client, partner, r.PathValue("id"), up, time.Now())
+	if errors.Is(err, photos.ErrStorageFull) {
+		httpx.WriteJSON(w, http.StatusInsufficientStorage, httpx.ErrorBody{Error: "storage_full"})
+		return
+	}
+	respond(w, r, http.StatusOK, photo, err)
+}
+
+func removePhoto(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
+	err := photos.Remove(r.Context(), client, r.PathValue("id"))
+	respond(w, r, http.StatusNoContent, nil, err)
+}
+
+func readPhoto(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
+	data, err := photos.Read(r.Context(), client, r.PathValue("id"), r.URL.Query().Get("size") == "small")
+	if err != nil {
+		httpx.WriteError(w, r, err)
+		return
+	}
+	w.Header().Set("Content-Type", "image/jpeg")
+	w.Header().Set("Content-Length", strconv.Itoa(len(data)))
+	w.Header().Set("Cache-Control", "no-store")
+	w.Header().Set("X-Content-Type-Options", "nosniff")
+	if _, err := w.Write(data); err != nil {
+		slog.WarnContext(r.Context(), "photo response interrupted", "error", err)
+	}
+}
+
+func placePhotos(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
+	items, err := photos.ForPlace(r.Context(), client, r.PathValue("id"))
+	respond(w, r, http.StatusOK, map[string]any{"items": items}, err)
+}

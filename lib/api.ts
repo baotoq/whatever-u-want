@@ -18,21 +18,23 @@ export type Partner = { id: number; displayName: string };
 type RequestOptions = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
+  timeoutMs?: number;
 };
 
 const readTimeoutMs = 5_000;
 
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const { method = "GET", body } = options;
+  const { method = "GET", body, timeoutMs = method === "GET" ? readTimeoutMs : undefined } = options;
+  const isForm = body instanceof FormData;
   const controller = new AbortController();
-  const timer = method === "GET" ? setTimeout(() => controller.abort(), readTimeoutMs) : undefined;
+  const timer = timeoutMs === undefined ? undefined : setTimeout(() => controller.abort(), timeoutMs);
   let res: Response;
   try {
     res = await fetch(path, {
       method,
       credentials: "include",
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: body === undefined || isForm ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
       signal: controller.signal,
     });
   } catch {

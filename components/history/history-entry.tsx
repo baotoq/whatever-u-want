@@ -5,6 +5,7 @@ import { Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
+import { MealPhoto } from "@/components/history/meal-photo";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -49,6 +50,7 @@ export function HistoryEntry({ entry, isLastPick }: { entry: Entry; isLastPick: 
           {place.status === "blacklisted" && <Badge variant="destructive">Đã chê</Badge>}
           {place.removed && <Badge variant="outline">Đã xóa</Badge>}
         </div>
+        <MealPhoto entry={entry} />
       </div>
       <DeletePick entry={entry} />
     </li>
@@ -95,7 +97,9 @@ function DeletePick({ entry }: { entry: Entry }) {
         <DialogHeader>
           <DialogTitle>Xóa lần chốt này?</DialogTitle>
           <DialogDescription>
-            Lần chốt {entry.place.name} sẽ biến khỏi lịch sử và thống kê của cả hai. Xoá rồi không lấy lại được.
+            Lần chốt {entry.place.name} sẽ biến khỏi lịch sử và thống kê của cả hai.{" "}
+            {entry.photo && "Ảnh của lần này cũng bị xoá. "}
+            Xoá rồi không lấy lại được.
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>

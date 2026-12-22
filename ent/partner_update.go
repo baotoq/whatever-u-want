@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
+	"github.com/baotoq/whatever-u-want/ent/mealphoto"
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
@@ -166,6 +167,21 @@ func (_u *PartnerUpdate) AddPicks(v ...*Pick) *PartnerUpdate {
 	return _u.AddPickIDs(ids...)
 }
 
+// AddAddedPhotoIDs adds the "added_photos" edge to the MealPhoto entity by IDs.
+func (_u *PartnerUpdate) AddAddedPhotoIDs(ids ...uuid.UUID) *PartnerUpdate {
+	_u.mutation.AddAddedPhotoIDs(ids...)
+	return _u
+}
+
+// AddAddedPhotos adds the "added_photos" edges to the MealPhoto entity.
+func (_u *PartnerUpdate) AddAddedPhotos(v ...*MealPhoto) *PartnerUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAddedPhotoIDs(ids...)
+}
+
 // Mutation returns the PartnerMutation object of the builder.
 func (_u *PartnerUpdate) Mutation() *PartnerMutation {
 	return _u.mutation
@@ -316,6 +332,27 @@ func (_u *PartnerUpdate) RemovePicks(v ...*Pick) *PartnerUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemovePickIDs(ids...)
+}
+
+// ClearAddedPhotos clears all "added_photos" edges to the MealPhoto entity.
+func (_u *PartnerUpdate) ClearAddedPhotos() *PartnerUpdate {
+	_u.mutation.ClearAddedPhotos()
+	return _u
+}
+
+// RemoveAddedPhotoIDs removes the "added_photos" edge to MealPhoto entities by IDs.
+func (_u *PartnerUpdate) RemoveAddedPhotoIDs(ids ...uuid.UUID) *PartnerUpdate {
+	_u.mutation.RemoveAddedPhotoIDs(ids...)
+	return _u
+}
+
+// RemoveAddedPhotos removes "added_photos" edges to MealPhoto entities.
+func (_u *PartnerUpdate) RemoveAddedPhotos(v ...*MealPhoto) *PartnerUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAddedPhotoIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -699,6 +736,51 @@ func (_u *PartnerUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.AddedPhotosCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.AddedPhotosTable,
+			Columns: []string{partner.AddedPhotosColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAddedPhotosIDs(); len(nodes) > 0 && !_u.mutation.AddedPhotosCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.AddedPhotosTable,
+			Columns: []string{partner.AddedPhotosColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AddedPhotosIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.AddedPhotosTable,
+			Columns: []string{partner.AddedPhotosColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -854,6 +936,21 @@ func (_u *PartnerUpdateOne) AddPicks(v ...*Pick) *PartnerUpdateOne {
 	return _u.AddPickIDs(ids...)
 }
 
+// AddAddedPhotoIDs adds the "added_photos" edge to the MealPhoto entity by IDs.
+func (_u *PartnerUpdateOne) AddAddedPhotoIDs(ids ...uuid.UUID) *PartnerUpdateOne {
+	_u.mutation.AddAddedPhotoIDs(ids...)
+	return _u
+}
+
+// AddAddedPhotos adds the "added_photos" edges to the MealPhoto entity.
+func (_u *PartnerUpdateOne) AddAddedPhotos(v ...*MealPhoto) *PartnerUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAddedPhotoIDs(ids...)
+}
+
 // Mutation returns the PartnerMutation object of the builder.
 func (_u *PartnerUpdateOne) Mutation() *PartnerMutation {
 	return _u.mutation
@@ -1004,6 +1101,27 @@ func (_u *PartnerUpdateOne) RemovePicks(v ...*Pick) *PartnerUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.RemovePickIDs(ids...)
+}
+
+// ClearAddedPhotos clears all "added_photos" edges to the MealPhoto entity.
+func (_u *PartnerUpdateOne) ClearAddedPhotos() *PartnerUpdateOne {
+	_u.mutation.ClearAddedPhotos()
+	return _u
+}
+
+// RemoveAddedPhotoIDs removes the "added_photos" edge to MealPhoto entities by IDs.
+func (_u *PartnerUpdateOne) RemoveAddedPhotoIDs(ids ...uuid.UUID) *PartnerUpdateOne {
+	_u.mutation.RemoveAddedPhotoIDs(ids...)
+	return _u
+}
+
+// RemoveAddedPhotos removes "added_photos" edges to MealPhoto entities.
+func (_u *PartnerUpdateOne) RemoveAddedPhotos(v ...*MealPhoto) *PartnerUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAddedPhotoIDs(ids...)
 }
 
 // Where appends a list predicates to the PartnerUpdate builder.
@@ -1410,6 +1528,51 @@ func (_u *PartnerUpdateOne) sqlSave(ctx context.Context) (_node *Partner, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(pick.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AddedPhotosCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.AddedPhotosTable,
+			Columns: []string{partner.AddedPhotosColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAddedPhotosIDs(); len(nodes) > 0 && !_u.mutation.AddedPhotosCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.AddedPhotosTable,
+			Columns: []string{partner.AddedPhotosColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AddedPhotosIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.AddedPhotosTable,
+			Columns: []string{partner.AddedPhotosColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

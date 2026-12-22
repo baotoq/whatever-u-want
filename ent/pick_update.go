@@ -10,8 +10,10 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/baotoq/whatever-u-want/ent/mealphoto"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/predicate"
+	"github.com/google/uuid"
 )
 
 // PickUpdate is the builder for updating Pick entities.
@@ -28,9 +30,34 @@ func (_u *PickUpdate) Where(ps ...predicate.Pick) *PickUpdate {
 	return _u
 }
 
+// SetPhotoID sets the "photo" edge to the MealPhoto entity by ID.
+func (_u *PickUpdate) SetPhotoID(id uuid.UUID) *PickUpdate {
+	_u.mutation.SetPhotoID(id)
+	return _u
+}
+
+// SetNillablePhotoID sets the "photo" edge to the MealPhoto entity by ID if the given value is not nil.
+func (_u *PickUpdate) SetNillablePhotoID(id *uuid.UUID) *PickUpdate {
+	if id != nil {
+		_u = _u.SetPhotoID(*id)
+	}
+	return _u
+}
+
+// SetPhoto sets the "photo" edge to the MealPhoto entity.
+func (_u *PickUpdate) SetPhoto(v *MealPhoto) *PickUpdate {
+	return _u.SetPhotoID(v.ID)
+}
+
 // Mutation returns the PickMutation object of the builder.
 func (_u *PickUpdate) Mutation() *PickMutation {
 	return _u.mutation
+}
+
+// ClearPhoto clears the "photo" edge to the MealPhoto entity.
+func (_u *PickUpdate) ClearPhoto() *PickUpdate {
+	_u.mutation.ClearPhoto()
+	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -89,6 +116,35 @@ func (_u *PickUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			}
 		}
 	}
+	if _u.mutation.PhotoCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   pick.PhotoTable,
+			Columns: []string{pick.PhotoColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.PhotoIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   pick.PhotoTable,
+			Columns: []string{pick.PhotoColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -111,9 +167,34 @@ type PickUpdateOne struct {
 	modifiers []func(*sql.UpdateBuilder)
 }
 
+// SetPhotoID sets the "photo" edge to the MealPhoto entity by ID.
+func (_u *PickUpdateOne) SetPhotoID(id uuid.UUID) *PickUpdateOne {
+	_u.mutation.SetPhotoID(id)
+	return _u
+}
+
+// SetNillablePhotoID sets the "photo" edge to the MealPhoto entity by ID if the given value is not nil.
+func (_u *PickUpdateOne) SetNillablePhotoID(id *uuid.UUID) *PickUpdateOne {
+	if id != nil {
+		_u = _u.SetPhotoID(*id)
+	}
+	return _u
+}
+
+// SetPhoto sets the "photo" edge to the MealPhoto entity.
+func (_u *PickUpdateOne) SetPhoto(v *MealPhoto) *PickUpdateOne {
+	return _u.SetPhotoID(v.ID)
+}
+
 // Mutation returns the PickMutation object of the builder.
 func (_u *PickUpdateOne) Mutation() *PickMutation {
 	return _u.mutation
+}
+
+// ClearPhoto clears the "photo" edge to the MealPhoto entity.
+func (_u *PickUpdateOne) ClearPhoto() *PickUpdateOne {
+	_u.mutation.ClearPhoto()
+	return _u
 }
 
 // Where appends a list predicates to the PickUpdate builder.
@@ -201,6 +282,35 @@ func (_u *PickUpdateOne) sqlSave(ctx context.Context) (_node *Pick, err error) {
 				ps[i](selector)
 			}
 		}
+	}
+	if _u.mutation.PhotoCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   pick.PhotoTable,
+			Columns: []string{pick.PhotoColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.PhotoIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   pick.PhotoTable,
+			Columns: []string{pick.PhotoColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &Pick{config: _u.config}

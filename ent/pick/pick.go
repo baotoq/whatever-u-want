@@ -25,6 +25,8 @@ const (
 	EdgePlace = "place"
 	// EdgePicker holds the string denoting the picker edge name in mutations.
 	EdgePicker = "picker"
+	// EdgePhoto holds the string denoting the photo edge name in mutations.
+	EdgePhoto = "photo"
 	// Table holds the table name of the pick in the database.
 	Table = "picks"
 	// PlaceTable is the table that holds the place relation/edge.
@@ -41,6 +43,13 @@ const (
 	PickerInverseTable = "partners"
 	// PickerColumn is the table column denoting the picker relation/edge.
 	PickerColumn = "picked_by"
+	// PhotoTable is the table that holds the photo relation/edge.
+	PhotoTable = "meal_photos"
+	// PhotoInverseTable is the table name for the MealPhoto entity.
+	// It exists in this package in order to avoid circular dependency with the "mealphoto" package.
+	PhotoInverseTable = "meal_photos"
+	// PhotoColumn is the table column denoting the photo relation/edge.
+	PhotoColumn = "pick_id"
 )
 
 // Columns holds all SQL columns for pick fields.
@@ -104,6 +113,13 @@ func ByPickerField(field string, opts ...sql.OrderTermOption) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newPickerStep(), sql.OrderByField(field, opts...))
 	}
 }
+
+// ByPhotoField orders the results by photo field.
+func ByPhotoField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newPhotoStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newPlaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -116,5 +132,12 @@ func newPickerStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(PickerInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, PickerTable, PickerColumn),
+	)
+}
+func newPhotoStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(PhotoInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2O, false, PhotoTable, PhotoColumn),
 	)
 }

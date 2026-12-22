@@ -1,0 +1,200 @@
+package photos
+
+import (
+	"context"
+	"errors"
+	"time"
+
+	"entgo.io/ent/dialect/sql"
+	"github.com/baotoq/whatever-u-want/ent"
+	"github.com/baotoq/whatever-u-want/ent/mealphoto"
+	"github.com/baotoq/whatever-u-want/ent/pick"
+	"github.com/baotoq/whatever-u-want/ent/place"
+	"github.com/baotoq/whatever-u-want/internal/auth"
+	"github.com/baotoq/whatever-u-want/internal/places"
+	"github.com/baotoq/whatever-u-want/internal/platform/httpx"
+	"github.com/google/uuid"
+)
+
+const MaxTotalBytes = 750 << 20
+
+var ErrStorageFull = errors.New("photo storage full")
+
+type Photo struct {
+	ID     uuid.UUID    `json:"id"`
+	PickID uuid.UUID    `json:"pickId"`
+	Day    string       `json:"day"`
+	By     auth.Partner `json:"by"`
+}
+
+type Upload struct {
+	Large []byte
+	Small []byte
+}
+
+func WithoutImages(q *ent.MealPhotoQuery) {
+	q.WithAdder().Select(mealphoto.FieldID, mealphoto.FieldPickID, mealphoto.FieldAddedBy)
+}
+
+func Describe(p *ent.MealPhoto, pickedAt time.Time) Photo {
+	return Photo{
+		ID:     p.ID,
+		PickID: p.PickID,
+		Day:    pickedAt.In(places.Vietnam).Format(time.DateOnly),
+		By:     auth.Partner{ID: p.Edges.Adder.ID, DisplayName: p.Edges.Adder.DisplayName},
+	}
+}
+
+func Save(ctx context.Context, client *ent.Client, partner auth.Partner, rawPickID string, up Upload, now time.Time) (Photo, error) {
+	pickID, err := uuid.Parse(rawPickID)
+	if err != nil {
+		return Photo{}, httpx.ErrNotFound
+	}
+	large, small, err := prepare(up)
+	if err != nil {
+		return Photo{}, err
+	}
+
+	tx, err := client.Tx(ctx)
+	if err != nil {
+		return Photo{}, err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	meal, err := tx.Pick.Query().Where(pick.ID(pickID)).ForUpdate().Only(ctx)
+	if ent.IsNotFound(err) {
+		return Photo{}, httpx.ErrNotFound
+	}
+	if err != nil {
+		return Photo{}, err
+	}
+	if _, err := tx.MealPhoto.Delete().Where(mealphoto.PickID(pickID)).Exec(ctx); err != nil {
+		return Photo{}, err
+	}
+	size := len(large) + len(small)
+	used, err := usedBytes(ctx, tx)
+	if err != nil {
+		return Photo{}, err
+	}
+	if used+size > MaxTotalBytes {
+		return Photo{}, ErrStorageFull
+	}
+	saved, err := tx.MealPhoto.Create().
+		SetPickID(pickID).
+		SetAddedBy(partner.ID).
+		SetAddedAt(now).
+		SetLarge(large).
+		SetSmall(small).
+		SetBytes(size).
+		Save(ctx)
+	if err != nil {
+		return Photo{}, err
+	}
+	if err := tx.Commit(); err != nil {
+		return Photo{}, err
+	}
+	saved.Edges.Adder = &ent.Partner{ID: partner.ID, DisplayName: partner.DisplayName}
+	return Describe(saved, meal.PickedAt), nil
+}
+
+func prepare(up Upload) (large, small []byte, err error) {
+	fields := httpx.FieldErrors{}
+	if len(up.Large) > maxLargeInput {
+		fields["large"] = "too_large"
+	} else if large, err = reencode(up.Large, largeSide, maxLargeBytes); err != nil {
+		fields["large"] = fieldCode(err)
+	}
+	if small, err = reencode(up.Small, smallSide, maxSmallBytes); err != nil {
+		fields["small"] = fieldCode(err)
+	}
+	if len(fields) > 0 {
+		return nil, nil, fields
+	}
+	return large, small, nil
+}
+
+func fieldCode(err error) string {
+	if errors.Is(err, errTooLarge) {
+		return "too_large"
+	}
+	return "invalid"
+}
+
+func usedBytes(ctx context.Context, tx *ent.Tx) (int, error) {
+	var rows []struct {
+		Total int `json:"total"`
+	}
+	err := tx.MealPhoto.Query().
+		Modify(func(s *sql.Selector) { s.Select("COALESCE(SUM(" + s.C(mealphoto.FieldBytes) + "), 0) AS total") }).
+		Scan(ctx, &rows)
+	if err != nil {
+		return 0, err
+	}
+	return rows[0].Total, nil
+}
+
+func Remove(ctx context.Context, client *ent.Client, rawPickID string) error {
+	pickID, err := uuid.Parse(rawPickID)
+	if err != nil {
+		return httpx.ErrNotFound
+	}
+	n, err := client.MealPhoto.Delete().Where(mealphoto.PickID(pickID)).Exec(ctx)
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		return httpx.ErrNotFound
+	}
+	return nil
+}
+
+func Read(ctx context.Context, client *ent.Client, rawID string, small bool) ([]byte, error) {
+	id, err := uuid.Parse(rawID)
+	if err != nil {
+		return nil, httpx.ErrNotFound
+	}
+	column := mealphoto.FieldLarge
+	if small {
+		column = mealphoto.FieldSmall
+	}
+	p, err := client.MealPhoto.Query().Where(mealphoto.ID(id)).Select(mealphoto.FieldID, column).Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, httpx.ErrNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	if small {
+		return p.Small, nil
+	}
+	return p.Large, nil
+}
+
+func ForPlace(ctx context.Context, client *ent.Client, rawPlaceID string) ([]Photo, error) {
+	placeID, err := uuid.Parse(rawPlaceID)
+	if err != nil {
+		return nil, httpx.ErrNotFound
+	}
+	exists, err := client.Place.Query().Where(place.ID(placeID)).Exist(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if !exists {
+		return nil, httpx.ErrNotFound
+	}
+	meals, err := client.Pick.Query().
+		Where(pick.PlaceID(placeID), pick.HasPhoto()).
+		WithPhoto(WithoutImages).
+		Order(ent.Desc(pick.FieldPickedAt), ent.Desc(pick.FieldID)).
+		All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	items := make([]Photo, 0, len(meals))
+	for _, m := range meals {
+		if m.Edges.Photo != nil {
+			items = append(items, Describe(m.Edges.Photo, m.PickedAt))
+		}
+	}
+	return items, nil
+}

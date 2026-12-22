@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { toast } from "sonner";
+import { PlacePhotos } from "@/components/history/place-photos";
 import { BlacklistDialog, usePlaceAction } from "@/components/places/place-actions";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -165,6 +166,8 @@ function PlaceDetail({ place }: { place: Place }) {
             </div>
           ))}
       </dl>
+
+      <PlacePhotos placeId={place.id} placeName={place.name} />
 
       {place.mapsUrl && (
         <Button variant="outline" className="h-11 w-full" asChild>

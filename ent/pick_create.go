@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
+	"github.com/baotoq/whatever-u-want/ent/mealphoto"
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
@@ -80,6 +81,25 @@ func (_c *PickCreate) SetPickerID(id int) *PickCreate {
 // SetPicker sets the "picker" edge to the Partner entity.
 func (_c *PickCreate) SetPicker(v *Partner) *PickCreate {
 	return _c.SetPickerID(v.ID)
+}
+
+// SetPhotoID sets the "photo" edge to the MealPhoto entity by ID.
+func (_c *PickCreate) SetPhotoID(id uuid.UUID) *PickCreate {
+	_c.mutation.SetPhotoID(id)
+	return _c
+}
+
+// SetNillablePhotoID sets the "photo" edge to the MealPhoto entity by ID if the given value is not nil.
+func (_c *PickCreate) SetNillablePhotoID(id *uuid.UUID) *PickCreate {
+	if id != nil {
+		_c = _c.SetPhotoID(*id)
+	}
+	return _c
+}
+
+// SetPhoto sets the "photo" edge to the MealPhoto entity.
+func (_c *PickCreate) SetPhoto(v *MealPhoto) *PickCreate {
+	return _c.SetPhotoID(v.ID)
 }
 
 // Mutation returns the PickMutation object of the builder.
@@ -216,6 +236,22 @@ func (_c *PickCreate) createSpec() (*Pick, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.PickedBy = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.PhotoIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   pick.PhotoTable,
+			Columns: []string{pick.PhotoColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	return _node, _spec

@@ -33,6 +33,18 @@ func (f LookupQuotaFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value,
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.LookupQuotaMutation", m)
 }
 
+// The MealPhotoFunc type is an adapter to allow the use of ordinary
+// function as MealPhoto mutator.
+type MealPhotoFunc func(context.Context, *ent.MealPhotoMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MealPhotoFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MealPhotoMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MealPhotoMutation", m)
+}
+
 // The PartnerFunc type is an adapter to allow the use of ordinary
 // function as Partner mutator.
 type PartnerFunc func(context.Context, *ent.PartnerMutation) (ent.Value, error)

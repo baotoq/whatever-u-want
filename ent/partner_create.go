@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
+	"github.com/baotoq/whatever-u-want/ent/mealphoto"
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
@@ -162,6 +163,21 @@ func (_c *PartnerCreate) AddPicks(v ...*Pick) *PartnerCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddPickIDs(ids...)
+}
+
+// AddAddedPhotoIDs adds the "added_photos" edge to the MealPhoto entity by IDs.
+func (_c *PartnerCreate) AddAddedPhotoIDs(ids ...uuid.UUID) *PartnerCreate {
+	_c.mutation.AddAddedPhotoIDs(ids...)
+	return _c
+}
+
+// AddAddedPhotos adds the "added_photos" edges to the MealPhoto entity.
+func (_c *PartnerCreate) AddAddedPhotos(v ...*MealPhoto) *PartnerCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAddedPhotoIDs(ids...)
 }
 
 // Mutation returns the PartnerMutation object of the builder.
@@ -381,6 +397,22 @@ func (_c *PartnerCreate) createSpec() (*Partner, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(pick.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AddedPhotosIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.AddedPhotosTable,
+			Columns: []string{partner.AddedPhotosColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

@@ -8,6 +8,7 @@ import { useEffect, type ReactNode } from "react";
 import { OfflineBanner } from "@/components/offline-banner";
 import { Button } from "@/components/ui/button";
 import { api, ApiError, type Partner } from "@/lib/api";
+import { clearUnsentPhotos } from "@/lib/photos";
 import { clearPickerState } from "@/lib/picker-round";
 import { queryKeys } from "@/lib/query-keys";
 import { clearSnapshot, setSignOutPending, signOutPending, useSnapshot } from "@/lib/snapshot";
@@ -28,6 +29,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     if (unauthenticated) {
       clearSnapshot();
       clearPickerState();
+      clearUnsentPhotos();
       router.replace("/signin");
     }
   }, [unauthenticated, router]);
@@ -68,6 +70,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     }
     clearSnapshot();
     clearPickerState();
+    clearUnsentPhotos();
     queryClient.clear();
     router.replace("/signin");
   };

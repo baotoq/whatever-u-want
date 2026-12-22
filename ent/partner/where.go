@@ -401,6 +401,29 @@ func HasPicksWith(preds ...predicate.Pick) predicate.Partner {
 	})
 }
 
+// HasAddedPhotos applies the HasEdge predicate on the "added_photos" edge.
+func HasAddedPhotos() predicate.Partner {
+	return predicate.Partner(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, AddedPhotosTable, AddedPhotosColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasAddedPhotosWith applies the HasEdge predicate on the "added_photos" edge with a given conditions (other predicates).
+func HasAddedPhotosWith(preds ...predicate.MealPhoto) predicate.Partner {
+	return predicate.Partner(func(s *sql.Selector) {
+		step := newAddedPhotosStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.Partner) predicate.Partner {
 	return predicate.Partner(sql.AndPredicates(predicates...))
