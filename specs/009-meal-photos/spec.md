@@ -159,7 +159,7 @@ shows exactly its three, newest first, each with its date.
 - Either partner may change or remove any photo, matching the owner's choice for lock-ins in feature 005.
 - No reminder asks for a photo; reminders belong to a later phase of the constitution.
 - Photos are not part of the stored offline list of feature 007; those seen recently may still show.
-- Free space was checked on 2026-12-22: the current database plan includes 1 GB for data and 5 GB for files. At
-  500 KB a day, a year is about 180 MB. The plan step picks where photos go. A separate file store would be a second
-  backing service, which constitution principle II only allows with a justification or an amendment.
+- Free space was checked on 2026-12-22: the current database plan includes 1 GB for data and 5 GB for files. A
+  shrunk test photo took about 160 KB with its small version, so a photo a day is about 60 MB a year (plan research
+  R1 and R2).
 - The interface is in Vietnamese.

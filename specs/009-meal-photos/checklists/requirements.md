@@ -32,5 +32,4 @@
 ## Notes
 
 - Chosen by default, for owner review: one photo per lock-in; either partner may replace or remove any photo; no captions; photos are not stored for offline use.
-- Open for the plan: where photos are stored. The database itself (1 GB free) needs no new service; a separate file store (5 GB free) needs a justification under constitution principle II.
-
+- Storage was decided in the plan: the existing database (research R1).
