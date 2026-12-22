@@ -12,6 +12,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
+	"github.com/baotoq/whatever-u-want/ent/rating"
 	"github.com/baotoq/whatever-u-want/ent/schema"
 	"github.com/baotoq/whatever-u-want/ent/session"
 	"github.com/baotoq/whatever-u-want/ent/signinlock"
@@ -197,6 +198,16 @@ func init() {
 	placeDescID := placeFields[0].Descriptor()
 	// place.DefaultID holds the default value on creation for the id field.
 	place.DefaultID = placeDescID.Default.(func() uuid.UUID)
+	ratingFields := schema.Rating{}.Fields()
+	_ = ratingFields
+	// ratingDescRatedAt is the schema descriptor for rated_at field.
+	ratingDescRatedAt := ratingFields[4].Descriptor()
+	// rating.DefaultRatedAt holds the default value on creation for the rated_at field.
+	rating.DefaultRatedAt = ratingDescRatedAt.Default.(func() time.Time)
+	// ratingDescID is the schema descriptor for id field.
+	ratingDescID := ratingFields[0].Descriptor()
+	// rating.DefaultID holds the default value on creation for the id field.
+	rating.DefaultID = ratingDescID.Default.(func() uuid.UUID)
 	sessionFields := schema.Session{}.Fields()
 	_ = sessionFields
 	// sessionDescTokenHash is the schema descriptor for token_hash field.

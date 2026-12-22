@@ -12,7 +12,8 @@ either partner can delete a wrong one. Each lock-in can carry one photo, shrunk 
 stripped of location data and stored in Postgres (at most 750 MB in all), and a place shows the
 photos of past meals there. The home screen has one place ready for today, the same for both, to
 lock in or change with one tap; the day after, a place they wanted to try counts as "Đã đi" unless
-they say they did not go. "Gần đây" lists places by distance from the phone, whose location is
+they say they did not go. Each partner can rate that meal with one tap; places both like come up
+twice as often, places one dislikes half as often. "Gần đây" lists places by distance from the phone, whose location is
 not sent to the server, and the picker can be limited to 1, 3 or 5 km; a place's position comes from
 its Maps link, as an estimate from the place ID in it, or from a partner standing there. Pasting a Google
 Maps link fills in the place's name and, for Ho Chi Minh City and Đà Lạt, its district as it was
@@ -37,8 +38,9 @@ the phone and never reaches the server before saving.
   [007 offline viewing](specs/007-offline-view/spec.md),
   [008 TikTok link autofill](specs/008-tiktok-link-autofill/spec.md),
   [009 meal photos](specs/009-meal-photos/spec.md),
-  [010 places near me](specs/010-nearby-places/spec.md) and
-  [011 a place ready on opening](specs/011-ready-suggestion/spec.md), built with Spec Kit.
+  [010 places near me](specs/010-nearby-places/spec.md),
+  [011 a place ready on opening](specs/011-ready-suggestion/spec.md) and
+  [012 one-tap rating](specs/012-one-tap-rating/spec.md), built with Spec Kit.
   Project rules live in the [constitution](.specify/memory/constitution.md).
 
 ## Local setup
@@ -118,7 +120,7 @@ pnpm test:e2e
 
 Playwright (`e2e/`, `playwright.config.ts`) covers sign-in, adding a place and blacklisting it,
 the picker (filter, skip, undo, lock in) and pasting a full Maps link (filled in, duplicate
-warning; no network call), a TikTok link (answer stubbed) and the history (a lock-in shows under today, then is deleted) the card for today on two phones and the line about yesterday, the nearby list, positions and the distance limit (with a location set by the test), a meal photo (added after a failed try, shown on the place, removed) and "Nhớ quán cũ" (a place 31 days old shows, one 30 days old does not) on a
+warning; no network call), a TikTok link (answer stubbed) and the history (a lock-in shows under today, then is deleted) the card for today on two phones and the line about yesterday, ratings by both partners, the nearby list, positions and the distance limit (with a location set by the test), a meal photo (added after a failed try, shown on the place, removed) and "Nhớ quán cũ" (a place 31 days old shows, one 30 days old does not) on a
 phone-sized Chromium. Global setup drops and recreates the local `whatever_u_want_e2e`
 database (it refuses any non-local host), migrates it and sets two test partners, then starts
 `next dev` on port 3100 against it, building into `.next-e2e` so it can run next to your own

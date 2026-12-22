@@ -3,12 +3,14 @@ package today
 import (
 	"context"
 	"errors"
+	"maps"
 	"testing"
 	"time"
 
 	"github.com/baotoq/whatever-u-want/ent"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
+	"github.com/baotoq/whatever-u-want/internal/places"
 	"github.com/baotoq/whatever-u-want/internal/platform/httpx"
 	"github.com/google/uuid"
 )
@@ -172,5 +174,50 @@ func TestOnlyYesterdayCanBeTakenBack(t *testing.T) {
 	var fields httpx.FieldErrors
 	if !errors.Is(notGone, httpx.ErrNotFound) || !errors.As(undo, &fields) {
 		t.Errorf("not gone: %v, undo: %v; want both refused", notGone, undo)
+	}
+}
+
+func TestNotGoneTakesTheMealsRatingsBackAndUndoReturnsThem(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	id := addPlace(client, "a", place.StatusBeenThere)
+	meal := addPick(client, id, noon.AddDate(0, 0, -1))
+	if err := Settle(ctx, client, noon); err != nil {
+		t.Fatalf("Settle: %v", err)
+	}
+	rate := func(partner int, value string, pickID *uuid.UUID) {
+		t.Helper()
+		if _, err := places.Rate(ctx, client, partner, id.String(), places.RateInput{Value: value, PickID: pickID}, noon); err != nil {
+			t.Fatalf("Rate: %v", err)
+		}
+	}
+	rate(1, "good", nil)
+	rate(1, "ok", &meal)
+	rate(1, "bad", &meal)
+	rate(2, "good", &meal)
+	ratings := func() map[int]string {
+		out := map[int]string{}
+		for _, r := range client.Rating.Query().AllX(ctx) {
+			out[r.PartnerID] = string(r.Value)
+		}
+		return out
+	}
+
+	// Act
+	undo, err := NotGone(ctx, client, meal.String(), noon)
+	taken := ratings()
+	undoErr := UndoNotGone(ctx, client, undo, noon)
+	returned := ratings()
+
+	// Assert
+	if err := errors.Join(err, undoErr); err != nil {
+		t.Fatal(err)
+	}
+	if !maps.Equal(taken, map[int]string{1: "good"}) {
+		t.Errorf("after taking the meal back = %v, want only the older rating", taken)
+	}
+	if !maps.Equal(returned, map[int]string{1: "bad", 2: "good"}) {
+		t.Errorf("after undo = %v", returned)
 	}
 }

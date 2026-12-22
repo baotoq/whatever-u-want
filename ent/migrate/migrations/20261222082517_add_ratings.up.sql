@@ -1,0 +1,4 @@
+-- create "ratings" table
+CREATE TABLE "ratings" ("id" uuid NOT NULL, "value" character varying NOT NULL, "rated_at" timestamptz NOT NULL, "replaced" character varying NULL, "partner_id" bigint NOT NULL, "pick_id" uuid NULL, "place_id" uuid NOT NULL, PRIMARY KEY ("id"), CONSTRAINT "ratings_partners_ratings" FOREIGN KEY ("partner_id") REFERENCES "partners" ("id") ON UPDATE NO ACTION ON DELETE NO ACTION, CONSTRAINT "ratings_picks_ratings" FOREIGN KEY ("pick_id") REFERENCES "picks" ("id") ON UPDATE NO ACTION ON DELETE SET NULL, CONSTRAINT "ratings_places_ratings" FOREIGN KEY ("place_id") REFERENCES "places" ("id") ON UPDATE NO ACTION ON DELETE NO ACTION);
+-- create index "rating_place_id_partner_id" to table: "ratings"
+CREATE UNIQUE INDEX "rating_place_id_partner_id" ON "ratings" ("place_id", "partner_id");

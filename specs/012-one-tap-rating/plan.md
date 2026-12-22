@@ -25,7 +25,7 @@ and the suggestion on the home screen double the chance of places both like and 
 |---|---|---|
 | I. Both Partners Decide | Ratings are kept per partner, never merged; both have the same effect. | Pass |
 | II. Simple First | "Per-partner rating" is listed for phase 1. One table, no job. | Pass |
-| III. Go Behind Thin Routes | Two handlers; logic in `internal/ratings`; versioned migration. | Pass |
+| III. Go Behind Thin Routes | Two handlers; logic in `internal/places`; versioned migration. | Pass |
 | IV. Zero Cost | Nothing new. | Pass |
 | V. Meaningful Tests Only | Rules on Postgres, e2e per story. | Pass |
 | VI. Private by Default | Session required; the partner comes from the session. | Pass |
@@ -37,8 +37,7 @@ and the suggestion on the home screen double the chance of places both like and 
 ```text
 ent/schema/{rating,place,partner,pick}.go, ent/migrate/migrations/
 internal/
-├── ratings/ratings.go            # new: rate, remove
-├── places/{places,ratings}.go    # ratings on every place
+├── places/{places,ratings}.go    # rate, remove, ratings on every place
 ├── picker/{choose,picker}.go     # chances
 ├── today/yesterday.go            # line, "Không đi", undo
 └── api/{ratings,router}.go

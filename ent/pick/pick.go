@@ -28,6 +28,8 @@ const (
 	EdgePlace = "place"
 	// EdgePicker holds the string denoting the picker edge name in mutations.
 	EdgePicker = "picker"
+	// EdgeRatings holds the string denoting the ratings edge name in mutations.
+	EdgeRatings = "ratings"
 	// EdgePhoto holds the string denoting the photo edge name in mutations.
 	EdgePhoto = "photo"
 	// Table holds the table name of the pick in the database.
@@ -46,6 +48,13 @@ const (
 	PickerInverseTable = "partners"
 	// PickerColumn is the table column denoting the picker relation/edge.
 	PickerColumn = "picked_by"
+	// RatingsTable is the table that holds the ratings relation/edge.
+	RatingsTable = "ratings"
+	// RatingsInverseTable is the table name for the Rating entity.
+	// It exists in this package in order to avoid circular dependency with the "rating" package.
+	RatingsInverseTable = "ratings"
+	// RatingsColumn is the table column denoting the ratings relation/edge.
+	RatingsColumn = "pick_id"
 	// PhotoTable is the table that holds the photo relation/edge.
 	PhotoTable = "meal_photos"
 	// PhotoInverseTable is the table name for the MealPhoto entity.
@@ -151,6 +160,20 @@ func ByPickerField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
+// ByRatingsCount orders the results by ratings count.
+func ByRatingsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newRatingsStep(), opts...)
+	}
+}
+
+// ByRatings orders the results by ratings terms.
+func ByRatings(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newRatingsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByPhotoField orders the results by photo field.
 func ByPhotoField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -169,6 +192,13 @@ func newPickerStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(PickerInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.M2O, true, PickerTable, PickerColumn),
+	)
+}
+func newRatingsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(RatingsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, RatingsTable, RatingsColumn),
 	)
 }
 func newPhotoStep() *sqlgraph.Step {

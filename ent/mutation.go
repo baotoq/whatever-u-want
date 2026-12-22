@@ -19,6 +19,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/predicate"
+	"github.com/baotoq/whatever-u-want/ent/rating"
 	"github.com/baotoq/whatever-u-want/ent/schema"
 	"github.com/baotoq/whatever-u-want/ent/session"
 	"github.com/baotoq/whatever-u-want/ent/signinlock"
@@ -42,6 +43,7 @@ const (
 	TypePartner         = "Partner"
 	TypePick            = "Pick"
 	TypePlace           = "Place"
+	TypeRating          = "Rating"
 	TypeSession         = "Session"
 	TypeSigninLock      = "SigninLock"
 	TypeTag             = "Tag"
@@ -2604,6 +2606,9 @@ type PartnerMutation struct {
 	picks                      map[uuid.UUID]struct{}
 	removedpicks               map[uuid.UUID]struct{}
 	clearedpicks               bool
+	ratings                    map[uuid.UUID]struct{}
+	removedratings             map[uuid.UUID]struct{}
+	clearedratings             bool
 	added_photos               map[uuid.UUID]struct{}
 	removedadded_photos        map[uuid.UUID]struct{}
 	clearedadded_photos        bool
@@ -3256,6 +3261,60 @@ func (m *PartnerMutation) ResetPicks() {
 	m.removedpicks = nil
 }
 
+// AddRatingIDs adds the "ratings" edge to the Rating entity by ids.
+func (m *PartnerMutation) AddRatingIDs(ids ...uuid.UUID) {
+	if m.ratings == nil {
+		m.ratings = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.ratings[ids[i]] = struct{}{}
+	}
+}
+
+// ClearRatings clears the "ratings" edge to the Rating entity.
+func (m *PartnerMutation) ClearRatings() {
+	m.clearedratings = true
+}
+
+// RatingsCleared reports if the "ratings" edge to the Rating entity was cleared.
+func (m *PartnerMutation) RatingsCleared() bool {
+	return m.clearedratings
+}
+
+// RemoveRatingIDs removes the "ratings" edge to the Rating entity by IDs.
+func (m *PartnerMutation) RemoveRatingIDs(ids ...uuid.UUID) {
+	if m.removedratings == nil {
+		m.removedratings = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.ratings, ids[i])
+		m.removedratings[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedRatings returns the removed IDs of the "ratings" edge to the Rating entity.
+func (m *PartnerMutation) RemovedRatingsIDs() (ids []uuid.UUID) {
+	for id := range m.removedratings {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// RatingsIDs returns the "ratings" edge IDs in the mutation.
+func (m *PartnerMutation) RatingsIDs() (ids []uuid.UUID) {
+	for id := range m.ratings {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetRatings resets all changes to the "ratings" edge.
+func (m *PartnerMutation) ResetRatings() {
+	m.ratings = nil
+	m.clearedratings = false
+	m.removedratings = nil
+}
+
 // AddAddedPhotoIDs adds the "added_photos" edge to the MealPhoto entity by ids.
 func (m *PartnerMutation) AddAddedPhotoIDs(ids ...uuid.UUID) {
 	if m.added_photos == nil {
@@ -3477,7 +3536,7 @@ func (m *PartnerMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *PartnerMutation) AddedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 10)
 	if m.sessions != nil {
 		edges = append(edges, partner.EdgeSessions)
 	}
@@ -3501,6 +3560,9 @@ func (m *PartnerMutation) AddedEdges() []string {
 	}
 	if m.picks != nil {
 		edges = append(edges, partner.EdgePicks)
+	}
+	if m.ratings != nil {
+		edges = append(edges, partner.EdgeRatings)
 	}
 	if m.added_photos != nil {
 		edges = append(edges, partner.EdgeAddedPhotos)
@@ -3560,6 +3622,12 @@ func (m *PartnerMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case partner.EdgeRatings:
+		ids := make([]ent.Value, 0, len(m.ratings))
+		for id := range m.ratings {
+			ids = append(ids, id)
+		}
+		return ids
 	case partner.EdgeAddedPhotos:
 		ids := make([]ent.Value, 0, len(m.added_photos))
 		for id := range m.added_photos {
@@ -3572,7 +3640,7 @@ func (m *PartnerMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *PartnerMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 10)
 	if m.removedsessions != nil {
 		edges = append(edges, partner.EdgeSessions)
 	}
@@ -3596,6 +3664,9 @@ func (m *PartnerMutation) RemovedEdges() []string {
 	}
 	if m.removedpicks != nil {
 		edges = append(edges, partner.EdgePicks)
+	}
+	if m.removedratings != nil {
+		edges = append(edges, partner.EdgeRatings)
 	}
 	if m.removedadded_photos != nil {
 		edges = append(edges, partner.EdgeAddedPhotos)
@@ -3655,6 +3726,12 @@ func (m *PartnerMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case partner.EdgeRatings:
+		ids := make([]ent.Value, 0, len(m.removedratings))
+		for id := range m.removedratings {
+			ids = append(ids, id)
+		}
+		return ids
 	case partner.EdgeAddedPhotos:
 		ids := make([]ent.Value, 0, len(m.removedadded_photos))
 		for id := range m.removedadded_photos {
@@ -3667,7 +3744,7 @@ func (m *PartnerMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *PartnerMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 10)
 	if m.clearedsessions {
 		edges = append(edges, partner.EdgeSessions)
 	}
@@ -3691,6 +3768,9 @@ func (m *PartnerMutation) ClearedEdges() []string {
 	}
 	if m.clearedpicks {
 		edges = append(edges, partner.EdgePicks)
+	}
+	if m.clearedratings {
+		edges = append(edges, partner.EdgeRatings)
 	}
 	if m.clearedadded_photos {
 		edges = append(edges, partner.EdgeAddedPhotos)
@@ -3718,6 +3798,8 @@ func (m *PartnerMutation) EdgeCleared(name string) bool {
 		return m.clearedrestored_entries
 	case partner.EdgePicks:
 		return m.clearedpicks
+	case partner.EdgeRatings:
+		return m.clearedratings
 	case partner.EdgeAddedPhotos:
 		return m.clearedadded_photos
 	}
@@ -3760,6 +3842,9 @@ func (m *PartnerMutation) ResetEdge(name string) error {
 	case partner.EdgePicks:
 		m.ResetPicks()
 		return nil
+	case partner.EdgeRatings:
+		m.ResetRatings()
+		return nil
 	case partner.EdgeAddedPhotos:
 		m.ResetAddedPhotos()
 		return nil
@@ -3770,21 +3855,24 @@ func (m *PartnerMutation) ResetEdge(name string) error {
 // PickMutation represents an operation that mutates the Pick nodes in the graph.
 type PickMutation struct {
 	config
-	op            Op
-	typ           string
-	id            *uuid.UUID
-	picked_at     *time.Time
-	outcome       *pick.Outcome
-	clearedFields map[string]struct{}
-	place         *uuid.UUID
-	clearedplace  bool
-	picker        *int
-	clearedpicker bool
-	photo         *uuid.UUID
-	clearedphoto  bool
-	done          bool
-	oldValue      func(context.Context) (*Pick, error)
-	predicates    []predicate.Pick
+	op             Op
+	typ            string
+	id             *uuid.UUID
+	picked_at      *time.Time
+	outcome        *pick.Outcome
+	clearedFields  map[string]struct{}
+	place          *uuid.UUID
+	clearedplace   bool
+	picker         *int
+	clearedpicker  bool
+	ratings        map[uuid.UUID]struct{}
+	removedratings map[uuid.UUID]struct{}
+	clearedratings bool
+	photo          *uuid.UUID
+	clearedphoto   bool
+	done           bool
+	oldValue       func(context.Context) (*Pick, error)
+	predicates     []predicate.Pick
 }
 
 var _ ent.Mutation = (*PickMutation)(nil)
@@ -4102,6 +4190,60 @@ func (m *PickMutation) ResetPicker() {
 	m.clearedpicker = false
 }
 
+// AddRatingIDs adds the "ratings" edge to the Rating entity by ids.
+func (m *PickMutation) AddRatingIDs(ids ...uuid.UUID) {
+	if m.ratings == nil {
+		m.ratings = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.ratings[ids[i]] = struct{}{}
+	}
+}
+
+// ClearRatings clears the "ratings" edge to the Rating entity.
+func (m *PickMutation) ClearRatings() {
+	m.clearedratings = true
+}
+
+// RatingsCleared reports if the "ratings" edge to the Rating entity was cleared.
+func (m *PickMutation) RatingsCleared() bool {
+	return m.clearedratings
+}
+
+// RemoveRatingIDs removes the "ratings" edge to the Rating entity by IDs.
+func (m *PickMutation) RemoveRatingIDs(ids ...uuid.UUID) {
+	if m.removedratings == nil {
+		m.removedratings = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.ratings, ids[i])
+		m.removedratings[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedRatings returns the removed IDs of the "ratings" edge to the Rating entity.
+func (m *PickMutation) RemovedRatingsIDs() (ids []uuid.UUID) {
+	for id := range m.removedratings {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// RatingsIDs returns the "ratings" edge IDs in the mutation.
+func (m *PickMutation) RatingsIDs() (ids []uuid.UUID) {
+	for id := range m.ratings {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetRatings resets all changes to the "ratings" edge.
+func (m *PickMutation) ResetRatings() {
+	m.ratings = nil
+	m.clearedratings = false
+	m.removedratings = nil
+}
+
 // SetPhotoID sets the "photo" edge to the MealPhoto entity by id.
 func (m *PickMutation) SetPhotoID(id uuid.UUID) {
 	m.photo = &id
@@ -4328,12 +4470,15 @@ func (m *PickMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *PickMutation) AddedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.place != nil {
 		edges = append(edges, pick.EdgePlace)
 	}
 	if m.picker != nil {
 		edges = append(edges, pick.EdgePicker)
+	}
+	if m.ratings != nil {
+		edges = append(edges, pick.EdgeRatings)
 	}
 	if m.photo != nil {
 		edges = append(edges, pick.EdgePhoto)
@@ -4353,6 +4498,12 @@ func (m *PickMutation) AddedIDs(name string) []ent.Value {
 		if id := m.picker; id != nil {
 			return []ent.Value{*id}
 		}
+	case pick.EdgeRatings:
+		ids := make([]ent.Value, 0, len(m.ratings))
+		for id := range m.ratings {
+			ids = append(ids, id)
+		}
+		return ids
 	case pick.EdgePhoto:
 		if id := m.photo; id != nil {
 			return []ent.Value{*id}
@@ -4363,24 +4514,38 @@ func (m *PickMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *PickMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
+	if m.removedratings != nil {
+		edges = append(edges, pick.EdgeRatings)
+	}
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
 func (m *PickMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case pick.EdgeRatings:
+		ids := make([]ent.Value, 0, len(m.removedratings))
+		for id := range m.removedratings {
+			ids = append(ids, id)
+		}
+		return ids
+	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *PickMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 3)
+	edges := make([]string, 0, 4)
 	if m.clearedplace {
 		edges = append(edges, pick.EdgePlace)
 	}
 	if m.clearedpicker {
 		edges = append(edges, pick.EdgePicker)
+	}
+	if m.clearedratings {
+		edges = append(edges, pick.EdgeRatings)
 	}
 	if m.clearedphoto {
 		edges = append(edges, pick.EdgePhoto)
@@ -4396,6 +4561,8 @@ func (m *PickMutation) EdgeCleared(name string) bool {
 		return m.clearedplace
 	case pick.EdgePicker:
 		return m.clearedpicker
+	case pick.EdgeRatings:
+		return m.clearedratings
 	case pick.EdgePhoto:
 		return m.clearedphoto
 	}
@@ -4428,6 +4595,9 @@ func (m *PickMutation) ResetEdge(name string) error {
 		return nil
 	case pick.EdgePicker:
 		m.ResetPicker()
+		return nil
+	case pick.EdgeRatings:
+		m.ResetRatings()
 		return nil
 	case pick.EdgePhoto:
 		m.ResetPhoto()
@@ -4480,6 +4650,9 @@ type PlaceMutation struct {
 	picks                    map[uuid.UUID]struct{}
 	removedpicks             map[uuid.UUID]struct{}
 	clearedpicks             bool
+	ratings                  map[uuid.UUID]struct{}
+	removedratings           map[uuid.UUID]struct{}
+	clearedratings           bool
 	done                     bool
 	oldValue                 func(context.Context) (*Place, error)
 	predicates               []predicate.Place
@@ -5836,6 +6009,60 @@ func (m *PlaceMutation) ResetPicks() {
 	m.removedpicks = nil
 }
 
+// AddRatingIDs adds the "ratings" edge to the Rating entity by ids.
+func (m *PlaceMutation) AddRatingIDs(ids ...uuid.UUID) {
+	if m.ratings == nil {
+		m.ratings = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.ratings[ids[i]] = struct{}{}
+	}
+}
+
+// ClearRatings clears the "ratings" edge to the Rating entity.
+func (m *PlaceMutation) ClearRatings() {
+	m.clearedratings = true
+}
+
+// RatingsCleared reports if the "ratings" edge to the Rating entity was cleared.
+func (m *PlaceMutation) RatingsCleared() bool {
+	return m.clearedratings
+}
+
+// RemoveRatingIDs removes the "ratings" edge to the Rating entity by IDs.
+func (m *PlaceMutation) RemoveRatingIDs(ids ...uuid.UUID) {
+	if m.removedratings == nil {
+		m.removedratings = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.ratings, ids[i])
+		m.removedratings[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedRatings returns the removed IDs of the "ratings" edge to the Rating entity.
+func (m *PlaceMutation) RemovedRatingsIDs() (ids []uuid.UUID) {
+	for id := range m.removedratings {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// RatingsIDs returns the "ratings" edge IDs in the mutation.
+func (m *PlaceMutation) RatingsIDs() (ids []uuid.UUID) {
+	for id := range m.ratings {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetRatings resets all changes to the "ratings" edge.
+func (m *PlaceMutation) ResetRatings() {
+	m.ratings = nil
+	m.clearedratings = false
+	m.removedratings = nil
+}
+
 // Where appends a list predicates to the PlaceMutation builder.
 func (m *PlaceMutation) Where(ps ...predicate.Place) {
 	m.predicates = append(m.predicates, ps...)
@@ -6398,7 +6625,7 @@ func (m *PlaceMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *PlaceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 7)
+	edges := make([]string, 0, 8)
 	if m.creator != nil {
 		edges = append(edges, place.EdgeCreator)
 	}
@@ -6419,6 +6646,9 @@ func (m *PlaceMutation) AddedEdges() []string {
 	}
 	if m.picks != nil {
 		edges = append(edges, place.EdgePicks)
+	}
+	if m.ratings != nil {
+		edges = append(edges, place.EdgeRatings)
 	}
 	return edges
 }
@@ -6461,13 +6691,19 @@ func (m *PlaceMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case place.EdgeRatings:
+		ids := make([]ent.Value, 0, len(m.ratings))
+		for id := range m.ratings {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *PlaceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 7)
+	edges := make([]string, 0, 8)
 	if m.removedtags != nil {
 		edges = append(edges, place.EdgeTags)
 	}
@@ -6476,6 +6712,9 @@ func (m *PlaceMutation) RemovedEdges() []string {
 	}
 	if m.removedpicks != nil {
 		edges = append(edges, place.EdgePicks)
+	}
+	if m.removedratings != nil {
+		edges = append(edges, place.EdgeRatings)
 	}
 	return edges
 }
@@ -6502,13 +6741,19 @@ func (m *PlaceMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case place.EdgeRatings:
+		ids := make([]ent.Value, 0, len(m.removedratings))
+		for id := range m.removedratings {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *PlaceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 7)
+	edges := make([]string, 0, 8)
 	if m.clearedcreator {
 		edges = append(edges, place.EdgeCreator)
 	}
@@ -6529,6 +6774,9 @@ func (m *PlaceMutation) ClearedEdges() []string {
 	}
 	if m.clearedpicks {
 		edges = append(edges, place.EdgePicks)
+	}
+	if m.clearedratings {
+		edges = append(edges, place.EdgeRatings)
 	}
 	return edges
 }
@@ -6551,6 +6799,8 @@ func (m *PlaceMutation) EdgeCleared(name string) bool {
 		return m.clearedblacklist_entries
 	case place.EdgePicks:
 		return m.clearedpicks
+	case place.EdgeRatings:
+		return m.clearedratings
 	}
 	return false
 }
@@ -6600,8 +6850,803 @@ func (m *PlaceMutation) ResetEdge(name string) error {
 	case place.EdgePicks:
 		m.ResetPicks()
 		return nil
+	case place.EdgeRatings:
+		m.ResetRatings()
+		return nil
 	}
 	return fmt.Errorf("unknown Place edge %s", name)
+}
+
+// RatingMutation represents an operation that mutates the Rating nodes in the graph.
+type RatingMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *uuid.UUID
+	value          *rating.Value
+	rated_at       *time.Time
+	replaced       *rating.Replaced
+	clearedFields  map[string]struct{}
+	place          *uuid.UUID
+	clearedplace   bool
+	partner        *int
+	clearedpartner bool
+	pick           *uuid.UUID
+	clearedpick    bool
+	done           bool
+	oldValue       func(context.Context) (*Rating, error)
+	predicates     []predicate.Rating
+}
+
+var _ ent.Mutation = (*RatingMutation)(nil)
+
+// ratingOption allows management of the mutation configuration using functional options.
+type ratingOption func(*RatingMutation)
+
+// newRatingMutation creates new mutation for the Rating entity.
+func newRatingMutation(c config, op Op, opts ...ratingOption) *RatingMutation {
+	m := &RatingMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeRating,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withRatingID sets the ID field of the mutation.
+func withRatingID(id uuid.UUID) ratingOption {
+	return func(m *RatingMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *Rating
+		)
+		m.oldValue = func(ctx context.Context) (*Rating, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().Rating.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withRating sets the old Rating of the mutation.
+func withRating(node *Rating) ratingOption {
+	return func(m *RatingMutation) {
+		m.oldValue = func(context.Context) (*Rating, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m RatingMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m RatingMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of Rating entities.
+func (m *RatingMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *RatingMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *RatingMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().Rating.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetPlaceID sets the "place_id" field.
+func (m *RatingMutation) SetPlaceID(u uuid.UUID) {
+	m.place = &u
+}
+
+// PlaceID returns the value of the "place_id" field in the mutation.
+func (m *RatingMutation) PlaceID() (r uuid.UUID, exists bool) {
+	v := m.place
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPlaceID returns the old "place_id" field's value of the Rating entity.
+// If the Rating object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RatingMutation) OldPlaceID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPlaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPlaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPlaceID: %w", err)
+	}
+	return oldValue.PlaceID, nil
+}
+
+// ResetPlaceID resets all changes to the "place_id" field.
+func (m *RatingMutation) ResetPlaceID() {
+	m.place = nil
+}
+
+// SetPartnerID sets the "partner_id" field.
+func (m *RatingMutation) SetPartnerID(i int) {
+	m.partner = &i
+}
+
+// PartnerID returns the value of the "partner_id" field in the mutation.
+func (m *RatingMutation) PartnerID() (r int, exists bool) {
+	v := m.partner
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPartnerID returns the old "partner_id" field's value of the Rating entity.
+// If the Rating object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RatingMutation) OldPartnerID(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPartnerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPartnerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPartnerID: %w", err)
+	}
+	return oldValue.PartnerID, nil
+}
+
+// ResetPartnerID resets all changes to the "partner_id" field.
+func (m *RatingMutation) ResetPartnerID() {
+	m.partner = nil
+}
+
+// SetValue sets the "value" field.
+func (m *RatingMutation) SetValue(r rating.Value) {
+	m.value = &r
+}
+
+// Value returns the value of the "value" field in the mutation.
+func (m *RatingMutation) Value() (r rating.Value, exists bool) {
+	v := m.value
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldValue returns the old "value" field's value of the Rating entity.
+// If the Rating object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RatingMutation) OldValue(ctx context.Context) (v rating.Value, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldValue is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldValue requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldValue: %w", err)
+	}
+	return oldValue.Value, nil
+}
+
+// ResetValue resets all changes to the "value" field.
+func (m *RatingMutation) ResetValue() {
+	m.value = nil
+}
+
+// SetRatedAt sets the "rated_at" field.
+func (m *RatingMutation) SetRatedAt(t time.Time) {
+	m.rated_at = &t
+}
+
+// RatedAt returns the value of the "rated_at" field in the mutation.
+func (m *RatingMutation) RatedAt() (r time.Time, exists bool) {
+	v := m.rated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRatedAt returns the old "rated_at" field's value of the Rating entity.
+// If the Rating object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RatingMutation) OldRatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRatedAt: %w", err)
+	}
+	return oldValue.RatedAt, nil
+}
+
+// ResetRatedAt resets all changes to the "rated_at" field.
+func (m *RatingMutation) ResetRatedAt() {
+	m.rated_at = nil
+}
+
+// SetPickID sets the "pick_id" field.
+func (m *RatingMutation) SetPickID(u uuid.UUID) {
+	m.pick = &u
+}
+
+// PickID returns the value of the "pick_id" field in the mutation.
+func (m *RatingMutation) PickID() (r uuid.UUID, exists bool) {
+	v := m.pick
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPickID returns the old "pick_id" field's value of the Rating entity.
+// If the Rating object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RatingMutation) OldPickID(ctx context.Context) (v *uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPickID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPickID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPickID: %w", err)
+	}
+	return oldValue.PickID, nil
+}
+
+// ClearPickID clears the value of the "pick_id" field.
+func (m *RatingMutation) ClearPickID() {
+	m.pick = nil
+	m.clearedFields[rating.FieldPickID] = struct{}{}
+}
+
+// PickIDCleared returns if the "pick_id" field was cleared in this mutation.
+func (m *RatingMutation) PickIDCleared() bool {
+	_, ok := m.clearedFields[rating.FieldPickID]
+	return ok
+}
+
+// ResetPickID resets all changes to the "pick_id" field.
+func (m *RatingMutation) ResetPickID() {
+	m.pick = nil
+	delete(m.clearedFields, rating.FieldPickID)
+}
+
+// SetReplaced sets the "replaced" field.
+func (m *RatingMutation) SetReplaced(r rating.Replaced) {
+	m.replaced = &r
+}
+
+// Replaced returns the value of the "replaced" field in the mutation.
+func (m *RatingMutation) Replaced() (r rating.Replaced, exists bool) {
+	v := m.replaced
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldReplaced returns the old "replaced" field's value of the Rating entity.
+// If the Rating object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *RatingMutation) OldReplaced(ctx context.Context) (v *rating.Replaced, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldReplaced is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldReplaced requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldReplaced: %w", err)
+	}
+	return oldValue.Replaced, nil
+}
+
+// ClearReplaced clears the value of the "replaced" field.
+func (m *RatingMutation) ClearReplaced() {
+	m.replaced = nil
+	m.clearedFields[rating.FieldReplaced] = struct{}{}
+}
+
+// ReplacedCleared returns if the "replaced" field was cleared in this mutation.
+func (m *RatingMutation) ReplacedCleared() bool {
+	_, ok := m.clearedFields[rating.FieldReplaced]
+	return ok
+}
+
+// ResetReplaced resets all changes to the "replaced" field.
+func (m *RatingMutation) ResetReplaced() {
+	m.replaced = nil
+	delete(m.clearedFields, rating.FieldReplaced)
+}
+
+// ClearPlace clears the "place" edge to the Place entity.
+func (m *RatingMutation) ClearPlace() {
+	m.clearedplace = true
+	m.clearedFields[rating.FieldPlaceID] = struct{}{}
+}
+
+// PlaceCleared reports if the "place" edge to the Place entity was cleared.
+func (m *RatingMutation) PlaceCleared() bool {
+	return m.clearedplace
+}
+
+// PlaceIDs returns the "place" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// PlaceID instead. It exists only for internal usage by the builders.
+func (m *RatingMutation) PlaceIDs() (ids []uuid.UUID) {
+	if id := m.place; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetPlace resets all changes to the "place" edge.
+func (m *RatingMutation) ResetPlace() {
+	m.place = nil
+	m.clearedplace = false
+}
+
+// ClearPartner clears the "partner" edge to the Partner entity.
+func (m *RatingMutation) ClearPartner() {
+	m.clearedpartner = true
+	m.clearedFields[rating.FieldPartnerID] = struct{}{}
+}
+
+// PartnerCleared reports if the "partner" edge to the Partner entity was cleared.
+func (m *RatingMutation) PartnerCleared() bool {
+	return m.clearedpartner
+}
+
+// PartnerIDs returns the "partner" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// PartnerID instead. It exists only for internal usage by the builders.
+func (m *RatingMutation) PartnerIDs() (ids []int) {
+	if id := m.partner; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetPartner resets all changes to the "partner" edge.
+func (m *RatingMutation) ResetPartner() {
+	m.partner = nil
+	m.clearedpartner = false
+}
+
+// ClearPick clears the "pick" edge to the Pick entity.
+func (m *RatingMutation) ClearPick() {
+	m.clearedpick = true
+	m.clearedFields[rating.FieldPickID] = struct{}{}
+}
+
+// PickCleared reports if the "pick" edge to the Pick entity was cleared.
+func (m *RatingMutation) PickCleared() bool {
+	return m.PickIDCleared() || m.clearedpick
+}
+
+// PickIDs returns the "pick" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// PickID instead. It exists only for internal usage by the builders.
+func (m *RatingMutation) PickIDs() (ids []uuid.UUID) {
+	if id := m.pick; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetPick resets all changes to the "pick" edge.
+func (m *RatingMutation) ResetPick() {
+	m.pick = nil
+	m.clearedpick = false
+}
+
+// Where appends a list predicates to the RatingMutation builder.
+func (m *RatingMutation) Where(ps ...predicate.Rating) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the RatingMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *RatingMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.Rating, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *RatingMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *RatingMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (Rating).
+func (m *RatingMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *RatingMutation) Fields() []string {
+	fields := make([]string, 0, 6)
+	if m.place != nil {
+		fields = append(fields, rating.FieldPlaceID)
+	}
+	if m.partner != nil {
+		fields = append(fields, rating.FieldPartnerID)
+	}
+	if m.value != nil {
+		fields = append(fields, rating.FieldValue)
+	}
+	if m.rated_at != nil {
+		fields = append(fields, rating.FieldRatedAt)
+	}
+	if m.pick != nil {
+		fields = append(fields, rating.FieldPickID)
+	}
+	if m.replaced != nil {
+		fields = append(fields, rating.FieldReplaced)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *RatingMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case rating.FieldPlaceID:
+		return m.PlaceID()
+	case rating.FieldPartnerID:
+		return m.PartnerID()
+	case rating.FieldValue:
+		return m.Value()
+	case rating.FieldRatedAt:
+		return m.RatedAt()
+	case rating.FieldPickID:
+		return m.PickID()
+	case rating.FieldReplaced:
+		return m.Replaced()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *RatingMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case rating.FieldPlaceID:
+		return m.OldPlaceID(ctx)
+	case rating.FieldPartnerID:
+		return m.OldPartnerID(ctx)
+	case rating.FieldValue:
+		return m.OldValue(ctx)
+	case rating.FieldRatedAt:
+		return m.OldRatedAt(ctx)
+	case rating.FieldPickID:
+		return m.OldPickID(ctx)
+	case rating.FieldReplaced:
+		return m.OldReplaced(ctx)
+	}
+	return nil, fmt.Errorf("unknown Rating field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *RatingMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case rating.FieldPlaceID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPlaceID(v)
+		return nil
+	case rating.FieldPartnerID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPartnerID(v)
+		return nil
+	case rating.FieldValue:
+		v, ok := value.(rating.Value)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetValue(v)
+		return nil
+	case rating.FieldRatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRatedAt(v)
+		return nil
+	case rating.FieldPickID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPickID(v)
+		return nil
+	case rating.FieldReplaced:
+		v, ok := value.(rating.Replaced)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetReplaced(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Rating field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *RatingMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *RatingMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *RatingMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown Rating numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *RatingMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(rating.FieldPickID) {
+		fields = append(fields, rating.FieldPickID)
+	}
+	if m.FieldCleared(rating.FieldReplaced) {
+		fields = append(fields, rating.FieldReplaced)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *RatingMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *RatingMutation) ClearField(name string) error {
+	switch name {
+	case rating.FieldPickID:
+		m.ClearPickID()
+		return nil
+	case rating.FieldReplaced:
+		m.ClearReplaced()
+		return nil
+	}
+	return fmt.Errorf("unknown Rating nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *RatingMutation) ResetField(name string) error {
+	switch name {
+	case rating.FieldPlaceID:
+		m.ResetPlaceID()
+		return nil
+	case rating.FieldPartnerID:
+		m.ResetPartnerID()
+		return nil
+	case rating.FieldValue:
+		m.ResetValue()
+		return nil
+	case rating.FieldRatedAt:
+		m.ResetRatedAt()
+		return nil
+	case rating.FieldPickID:
+		m.ResetPickID()
+		return nil
+	case rating.FieldReplaced:
+		m.ResetReplaced()
+		return nil
+	}
+	return fmt.Errorf("unknown Rating field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *RatingMutation) AddedEdges() []string {
+	edges := make([]string, 0, 3)
+	if m.place != nil {
+		edges = append(edges, rating.EdgePlace)
+	}
+	if m.partner != nil {
+		edges = append(edges, rating.EdgePartner)
+	}
+	if m.pick != nil {
+		edges = append(edges, rating.EdgePick)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *RatingMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case rating.EdgePlace:
+		if id := m.place; id != nil {
+			return []ent.Value{*id}
+		}
+	case rating.EdgePartner:
+		if id := m.partner; id != nil {
+			return []ent.Value{*id}
+		}
+	case rating.EdgePick:
+		if id := m.pick; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *RatingMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 3)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *RatingMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *RatingMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 3)
+	if m.clearedplace {
+		edges = append(edges, rating.EdgePlace)
+	}
+	if m.clearedpartner {
+		edges = append(edges, rating.EdgePartner)
+	}
+	if m.clearedpick {
+		edges = append(edges, rating.EdgePick)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *RatingMutation) EdgeCleared(name string) bool {
+	switch name {
+	case rating.EdgePlace:
+		return m.clearedplace
+	case rating.EdgePartner:
+		return m.clearedpartner
+	case rating.EdgePick:
+		return m.clearedpick
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *RatingMutation) ClearEdge(name string) error {
+	switch name {
+	case rating.EdgePlace:
+		m.ClearPlace()
+		return nil
+	case rating.EdgePartner:
+		m.ClearPartner()
+		return nil
+	case rating.EdgePick:
+		m.ClearPick()
+		return nil
+	}
+	return fmt.Errorf("unknown Rating unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *RatingMutation) ResetEdge(name string) error {
+	switch name {
+	case rating.EdgePlace:
+		m.ResetPlace()
+		return nil
+	case rating.EdgePartner:
+		m.ResetPartner()
+		return nil
+	case rating.EdgePick:
+		m.ResetPick()
+		return nil
+	}
+	return fmt.Errorf("unknown Rating edge %s", name)
 }
 
 // SessionMutation represents an operation that mutates the Session nodes in the graph.

@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
+import { RatingFaces } from "@/components/ratings/faces";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -55,17 +56,22 @@ export function YesterdayLine({ yesterday }: { yesterday: NonNullable<Today["yes
   });
 
   return (
-    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-      <p className="min-w-0 truncate">Hôm qua ăn {yesterday.placeName}</p>
-      <Button
-        variant="ghost"
-        size="sm"
-        className="ml-auto h-9 shrink-0"
-        disabled={write.disabled || notGone.isPending}
-        onClick={() => (yesterday.hasPhoto ? setAsking(true) : notGone.mutate())}
-      >
-        Không đi
-      </Button>
+    <section aria-label="Hôm qua" className="space-y-1 text-sm text-muted-foreground">
+      <div className="flex items-center gap-2">
+        <p className="min-w-0 truncate">Hôm qua ăn {yesterday.placeName}</p>
+        <Button
+          variant="ghost"
+          size="sm"
+          className="ml-auto h-9 shrink-0"
+          disabled={write.disabled || notGone.isPending}
+          onClick={() => (yesterday.hasPhoto ? setAsking(true) : notGone.mutate())}
+        >
+          Không đi
+        </Button>
+      </div>
+      {yesterday.canRate && (
+        <RatingFaces placeId={yesterday.placeId} pickId={yesterday.pickId} given={yesterday.ratings} />
+      )}
       <Dialog open={asking} onOpenChange={setAsking}>
         <DialogContent>
           <DialogHeader>
@@ -84,6 +90,6 @@ export function YesterdayLine({ yesterday }: { yesterday: NonNullable<Today["yes
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </div>
+    </section>
   );
 }

@@ -3,19 +3,21 @@ package picker
 import (
 	"math/rand/v2"
 
+	"github.com/baotoq/whatever-u-want/internal/places"
 	"github.com/google/uuid"
 )
 
 const (
-	normalWeight       = 2
-	recentWeight       = 1
-	longUnpickedWeight = 4
+	normalWeight       = 4
+	recentWeight       = 2
+	longUnpickedWeight = 8
 )
 
 type Candidate struct {
 	ID           uuid.UUID
 	Recent       bool
 	LongUnpicked bool
+	Taste        places.Taste
 }
 
 func Choose(cands []Candidate, r *rand.Rand) (uuid.UUID, bool) {
@@ -37,6 +39,18 @@ func Choose(cands []Candidate, r *rand.Rand) (uuid.UUID, bool) {
 }
 
 func weight(c Candidate) int {
+	w := baseWeight(c)
+	switch {
+	case c.Taste.Disliked:
+		return w / 2
+	case c.Taste.Loved:
+		return w * 2
+	default:
+		return w
+	}
+}
+
+func baseWeight(c Candidate) int {
 	switch {
 	case c.Recent:
 		return recentWeight

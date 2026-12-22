@@ -8,21 +8,33 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/predicate"
+	"github.com/baotoq/whatever-u-want/ent/rating"
+	"github.com/baotoq/whatever-u-want/internal/places"
 	"github.com/baotoq/whatever-u-want/internal/platform/httpx"
 	"github.com/google/uuid"
 )
 
 type Yesterday struct {
-	PickID    uuid.UUID `json:"pickId"`
-	PlaceName string    `json:"placeName"`
-	HasPhoto  bool      `json:"hasPhoto"`
+	PickID    uuid.UUID       `json:"pickId"`
+	PlaceID   uuid.UUID       `json:"placeId"`
+	PlaceName string          `json:"placeName"`
+	HasPhoto  bool            `json:"hasPhoto"`
+	CanRate   bool            `json:"canRate"`
+	Ratings   []places.Rating `json:"ratings"`
+}
+
+type UndoRating struct {
+	By       int     `json:"by"`
+	Value    string  `json:"value"`
+	Replaced *string `json:"replaced"`
 }
 
 type Undo struct {
-	PlaceID uuid.UUID `json:"placeId"`
-	At      time.Time `json:"at"`
-	By      int       `json:"by"`
-	Marked  bool      `json:"marked"`
+	PlaceID uuid.UUID    `json:"placeId"`
+	At      time.Time    `json:"at"`
+	By      int          `json:"by"`
+	Marked  bool         `json:"marked"`
+	Ratings []UndoRating `json:"ratings"`
 }
 
 func finalOfYesterday(now time.Time) []predicate.Pick {
@@ -39,7 +51,7 @@ func readYesterday(ctx context.Context, client *ent.Client, now time.Time) (*Yes
 		Where(finalOfYesterday(now)...).
 		Where(pick.HasPlaceWith(place.RemovedAtIsNil())).
 		Order(ent.Desc(pick.FieldPickedAt)).
-		WithPlace().
+		WithPlace(func(q *ent.PlaceQuery) { q.WithRatings(places.WithRatings) }).
 		First(ctx)
 	if ent.IsNotFound(err) {
 		return nil, nil
@@ -51,7 +63,15 @@ func readYesterday(ctx context.Context, client *ent.Client, now time.Time) (*Yes
 	if err != nil {
 		return nil, err
 	}
-	return &Yesterday{PickID: row.ID, PlaceName: row.Edges.Place.Name, HasPhoto: hasPhoto}, nil
+	p := row.Edges.Place
+	return &Yesterday{
+		PickID:    row.ID,
+		PlaceID:   p.ID,
+		PlaceName: p.Name,
+		HasPhoto:  hasPhoto,
+		CanRate:   p.Status != place.StatusBlacklisted,
+		Ratings:   places.RatingsOf(p),
+	}, nil
 }
 
 func NotGone(ctx context.Context, client *ent.Client, rawPickID string, now time.Time) (Undo, error) {
@@ -72,10 +92,13 @@ func NotGone(ctx context.Context, client *ent.Client, rawPickID string, now time
 	if err != nil {
 		return Undo{}, err
 	}
+	undo := Undo{PlaceID: row.PlaceID, At: row.PickedAt.UTC(), By: row.PickedBy}
+	if undo.Ratings, err = takeBackRatings(ctx, tx, row.ID); err != nil {
+		return Undo{}, err
+	}
 	if err := tx.Pick.DeleteOne(row).Exec(ctx); err != nil {
 		return Undo{}, err
 	}
-	undo := Undo{PlaceID: row.PlaceID, At: row.PickedAt.UTC(), By: row.PickedBy}
 	if row.Outcome == pick.OutcomeMarked {
 		n, err := tx.Place.Update().
 			Where(
@@ -101,6 +124,11 @@ func UndoNotGone(ctx context.Context, client *ent.Client, undo Undo, now time.Ti
 	if undo.By != 1 && undo.By != 2 {
 		return httpx.FieldErrors{"by": "invalid"}
 	}
+	for _, r := range undo.Ratings {
+		if !r.valid() {
+			return httpx.FieldErrors{"ratings": "invalid"}
+		}
+	}
 	tx, err := client.Tx(ctx)
 	if err != nil {
 		return err
@@ -125,14 +153,67 @@ func UndoNotGone(ctx context.Context, client *ent.Client, undo Undo, now time.Ti
 			return err
 		}
 	}
-	err = tx.Pick.Create().
+	restored, err := tx.Pick.Create().
 		SetPlaceID(undo.PlaceID).
 		SetPickedBy(undo.By).
 		SetPickedAt(undo.At).
 		SetOutcome(outcome).
-		Exec(ctx)
+		Save(ctx)
 	if err != nil {
 		return err
 	}
+	if err := giveBackRatings(ctx, tx, restored, undo.Ratings, now); err != nil {
+		return err
+	}
 	return tx.Commit()
+}
+
+func (r UndoRating) valid() bool {
+	known := func(v string) bool { return rating.ValueValidator(rating.Value(v)) == nil }
+	return (r.By == 1 || r.By == 2) && known(r.Value) && (r.Replaced == nil || known(*r.Replaced))
+}
+
+func takeBackRatings(ctx context.Context, tx *ent.Tx, pickID uuid.UUID) ([]UndoRating, error) {
+	rows, err := tx.Rating.Query().Where(rating.PickID(pickID)).ForUpdate().All(ctx)
+	if err != nil {
+		return nil, err
+	}
+	removed := make([]UndoRating, 0, len(rows))
+	for _, r := range rows {
+		u := UndoRating{By: r.PartnerID, Value: string(r.Value)}
+		if r.Replaced == nil {
+			err = tx.Rating.DeleteOne(r).Exec(ctx)
+		} else {
+			old := string(*r.Replaced)
+			u.Replaced = &old
+			err = tx.Rating.UpdateOne(r).SetValue(rating.Value(old)).ClearPickID().ClearReplaced().Exec(ctx)
+		}
+		if err != nil {
+			return nil, err
+		}
+		removed = append(removed, u)
+	}
+	return removed, nil
+}
+
+func giveBackRatings(ctx context.Context, tx *ent.Tx, restored *ent.Pick, ratings []UndoRating, now time.Time) error {
+	for _, r := range ratings {
+		_, err := tx.Rating.Delete().Where(rating.PlaceID(restored.PlaceID), rating.PartnerID(r.By)).Exec(ctx)
+		if err != nil {
+			return err
+		}
+		c := tx.Rating.Create().
+			SetPlaceID(restored.PlaceID).
+			SetPartnerID(r.By).
+			SetValue(rating.Value(r.Value)).
+			SetRatedAt(now).
+			SetPickID(restored.ID)
+		if r.Replaced != nil {
+			c.SetReplaced(rating.Replaced(*r.Replaced))
+		}
+		if err := c.Exec(ctx); err != nil {
+			return err
+		}
+	}
+	return nil
 }

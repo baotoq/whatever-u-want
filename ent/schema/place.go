@@ -53,6 +53,7 @@ func (Place) Edges() []ent.Edge {
 		edge.From("tags", Tag.Type).Ref("places"),
 		edge.To("blacklist_entries", BlacklistEntry.Type),
 		edge.To("picks", Pick.Type),
+		edge.To("ratings", Rating.Type),
 	}
 }
 

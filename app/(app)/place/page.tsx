@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { toast } from "sonner";
 import { PlacePhotos } from "@/components/history/place-photos";
+import { RatingFaces } from "@/components/ratings/faces";
 import { PositionControls } from "@/components/nearby/position-controls";
 import { BlacklistDialog, usePlaceAction } from "@/components/places/place-actions";
 import { Badge } from "@/components/ui/badge";
@@ -156,6 +157,8 @@ function PlaceDetail({ place }: { place: Place }) {
           ))}
         </div>
       )}
+
+      {!place.removedAt && !place.blacklist && <RatingFaces placeId={place.id} given={place.ratings ?? []} />}
 
       <dl className="space-y-3">
         {rows

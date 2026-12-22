@@ -16,6 +16,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
+	"github.com/baotoq/whatever-u-want/ent/rating"
 	"github.com/google/uuid"
 )
 
@@ -95,6 +96,21 @@ func (_c *PickCreate) SetPickerID(id int) *PickCreate {
 // SetPicker sets the "picker" edge to the Partner entity.
 func (_c *PickCreate) SetPicker(v *Partner) *PickCreate {
 	return _c.SetPickerID(v.ID)
+}
+
+// AddRatingIDs adds the "ratings" edge to the Rating entity by IDs.
+func (_c *PickCreate) AddRatingIDs(ids ...uuid.UUID) *PickCreate {
+	_c.mutation.AddRatingIDs(ids...)
+	return _c
+}
+
+// AddRatings adds the "ratings" edges to the Rating entity.
+func (_c *PickCreate) AddRatings(v ...*Rating) *PickCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddRatingIDs(ids...)
 }
 
 // SetPhotoID sets the "photo" edge to the MealPhoto entity by ID.
@@ -266,6 +282,22 @@ func (_c *PickCreate) createSpec() (*Pick, *sqlgraph.CreateSpec) {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
 		_node.PickedBy = nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.RatingsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   pick.RatingsTable,
+			Columns: []string{pick.RatingsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(rating.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.PhotoIDs(); len(nodes) > 0 {

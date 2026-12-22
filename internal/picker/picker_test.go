@@ -439,3 +439,32 @@ func TestSuggestStaysWithinTheGivenPlaces(t *testing.T) {
 		t.Errorf("none = %+v, want nothing for an empty list", none)
 	}
 }
+
+func TestTastesNeedBothToLoveButOneToDislike(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	both := addPlace(t, client, "Cả hai mê", place.StatusWantToTry)
+	one := addPlace(t, client, "Một người mê", place.StatusWantToTry)
+	split := addPlace(t, client, "Cãi nhau", place.StatusWantToTry)
+	for _, r := range []struct {
+		partner int
+		id      uuid.UUID
+		value   string
+	}{{1, both, "good"}, {2, both, "good"}, {1, one, "good"}, {1, split, "good"}, {2, split, "bad"}} {
+		if _, err := places.Rate(ctx, client, r.partner, r.id.String(), places.RateInput{Value: r.value}, t0); err != nil {
+			t.Fatalf("Rate: %v", err)
+		}
+	}
+
+	// Act
+	got, err := places.Tastes(ctx, client, []uuid.UUID{both, one, split})
+
+	// Assert
+	if err != nil {
+		t.Fatalf("Tastes: %v", err)
+	}
+	if !got[both].Loved || got[one].Loved || got[one].Disliked || got[split].Loved || !got[split].Disliked {
+		t.Errorf("tastes = %+v", got)
+	}
+}

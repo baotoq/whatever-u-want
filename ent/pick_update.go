@@ -13,6 +13,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/mealphoto"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/predicate"
+	"github.com/baotoq/whatever-u-want/ent/rating"
 	"github.com/google/uuid"
 )
 
@@ -44,6 +45,21 @@ func (_u *PickUpdate) SetNillableOutcome(v *pick.Outcome) *PickUpdate {
 	return _u
 }
 
+// AddRatingIDs adds the "ratings" edge to the Rating entity by IDs.
+func (_u *PickUpdate) AddRatingIDs(ids ...uuid.UUID) *PickUpdate {
+	_u.mutation.AddRatingIDs(ids...)
+	return _u
+}
+
+// AddRatings adds the "ratings" edges to the Rating entity.
+func (_u *PickUpdate) AddRatings(v ...*Rating) *PickUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddRatingIDs(ids...)
+}
+
 // SetPhotoID sets the "photo" edge to the MealPhoto entity by ID.
 func (_u *PickUpdate) SetPhotoID(id uuid.UUID) *PickUpdate {
 	_u.mutation.SetPhotoID(id)
@@ -66,6 +82,27 @@ func (_u *PickUpdate) SetPhoto(v *MealPhoto) *PickUpdate {
 // Mutation returns the PickMutation object of the builder.
 func (_u *PickUpdate) Mutation() *PickMutation {
 	return _u.mutation
+}
+
+// ClearRatings clears all "ratings" edges to the Rating entity.
+func (_u *PickUpdate) ClearRatings() *PickUpdate {
+	_u.mutation.ClearRatings()
+	return _u
+}
+
+// RemoveRatingIDs removes the "ratings" edge to Rating entities by IDs.
+func (_u *PickUpdate) RemoveRatingIDs(ids ...uuid.UUID) *PickUpdate {
+	_u.mutation.RemoveRatingIDs(ids...)
+	return _u
+}
+
+// RemoveRatings removes "ratings" edges to Rating entities.
+func (_u *PickUpdate) RemoveRatings(v ...*Rating) *PickUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveRatingIDs(ids...)
 }
 
 // ClearPhoto clears the "photo" edge to the MealPhoto entity.
@@ -138,6 +175,51 @@ func (_u *PickUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.Outcome(); ok {
 		_spec.SetField(pick.FieldOutcome, field.TypeEnum, value)
 	}
+	if _u.mutation.RatingsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   pick.RatingsTable,
+			Columns: []string{pick.RatingsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(rating.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedRatingsIDs(); len(nodes) > 0 && !_u.mutation.RatingsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   pick.RatingsTable,
+			Columns: []string{pick.RatingsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(rating.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RatingsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   pick.RatingsTable,
+			Columns: []string{pick.RatingsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(rating.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.PhotoCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2O,
@@ -203,6 +285,21 @@ func (_u *PickUpdateOne) SetNillableOutcome(v *pick.Outcome) *PickUpdateOne {
 	return _u
 }
 
+// AddRatingIDs adds the "ratings" edge to the Rating entity by IDs.
+func (_u *PickUpdateOne) AddRatingIDs(ids ...uuid.UUID) *PickUpdateOne {
+	_u.mutation.AddRatingIDs(ids...)
+	return _u
+}
+
+// AddRatings adds the "ratings" edges to the Rating entity.
+func (_u *PickUpdateOne) AddRatings(v ...*Rating) *PickUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddRatingIDs(ids...)
+}
+
 // SetPhotoID sets the "photo" edge to the MealPhoto entity by ID.
 func (_u *PickUpdateOne) SetPhotoID(id uuid.UUID) *PickUpdateOne {
 	_u.mutation.SetPhotoID(id)
@@ -225,6 +322,27 @@ func (_u *PickUpdateOne) SetPhoto(v *MealPhoto) *PickUpdateOne {
 // Mutation returns the PickMutation object of the builder.
 func (_u *PickUpdateOne) Mutation() *PickMutation {
 	return _u.mutation
+}
+
+// ClearRatings clears all "ratings" edges to the Rating entity.
+func (_u *PickUpdateOne) ClearRatings() *PickUpdateOne {
+	_u.mutation.ClearRatings()
+	return _u
+}
+
+// RemoveRatingIDs removes the "ratings" edge to Rating entities by IDs.
+func (_u *PickUpdateOne) RemoveRatingIDs(ids ...uuid.UUID) *PickUpdateOne {
+	_u.mutation.RemoveRatingIDs(ids...)
+	return _u
+}
+
+// RemoveRatings removes "ratings" edges to Rating entities.
+func (_u *PickUpdateOne) RemoveRatings(v ...*Rating) *PickUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveRatingIDs(ids...)
 }
 
 // ClearPhoto clears the "photo" edge to the MealPhoto entity.
@@ -326,6 +444,51 @@ func (_u *PickUpdateOne) sqlSave(ctx context.Context) (_node *Pick, err error) {
 	}
 	if value, ok := _u.mutation.Outcome(); ok {
 		_spec.SetField(pick.FieldOutcome, field.TypeEnum, value)
+	}
+	if _u.mutation.RatingsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   pick.RatingsTable,
+			Columns: []string{pick.RatingsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(rating.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedRatingsIDs(); len(nodes) > 0 && !_u.mutation.RatingsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   pick.RatingsTable,
+			Columns: []string{pick.RatingsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(rating.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RatingsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   pick.RatingsTable,
+			Columns: []string{pick.RatingsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(rating.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
 	if _u.mutation.PhotoCleared() {
 		edge := &sqlgraph.EdgeSpec{

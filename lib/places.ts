@@ -42,11 +42,26 @@ export type Place = {
   lastPick: PickRef | null;
   longUnpicked: LongUnpicked | null;
   position: Position | null;
+  ratings: Rating[];
 };
 
 export type Point = { lat: number; lng: number };
 
 export type Position = Point & { exact: boolean; by: Partner | null };
+
+export const ratings = ["good", "ok", "bad"] as const;
+export type RatingValue = (typeof ratings)[number];
+export type Rating = { by: Partner; value: RatingValue };
+
+export const ratingFaces: Record<RatingValue, { face: string; label: string }> = {
+  good: { face: "😋", label: "Ngon" },
+  ok: { face: "😐", label: "Tạm" },
+  bad: { face: "😖", label: "Dở" },
+};
+
+export function lovedByBoth(place: Place) {
+  return (place.ratings ?? []).filter((r) => r.value === "good").length === 2;
+}
 
 export type PickRef = { by: Partner; at: string };
 

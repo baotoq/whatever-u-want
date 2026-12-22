@@ -73,6 +73,7 @@ type Place struct {
 	LastPick     *PickRef       `json:"lastPick"`
 	LongUnpicked *Gap           `json:"longUnpicked"`
 	Position     *Position      `json:"position"`
+	Ratings      []Rating       `json:"ratings"`
 }
 
 type Duplicate struct {
@@ -194,6 +195,7 @@ func withEdges(q *ent.PlaceQuery) *ent.PlaceQuery {
 		WithCreator().
 		WithUpdater().
 		WithPositioner().
+		WithRatings(WithRatings).
 		WithTags(func(tq *ent.TagQuery) { tq.Order(ent.Asc(tag.FieldNameKey)) }).
 		WithBlacklistEntries(func(bq *ent.BlacklistEntryQuery) {
 			bq.Where(blacklistentry.RestoredAtIsNil()).WithBlacklister()
@@ -319,6 +321,7 @@ func toPlace(p *ent.Place) Place {
 		UpdatedAt: p.UpdatedAt.UTC(),
 		RemovedAt: utc(p.RemovedAt),
 		Position:  toPosition(p),
+		Ratings:   RatingsOf(p),
 	}
 	if p.PriceBand != nil {
 		band := string(*p.PriceBand)

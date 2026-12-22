@@ -45,9 +45,13 @@ func Suggest(ctx context.Context, client *ent.Client, in SuggestInput, r *rand.R
 	if err != nil {
 		return SuggestResult{}, err
 	}
+	tastes, err := places.Tastes(ctx, client, ids)
+	if err != nil {
+		return SuggestResult{}, err
+	}
 	cands := make([]Candidate, 0, len(remaining))
 	for _, e := range remaining {
-		c := Candidate{ID: e.ID}
+		c := Candidate{ID: e.ID, Taste: tastes[e.ID]}
 		last, picked := lastPicks[e.ID]
 		var lastPick *time.Time
 		if picked {

@@ -19,6 +19,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
+	"github.com/baotoq/whatever-u-want/ent/rating"
 	"github.com/baotoq/whatever-u-want/ent/session"
 	"github.com/baotoq/whatever-u-want/ent/signinlock"
 	"github.com/baotoq/whatever-u-want/ent/tag"
@@ -89,6 +90,7 @@ func checkColumn(t, c string) error {
 			partner.Table:         partner.ValidColumn,
 			pick.Table:            pick.ValidColumn,
 			place.Table:           place.ValidColumn,
+			rating.Table:          rating.ValidColumn,
 			session.Table:         session.ValidColumn,
 			signinlock.Table:      signinlock.ValidColumn,
 			tag.Table:             tag.ValidColumn,

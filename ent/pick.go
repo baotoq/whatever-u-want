@@ -41,11 +41,13 @@ type PickEdges struct {
 	Place *Place `json:"place,omitempty"`
 	// Picker holds the value of the picker edge.
 	Picker *Partner `json:"picker,omitempty"`
+	// Ratings holds the value of the ratings edge.
+	Ratings []*Rating `json:"ratings,omitempty"`
 	// Photo holds the value of the photo edge.
 	Photo *MealPhoto `json:"photo,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [3]bool
+	loadedTypes [4]bool
 }
 
 // PlaceOrErr returns the Place value or an error if the edge
@@ -70,12 +72,21 @@ func (e PickEdges) PickerOrErr() (*Partner, error) {
 	return nil, &NotLoadedError{edge: "picker"}
 }
 
+// RatingsOrErr returns the Ratings value or an error if the edge
+// was not loaded in eager-loading.
+func (e PickEdges) RatingsOrErr() ([]*Rating, error) {
+	if e.loadedTypes[2] {
+		return e.Ratings, nil
+	}
+	return nil, &NotLoadedError{edge: "ratings"}
+}
+
 // PhotoOrErr returns the Photo value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e PickEdges) PhotoOrErr() (*MealPhoto, error) {
 	if e.Photo != nil {
 		return e.Photo, nil
-	} else if e.loadedTypes[2] {
+	} else if e.loadedTypes[3] {
 		return nil, &NotFoundError{label: mealphoto.Label}
 	}
 	return nil, &NotLoadedError{edge: "photo"}
@@ -160,6 +171,11 @@ func (_m *Pick) QueryPlace() *PlaceQuery {
 // QueryPicker queries the "picker" edge of the Pick entity.
 func (_m *Pick) QueryPicker() *PartnerQuery {
 	return NewPickClient(_m.config).QueryPicker(_m)
+}
+
+// QueryRatings queries the "ratings" edge of the Pick entity.
+func (_m *Pick) QueryRatings() *RatingQuery {
+	return NewPickClient(_m.config).QueryRatings(_m)
 }
 
 // QueryPhoto queries the "photo" edge of the Pick entity.

@@ -240,6 +240,49 @@ var (
 			},
 		},
 	}
+	// RatingsColumns holds the columns for the "ratings" table.
+	RatingsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "value", Type: field.TypeEnum, Enums: []string{"good", "ok", "bad"}},
+		{Name: "rated_at", Type: field.TypeTime},
+		{Name: "replaced", Type: field.TypeEnum, Nullable: true, Enums: []string{"good", "ok", "bad"}},
+		{Name: "partner_id", Type: field.TypeInt},
+		{Name: "pick_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "place_id", Type: field.TypeUUID},
+	}
+	// RatingsTable holds the schema information for the "ratings" table.
+	RatingsTable = &schema.Table{
+		Name:       "ratings",
+		Columns:    RatingsColumns,
+		PrimaryKey: []*schema.Column{RatingsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "ratings_partners_ratings",
+				Columns:    []*schema.Column{RatingsColumns[4]},
+				RefColumns: []*schema.Column{PartnersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "ratings_picks_ratings",
+				Columns:    []*schema.Column{RatingsColumns[5]},
+				RefColumns: []*schema.Column{PicksColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "ratings_places_ratings",
+				Columns:    []*schema.Column{RatingsColumns[6]},
+				RefColumns: []*schema.Column{PlacesColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "rating_place_id_partner_id",
+				Unique:  true,
+				Columns: []*schema.Column{RatingsColumns[6], RatingsColumns[4]},
+			},
+		},
+	}
 	// SessionsColumns holds the columns for the "sessions" table.
 	SessionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -323,6 +366,7 @@ var (
 		PartnersTable,
 		PicksTable,
 		PlacesTable,
+		RatingsTable,
 		SessionsTable,
 		SigninLocksTable,
 		TagsTable,
@@ -343,6 +387,9 @@ func init() {
 	PlacesTable.ForeignKeys[1].RefTable = PartnersTable
 	PlacesTable.ForeignKeys[2].RefTable = PartnersTable
 	PlacesTable.ForeignKeys[3].RefTable = PartnersTable
+	RatingsTable.ForeignKeys[0].RefTable = PartnersTable
+	RatingsTable.ForeignKeys[1].RefTable = PicksTable
+	RatingsTable.ForeignKeys[2].RefTable = PlacesTable
 	SessionsTable.ForeignKeys[0].RefTable = PartnersTable
 	TagPlacesTable.ForeignKeys[0].RefTable = TagsTable
 	TagPlacesTable.ForeignKeys[1].RefTable = PlacesTable

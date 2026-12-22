@@ -27,6 +27,9 @@ type Pick func(*sql.Selector)
 // Place is the predicate function for place builders.
 type Place func(*sql.Selector)
 
+// Rating is the predicate function for rating builders.
+type Rating func(*sql.Selector)
+
 // Session is the predicate function for session builders.
 type Session func(*sql.Selector)
 

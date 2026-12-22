@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
-import { placeHref, priceBandLabels, statusLabels, type Place } from "@/lib/places";
+import { lovedByBoth, placeHref, priceBandLabels, statusLabels, type Place } from "@/lib/places";
 
 export function PlaceCard({ place, distance }: { place: Place; distance?: string }) {
   const meta = [distance, place.area, place.priceBand && priceBandLabels[place.priceBand]].filter(Boolean).join(" · ");
@@ -17,8 +17,9 @@ export function PlaceCard({ place, distance }: { place: Place; distance?: string
         </div>
         <Badge variant={place.status === "blacklisted" ? "destructive" : place.status === "been_there" ? "secondary" : "outline"}>{statusLabels[place.status]}</Badge>
       </div>
-      {place.tags.length > 0 && (
+      {(place.tags.length > 0 || lovedByBoth(place)) && (
         <div className="mt-2 flex flex-wrap gap-1">
+          {lovedByBoth(place) && <Badge>😋 Cả hai mê</Badge>}
           {place.tags.map((t) => (
             <Badge key={t.id} variant="secondary">
               {t.name}

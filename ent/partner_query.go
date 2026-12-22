@@ -19,6 +19,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/predicate"
+	"github.com/baotoq/whatever-u-want/ent/rating"
 	"github.com/baotoq/whatever-u-want/ent/session"
 )
 
@@ -37,6 +38,7 @@ type PartnerQuery struct {
 	withBlacklistedEntries *BlacklistEntryQuery
 	withRestoredEntries    *BlacklistEntryQuery
 	withPicks              *PickQuery
+	withRatings            *RatingQuery
 	withAddedPhotos        *MealPhotoQuery
 	modifiers              []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -244,6 +246,28 @@ func (_q *PartnerQuery) QueryPicks() *PickQuery {
 			sqlgraph.From(partner.Table, partner.FieldID, selector),
 			sqlgraph.To(pick.Table, pick.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, partner.PicksTable, partner.PicksColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryRatings chains the current query on the "ratings" edge.
+func (_q *PartnerQuery) QueryRatings() *RatingQuery {
+	query := (&RatingClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(partner.Table, partner.FieldID, selector),
+			sqlgraph.To(rating.Table, rating.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, partner.RatingsTable, partner.RatingsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -473,6 +497,7 @@ func (_q *PartnerQuery) Clone() *PartnerQuery {
 		withBlacklistedEntries: _q.withBlacklistedEntries.Clone(),
 		withRestoredEntries:    _q.withRestoredEntries.Clone(),
 		withPicks:              _q.withPicks.Clone(),
+		withRatings:            _q.withRatings.Clone(),
 		withAddedPhotos:        _q.withAddedPhotos.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
@@ -569,6 +594,17 @@ func (_q *PartnerQuery) WithPicks(opts ...func(*PickQuery)) *PartnerQuery {
 	return _q
 }
 
+// WithRatings tells the query-builder to eager-load the nodes that are connected to
+// the "ratings" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *PartnerQuery) WithRatings(opts ...func(*RatingQuery)) *PartnerQuery {
+	query := (&RatingClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withRatings = query
+	return _q
+}
+
 // WithAddedPhotos tells the query-builder to eager-load the nodes that are connected to
 // the "added_photos" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *PartnerQuery) WithAddedPhotos(opts ...func(*MealPhotoQuery)) *PartnerQuery {
@@ -658,7 +694,7 @@ func (_q *PartnerQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Part
 	var (
 		nodes       = []*Partner{}
 		_spec       = _q.querySpec()
-		loadedTypes = [9]bool{
+		loadedTypes = [10]bool{
 			_q.withSessions != nil,
 			_q.withCreatedPlaces != nil,
 			_q.withUpdatedPlaces != nil,
@@ -667,6 +703,7 @@ func (_q *PartnerQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Part
 			_q.withBlacklistedEntries != nil,
 			_q.withRestoredEntries != nil,
 			_q.withPicks != nil,
+			_q.withRatings != nil,
 			_q.withAddedPhotos != nil,
 		}
 	)
@@ -746,6 +783,13 @@ func (_q *PartnerQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Part
 		if err := _q.loadPicks(ctx, query, nodes,
 			func(n *Partner) { n.Edges.Picks = []*Pick{} },
 			func(n *Partner, e *Pick) { n.Edges.Picks = append(n.Edges.Picks, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withRatings; query != nil {
+		if err := _q.loadRatings(ctx, query, nodes,
+			func(n *Partner) { n.Edges.Ratings = []*Rating{} },
+			func(n *Partner, e *Rating) { n.Edges.Ratings = append(n.Edges.Ratings, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -1003,6 +1047,36 @@ func (_q *PartnerQuery) loadPicks(ctx context.Context, query *PickQuery, nodes [
 		node, ok := nodeids[fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "picked_by" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *PartnerQuery) loadRatings(ctx context.Context, query *RatingQuery, nodes []*Partner, init func(*Partner), assign func(*Partner, *Rating)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int]*Partner)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(rating.FieldPartnerID)
+	}
+	query.Where(predicate.Rating(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(partner.RatingsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.PartnerID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "partner_id" returned %v for node %v`, fk, n.ID)
 		}
 		assign(node, n)
 	}

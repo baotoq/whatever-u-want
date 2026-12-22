@@ -118,3 +118,26 @@ func TestChooseDoublesTheChanceOfLongUnpickedPlaces(t *testing.T) {
 		}
 	}
 }
+
+func TestChooseFollowsTheRatings(t *testing.T) {
+	// Arrange
+	cands := candidates(6)
+	cands[0].Taste.Loved = true
+	cands[1].Taste.Disliked = true
+
+	// Act
+	counts := countDraws(t, cands)
+
+	// Assert
+	others := 0
+	for _, c := range cands[2:] {
+		others += counts[c.ID]
+	}
+	unrated := float64(others) / 4
+	if ratio := float64(counts[cands[0].ID]) / unrated; ratio < 1.7 || ratio > 2.3 {
+		t.Errorf("a place both like is drawn %.2f times as often as an unrated one, want about 2", ratio)
+	}
+	if ratio := float64(counts[cands[1].ID]) / unrated; ratio < 0.4 || ratio > 0.6 {
+		t.Errorf("a disliked place is drawn %.2f times as often as an unrated one, want about 0.5", ratio)
+	}
+}

@@ -29,6 +29,7 @@ func (Pick) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("place", Place.Type).Ref("picks").Field("place_id").Unique().Required().Immutable(),
 		edge.From("picker", Partner.Type).Ref("picks").Field("picked_by").Unique().Required().Immutable(),
+		edge.To("ratings", Rating.Type).Annotations(entsql.OnDelete(entsql.SetNull)),
 		edge.To("photo", MealPhoto.Type).Unique().Annotations(entsql.OnDelete(entsql.Cascade)),
 	}
 }
