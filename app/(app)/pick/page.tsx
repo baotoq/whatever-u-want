@@ -96,6 +96,7 @@ function Picker() {
     mutationFn: (placeId: string) => api<Pick>("/api/picks", { method: "POST", body: { placeId } }),
     onSuccess: (pick) => {
       queryClient.setQueryData(queryKeys.todayPick, { pick });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.today });
       queryClient.setQueryData(queryKeys.place(pick.place.id), pick.place);
       toast.success(`Chốt ${pick.place.name}!`);
     },

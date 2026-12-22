@@ -73,17 +73,32 @@ type Pick struct {
 }
 
 func Lock(ctx context.Context, client *ent.Client, partner auth.Partner, rawPlaceID string, now time.Time) (*Pick, error) {
-	placeID, err := uuid.Parse(rawPlaceID)
-	if err != nil {
-		return nil, httpx.FieldErrors{"placeId": "invalid"}
-	}
-
 	tx, err := client.Tx(ctx)
 	if err != nil {
 		return nil, err
 	}
 	defer func() { _ = tx.Rollback() }()
 
+	created, err := LockIn(ctx, tx, partner, rawPlaceID, now)
+	if err != nil {
+		return nil, err
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, err
+	}
+
+	p, err := places.Get(ctx, client, created.PlaceID.String(), now)
+	if err != nil {
+		return nil, err
+	}
+	return &Pick{ID: created.ID, Place: p, By: partner, At: created.PickedAt.UTC()}, nil
+}
+
+func LockIn(ctx context.Context, tx *ent.Tx, partner auth.Partner, rawPlaceID string, now time.Time) (*ent.Pick, error) {
+	placeID, err := uuid.Parse(rawPlaceID)
+	if err != nil {
+		return nil, httpx.FieldErrors{"placeId": "invalid"}
+	}
 	target, err := tx.Place.Query().
 		Where(place.ID(placeID), place.RemovedAtIsNil()).
 		ForUpdate().
@@ -97,23 +112,11 @@ func Lock(ctx context.Context, client *ent.Client, partner auth.Partner, rawPlac
 	if target.Status == place.StatusBlacklisted {
 		return nil, httpx.ConflictError{Body: httpx.ErrorBody{Error: "conflict"}}
 	}
-	created, err := tx.Pick.Create().
+	return tx.Pick.Create().
 		SetPlaceID(placeID).
 		SetPickedBy(partner.ID).
 		SetPickedAt(now).
 		Save(ctx)
-	if err != nil {
-		return nil, err
-	}
-	if err := tx.Commit(); err != nil {
-		return nil, err
-	}
-
-	p, err := places.Get(ctx, client, placeID.String(), now)
-	if err != nil {
-		return nil, err
-	}
-	return &Pick{ID: created.ID, Place: p, By: partner, At: created.PickedAt.UTC()}, nil
 }
 
 func Today(ctx context.Context, client *ent.Client, now time.Time) (*Pick, error) {

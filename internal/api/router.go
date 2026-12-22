@@ -3,10 +3,12 @@ package api
 import (
 	"net/http"
 	"sync"
+	"time"
 
 	"github.com/baotoq/whatever-u-want/ent"
 	"github.com/baotoq/whatever-u-want/internal/auth"
 	"github.com/baotoq/whatever-u-want/internal/platform/httpx"
+	"github.com/baotoq/whatever-u-want/internal/today"
 )
 
 var (
@@ -56,6 +58,14 @@ func Handler() http.Handler {
 		mux.HandleFunc("DELETE /api/picks/{id}/photo", authed(removePhoto))
 		mux.HandleFunc("GET /api/photos/{id}", authed(readPhoto))
 
+		mux.HandleFunc("POST /api/picks/{id}/not-gone", authed(notGone))
+		mux.HandleFunc("POST /api/picks/undo-not-gone", authed(undoNotGone))
+
+		mux.HandleFunc("GET /api/today", authed(readToday))
+		mux.HandleFunc("POST /api/today/lock", authed(lockToday))
+		mux.HandleFunc("POST /api/today/change", authed(changeToday))
+		mux.HandleFunc("POST /api/today/restart", authed(restartToday))
+
 		mux.HandleFunc("GET /api/offline/snapshot", offlineSnapshot)
 
 		mux.HandleFunc("GET /api/tags", authed(listTags))
@@ -77,6 +87,10 @@ func authed(fn authedFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		client, partner, ok := httpx.RequirePartner(w, r)
 		if !ok {
+			return
+		}
+		if err := today.Settle(r.Context(), client, time.Now()); err != nil {
+			httpx.WriteError(w, r, err)
 			return
 		}
 		fn(w, r, client, partner)

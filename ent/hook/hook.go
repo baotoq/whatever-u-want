@@ -21,6 +21,18 @@ func (f BlacklistEntryFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Val
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BlacklistEntryMutation", m)
 }
 
+// The DailySuggestionFunc type is an adapter to allow the use of ordinary
+// function as DailySuggestion mutator.
+type DailySuggestionFunc func(context.Context, *ent.DailySuggestionMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f DailySuggestionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.DailySuggestionMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.DailySuggestionMutation", m)
+}
+
 // The LookupQuotaFunc type is an adapter to allow the use of ordinary
 // function as LookupQuota mutator.
 type LookupQuotaFunc func(context.Context, *ent.LookupQuotaMutation) (ent.Value, error)

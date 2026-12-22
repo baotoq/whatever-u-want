@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
+	"github.com/baotoq/whatever-u-want/ent/dailysuggestion"
 	"github.com/baotoq/whatever-u-want/ent/lookupquota"
 	"github.com/baotoq/whatever-u-want/ent/mealphoto"
 	"github.com/baotoq/whatever-u-want/ent/partner"
@@ -38,6 +39,16 @@ func init() {
 	blacklistentryDescID := blacklistentryFields[0].Descriptor()
 	// blacklistentry.DefaultID holds the default value on creation for the id field.
 	blacklistentry.DefaultID = blacklistentryDescID.Default.(func() uuid.UUID)
+	dailysuggestionFields := schema.DailySuggestion{}.Fields()
+	_ = dailysuggestionFields
+	// dailysuggestionDescTurnedDown is the schema descriptor for turned_down field.
+	dailysuggestionDescTurnedDown := dailysuggestionFields[2].Descriptor()
+	// dailysuggestion.DefaultTurnedDown holds the default value on creation for the turned_down field.
+	dailysuggestion.DefaultTurnedDown = dailysuggestionDescTurnedDown.Default.([]schema.TurnedDown)
+	// dailysuggestionDescID is the schema descriptor for id field.
+	dailysuggestionDescID := dailysuggestionFields[0].Descriptor()
+	// dailysuggestion.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	dailysuggestion.IDValidator = dailysuggestionDescID.Validators[0].(func(string) error)
 	lookupquotaFields := schema.LookupQuota{}.Fields()
 	_ = lookupquotaFields
 	// lookupquotaDescCount is the schema descriptor for count field.

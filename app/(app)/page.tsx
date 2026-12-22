@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
 import { Filters } from "@/components/places/filters";
 import { PlaceCard } from "@/components/places/place-card";
+import { TodayCard } from "@/components/today/today-card";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -18,8 +19,9 @@ export default function PlacesPage() {
   const online = useOnline();
   return (
     <div className="flex flex-1 flex-col gap-3 pb-20">
+      <TodayCard />
       <div className="flex gap-2">
-        <Button asChild size="lg" className="h-12 flex-1 text-base">
+        <Button asChild size="lg" variant="outline" className="h-12 flex-1 text-base">
           <Link href="/pick">
             <Dices />
             Hôm nay ăn gì?
@@ -137,7 +139,13 @@ function PlaceList() {
           <p className="text-sm text-muted-foreground">Lưu quán đầu tiên để bắt đầu.</p>
         </div>
       ) : (
-        places.data.map((place) => <PlaceCard key={place.id} place={place} />)
+        <ul aria-label="Danh sách quán" className="flex flex-col gap-3">
+          {places.data.map((place) => (
+            <li key={place.id}>
+              <PlaceCard place={place} />
+            </li>
+          ))}
+        </ul>
       )}
     </>
   );

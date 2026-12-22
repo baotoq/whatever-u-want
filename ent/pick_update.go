@@ -30,6 +30,20 @@ func (_u *PickUpdate) Where(ps ...predicate.Pick) *PickUpdate {
 	return _u
 }
 
+// SetOutcome sets the "outcome" field.
+func (_u *PickUpdate) SetOutcome(v pick.Outcome) *PickUpdate {
+	_u.mutation.SetOutcome(v)
+	return _u
+}
+
+// SetNillableOutcome sets the "outcome" field if the given value is not nil.
+func (_u *PickUpdate) SetNillableOutcome(v *pick.Outcome) *PickUpdate {
+	if v != nil {
+		_u.SetOutcome(*v)
+	}
+	return _u
+}
+
 // SetPhotoID sets the "photo" edge to the MealPhoto entity by ID.
 func (_u *PickUpdate) SetPhotoID(id uuid.UUID) *PickUpdate {
 	_u.mutation.SetPhotoID(id)
@@ -89,6 +103,11 @@ func (_u *PickUpdate) ExecX(ctx context.Context) {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *PickUpdate) check() error {
+	if v, ok := _u.mutation.Outcome(); ok {
+		if err := pick.OutcomeValidator(v); err != nil {
+			return &ValidationError{Name: "outcome", err: fmt.Errorf(`ent: validator failed for field "Pick.outcome": %w`, err)}
+		}
+	}
 	if _u.mutation.PlaceCleared() && len(_u.mutation.PlaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Pick.place"`)
 	}
@@ -115,6 +134,9 @@ func (_u *PickUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.Outcome(); ok {
+		_spec.SetField(pick.FieldOutcome, field.TypeEnum, value)
 	}
 	if _u.mutation.PhotoCleared() {
 		edge := &sqlgraph.EdgeSpec{
@@ -165,6 +187,20 @@ type PickUpdateOne struct {
 	hooks     []Hook
 	mutation  *PickMutation
 	modifiers []func(*sql.UpdateBuilder)
+}
+
+// SetOutcome sets the "outcome" field.
+func (_u *PickUpdateOne) SetOutcome(v pick.Outcome) *PickUpdateOne {
+	_u.mutation.SetOutcome(v)
+	return _u
+}
+
+// SetNillableOutcome sets the "outcome" field if the given value is not nil.
+func (_u *PickUpdateOne) SetNillableOutcome(v *pick.Outcome) *PickUpdateOne {
+	if v != nil {
+		_u.SetOutcome(*v)
+	}
+	return _u
 }
 
 // SetPhotoID sets the "photo" edge to the MealPhoto entity by ID.
@@ -239,6 +275,11 @@ func (_u *PickUpdateOne) ExecX(ctx context.Context) {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *PickUpdateOne) check() error {
+	if v, ok := _u.mutation.Outcome(); ok {
+		if err := pick.OutcomeValidator(v); err != nil {
+			return &ValidationError{Name: "outcome", err: fmt.Errorf(`ent: validator failed for field "Pick.outcome": %w`, err)}
+		}
+	}
 	if _u.mutation.PlaceCleared() && len(_u.mutation.PlaceIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "Pick.place"`)
 	}
@@ -282,6 +323,9 @@ func (_u *PickUpdateOne) sqlSave(ctx context.Context) (_node *Pick, err error) {
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.Outcome(); ok {
+		_spec.SetField(pick.FieldOutcome, field.TypeEnum, value)
 	}
 	if _u.mutation.PhotoCleared() {
 		edge := &sqlgraph.EdgeSpec{

@@ -21,6 +21,7 @@ func (Pick) Fields() []ent.Field {
 		field.UUID("place_id", uuid.UUID{}).Immutable(),
 		field.Int("picked_by").Immutable(),
 		field.Time("picked_at").Default(time.Now).Immutable(),
+		field.Enum("outcome").Values("pending", "marked", "kept", "skipped").Default("pending"),
 	}
 }
 
@@ -35,6 +36,7 @@ func (Pick) Edges() []ent.Edge {
 func (Pick) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("picked_at"),
+		index.Fields("outcome", "picked_at"),
 		index.Fields("place_id", "picked_at"),
 	}
 }

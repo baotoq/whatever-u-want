@@ -19,9 +19,10 @@ type Snapshot struct {
 	Places           []Place          `json:"places"`
 	Tags             []tags.WithCount `json:"tags"`
 	TodayPick        any              `json:"todayPick"`
+	Today            any              `json:"today"`
 }
 
-func TakeSnapshot(ctx context.Context, client *ent.Client, session auth.Authenticated, todayPick any, now time.Time) (Snapshot, error) {
+func TakeSnapshot(ctx context.Context, client *ent.Client, session auth.Authenticated, todayPick, today any, now time.Time) (Snapshot, error) {
 	rows, err := withEdges(client.Place.Query()).
 		Where(place.RemovedAtIsNil()).
 		Order(ent.Desc(place.FieldCreatedAt), ent.Desc(place.FieldID)).
@@ -49,6 +50,7 @@ func TakeSnapshot(ctx context.Context, client *ent.Client, session auth.Authenti
 		Places:           make([]Place, 0, len(rows)),
 		Tags:             tagList,
 		TodayPick:        todayPick,
+		Today:            today,
 	}
 	for _, p := range rows {
 		out := toPlace(p)

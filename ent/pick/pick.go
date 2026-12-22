@@ -3,6 +3,7 @@
 package pick
 
 import (
+	"fmt"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -21,6 +22,8 @@ const (
 	FieldPickedBy = "picked_by"
 	// FieldPickedAt holds the string denoting the picked_at field in the database.
 	FieldPickedAt = "picked_at"
+	// FieldOutcome holds the string denoting the outcome field in the database.
+	FieldOutcome = "outcome"
 	// EdgePlace holds the string denoting the place edge name in mutations.
 	EdgePlace = "place"
 	// EdgePicker holds the string denoting the picker edge name in mutations.
@@ -58,6 +61,7 @@ var Columns = []string{
 	FieldPlaceID,
 	FieldPickedBy,
 	FieldPickedAt,
+	FieldOutcome,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -76,6 +80,34 @@ var (
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() uuid.UUID
 )
+
+// Outcome defines the type for the "outcome" enum field.
+type Outcome string
+
+// OutcomePending is the default value of the Outcome enum.
+const DefaultOutcome = OutcomePending
+
+// Outcome values.
+const (
+	OutcomePending Outcome = "pending"
+	OutcomeMarked  Outcome = "marked"
+	OutcomeKept    Outcome = "kept"
+	OutcomeSkipped Outcome = "skipped"
+)
+
+func (o Outcome) String() string {
+	return string(o)
+}
+
+// OutcomeValidator is a validator for the "outcome" field enum values. It is called by the builders before save.
+func OutcomeValidator(o Outcome) error {
+	switch o {
+	case OutcomePending, OutcomeMarked, OutcomeKept, OutcomeSkipped:
+		return nil
+	default:
+		return fmt.Errorf("pick: invalid enum value for outcome field: %q", o)
+	}
+}
 
 // OrderOption defines the ordering options for the Pick queries.
 type OrderOption func(*sql.Selector)
@@ -98,6 +130,11 @@ func ByPickedBy(opts ...sql.OrderTermOption) OrderOption {
 // ByPickedAt orders the results by the picked_at field.
 func ByPickedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldPickedAt, opts...).ToFunc()
+}
+
+// ByOutcome orders the results by the outcome field.
+func ByOutcome(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldOutcome, opts...).ToFunc()
 }
 
 // ByPlaceField orders the results by place field.

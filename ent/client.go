@@ -17,6 +17,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
+	"github.com/baotoq/whatever-u-want/ent/dailysuggestion"
 	"github.com/baotoq/whatever-u-want/ent/lookupquota"
 	"github.com/baotoq/whatever-u-want/ent/mealphoto"
 	"github.com/baotoq/whatever-u-want/ent/partner"
@@ -36,6 +37,8 @@ type Client struct {
 	Schema *migrate.Schema
 	// BlacklistEntry is the client for interacting with the BlacklistEntry builders.
 	BlacklistEntry *BlacklistEntryClient
+	// DailySuggestion is the client for interacting with the DailySuggestion builders.
+	DailySuggestion *DailySuggestionClient
 	// LookupQuota is the client for interacting with the LookupQuota builders.
 	LookupQuota *LookupQuotaClient
 	// MealPhoto is the client for interacting with the MealPhoto builders.
@@ -64,6 +67,7 @@ func NewClient(opts ...Option) *Client {
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.BlacklistEntry = NewBlacklistEntryClient(c.config)
+	c.DailySuggestion = NewDailySuggestionClient(c.config)
 	c.LookupQuota = NewLookupQuotaClient(c.config)
 	c.MealPhoto = NewMealPhotoClient(c.config)
 	c.Partner = NewPartnerClient(c.config)
@@ -162,17 +166,18 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:            ctx,
-		config:         cfg,
-		BlacklistEntry: NewBlacklistEntryClient(cfg),
-		LookupQuota:    NewLookupQuotaClient(cfg),
-		MealPhoto:      NewMealPhotoClient(cfg),
-		Partner:        NewPartnerClient(cfg),
-		Pick:           NewPickClient(cfg),
-		Place:          NewPlaceClient(cfg),
-		Session:        NewSessionClient(cfg),
-		SigninLock:     NewSigninLockClient(cfg),
-		Tag:            NewTagClient(cfg),
+		ctx:             ctx,
+		config:          cfg,
+		BlacklistEntry:  NewBlacklistEntryClient(cfg),
+		DailySuggestion: NewDailySuggestionClient(cfg),
+		LookupQuota:     NewLookupQuotaClient(cfg),
+		MealPhoto:       NewMealPhotoClient(cfg),
+		Partner:         NewPartnerClient(cfg),
+		Pick:            NewPickClient(cfg),
+		Place:           NewPlaceClient(cfg),
+		Session:         NewSessionClient(cfg),
+		SigninLock:      NewSigninLockClient(cfg),
+		Tag:             NewTagClient(cfg),
 	}, nil
 }
 
@@ -190,17 +195,18 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:            ctx,
-		config:         cfg,
-		BlacklistEntry: NewBlacklistEntryClient(cfg),
-		LookupQuota:    NewLookupQuotaClient(cfg),
-		MealPhoto:      NewMealPhotoClient(cfg),
-		Partner:        NewPartnerClient(cfg),
-		Pick:           NewPickClient(cfg),
-		Place:          NewPlaceClient(cfg),
-		Session:        NewSessionClient(cfg),
-		SigninLock:     NewSigninLockClient(cfg),
-		Tag:            NewTagClient(cfg),
+		ctx:             ctx,
+		config:          cfg,
+		BlacklistEntry:  NewBlacklistEntryClient(cfg),
+		DailySuggestion: NewDailySuggestionClient(cfg),
+		LookupQuota:     NewLookupQuotaClient(cfg),
+		MealPhoto:       NewMealPhotoClient(cfg),
+		Partner:         NewPartnerClient(cfg),
+		Pick:            NewPickClient(cfg),
+		Place:           NewPlaceClient(cfg),
+		Session:         NewSessionClient(cfg),
+		SigninLock:      NewSigninLockClient(cfg),
+		Tag:             NewTagClient(cfg),
 	}, nil
 }
 
@@ -230,8 +236,8 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.BlacklistEntry, c.LookupQuota, c.MealPhoto, c.Partner, c.Pick, c.Place,
-		c.Session, c.SigninLock, c.Tag,
+		c.BlacklistEntry, c.DailySuggestion, c.LookupQuota, c.MealPhoto, c.Partner,
+		c.Pick, c.Place, c.Session, c.SigninLock, c.Tag,
 	} {
 		n.Use(hooks...)
 	}
@@ -241,8 +247,8 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.BlacklistEntry, c.LookupQuota, c.MealPhoto, c.Partner, c.Pick, c.Place,
-		c.Session, c.SigninLock, c.Tag,
+		c.BlacklistEntry, c.DailySuggestion, c.LookupQuota, c.MealPhoto, c.Partner,
+		c.Pick, c.Place, c.Session, c.SigninLock, c.Tag,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -253,6 +259,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
 	case *BlacklistEntryMutation:
 		return c.BlacklistEntry.mutate(ctx, m)
+	case *DailySuggestionMutation:
+		return c.DailySuggestion.mutate(ctx, m)
 	case *LookupQuotaMutation:
 		return c.LookupQuota.mutate(ctx, m)
 	case *MealPhotoMutation:
@@ -452,6 +460,155 @@ func (c *BlacklistEntryClient) mutate(ctx context.Context, m *BlacklistEntryMuta
 		return (&BlacklistEntryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown BlacklistEntry mutation op: %q", m.Op())
+	}
+}
+
+// DailySuggestionClient is a client for the DailySuggestion schema.
+type DailySuggestionClient struct {
+	config
+}
+
+// NewDailySuggestionClient returns a client for the DailySuggestion from the given config.
+func NewDailySuggestionClient(c config) *DailySuggestionClient {
+	return &DailySuggestionClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `dailysuggestion.Hooks(f(g(h())))`.
+func (c *DailySuggestionClient) Use(hooks ...Hook) {
+	c.hooks.DailySuggestion = append(c.hooks.DailySuggestion, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `dailysuggestion.Intercept(f(g(h())))`.
+func (c *DailySuggestionClient) Intercept(interceptors ...Interceptor) {
+	c.inters.DailySuggestion = append(c.inters.DailySuggestion, interceptors...)
+}
+
+// Create returns a builder for creating a DailySuggestion entity.
+func (c *DailySuggestionClient) Create() *DailySuggestionCreate {
+	mutation := newDailySuggestionMutation(c.config, OpCreate)
+	return &DailySuggestionCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of DailySuggestion entities.
+func (c *DailySuggestionClient) CreateBulk(builders ...*DailySuggestionCreate) *DailySuggestionCreateBulk {
+	return &DailySuggestionCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *DailySuggestionClient) MapCreateBulk(slice any, setFunc func(*DailySuggestionCreate, int)) *DailySuggestionCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &DailySuggestionCreateBulk{err: fmt.Errorf("calling to DailySuggestionClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*DailySuggestionCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &DailySuggestionCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for DailySuggestion.
+func (c *DailySuggestionClient) Update() *DailySuggestionUpdate {
+	mutation := newDailySuggestionMutation(c.config, OpUpdate)
+	return &DailySuggestionUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *DailySuggestionClient) UpdateOne(_m *DailySuggestion) *DailySuggestionUpdateOne {
+	mutation := newDailySuggestionMutation(c.config, OpUpdateOne, withDailySuggestion(_m))
+	return &DailySuggestionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *DailySuggestionClient) UpdateOneID(id string) *DailySuggestionUpdateOne {
+	mutation := newDailySuggestionMutation(c.config, OpUpdateOne, withDailySuggestionID(id))
+	return &DailySuggestionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for DailySuggestion.
+func (c *DailySuggestionClient) Delete() *DailySuggestionDelete {
+	mutation := newDailySuggestionMutation(c.config, OpDelete)
+	return &DailySuggestionDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *DailySuggestionClient) DeleteOne(_m *DailySuggestion) *DailySuggestionDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *DailySuggestionClient) DeleteOneID(id string) *DailySuggestionDeleteOne {
+	builder := c.Delete().Where(dailysuggestion.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &DailySuggestionDeleteOne{builder}
+}
+
+// Query returns a query builder for DailySuggestion.
+func (c *DailySuggestionClient) Query() *DailySuggestionQuery {
+	return &DailySuggestionQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeDailySuggestion},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a DailySuggestion entity by its id.
+func (c *DailySuggestionClient) Get(ctx context.Context, id string) (*DailySuggestion, error) {
+	return c.Query().Where(dailysuggestion.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *DailySuggestionClient) GetX(ctx context.Context, id string) *DailySuggestion {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryPlace queries the place edge of a DailySuggestion.
+func (c *DailySuggestionClient) QueryPlace(_m *DailySuggestion) *PlaceQuery {
+	query := (&PlaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(dailysuggestion.Table, dailysuggestion.FieldID, id),
+			sqlgraph.To(place.Table, place.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, dailysuggestion.PlaceTable, dailysuggestion.PlaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *DailySuggestionClient) Hooks() []Hook {
+	return c.hooks.DailySuggestion
+}
+
+// Interceptors returns the client interceptors.
+func (c *DailySuggestionClient) Interceptors() []Interceptor {
+	return c.inters.DailySuggestion
+}
+
+func (c *DailySuggestionClient) mutate(ctx context.Context, m *DailySuggestionMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&DailySuggestionCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&DailySuggestionUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&DailySuggestionUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&DailySuggestionDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown DailySuggestion mutation op: %q", m.Op())
 	}
 }
 
@@ -1890,12 +2047,12 @@ func (c *TagClient) mutate(ctx context.Context, m *TagMutation) (Value, error) {
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		BlacklistEntry, LookupQuota, MealPhoto, Partner, Pick, Place, Session,
-		SigninLock, Tag []ent.Hook
+		BlacklistEntry, DailySuggestion, LookupQuota, MealPhoto, Partner, Pick, Place,
+		Session, SigninLock, Tag []ent.Hook
 	}
 	inters struct {
-		BlacklistEntry, LookupQuota, MealPhoto, Partner, Pick, Place, Session,
-		SigninLock, Tag []ent.Interceptor
+		BlacklistEntry, DailySuggestion, LookupQuota, MealPhoto, Partner, Pick, Place,
+		Session, SigninLock, Tag []ent.Interceptor
 	}
 )
 

@@ -53,6 +53,20 @@ func (_c *PickCreate) SetNillablePickedAt(v *time.Time) *PickCreate {
 	return _c
 }
 
+// SetOutcome sets the "outcome" field.
+func (_c *PickCreate) SetOutcome(v pick.Outcome) *PickCreate {
+	_c.mutation.SetOutcome(v)
+	return _c
+}
+
+// SetNillableOutcome sets the "outcome" field if the given value is not nil.
+func (_c *PickCreate) SetNillableOutcome(v *pick.Outcome) *PickCreate {
+	if v != nil {
+		_c.SetOutcome(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *PickCreate) SetID(v uuid.UUID) *PickCreate {
 	_c.mutation.SetID(v)
@@ -141,6 +155,10 @@ func (_c *PickCreate) defaults() {
 		v := pick.DefaultPickedAt()
 		_c.mutation.SetPickedAt(v)
 	}
+	if _, ok := _c.mutation.Outcome(); !ok {
+		v := pick.DefaultOutcome
+		_c.mutation.SetOutcome(v)
+	}
 	if _, ok := _c.mutation.ID(); !ok {
 		v := pick.DefaultID()
 		_c.mutation.SetID(v)
@@ -157,6 +175,14 @@ func (_c *PickCreate) check() error {
 	}
 	if _, ok := _c.mutation.PickedAt(); !ok {
 		return &ValidationError{Name: "picked_at", err: errors.New(`ent: missing required field "Pick.picked_at"`)}
+	}
+	if _, ok := _c.mutation.Outcome(); !ok {
+		return &ValidationError{Name: "outcome", err: errors.New(`ent: missing required field "Pick.outcome"`)}
+	}
+	if v, ok := _c.mutation.Outcome(); ok {
+		if err := pick.OutcomeValidator(v); err != nil {
+			return &ValidationError{Name: "outcome", err: fmt.Errorf(`ent: validator failed for field "Pick.outcome": %w`, err)}
+		}
 	}
 	if len(_c.mutation.PlaceIDs()) == 0 {
 		return &ValidationError{Name: "place", err: errors.New(`ent: missing required edge "Pick.place"`)}
@@ -203,6 +229,10 @@ func (_c *PickCreate) createSpec() (*Pick, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.PickedAt(); ok {
 		_spec.SetField(pick.FieldPickedAt, field.TypeTime, value)
 		_node.PickedAt = value
+	}
+	if value, ok := _c.mutation.Outcome(); ok {
+		_spec.SetField(pick.FieldOutcome, field.TypeEnum, value)
+		_node.Outcome = value
 	}
 	if nodes := _c.mutation.PlaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -306,6 +336,18 @@ type (
 	}
 )
 
+// SetOutcome sets the "outcome" field.
+func (u *PickUpsert) SetOutcome(v pick.Outcome) *PickUpsert {
+	u.Set(pick.FieldOutcome, v)
+	return u
+}
+
+// UpdateOutcome sets the "outcome" field to the value that was provided on create.
+func (u *PickUpsert) UpdateOutcome() *PickUpsert {
+	u.SetExcluded(pick.FieldOutcome)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -361,6 +403,20 @@ func (u *PickUpsertOne) Update(set func(*PickUpsert)) *PickUpsertOne {
 		set(&PickUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetOutcome sets the "outcome" field.
+func (u *PickUpsertOne) SetOutcome(v pick.Outcome) *PickUpsertOne {
+	return u.Update(func(s *PickUpsert) {
+		s.SetOutcome(v)
+	})
+}
+
+// UpdateOutcome sets the "outcome" field to the value that was provided on create.
+func (u *PickUpsertOne) UpdateOutcome() *PickUpsertOne {
+	return u.Update(func(s *PickUpsert) {
+		s.UpdateOutcome()
+	})
 }
 
 // Exec executes the query.
@@ -585,6 +641,20 @@ func (u *PickUpsertBulk) Update(set func(*PickUpsert)) *PickUpsertBulk {
 		set(&PickUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetOutcome sets the "outcome" field.
+func (u *PickUpsertBulk) SetOutcome(v pick.Outcome) *PickUpsertBulk {
+	return u.Update(func(s *PickUpsert) {
+		s.SetOutcome(v)
+	})
+}
+
+// UpdateOutcome sets the "outcome" field to the value that was provided on create.
+func (u *PickUpsertBulk) UpdateOutcome() *PickUpsertBulk {
+	return u.Update(func(s *PickUpsert) {
+		s.UpdateOutcome()
+	})
 }
 
 // Exec executes the query.

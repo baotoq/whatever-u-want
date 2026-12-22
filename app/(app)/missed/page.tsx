@@ -31,6 +31,7 @@ function MissedPlacesPageOnline() {
     mutationFn: (placeId: string) => api<Pick>("/api/picks", { method: "POST", body: { placeId } }),
     onSuccess: (pick) => {
       queryClient.setQueryData(queryKeys.todayPick, { pick });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.today });
       queryClient.setQueryData(queryKeys.place(pick.place.id), pick.place);
       toast.success(`Đã chốt ${pick.place.name} cho hôm nay`);
       return queryClient.invalidateQueries({ queryKey: queryKeys.missedPlaces });

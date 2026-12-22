@@ -1,6 +1,6 @@
-import { execFileSync } from "node:child_process";
 import { expect, test } from "@playwright/test";
-import { e2eDatabaseUrl, partners } from "./env";
+import { partners } from "./env";
+import { shiftBack } from "./shifttime";
 
 test("a place not picked for over 30 days comes back in Nhớ quán cũ until it is locked in", async ({ page }) => {
   const run = Date.now();
@@ -16,9 +16,7 @@ test("a place not picked for over 30 days comes back in Nhớ quán cũ until it
     const created = await page.request.post("/api/places", { data: { name } });
     const { id } = (await created.json()) as { id: string };
     await page.request.put(`/api/places/${id}/status`, { data: { status: "been_there" } });
-    execFileSync("go", ["run", "./e2e/ageplace", id, String(days)], {
-      env: { ...process.env, DATABASE_URL: e2eDatabaseUrl },
-    });
+    shiftBack("place", id, days);
   }
 
   // Act

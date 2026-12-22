@@ -16,6 +16,8 @@ type Tx struct {
 	config
 	// BlacklistEntry is the client for interacting with the BlacklistEntry builders.
 	BlacklistEntry *BlacklistEntryClient
+	// DailySuggestion is the client for interacting with the DailySuggestion builders.
+	DailySuggestion *DailySuggestionClient
 	// LookupQuota is the client for interacting with the LookupQuota builders.
 	LookupQuota *LookupQuotaClient
 	// MealPhoto is the client for interacting with the MealPhoto builders.
@@ -164,6 +166,7 @@ func (tx *Tx) Client() *Client {
 
 func (tx *Tx) init() {
 	tx.BlacklistEntry = NewBlacklistEntryClient(tx.config)
+	tx.DailySuggestion = NewDailySuggestionClient(tx.config)
 	tx.LookupQuota = NewLookupQuotaClient(tx.config)
 	tx.MealPhoto = NewMealPhotoClient(tx.config)
 	tx.Partner = NewPartnerClient(tx.config)

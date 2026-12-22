@@ -27,6 +27,8 @@ type Pick struct {
 	PickedBy int `json:"picked_by,omitempty"`
 	// PickedAt holds the value of the "picked_at" field.
 	PickedAt time.Time `json:"picked_at,omitempty"`
+	// Outcome holds the value of the "outcome" field.
+	Outcome pick.Outcome `json:"outcome,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the PickQuery when eager-loading is set.
 	Edges        PickEdges `json:"edges"`
@@ -86,6 +88,8 @@ func (*Pick) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case pick.FieldPickedBy:
 			values[i] = new(sql.NullInt64)
+		case pick.FieldOutcome:
+			values[i] = new(sql.NullString)
 		case pick.FieldPickedAt:
 			values[i] = new(sql.NullTime)
 		case pick.FieldID, pick.FieldPlaceID:
@@ -128,6 +132,12 @@ func (_m *Pick) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field picked_at", values[i])
 			} else if value.Valid {
 				_m.PickedAt = value.Time
+			}
+		case pick.FieldOutcome:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field outcome", values[i])
+			} else if value.Valid {
+				_m.Outcome = pick.Outcome(value.String)
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -188,6 +198,9 @@ func (_m *Pick) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("picked_at=")
 	builder.WriteString(_m.PickedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("outcome=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Outcome))
 	builder.WriteByte(')')
 	return builder.String()
 }

@@ -151,6 +151,26 @@ func PickedAtLTE(v time.Time) predicate.Pick {
 	return predicate.Pick(sql.FieldLTE(FieldPickedAt, v))
 }
 
+// OutcomeEQ applies the EQ predicate on the "outcome" field.
+func OutcomeEQ(v Outcome) predicate.Pick {
+	return predicate.Pick(sql.FieldEQ(FieldOutcome, v))
+}
+
+// OutcomeNEQ applies the NEQ predicate on the "outcome" field.
+func OutcomeNEQ(v Outcome) predicate.Pick {
+	return predicate.Pick(sql.FieldNEQ(FieldOutcome, v))
+}
+
+// OutcomeIn applies the In predicate on the "outcome" field.
+func OutcomeIn(vs ...Outcome) predicate.Pick {
+	return predicate.Pick(sql.FieldIn(FieldOutcome, vs...))
+}
+
+// OutcomeNotIn applies the NotIn predicate on the "outcome" field.
+func OutcomeNotIn(vs ...Outcome) predicate.Pick {
+	return predicate.Pick(sql.FieldNotIn(FieldOutcome, vs...))
+}
+
 // HasPlace applies the HasEdge predicate on the "place" edge.
 func HasPlace() predicate.Pick {
 	return predicate.Pick(func(s *sql.Selector) {

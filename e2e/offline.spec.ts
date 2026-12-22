@@ -57,11 +57,11 @@ test("the list, a detail view and disabled changes work offline", async ({ page,
 
   // Assert
   await expect(page.getByText("Đang offline")).toBeVisible();
-  await expect(page.getByText(`Phở Thìn ${run}`)).toBeVisible();
+  await expect(page.getByRole("list", { name: "Danh sách quán" }).getByText(`Phở Thìn ${run}`)).toBeVisible();
   await expect(page.getByRole("button", { name: "Thêm quán" })).toBeDisabled();
 
   // Act
-  await page.getByText(`Phở Thìn ${run}`).click();
+  await page.getByRole("list", { name: "Danh sách quán" }).getByText(`Phở Thìn ${run}`).click();
 
   // Assert
   await expect(page.getByRole("heading", { name: `Phở Thìn ${run}` })).toBeVisible();
@@ -116,7 +116,7 @@ test("signing out offline leaves no place on the device", async ({ page, context
   await readyOffline(page, run);
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByText(`Phở Thìn ${run}`)).toBeVisible();
+  await expect(page.getByRole("list", { name: "Danh sách quán" }).getByText(`Phở Thìn ${run}`)).toBeVisible();
 
   // Act
   await page.getByRole("button", { name: "Đăng xuất" }).click();
@@ -156,4 +156,24 @@ test("the nearby list works offline", async ({ page, context }) => {
   // Assert
   const entry = page.getByRole("list", { name: "Quán gần đây" }).getByRole("listitem").filter({ hasText: run });
   await expect(entry).toContainText("300 m");
+});
+
+test("today's card shows offline with its buttons disabled", async ({ page, context }) => {
+  const run = `the${Date.now().toString(36)}`;
+
+  // Arrange
+  await signIn(page);
+  await addPlaces(page, run);
+  await readyOffline(page, run);
+  const card = page.getByRole("region", { name: "Hôm nay" });
+  const shown = (await card.getByRole("heading").textContent()) ?? "";
+  await context.setOffline(true);
+
+  // Act
+  await page.reload();
+
+  // Assert
+  await expect(page.getByText("Đang offline")).toBeVisible();
+  await expect(card.getByRole("heading")).toHaveText(shown);
+  await expect(card.getByRole("button", { name: "Đổi" })).toBeDisabled();
 });

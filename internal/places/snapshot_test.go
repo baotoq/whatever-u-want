@@ -36,7 +36,7 @@ func TestSnapshotHoldsEveryPlaceThatIsNotRemoved(t *testing.T) {
 	session := auth.Authenticated{Partner: auth.Partner{ID: 1, DisplayName: "Anh"}, ExpiresAt: t0.Add(30 * 24 * time.Hour)}
 
 	// Act
-	snap, err := TakeSnapshot(ctx, client, session, nil, t0)
+	snap, err := TakeSnapshot(ctx, client, session, nil, nil, t0)
 
 	// Assert
 	if err != nil {

@@ -45,6 +45,26 @@ var (
 			},
 		},
 	}
+	// DailySuggestionsColumns holds the columns for the "daily_suggestions" table.
+	DailySuggestionsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 10},
+		{Name: "turned_down", Type: field.TypeJSON},
+		{Name: "place_id", Type: field.TypeUUID, Nullable: true},
+	}
+	// DailySuggestionsTable holds the schema information for the "daily_suggestions" table.
+	DailySuggestionsTable = &schema.Table{
+		Name:       "daily_suggestions",
+		Columns:    DailySuggestionsColumns,
+		PrimaryKey: []*schema.Column{DailySuggestionsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "daily_suggestions_places_place",
+				Columns:    []*schema.Column{DailySuggestionsColumns[2]},
+				RefColumns: []*schema.Column{PlacesColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+		},
+	}
 	// LookupQuotaColumns holds the columns for the "lookup_quota" table.
 	LookupQuotaColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -104,6 +124,7 @@ var (
 	PicksColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
 		{Name: "picked_at", Type: field.TypeTime},
+		{Name: "outcome", Type: field.TypeEnum, Enums: []string{"pending", "marked", "kept", "skipped"}, Default: "pending"},
 		{Name: "picked_by", Type: field.TypeInt},
 		{Name: "place_id", Type: field.TypeUUID},
 	}
@@ -115,13 +136,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "picks_partners_picks",
-				Columns:    []*schema.Column{PicksColumns[2]},
+				Columns:    []*schema.Column{PicksColumns[3]},
 				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "picks_places_picks",
-				Columns:    []*schema.Column{PicksColumns[3]},
+				Columns:    []*schema.Column{PicksColumns[4]},
 				RefColumns: []*schema.Column{PlacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -133,9 +154,14 @@ var (
 				Columns: []*schema.Column{PicksColumns[1]},
 			},
 			{
+				Name:    "pick_outcome_picked_at",
+				Unique:  false,
+				Columns: []*schema.Column{PicksColumns[2], PicksColumns[1]},
+			},
+			{
 				Name:    "pick_place_id_picked_at",
 				Unique:  false,
-				Columns: []*schema.Column{PicksColumns[3], PicksColumns[1]},
+				Columns: []*schema.Column{PicksColumns[4], PicksColumns[1]},
 			},
 		},
 	}
@@ -291,6 +317,7 @@ var (
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		BlacklistEntriesTable,
+		DailySuggestionsTable,
 		LookupQuotaTable,
 		MealPhotosTable,
 		PartnersTable,
@@ -307,6 +334,7 @@ func init() {
 	BlacklistEntriesTable.ForeignKeys[0].RefTable = PartnersTable
 	BlacklistEntriesTable.ForeignKeys[1].RefTable = PartnersTable
 	BlacklistEntriesTable.ForeignKeys[2].RefTable = PlacesTable
+	DailySuggestionsTable.ForeignKeys[0].RefTable = PlacesTable
 	MealPhotosTable.ForeignKeys[0].RefTable = PartnersTable
 	MealPhotosTable.ForeignKeys[1].RefTable = PicksTable
 	PicksTable.ForeignKeys[0].RefTable = PartnersTable

@@ -8,6 +8,7 @@ export const queryKeys = {
   missedPlaces: ["places", "missed"] as const,
   tags: ["tags"] as const,
   areas: (q: string) => ["areas", q] as const,
+  today: ["places", "today"] as const,
   todayPick: ["places", "today-pick"] as const,
   history: ["picks", "history"] as const,
   summary: (month: string) => ["picks", "summary", month] as const,

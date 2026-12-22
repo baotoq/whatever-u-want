@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
+	"github.com/baotoq/whatever-u-want/ent/dailysuggestion"
 	"github.com/baotoq/whatever-u-want/ent/lookupquota"
 	"github.com/baotoq/whatever-u-want/ent/mealphoto"
 	"github.com/baotoq/whatever-u-want/ent/partner"
@@ -81,15 +82,16 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			blacklistentry.Table: blacklistentry.ValidColumn,
-			lookupquota.Table:    lookupquota.ValidColumn,
-			mealphoto.Table:      mealphoto.ValidColumn,
-			partner.Table:        partner.ValidColumn,
-			pick.Table:           pick.ValidColumn,
-			place.Table:          place.ValidColumn,
-			session.Table:        session.ValidColumn,
-			signinlock.Table:     signinlock.ValidColumn,
-			tag.Table:            tag.ValidColumn,
+			blacklistentry.Table:  blacklistentry.ValidColumn,
+			dailysuggestion.Table: dailysuggestion.ValidColumn,
+			lookupquota.Table:     lookupquota.ValidColumn,
+			mealphoto.Table:       mealphoto.ValidColumn,
+			partner.Table:         partner.ValidColumn,
+			pick.Table:            pick.ValidColumn,
+			place.Table:           place.ValidColumn,
+			session.Table:         session.ValidColumn,
+			signinlock.Table:      signinlock.ValidColumn,
+			tag.Table:             tag.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { api, ApiError, type Partner } from "@/lib/api";
 import type { Pick, Place, TagWithCount } from "@/lib/places";
+import type { Today } from "@/lib/today";
 
 export type Snapshot = {
   savedAt: string;
@@ -9,6 +10,7 @@ export type Snapshot = {
   places: Place[];
   tags: TagWithCount[];
   todayPick: Pick | null;
+  today?: Today;
 };
 
 const snapshotKey = "wuw.snapshot";
