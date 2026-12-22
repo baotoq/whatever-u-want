@@ -19,6 +19,7 @@ func Handler() http.Handler {
 		mux := http.NewServeMux()
 
 		mux.HandleFunc("GET /api/health", health)
+		mux.HandleFunc("GET /api/tiktok-probe", tiktokProbe)
 
 		mux.HandleFunc("POST /api/auth/signin", signIn)
 		mux.HandleFunc("POST /api/auth/signout", authed(signOut))
