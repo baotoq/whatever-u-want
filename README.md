@@ -112,7 +112,7 @@ pnpm test:e2e
 
 Playwright (`e2e/`, `playwright.config.ts`) covers sign-in, adding a place and blacklisting it,
 the picker (filter, skip, undo, lock in) and pasting a full Maps link (filled in, duplicate
-warning; no network call), a TikTok link (answer stubbed) and the history (a lock-in shows under today, then is deleted) and a meal photo (added after a failed try, shown on the place, removed) on a
+warning; no network call), a TikTok link (answer stubbed) and the history (a lock-in shows under today, then is deleted) a meal photo (added after a failed try, shown on the place, removed) and "Nhớ quán cũ" (a place 31 days old shows, one 30 days old does not) on a
 phone-sized Chromium. Global setup drops and recreates the local `whatever_u_want_e2e`
 database (it refuses any non-local host), migrates it and sets two test partners, then starts
 `next dev` on port 3100 against it, building into `.next-e2e` so it can run next to your own

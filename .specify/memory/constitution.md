@@ -75,6 +75,9 @@ Rationale: a side project for two people should cost nothing to keep running.
   swipe matching) MUST have unit tests.
 - Persistence and route behaviour that matter MUST have integration tests against a real
   Postgres (local container), not mocks of the database.
+- Every feature MUST have at least one end-to-end test in `e2e/` that covers its main flow, and
+  its plan and tasks MUST name it. Calls to outside services are stubbed there. A feature without
+  one is not done.
 - Tests that only restate the code, assert framework behaviour, or cover trivial getters MUST
   NOT be added.
 - Every test uses Arrange / Act / Assert sections marked with `// Arrange`, `// Act`,
@@ -140,4 +143,7 @@ Rationale: the data is a couple's private history; leaking it is worse than any 
 - Reviews of plans and pull requests check compliance with every principle; unjustified
   complexity is a reason to reject.
 
-**Version**: 1.0.1 | **Ratified**: 2026-12-20 | **Last Amended**: 2026-12-20
+**Version**: 1.1.0 | **Ratified**: 2026-12-20 | **Last Amended**: 2026-12-22
+
+1.1.0 (owner request): every feature needs an end-to-end test, after feature 004 had shipped without
+one.
