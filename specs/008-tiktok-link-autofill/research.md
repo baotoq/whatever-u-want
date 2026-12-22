@@ -35,20 +35,17 @@ crawlers; this feature is not one, and makes one request per link a partner past
 consent (FR-006, FR-024). Third-party caption services need a key or are unofficial proxies. Reading
 the page from the partner's browser is blocked by CORS.
 
-## R2. Main risk: the page may not answer from Vercel
+## R2. Does the page answer from Vercel?
 
-The page was only read from a home connection. TikTok may answer a data centre with a challenge page
-without the JSON. Nothing measured here settles that.
+**Yes.** Measured on 2026-12-22 with a temporary route on a preview deployment, function region `sin1`, the same
+public video 5 times:
 
-**Decision**: make this the first task (T001), before anything else is built: a temporary route on a
-Vercel preview that reads one fixed public video from `sin1` and returns only the status, size, time
-and whether a caption was found. No input, no app data. Removed right after.
+| Status | Size | Caption | Time |
+|---|---|---|---|
+| 200, 5 of 5 | 424–427 KB | 5 of 5 | 1.1, 1.3, 1.5, 1.5 and 2.7 s |
 
-- **Works**: continue.
-- **Does not work**: stop and tell the owner. There is no free, key-less source left (R1), so the
-  feature would only have duplicate detection to offer.
-
-The parser treats a page without the JSON as `unreachable`, so a later block degrades to manual entry.
+The slowest was the first call. Five calls in half a minute say nothing about blocking over weeks. The parser
+treats a page without the JSON as `unreachable`, so a later block degrades to manual entry.
 
 ## R3. Short links
 

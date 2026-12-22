@@ -24,7 +24,7 @@ duplicates, and one Playwright flow with a stubbed lookup. No test calls TikTok.
 
 **⚠️ Nothing else starts before this passes. If it fails, stop and tell the owner (research R2).**
 
-- [ ] T001 Add a temporary `GET /api/tiktok-probe` in internal/api/router.go that reads one fixed public video page and returns only HTTP status, bytes, milliseconds and whether a caption was found; push the branch with the owner's OK, call it 5 times on the Vercel preview, note the result in research.md R2, then remove the route
+- [X] T001 Add a temporary `GET /api/tiktok-probe` in internal/api/router.go that reads one fixed public video page and returns only HTTP status, bytes, milliseconds and whether a caption was found; push the branch with the owner's OK, call it 5 times on the Vercel preview, note the result in research.md R2, then remove the route
 
 ---
 

@@ -9,8 +9,8 @@ The server follows short links inside TikTok, reads the caption from the public 
 existing tags and built-in lists of food words, dishes and districts. The location tagged on the video
 fills what the caption leaves open. A new `internal/tiktoklink` package, one endpoint and changes to the place form. No AI, no key, no migration.
 
-TikTok's oEmbed endpoint no longer returns captions (research R1), so the page is the only free source. Whether it
-answers from Vercel is unknown and is checked first (R2).
+TikTok's oEmbed endpoint no longer returns captions (research R1), so the page is the only free source. It answers
+from Vercel's `sin1` region (R2).
 
 ## Technical Context
 
@@ -98,7 +98,7 @@ the district names.
 
 | Risk | Mitigation |
 |---|---|
-| TikTok does not answer Vercel | T001 before any other work |
+| TikTok starts blocking Vercel | It answered 5 of 5 (R2); a block becomes `unreachable` and the form stays manual |
 | TikTok changes the page | Parsing sits in `page.go`; an unknown shape is `unreachable` and the form stays manual |
 | Wrong tags annoy more than they help | Accent rule, exclusions, marks on filled values, 20-video check |
 | Server used to fetch other addresses | Host list on every hop, `https` only, no automatic redirects, size cap |
