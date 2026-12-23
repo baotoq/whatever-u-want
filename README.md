@@ -40,8 +40,9 @@ video's cover as its picture; the couple's own latest meal photo replaces it.
   [010 places near me](specs/010-nearby-places/spec.md),
   [011 a place ready on opening](specs/011-ready-suggestion/spec.md),
   [012 one-tap rating](specs/012-one-tap-rating/spec.md),
-  [013 paste to save](specs/013-paste-to-save/spec.md) and
-  [014 the app tidies up by itself](specs/014-self-tidy/spec.md), built with Spec Kit.
+  [013 paste to save](specs/013-paste-to-save/spec.md),
+  [014 the app tidies up by itself](specs/014-self-tidy/spec.md) and
+  [015 the app learns the couple's taste](specs/015-learned-taste/spec.md), built with Spec Kit.
   Project rules live in the [constitution](.specify/memory/constitution.md).
 
 ## Local setup
