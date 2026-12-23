@@ -49,11 +49,13 @@ type PartnerEdges struct {
 	Picks []*Pick `json:"picks,omitempty"`
 	// Ratings holds the value of the ratings edge.
 	Ratings []*Rating `json:"ratings,omitempty"`
+	// TurnDowns holds the value of the turn_downs edge.
+	TurnDowns []*TurnDown `json:"turn_downs,omitempty"`
 	// AddedPhotos holds the value of the added_photos edge.
 	AddedPhotos []*MealPhoto `json:"added_photos,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [10]bool
+	loadedTypes [11]bool
 }
 
 // SessionsOrErr returns the Sessions value or an error if the edge
@@ -137,10 +139,19 @@ func (e PartnerEdges) RatingsOrErr() ([]*Rating, error) {
 	return nil, &NotLoadedError{edge: "ratings"}
 }
 
+// TurnDownsOrErr returns the TurnDowns value or an error if the edge
+// was not loaded in eager-loading.
+func (e PartnerEdges) TurnDownsOrErr() ([]*TurnDown, error) {
+	if e.loadedTypes[9] {
+		return e.TurnDowns, nil
+	}
+	return nil, &NotLoadedError{edge: "turn_downs"}
+}
+
 // AddedPhotosOrErr returns the AddedPhotos value or an error if the edge
 // was not loaded in eager-loading.
 func (e PartnerEdges) AddedPhotosOrErr() ([]*MealPhoto, error) {
-	if e.loadedTypes[9] {
+	if e.loadedTypes[10] {
 		return e.AddedPhotos, nil
 	}
 	return nil, &NotLoadedError{edge: "added_photos"}
@@ -252,6 +263,11 @@ func (_m *Partner) QueryPicks() *PickQuery {
 // QueryRatings queries the "ratings" edge of the Partner entity.
 func (_m *Partner) QueryRatings() *RatingQuery {
 	return NewPartnerClient(_m.config).QueryRatings(_m)
+}
+
+// QueryTurnDowns queries the "turn_downs" edge of the Partner entity.
+func (_m *Partner) QueryTurnDowns() *TurnDownQuery {
+	return NewPartnerClient(_m.config).QueryTurnDowns(_m)
 }
 
 // QueryAddedPhotos queries the "added_photos" edge of the Partner entity.

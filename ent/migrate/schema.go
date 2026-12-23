@@ -185,6 +185,9 @@ var (
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"want_to_try", "been_there", "blacklisted"}, Default: "want_to_try"},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "tags_fill", Type: field.TypeEnum, Enums: []string{"open", "filled", "closed"}, Default: "open"},
+		{Name: "area_fill", Type: field.TypeEnum, Enums: []string{"open", "filled", "closed"}, Default: "open"},
+		{Name: "fill_checked", Type: field.TypeBool, Default: false},
 		{Name: "removed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "created_by", Type: field.TypeInt},
 		{Name: "updated_by", Type: field.TypeInt},
@@ -199,25 +202,25 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "places_partners_created_places",
-				Columns:    []*schema.Column{PlacesColumns[19]},
+				Columns:    []*schema.Column{PlacesColumns[22]},
 				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "places_partners_updated_places",
-				Columns:    []*schema.Column{PlacesColumns[20]},
+				Columns:    []*schema.Column{PlacesColumns[23]},
 				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "places_partners_removed_places",
-				Columns:    []*schema.Column{PlacesColumns[21]},
+				Columns:    []*schema.Column{PlacesColumns[24]},
 				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "places_partners_positioned_places",
-				Columns:    []*schema.Column{PlacesColumns[22]},
+				Columns:    []*schema.Column{PlacesColumns[25]},
 				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -354,6 +357,41 @@ var (
 		Columns:    TagsColumns,
 		PrimaryKey: []*schema.Column{TagsColumns[0]},
 	}
+	// TurnDownsColumns holds the columns for the "turn_downs" table.
+	TurnDownsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "day", Type: field.TypeString, Size: 10},
+		{Name: "turned_down_at", Type: field.TypeTime},
+		{Name: "partner_id", Type: field.TypeInt},
+		{Name: "place_id", Type: field.TypeUUID},
+	}
+	// TurnDownsTable holds the schema information for the "turn_downs" table.
+	TurnDownsTable = &schema.Table{
+		Name:       "turn_downs",
+		Columns:    TurnDownsColumns,
+		PrimaryKey: []*schema.Column{TurnDownsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "turn_downs_partners_turn_downs",
+				Columns:    []*schema.Column{TurnDownsColumns[3]},
+				RefColumns: []*schema.Column{PartnersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "turn_downs_places_turn_downs",
+				Columns:    []*schema.Column{TurnDownsColumns[4]},
+				RefColumns: []*schema.Column{PlacesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "turndown_place_id_day",
+				Unique:  true,
+				Columns: []*schema.Column{TurnDownsColumns[4], TurnDownsColumns[1]},
+			},
+		},
+	}
 	// TagPlacesColumns holds the columns for the "tag_places" table.
 	TagPlacesColumns = []*schema.Column{
 		{Name: "tag_id", Type: field.TypeUUID},
@@ -393,6 +431,7 @@ var (
 		SessionsTable,
 		SigninLocksTable,
 		TagsTable,
+		TurnDownsTable,
 		TagPlacesTable,
 	}
 )
@@ -415,6 +454,8 @@ func init() {
 	RatingsTable.ForeignKeys[1].RefTable = PicksTable
 	RatingsTable.ForeignKeys[2].RefTable = PlacesTable
 	SessionsTable.ForeignKeys[0].RefTable = PartnersTable
+	TurnDownsTable.ForeignKeys[0].RefTable = PartnersTable
+	TurnDownsTable.ForeignKeys[1].RefTable = PlacesTable
 	TagPlacesTable.ForeignKeys[0].RefTable = TagsTable
 	TagPlacesTable.ForeignKeys[1].RefTable = PlacesTable
 }

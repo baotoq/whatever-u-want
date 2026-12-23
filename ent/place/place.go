@@ -56,6 +56,12 @@ const (
 	FieldUpdatedBy = "updated_by"
 	// FieldUpdatedAt holds the string denoting the updated_at field in the database.
 	FieldUpdatedAt = "updated_at"
+	// FieldTagsFill holds the string denoting the tags_fill field in the database.
+	FieldTagsFill = "tags_fill"
+	// FieldAreaFill holds the string denoting the area_fill field in the database.
+	FieldAreaFill = "area_fill"
+	// FieldFillChecked holds the string denoting the fill_checked field in the database.
+	FieldFillChecked = "fill_checked"
 	// FieldRemovedAt holds the string denoting the removed_at field in the database.
 	FieldRemovedAt = "removed_at"
 	// FieldRemovedBy holds the string denoting the removed_by field in the database.
@@ -76,6 +82,8 @@ const (
 	EdgePicks = "picks"
 	// EdgeRatings holds the string denoting the ratings edge name in mutations.
 	EdgeRatings = "ratings"
+	// EdgeTurnDowns holds the string denoting the turn_downs edge name in mutations.
+	EdgeTurnDowns = "turn_downs"
 	// EdgePicture holds the string denoting the picture edge name in mutations.
 	EdgePicture = "picture"
 	// Table holds the table name of the place in the database.
@@ -134,6 +142,13 @@ const (
 	RatingsInverseTable = "ratings"
 	// RatingsColumn is the table column denoting the ratings relation/edge.
 	RatingsColumn = "place_id"
+	// TurnDownsTable is the table that holds the turn_downs relation/edge.
+	TurnDownsTable = "turn_downs"
+	// TurnDownsInverseTable is the table name for the TurnDown entity.
+	// It exists in this package in order to avoid circular dependency with the "turndown" package.
+	TurnDownsInverseTable = "turn_downs"
+	// TurnDownsColumn is the table column denoting the turn_downs relation/edge.
+	TurnDownsColumn = "place_id"
 	// PictureTable is the table that holds the picture relation/edge.
 	PictureTable = "place_pictures"
 	// PictureInverseTable is the table name for the PlacePicture entity.
@@ -166,6 +181,9 @@ var Columns = []string{
 	FieldCreatedAt,
 	FieldUpdatedBy,
 	FieldUpdatedAt,
+	FieldTagsFill,
+	FieldAreaFill,
+	FieldFillChecked,
 	FieldRemovedAt,
 	FieldRemovedBy,
 }
@@ -219,6 +237,8 @@ var (
 	DefaultCreatedAt func() time.Time
 	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
 	DefaultUpdatedAt func() time.Time
+	// DefaultFillChecked holds the default value on creation for the "fill_checked" field.
+	DefaultFillChecked bool
 	// DefaultID holds the default value on creation for the "id" field.
 	DefaultID func() uuid.UUID
 )
@@ -296,6 +316,60 @@ func StatusValidator(s Status) error {
 		return nil
 	default:
 		return fmt.Errorf("place: invalid enum value for status field: %q", s)
+	}
+}
+
+// TagsFill defines the type for the "tags_fill" enum field.
+type TagsFill string
+
+// TagsFillOpen is the default value of the TagsFill enum.
+const DefaultTagsFill = TagsFillOpen
+
+// TagsFill values.
+const (
+	TagsFillOpen   TagsFill = "open"
+	TagsFillFilled TagsFill = "filled"
+	TagsFillClosed TagsFill = "closed"
+)
+
+func (tf TagsFill) String() string {
+	return string(tf)
+}
+
+// TagsFillValidator is a validator for the "tags_fill" field enum values. It is called by the builders before save.
+func TagsFillValidator(tf TagsFill) error {
+	switch tf {
+	case TagsFillOpen, TagsFillFilled, TagsFillClosed:
+		return nil
+	default:
+		return fmt.Errorf("place: invalid enum value for tags_fill field: %q", tf)
+	}
+}
+
+// AreaFill defines the type for the "area_fill" enum field.
+type AreaFill string
+
+// AreaFillOpen is the default value of the AreaFill enum.
+const DefaultAreaFill = AreaFillOpen
+
+// AreaFill values.
+const (
+	AreaFillOpen   AreaFill = "open"
+	AreaFillFilled AreaFill = "filled"
+	AreaFillClosed AreaFill = "closed"
+)
+
+func (af AreaFill) String() string {
+	return string(af)
+}
+
+// AreaFillValidator is a validator for the "area_fill" field enum values. It is called by the builders before save.
+func AreaFillValidator(af AreaFill) error {
+	switch af {
+	case AreaFillOpen, AreaFillFilled, AreaFillClosed:
+		return nil
+	default:
+		return fmt.Errorf("place: invalid enum value for area_fill field: %q", af)
 	}
 }
 
@@ -407,6 +481,21 @@ func ByUpdatedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldUpdatedAt, opts...).ToFunc()
 }
 
+// ByTagsFill orders the results by the tags_fill field.
+func ByTagsFill(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTagsFill, opts...).ToFunc()
+}
+
+// ByAreaFill orders the results by the area_fill field.
+func ByAreaFill(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAreaFill, opts...).ToFunc()
+}
+
+// ByFillChecked orders the results by the fill_checked field.
+func ByFillChecked(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldFillChecked, opts...).ToFunc()
+}
+
 // ByRemovedAt orders the results by the removed_at field.
 func ByRemovedAt(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldRemovedAt, opts...).ToFunc()
@@ -501,6 +590,20 @@ func ByRatings(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByTurnDownsCount orders the results by turn_downs count.
+func ByTurnDownsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newTurnDownsStep(), opts...)
+	}
+}
+
+// ByTurnDowns orders the results by turn_downs terms.
+func ByTurnDowns(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newTurnDownsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByPictureField orders the results by picture field.
 func ByPictureField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -561,6 +664,13 @@ func newRatingsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(RatingsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, RatingsTable, RatingsColumn),
+	)
+}
+func newTurnDownsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(TurnDownsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, TurnDownsTable, TurnDownsColumn),
 	)
 }
 func newPictureStep() *sqlgraph.Step {

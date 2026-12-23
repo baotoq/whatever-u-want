@@ -21,6 +21,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/predicate"
 	"github.com/baotoq/whatever-u-want/ent/rating"
 	"github.com/baotoq/whatever-u-want/ent/tag"
+	"github.com/baotoq/whatever-u-want/ent/turndown"
 	"github.com/google/uuid"
 )
 
@@ -39,6 +40,7 @@ type PlaceQuery struct {
 	withBlacklistEntries *BlacklistEntryQuery
 	withPicks            *PickQuery
 	withRatings          *RatingQuery
+	withTurnDowns        *TurnDownQuery
 	withPicture          *PlacePictureQuery
 	modifiers            []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -246,6 +248,28 @@ func (_q *PlaceQuery) QueryRatings() *RatingQuery {
 			sqlgraph.From(place.Table, place.FieldID, selector),
 			sqlgraph.To(rating.Table, rating.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, place.RatingsTable, place.RatingsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryTurnDowns chains the current query on the "turn_downs" edge.
+func (_q *PlaceQuery) QueryTurnDowns() *TurnDownQuery {
+	query := (&TurnDownClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(place.Table, place.FieldID, selector),
+			sqlgraph.To(turndown.Table, turndown.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, place.TurnDownsTable, place.TurnDownsColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -475,6 +499,7 @@ func (_q *PlaceQuery) Clone() *PlaceQuery {
 		withBlacklistEntries: _q.withBlacklistEntries.Clone(),
 		withPicks:            _q.withPicks.Clone(),
 		withRatings:          _q.withRatings.Clone(),
+		withTurnDowns:        _q.withTurnDowns.Clone(),
 		withPicture:          _q.withPicture.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
@@ -571,6 +596,17 @@ func (_q *PlaceQuery) WithRatings(opts ...func(*RatingQuery)) *PlaceQuery {
 	return _q
 }
 
+// WithTurnDowns tells the query-builder to eager-load the nodes that are connected to
+// the "turn_downs" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *PlaceQuery) WithTurnDowns(opts ...func(*TurnDownQuery)) *PlaceQuery {
+	query := (&TurnDownClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withTurnDowns = query
+	return _q
+}
+
 // WithPicture tells the query-builder to eager-load the nodes that are connected to
 // the "picture" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *PlaceQuery) WithPicture(opts ...func(*PlacePictureQuery)) *PlaceQuery {
@@ -660,7 +696,7 @@ func (_q *PlaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Place,
 	var (
 		nodes       = []*Place{}
 		_spec       = _q.querySpec()
-		loadedTypes = [9]bool{
+		loadedTypes = [10]bool{
 			_q.withCreator != nil,
 			_q.withUpdater != nil,
 			_q.withRemover != nil,
@@ -669,6 +705,7 @@ func (_q *PlaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Place,
 			_q.withBlacklistEntries != nil,
 			_q.withPicks != nil,
 			_q.withRatings != nil,
+			_q.withTurnDowns != nil,
 			_q.withPicture != nil,
 		}
 	)
@@ -742,6 +779,13 @@ func (_q *PlaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Place,
 		if err := _q.loadRatings(ctx, query, nodes,
 			func(n *Place) { n.Edges.Ratings = []*Rating{} },
 			func(n *Place, e *Rating) { n.Edges.Ratings = append(n.Edges.Ratings, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withTurnDowns; query != nil {
+		if err := _q.loadTurnDowns(ctx, query, nodes,
+			func(n *Place) { n.Edges.TurnDowns = []*TurnDown{} },
+			func(n *Place, e *TurnDown) { n.Edges.TurnDowns = append(n.Edges.TurnDowns, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -1012,6 +1056,36 @@ func (_q *PlaceQuery) loadRatings(ctx context.Context, query *RatingQuery, nodes
 	}
 	query.Where(predicate.Rating(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(place.RatingsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.PlaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "place_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *PlaceQuery) loadTurnDowns(ctx context.Context, query *TurnDownQuery, nodes []*Place, init func(*Place), assign func(*Place, *TurnDown)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uuid.UUID]*Place)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(turndown.FieldPlaceID)
+	}
+	query.Where(predicate.TurnDown(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(place.TurnDownsColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

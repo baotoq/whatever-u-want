@@ -38,6 +38,8 @@ type Tx struct {
 	SigninLock *SigninLockClient
 	// Tag is the client for interacting with the Tag builders.
 	Tag *TagClient
+	// TurnDown is the client for interacting with the TurnDown builders.
+	TurnDown *TurnDownClient
 
 	// lazily loaded.
 	client     *Client
@@ -181,6 +183,7 @@ func (tx *Tx) init() {
 	tx.Session = NewSessionClient(tx.config)
 	tx.SigninLock = NewSigninLockClient(tx.config)
 	tx.Tag = NewTagClient(tx.config)
+	tx.TurnDown = NewTurnDownClient(tx.config)
 }
 
 // txDriver wraps the given dialect.Tx with a nop dialect.Driver implementation.

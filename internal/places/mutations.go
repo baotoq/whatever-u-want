@@ -3,6 +3,7 @@ package places
 import (
 	"context"
 	"errors"
+	"slices"
 	"time"
 	"unicode/utf8"
 
@@ -94,8 +95,12 @@ func Update(ctx context.Context, client *ent.Client, partnerID int, rawID string
 			SetMapsURL(f.mapsURL).
 			SetMapsPlaceID(f.mapsPlaceID).
 			SetNote(f.note).
+			SetFillChecked(false).
 			SetUpdatedBy(partnerID).
 			SetUpdatedAt(now)
+		if f.area != cur.Area {
+			u.SetAreaFill(place.AreaFillClosed)
+		}
 		if f.priceBand != nil {
 			u.SetPriceBand(*f.priceBand)
 		} else {
@@ -108,6 +113,14 @@ func Update(ctx context.Context, client *ent.Client, partnerID int, rawID string
 			linked, err := tags.EnsureByNames(ctx, tx.Client(), merged.Tags)
 			if err != nil {
 				return err
+			}
+			before, err := cur.QueryTags().IDs(ctx)
+			if err != nil {
+				return err
+			}
+			added := func(t *ent.Tag) bool { return !slices.Contains(before, t.ID) }
+			if len(linked) != len(before) || slices.ContainsFunc(linked, added) {
+				u.SetTagsFill(place.TagsFillClosed)
 			}
 			u.ClearTags().AddTags(linked...)
 		}

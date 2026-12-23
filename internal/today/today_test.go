@@ -181,3 +181,21 @@ func TestWithoutPlacesThereIsNothingToShow(t *testing.T) {
 		t.Errorf("state = %+v", s)
 	}
 }
+
+func TestStartingOverForgetsTheDaysTurnDowns(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	id := addPlace(client, "a", place.StatusWantToTry)
+	must(t)(Change(ctx, client, em, must(t)(Read(ctx, client, noon)).Suggestion.ID.String(), noon))
+	before, err1 := places.DaysTurnedDown(ctx, client, []uuid.UUID{id}, noon)
+
+	// Act
+	must(t)(Restart(ctx, client, noon))
+
+	// Assert
+	after, err2 := places.DaysTurnedDown(ctx, client, []uuid.UUID{id}, noon)
+	if err1 != nil || err2 != nil || before[id] != 1 || after[id] != 0 {
+		t.Errorf("before %d, after %d (%v, %v); want 1 and 0", before[id], after[id], err1, err2)
+	}
+}

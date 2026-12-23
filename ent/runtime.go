@@ -18,6 +18,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/session"
 	"github.com/baotoq/whatever-u-want/ent/signinlock"
 	"github.com/baotoq/whatever-u-want/ent/tag"
+	"github.com/baotoq/whatever-u-want/ent/turndown"
 	"github.com/google/uuid"
 )
 
@@ -195,6 +196,10 @@ func init() {
 	placeDescUpdatedAt := placeFields[20].Descriptor()
 	// place.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	place.DefaultUpdatedAt = placeDescUpdatedAt.Default.(func() time.Time)
+	// placeDescFillChecked is the schema descriptor for fill_checked field.
+	placeDescFillChecked := placeFields[23].Descriptor()
+	// place.DefaultFillChecked holds the default value on creation for the fill_checked field.
+	place.DefaultFillChecked = placeDescFillChecked.Default.(bool)
 	// placeDescID is the schema descriptor for id field.
 	placeDescID := placeFields[0].Descriptor()
 	// place.DefaultID holds the default value on creation for the id field.
@@ -289,4 +294,14 @@ func init() {
 	tagDescID := tagFields[0].Descriptor()
 	// tag.DefaultID holds the default value on creation for the id field.
 	tag.DefaultID = tagDescID.Default.(func() uuid.UUID)
+	turndownFields := schema.TurnDown{}.Fields()
+	_ = turndownFields
+	// turndownDescDay is the schema descriptor for day field.
+	turndownDescDay := turndownFields[3].Descriptor()
+	// turndown.DayValidator is a validator for the "day" field. It is called by the builders before save.
+	turndown.DayValidator = turndownDescDay.Validators[0].(func(string) error)
+	// turndownDescID is the schema descriptor for id field.
+	turndownDescID := turndownFields[0].Descriptor()
+	// turndown.DefaultID holds the default value on creation for the id field.
+	turndown.DefaultID = turndownDescID.Default.(func() uuid.UUID)
 }

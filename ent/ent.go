@@ -24,6 +24,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/session"
 	"github.com/baotoq/whatever-u-want/ent/signinlock"
 	"github.com/baotoq/whatever-u-want/ent/tag"
+	"github.com/baotoq/whatever-u-want/ent/turndown"
 )
 
 // ent aliases to avoid import conflicts in user's code.
@@ -96,6 +97,7 @@ func checkColumn(t, c string) error {
 			session.Table:         session.ValidColumn,
 			signinlock.Table:      signinlock.ValidColumn,
 			tag.Table:             tag.ValidColumn,
+			turndown.Table:        turndown.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

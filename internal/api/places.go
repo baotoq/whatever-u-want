@@ -1,11 +1,14 @@
 package api
 
 import (
+	"context"
+	"log/slog"
 	"net/http"
 	"time"
 
 	"github.com/baotoq/whatever-u-want/ent"
 	"github.com/baotoq/whatever-u-want/internal/auth"
+	"github.com/baotoq/whatever-u-want/internal/autofill"
 	"github.com/baotoq/whatever-u-want/internal/places"
 	"github.com/baotoq/whatever-u-want/internal/platform/httpx"
 )
@@ -16,6 +19,26 @@ func respond(w http.ResponseWriter, r *http.Request, status int, body any, err e
 		return
 	}
 	httpx.WriteJSON(w, status, body)
+}
+
+func tidied(ctx context.Context, client *ent.Client, p *places.Place, err error) (*places.Place, error) {
+	if err != nil || p == nil || tidyUp(ctx, client) == 0 {
+		return p, err
+	}
+	return places.Get(ctx, client, p.ID.String(), time.Now())
+}
+
+func tidyUp(ctx context.Context, client *ent.Client) int {
+	n, err := autofill.Run(ctx, client)
+	if err != nil && ctx.Err() == nil {
+		slog.WarnContext(ctx, "filling in tags and areas failed", "error", err)
+	}
+	return n
+}
+
+func forgetTurnDowns(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
+	p, err := places.ForgetTurnDowns(r.Context(), client, r.PathValue("id"), time.Now())
+	respond(w, r, http.StatusOK, p, err)
 }
 
 func listPlaces(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
@@ -34,6 +57,7 @@ func createPlace(w http.ResponseWriter, r *http.Request, client *ent.Client, par
 		return
 	}
 	p, err := places.Create(r.Context(), client, partner.ID, in, time.Now())
+	p, err = tidied(r.Context(), client, p, err)
 	respond(w, r, http.StatusCreated, p, err)
 }
 
@@ -63,6 +87,7 @@ func updatePlace(w http.ResponseWriter, r *http.Request, client *ent.Client, par
 		return
 	}
 	p, err := places.Update(r.Context(), client, partner.ID, r.PathValue("id"), in, time.Now())
+	p, err = tidied(r.Context(), client, p, err)
 	respond(w, r, http.StatusOK, p, err)
 }
 

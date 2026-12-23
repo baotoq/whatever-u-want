@@ -38,6 +38,8 @@ const (
 	EdgePicks = "picks"
 	// EdgeRatings holds the string denoting the ratings edge name in mutations.
 	EdgeRatings = "ratings"
+	// EdgeTurnDowns holds the string denoting the turn_downs edge name in mutations.
+	EdgeTurnDowns = "turn_downs"
 	// EdgeAddedPhotos holds the string denoting the added_photos edge name in mutations.
 	EdgeAddedPhotos = "added_photos"
 	// Table holds the table name of the partner in the database.
@@ -105,6 +107,13 @@ const (
 	RatingsInverseTable = "ratings"
 	// RatingsColumn is the table column denoting the ratings relation/edge.
 	RatingsColumn = "partner_id"
+	// TurnDownsTable is the table that holds the turn_downs relation/edge.
+	TurnDownsTable = "turn_downs"
+	// TurnDownsInverseTable is the table name for the TurnDown entity.
+	// It exists in this package in order to avoid circular dependency with the "turndown" package.
+	TurnDownsInverseTable = "turn_downs"
+	// TurnDownsColumn is the table column denoting the turn_downs relation/edge.
+	TurnDownsColumn = "partner_id"
 	// AddedPhotosTable is the table that holds the added_photos relation/edge.
 	AddedPhotosTable = "meal_photos"
 	// AddedPhotosInverseTable is the table name for the MealPhoto entity.
@@ -292,6 +301,20 @@ func ByRatings(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByTurnDownsCount orders the results by turn_downs count.
+func ByTurnDownsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newTurnDownsStep(), opts...)
+	}
+}
+
+// ByTurnDowns orders the results by turn_downs terms.
+func ByTurnDowns(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newTurnDownsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByAddedPhotosCount orders the results by added_photos count.
 func ByAddedPhotosCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -366,6 +389,13 @@ func newRatingsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(RatingsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, RatingsTable, RatingsColumn),
+	)
+}
+func newTurnDownsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(TurnDownsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, TurnDownsTable, TurnDownsColumn),
 	)
 }
 func newAddedPhotosStep() *sqlgraph.Step {

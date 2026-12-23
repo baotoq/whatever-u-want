@@ -30,7 +30,7 @@ export function AreaInput({ id, value, onChange, onBlur, onKeyDown, invalid }: A
   const suggestions = focused ? (areas.data ?? []) : [];
 
   return (
-    <div>
+    <div className="relative">
       <Input
         id={id}
         value={value}
@@ -48,7 +48,7 @@ export function AreaInput({ id, value, onChange, onBlur, onKeyDown, invalid }: A
         onKeyDown={onKeyDown}
       />
       {suggestions.length > 0 && (
-        <ul className="mt-1 max-h-48 overflow-auto rounded-md border bg-popover p-1">
+        <ul className="absolute z-10 mt-1 max-h-48 w-full overflow-auto rounded-md border bg-popover p-1 shadow-md">
           {suggestions.map((area) => (
             <li key={area}>
               <button

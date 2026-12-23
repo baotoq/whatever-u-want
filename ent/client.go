@@ -28,6 +28,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/session"
 	"github.com/baotoq/whatever-u-want/ent/signinlock"
 	"github.com/baotoq/whatever-u-want/ent/tag"
+	"github.com/baotoq/whatever-u-want/ent/turndown"
 
 	stdsql "database/sql"
 )
@@ -61,6 +62,8 @@ type Client struct {
 	SigninLock *SigninLockClient
 	// Tag is the client for interacting with the Tag builders.
 	Tag *TagClient
+	// TurnDown is the client for interacting with the TurnDown builders.
+	TurnDown *TurnDownClient
 }
 
 // NewClient creates a new client configured with the given options.
@@ -84,6 +87,7 @@ func (c *Client) init() {
 	c.Session = NewSessionClient(c.config)
 	c.SigninLock = NewSigninLockClient(c.config)
 	c.Tag = NewTagClient(c.config)
+	c.TurnDown = NewTurnDownClient(c.config)
 }
 
 type (
@@ -188,6 +192,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Session:         NewSessionClient(cfg),
 		SigninLock:      NewSigninLockClient(cfg),
 		Tag:             NewTagClient(cfg),
+		TurnDown:        NewTurnDownClient(cfg),
 	}, nil
 }
 
@@ -219,6 +224,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Session:         NewSessionClient(cfg),
 		SigninLock:      NewSigninLockClient(cfg),
 		Tag:             NewTagClient(cfg),
+		TurnDown:        NewTurnDownClient(cfg),
 	}, nil
 }
 
@@ -250,6 +256,7 @@ func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.BlacklistEntry, c.DailySuggestion, c.LookupQuota, c.MealPhoto, c.Partner,
 		c.Pick, c.Place, c.PlacePicture, c.Rating, c.Session, c.SigninLock, c.Tag,
+		c.TurnDown,
 	} {
 		n.Use(hooks...)
 	}
@@ -261,6 +268,7 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.BlacklistEntry, c.DailySuggestion, c.LookupQuota, c.MealPhoto, c.Partner,
 		c.Pick, c.Place, c.PlacePicture, c.Rating, c.Session, c.SigninLock, c.Tag,
+		c.TurnDown,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -293,6 +301,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.SigninLock.mutate(ctx, m)
 	case *TagMutation:
 		return c.Tag.mutate(ctx, m)
+	case *TurnDownMutation:
+		return c.TurnDown.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
 	}
@@ -1178,6 +1188,22 @@ func (c *PartnerClient) QueryRatings(_m *Partner) *RatingQuery {
 	return query
 }
 
+// QueryTurnDowns queries the turn_downs edge of a Partner.
+func (c *PartnerClient) QueryTurnDowns(_m *Partner) *TurnDownQuery {
+	query := (&TurnDownClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(partner.Table, partner.FieldID, id),
+			sqlgraph.To(turndown.Table, turndown.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, partner.TurnDownsTable, partner.TurnDownsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryAddedPhotos queries the added_photos edge of a Partner.
 func (c *PartnerClient) QueryAddedPhotos(_m *Partner) *MealPhotoQuery {
 	query := (&MealPhotoClient{config: c.config}).Query()
@@ -1645,6 +1671,22 @@ func (c *PlaceClient) QueryRatings(_m *Place) *RatingQuery {
 			sqlgraph.From(place.Table, place.FieldID, id),
 			sqlgraph.To(rating.Table, rating.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, place.RatingsTable, place.RatingsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryTurnDowns queries the turn_downs edge of a Place.
+func (c *PlaceClient) QueryTurnDowns(_m *Place) *TurnDownQuery {
+	query := (&TurnDownClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(place.Table, place.FieldID, id),
+			sqlgraph.To(turndown.Table, turndown.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, place.TurnDownsTable, place.TurnDownsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -2454,15 +2496,180 @@ func (c *TagClient) mutate(ctx context.Context, m *TagMutation) (Value, error) {
 	}
 }
 
+// TurnDownClient is a client for the TurnDown schema.
+type TurnDownClient struct {
+	config
+}
+
+// NewTurnDownClient returns a client for the TurnDown from the given config.
+func NewTurnDownClient(c config) *TurnDownClient {
+	return &TurnDownClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `turndown.Hooks(f(g(h())))`.
+func (c *TurnDownClient) Use(hooks ...Hook) {
+	c.hooks.TurnDown = append(c.hooks.TurnDown, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `turndown.Intercept(f(g(h())))`.
+func (c *TurnDownClient) Intercept(interceptors ...Interceptor) {
+	c.inters.TurnDown = append(c.inters.TurnDown, interceptors...)
+}
+
+// Create returns a builder for creating a TurnDown entity.
+func (c *TurnDownClient) Create() *TurnDownCreate {
+	mutation := newTurnDownMutation(c.config, OpCreate)
+	return &TurnDownCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of TurnDown entities.
+func (c *TurnDownClient) CreateBulk(builders ...*TurnDownCreate) *TurnDownCreateBulk {
+	return &TurnDownCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *TurnDownClient) MapCreateBulk(slice any, setFunc func(*TurnDownCreate, int)) *TurnDownCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &TurnDownCreateBulk{err: fmt.Errorf("calling to TurnDownClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*TurnDownCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &TurnDownCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for TurnDown.
+func (c *TurnDownClient) Update() *TurnDownUpdate {
+	mutation := newTurnDownMutation(c.config, OpUpdate)
+	return &TurnDownUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *TurnDownClient) UpdateOne(_m *TurnDown) *TurnDownUpdateOne {
+	mutation := newTurnDownMutation(c.config, OpUpdateOne, withTurnDown(_m))
+	return &TurnDownUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *TurnDownClient) UpdateOneID(id uuid.UUID) *TurnDownUpdateOne {
+	mutation := newTurnDownMutation(c.config, OpUpdateOne, withTurnDownID(id))
+	return &TurnDownUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for TurnDown.
+func (c *TurnDownClient) Delete() *TurnDownDelete {
+	mutation := newTurnDownMutation(c.config, OpDelete)
+	return &TurnDownDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *TurnDownClient) DeleteOne(_m *TurnDown) *TurnDownDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *TurnDownClient) DeleteOneID(id uuid.UUID) *TurnDownDeleteOne {
+	builder := c.Delete().Where(turndown.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &TurnDownDeleteOne{builder}
+}
+
+// Query returns a query builder for TurnDown.
+func (c *TurnDownClient) Query() *TurnDownQuery {
+	return &TurnDownQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeTurnDown},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a TurnDown entity by its id.
+func (c *TurnDownClient) Get(ctx context.Context, id uuid.UUID) (*TurnDown, error) {
+	return c.Query().Where(turndown.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *TurnDownClient) GetX(ctx context.Context, id uuid.UUID) *TurnDown {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryPlace queries the place edge of a TurnDown.
+func (c *TurnDownClient) QueryPlace(_m *TurnDown) *PlaceQuery {
+	query := (&PlaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(turndown.Table, turndown.FieldID, id),
+			sqlgraph.To(place.Table, place.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, turndown.PlaceTable, turndown.PlaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryPartner queries the partner edge of a TurnDown.
+func (c *TurnDownClient) QueryPartner(_m *TurnDown) *PartnerQuery {
+	query := (&PartnerClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(turndown.Table, turndown.FieldID, id),
+			sqlgraph.To(partner.Table, partner.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, turndown.PartnerTable, turndown.PartnerColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *TurnDownClient) Hooks() []Hook {
+	return c.hooks.TurnDown
+}
+
+// Interceptors returns the client interceptors.
+func (c *TurnDownClient) Interceptors() []Interceptor {
+	return c.inters.TurnDown
+}
+
+func (c *TurnDownClient) mutate(ctx context.Context, m *TurnDownMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&TurnDownCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&TurnDownUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&TurnDownUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&TurnDownDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown TurnDown mutation op: %q", m.Op())
+	}
+}
+
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
 		BlacklistEntry, DailySuggestion, LookupQuota, MealPhoto, Partner, Pick, Place,
-		PlacePicture, Rating, Session, SigninLock, Tag []ent.Hook
+		PlacePicture, Rating, Session, SigninLock, Tag, TurnDown []ent.Hook
 	}
 	inters struct {
 		BlacklistEntry, DailySuggestion, LookupQuota, MealPhoto, Partner, Pick, Place,
-		PlacePicture, Rating, Session, SigninLock, Tag []ent.Interceptor
+		PlacePicture, Rating, Session, SigninLock, Tag, TurnDown []ent.Interceptor
 	}
 )
 

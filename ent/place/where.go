@@ -141,6 +141,11 @@ func UpdatedAt(v time.Time) predicate.Place {
 	return predicate.Place(sql.FieldEQ(FieldUpdatedAt, v))
 }
 
+// FillChecked applies equality check predicate on the "fill_checked" field. It's identical to FillCheckedEQ.
+func FillChecked(v bool) predicate.Place {
+	return predicate.Place(sql.FieldEQ(FieldFillChecked, v))
+}
+
 // RemovedAt applies equality check predicate on the "removed_at" field. It's identical to RemovedAtEQ.
 func RemovedAt(v time.Time) predicate.Place {
 	return predicate.Place(sql.FieldEQ(FieldRemovedAt, v))
@@ -1131,6 +1136,56 @@ func UpdatedAtLTE(v time.Time) predicate.Place {
 	return predicate.Place(sql.FieldLTE(FieldUpdatedAt, v))
 }
 
+// TagsFillEQ applies the EQ predicate on the "tags_fill" field.
+func TagsFillEQ(v TagsFill) predicate.Place {
+	return predicate.Place(sql.FieldEQ(FieldTagsFill, v))
+}
+
+// TagsFillNEQ applies the NEQ predicate on the "tags_fill" field.
+func TagsFillNEQ(v TagsFill) predicate.Place {
+	return predicate.Place(sql.FieldNEQ(FieldTagsFill, v))
+}
+
+// TagsFillIn applies the In predicate on the "tags_fill" field.
+func TagsFillIn(vs ...TagsFill) predicate.Place {
+	return predicate.Place(sql.FieldIn(FieldTagsFill, vs...))
+}
+
+// TagsFillNotIn applies the NotIn predicate on the "tags_fill" field.
+func TagsFillNotIn(vs ...TagsFill) predicate.Place {
+	return predicate.Place(sql.FieldNotIn(FieldTagsFill, vs...))
+}
+
+// AreaFillEQ applies the EQ predicate on the "area_fill" field.
+func AreaFillEQ(v AreaFill) predicate.Place {
+	return predicate.Place(sql.FieldEQ(FieldAreaFill, v))
+}
+
+// AreaFillNEQ applies the NEQ predicate on the "area_fill" field.
+func AreaFillNEQ(v AreaFill) predicate.Place {
+	return predicate.Place(sql.FieldNEQ(FieldAreaFill, v))
+}
+
+// AreaFillIn applies the In predicate on the "area_fill" field.
+func AreaFillIn(vs ...AreaFill) predicate.Place {
+	return predicate.Place(sql.FieldIn(FieldAreaFill, vs...))
+}
+
+// AreaFillNotIn applies the NotIn predicate on the "area_fill" field.
+func AreaFillNotIn(vs ...AreaFill) predicate.Place {
+	return predicate.Place(sql.FieldNotIn(FieldAreaFill, vs...))
+}
+
+// FillCheckedEQ applies the EQ predicate on the "fill_checked" field.
+func FillCheckedEQ(v bool) predicate.Place {
+	return predicate.Place(sql.FieldEQ(FieldFillChecked, v))
+}
+
+// FillCheckedNEQ applies the NEQ predicate on the "fill_checked" field.
+func FillCheckedNEQ(v bool) predicate.Place {
+	return predicate.Place(sql.FieldNEQ(FieldFillChecked, v))
+}
+
 // RemovedAtEQ applies the EQ predicate on the "removed_at" field.
 func RemovedAtEQ(v time.Time) predicate.Place {
 	return predicate.Place(sql.FieldEQ(FieldRemovedAt, v))
@@ -1387,6 +1442,29 @@ func HasRatings() predicate.Place {
 func HasRatingsWith(preds ...predicate.Rating) predicate.Place {
 	return predicate.Place(func(s *sql.Selector) {
 		step := newRatingsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasTurnDowns applies the HasEdge predicate on the "turn_downs" edge.
+func HasTurnDowns() predicate.Place {
+	return predicate.Place(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, TurnDownsTable, TurnDownsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasTurnDownsWith applies the HasEdge predicate on the "turn_downs" edge with a given conditions (other predicates).
+func HasTurnDownsWith(preds ...predicate.TurnDown) predicate.Place {
+	return predicate.Place(func(s *sql.Selector) {
+		step := newTurnDownsStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

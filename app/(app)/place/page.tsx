@@ -9,6 +9,7 @@ import { PlacePhotos } from "@/components/history/place-photos";
 import { RatingFaces } from "@/components/ratings/faces";
 import { PositionControls } from "@/components/nearby/position-controls";
 import { BlacklistDialog, usePlaceAction } from "@/components/places/place-actions";
+import { AutoFilledLine, TurnedDownNote } from "@/components/places/self-tidy";
 import { PlacePicture } from "@/components/places/place-picture";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -175,6 +176,10 @@ function PlaceDetail({ place }: { place: Place }) {
             </div>
           ))}
       </dl>
+
+      <AutoFilledLine place={place} />
+
+      {!place.removedAt && !place.blacklist && <TurnedDownNote place={place} />}
 
       <PlacePhotos placeId={place.id} placeName={place.name} />
 

@@ -41,3 +41,6 @@ type SigninLock func(*sql.Selector)
 
 // Tag is the predicate function for tag builders.
 type Tag func(*sql.Selector)
+
+// TurnDown is the predicate function for turndown builders.
+type TurnDown func(*sql.Selector)

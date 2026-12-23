@@ -18,6 +18,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/rating"
 	"github.com/baotoq/whatever-u-want/ent/session"
+	"github.com/baotoq/whatever-u-want/ent/turndown"
 	"github.com/google/uuid"
 )
 
@@ -194,6 +195,21 @@ func (_c *PartnerCreate) AddRatings(v ...*Rating) *PartnerCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddRatingIDs(ids...)
+}
+
+// AddTurnDownIDs adds the "turn_downs" edge to the TurnDown entity by IDs.
+func (_c *PartnerCreate) AddTurnDownIDs(ids ...uuid.UUID) *PartnerCreate {
+	_c.mutation.AddTurnDownIDs(ids...)
+	return _c
+}
+
+// AddTurnDowns adds the "turn_downs" edges to the TurnDown entity.
+func (_c *PartnerCreate) AddTurnDowns(v ...*TurnDown) *PartnerCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddTurnDownIDs(ids...)
 }
 
 // AddAddedPhotoIDs adds the "added_photos" edge to the MealPhoto entity by IDs.
@@ -460,6 +476,22 @@ func (_c *PartnerCreate) createSpec() (*Partner, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(rating.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.TurnDownsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.TurnDownsTable,
+			Columns: []string{partner.TurnDownsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(turndown.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

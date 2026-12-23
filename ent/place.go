@@ -60,6 +60,12 @@ type Place struct {
 	UpdatedBy int `json:"updated_by,omitempty"`
 	// UpdatedAt holds the value of the "updated_at" field.
 	UpdatedAt time.Time `json:"updated_at,omitempty"`
+	// TagsFill holds the value of the "tags_fill" field.
+	TagsFill place.TagsFill `json:"tags_fill,omitempty"`
+	// AreaFill holds the value of the "area_fill" field.
+	AreaFill place.AreaFill `json:"area_fill,omitempty"`
+	// FillChecked holds the value of the "fill_checked" field.
+	FillChecked bool `json:"fill_checked,omitempty"`
 	// RemovedAt holds the value of the "removed_at" field.
 	RemovedAt *time.Time `json:"removed_at,omitempty"`
 	// RemovedBy holds the value of the "removed_by" field.
@@ -88,11 +94,13 @@ type PlaceEdges struct {
 	Picks []*Pick `json:"picks,omitempty"`
 	// Ratings holds the value of the ratings edge.
 	Ratings []*Rating `json:"ratings,omitempty"`
+	// TurnDowns holds the value of the turn_downs edge.
+	TurnDowns []*TurnDown `json:"turn_downs,omitempty"`
 	// Picture holds the value of the picture edge.
 	Picture *PlacePicture `json:"picture,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [9]bool
+	loadedTypes [10]bool
 }
 
 // CreatorOrErr returns the Creator value or an error if the edge
@@ -175,12 +183,21 @@ func (e PlaceEdges) RatingsOrErr() ([]*Rating, error) {
 	return nil, &NotLoadedError{edge: "ratings"}
 }
 
+// TurnDownsOrErr returns the TurnDowns value or an error if the edge
+// was not loaded in eager-loading.
+func (e PlaceEdges) TurnDownsOrErr() ([]*TurnDown, error) {
+	if e.loadedTypes[8] {
+		return e.TurnDowns, nil
+	}
+	return nil, &NotLoadedError{edge: "turn_downs"}
+}
+
 // PictureOrErr returns the Picture value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e PlaceEdges) PictureOrErr() (*PlacePicture, error) {
 	if e.Picture != nil {
 		return e.Picture, nil
-	} else if e.loadedTypes[8] {
+	} else if e.loadedTypes[9] {
 		return nil, &NotFoundError{label: placepicture.Label}
 	}
 	return nil, &NotLoadedError{edge: "picture"}
@@ -191,11 +208,13 @@ func (*Place) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case place.FieldFillChecked:
+			values[i] = new(sql.NullBool)
 		case place.FieldLat, place.FieldLng:
 			values[i] = new(sql.NullFloat64)
 		case place.FieldPositionBy, place.FieldCreatedBy, place.FieldUpdatedBy, place.FieldRemovedBy:
 			values[i] = new(sql.NullInt64)
-		case place.FieldName, place.FieldNameKey, place.FieldDishes, place.FieldDishesKey, place.FieldArea, place.FieldAreaKey, place.FieldPriceBand, place.FieldMapsURL, place.FieldMapsPlaceID, place.FieldPositionSource, place.FieldPositionRejected, place.FieldNote, place.FieldStatus:
+		case place.FieldName, place.FieldNameKey, place.FieldDishes, place.FieldDishesKey, place.FieldArea, place.FieldAreaKey, place.FieldPriceBand, place.FieldMapsURL, place.FieldMapsPlaceID, place.FieldPositionSource, place.FieldPositionRejected, place.FieldNote, place.FieldStatus, place.FieldTagsFill, place.FieldAreaFill:
 			values[i] = new(sql.NullString)
 		case place.FieldCreatedAt, place.FieldUpdatedAt, place.FieldRemovedAt:
 			values[i] = new(sql.NullTime)
@@ -347,6 +366,24 @@ func (_m *Place) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.UpdatedAt = value.Time
 			}
+		case place.FieldTagsFill:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field tags_fill", values[i])
+			} else if value.Valid {
+				_m.TagsFill = place.TagsFill(value.String)
+			}
+		case place.FieldAreaFill:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field area_fill", values[i])
+			} else if value.Valid {
+				_m.AreaFill = place.AreaFill(value.String)
+			}
+		case place.FieldFillChecked:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field fill_checked", values[i])
+			} else if value.Valid {
+				_m.FillChecked = value.Bool
+			}
 		case place.FieldRemovedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field removed_at", values[i])
@@ -412,6 +449,11 @@ func (_m *Place) QueryPicks() *PickQuery {
 // QueryRatings queries the "ratings" edge of the Place entity.
 func (_m *Place) QueryRatings() *RatingQuery {
 	return NewPlaceClient(_m.config).QueryRatings(_m)
+}
+
+// QueryTurnDowns queries the "turn_downs" edge of the Place entity.
+func (_m *Place) QueryTurnDowns() *TurnDownQuery {
+	return NewPlaceClient(_m.config).QueryTurnDowns(_m)
 }
 
 // QueryPicture queries the "picture" edge of the Place entity.
@@ -511,6 +553,15 @@ func (_m *Place) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("updated_at=")
 	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("tags_fill=")
+	builder.WriteString(fmt.Sprintf("%v", _m.TagsFill))
+	builder.WriteString(", ")
+	builder.WriteString("area_fill=")
+	builder.WriteString(fmt.Sprintf("%v", _m.AreaFill))
+	builder.WriteString(", ")
+	builder.WriteString("fill_checked=")
+	builder.WriteString(fmt.Sprintf("%v", _m.FillChecked))
 	builder.WriteString(", ")
 	if v := _m.RemovedAt; v != nil {
 		builder.WriteString("removed_at=")

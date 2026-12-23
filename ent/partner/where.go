@@ -447,6 +447,29 @@ func HasRatingsWith(preds ...predicate.Rating) predicate.Partner {
 	})
 }
 
+// HasTurnDowns applies the HasEdge predicate on the "turn_downs" edge.
+func HasTurnDowns() predicate.Partner {
+	return predicate.Partner(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, TurnDownsTable, TurnDownsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasTurnDownsWith applies the HasEdge predicate on the "turn_downs" edge with a given conditions (other predicates).
+func HasTurnDownsWith(preds ...predicate.TurnDown) predicate.Partner {
+	return predicate.Partner(func(s *sql.Selector) {
+		step := newTurnDownsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasAddedPhotos applies the HasEdge predicate on the "added_photos" edge.
 func HasAddedPhotos() predicate.Partner {
 	return predicate.Partner(func(s *sql.Selector) {

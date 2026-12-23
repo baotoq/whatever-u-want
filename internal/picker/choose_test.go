@@ -141,3 +141,40 @@ func TestChooseFollowsTheRatings(t *testing.T) {
 		t.Errorf("a disliked place is drawn %.2f times as often as an unrated one, want about 0.5", ratio)
 	}
 }
+
+func TestChooseLowersTheChanceOfPlacesOftenTurnedDown(t *testing.T) {
+	// Arrange
+	cands := candidates(7)
+	cands[0].DaysTurnedDown = 3
+	cands[1].DaysTurnedDown = 6
+	cands[2].DaysTurnedDown = 2
+
+	// Act
+	counts := countDraws(t, cands)
+
+	// Assert
+	others := 0
+	for _, c := range cands[3:] {
+		others += counts[c.ID]
+	}
+	normal := float64(others) / 4
+	for i, want := range []float64{0.5, 0.25, 1} {
+		if ratio := float64(counts[cands[i].ID]) / normal; ratio < want*0.8 || ratio > want*1.2 {
+			t.Errorf("turned down on %d days: drawn %.2f times as often as normal, want about %.2f", cands[i].DaysTurnedDown, ratio, want)
+		}
+	}
+}
+
+func TestChooseNeverLeavesAPlaceOut(t *testing.T) {
+	// Arrange
+	c := Candidate{ID: uuid.New(), Recent: true, DaysTurnedDown: 60}
+	c.Taste.Disliked = true
+
+	// Act
+	id, ok := Choose([]Candidate{c}, rand.New(rand.NewPCG(1, 2)))
+
+	// Assert
+	if !ok || id != c.ID {
+		t.Error("the only place was left out")
+	}
+}

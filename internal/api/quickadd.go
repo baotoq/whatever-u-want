@@ -37,6 +37,7 @@ func quickAdd(w http.ResponseWriter, r *http.Request, client *ent.Client, partne
 	if writeQuotaExceeded(w, err) {
 		return
 	}
+	res.Place, err = tidied(r.Context(), client, res.Place, err)
 	if err == nil {
 		slog.InfoContext(r.Context(), "quick add", "saved", res.Place != nil, "reason", deref(res.Reason),
 			"matches", len(res.Matches), "picture", res.Place != nil && res.Place.Picture != nil)

@@ -59,6 +59,9 @@ func Change(ctx context.Context, client *ent.Client, partner auth.Partner, rawPl
 			return err
 		}
 		turnedDown := append(row.TurnedDown, schema.TurnedDown{PlaceID: p.ID, Name: p.Name, By: partner.ID})
+		if err := places.RecordTurnDowns(ctx, tx.Client(), partner.ID, []uuid.UUID{p.ID}, now); err != nil {
+			return err
+		}
 		return tx.DailySuggestion.UpdateOne(row).ClearPlaceID().SetTurnedDown(turnedDown).Exec(ctx)
 	})
 }
@@ -67,6 +70,9 @@ func Restart(ctx context.Context, client *ent.Client, now time.Time) (State, err
 	return withDay(ctx, client, now, func(tx *ent.Tx, row *ent.DailySuggestion, _ *picker.Pick) error {
 		if row.PlaceID != nil {
 			return nil
+		}
+		if err := places.ForgetTurnDownsOn(ctx, tx.Client(), row.ID); err != nil {
+			return err
 		}
 		return tx.DailySuggestion.UpdateOne(row).SetTurnedDown([]schema.TurnedDown{}).Exec(ctx)
 	})
@@ -122,6 +128,9 @@ func lockDay(ctx context.Context, tx *ent.Tx, day string, now time.Time) (*ent.D
 	default:
 		old := dayOf(now.AddDate(0, 0, -keepDays))
 		if _, err := tx.DailySuggestion.Delete().Where(dailysuggestion.IDLT(old)).Exec(ctx); err != nil {
+			return nil, err
+		}
+		if err := places.DropOldTurnDowns(ctx, tx.Client(), now); err != nil {
 			return nil, err
 		}
 	}

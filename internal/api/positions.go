@@ -18,6 +18,7 @@ func setPosition(w http.ResponseWriter, r *http.Request, client *ent.Client, par
 		return
 	}
 	p, err := places.SetPosition(r.Context(), client, partner.ID, r.PathValue("id"), body, time.Now())
+	p, err = tidied(r.Context(), client, p, err)
 	respond(w, r, http.StatusOK, p, err)
 }
 
@@ -31,6 +32,7 @@ func findPosition(w http.ResponseWriter, r *http.Request, client *ent.Client, pa
 	if writeQuotaExceeded(w, err) {
 		return
 	}
+	res.Place, err = tidied(r.Context(), client, res.Place, err)
 	if err == nil {
 		slog.InfoContext(r.Context(), "position lookup", "place", res.Place.ID, "found", res.Found)
 	}

@@ -40,6 +40,9 @@ func (Place) Fields() []ent.Field {
 		field.Time("created_at").Default(time.Now).Immutable(),
 		field.Int("updated_by"),
 		field.Time("updated_at").Default(time.Now),
+		field.Enum("tags_fill").Values("open", "filled", "closed").Default("open"),
+		field.Enum("area_fill").Values("open", "filled", "closed").Default("open"),
+		field.Bool("fill_checked").Default(false),
 		field.Time("removed_at").Optional().Nillable(),
 		field.Int("removed_by").Optional().Nillable(),
 	}
@@ -55,6 +58,7 @@ func (Place) Edges() []ent.Edge {
 		edge.To("blacklist_entries", BlacklistEntry.Type),
 		edge.To("picks", Pick.Type),
 		edge.To("ratings", Rating.Type),
+		edge.To("turn_downs", TurnDown.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("picture", PlacePicture.Type).Unique().Annotations(entsql.OnDelete(entsql.Cascade)),
 	}
 }

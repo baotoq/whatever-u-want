@@ -90,6 +90,7 @@ func (s storedPosition) apply(u *ent.PlaceUpdateOne) {
 		u.ClearLat().ClearLng().ClearPositionSource().ClearPositionBy()
 		return
 	}
+	u.SetFillChecked(false)
 	u.SetLat(*s.lat).SetLng(*s.lng).SetPositionSource(*s.source)
 	if s.by != nil {
 		u.SetPositionBy(*s.by)

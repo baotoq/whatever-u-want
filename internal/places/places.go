@@ -75,6 +75,9 @@ type Place struct {
 	Position     *Position      `json:"position"`
 	Ratings      []Rating       `json:"ratings"`
 	Picture      *string        `json:"picture"`
+	AutoFilled   []string       `json:"autoFilled"`
+
+	TurnedDownOften *int `json:"turnedDownOften"`
 }
 
 type Duplicate struct {
@@ -183,6 +186,13 @@ func get(ctx context.Context, client *ent.Client, id uuid.UUID, now time.Time) (
 			last = &out.LastPick.At
 		}
 		out.LongUnpicked = LongUnpicked(p.Status, last, p.CreatedAt, now)
+		days, err := DaysTurnedDown(ctx, client, []uuid.UUID{p.ID}, now)
+		if err != nil {
+			return nil, err
+		}
+		if n := days[p.ID]; n >= OftenTurnedDown {
+			out.TurnedDownOften = &n
+		}
 	}
 	one := []Place{out}
 	if err := addPictures(ctx, client, one); err != nil {
@@ -310,6 +320,17 @@ func partnerRef(p *ent.Partner) auth.Partner {
 	return auth.Partner{ID: p.ID, DisplayName: p.DisplayName}
 }
 
+func autoFilled(p *ent.Place) []string {
+	out := []string{}
+	if p.TagsFill == place.TagsFillFilled && len(p.Edges.Tags) > 0 {
+		out = append(out, "tags")
+	}
+	if p.AreaFill == place.AreaFillFilled {
+		out = append(out, "area")
+	}
+	return out
+}
+
 func toPlace(p *ent.Place) Place {
 	out := Place{
 		ID:        p.ID,
@@ -327,6 +348,8 @@ func toPlace(p *ent.Place) Place {
 		RemovedAt: utc(p.RemovedAt),
 		Position:  toPosition(p),
 		Ratings:   RatingsOf(p),
+
+		AutoFilled: autoFilled(p),
 	}
 	if p.PriceBand != nil {
 		band := string(*p.PriceBand)

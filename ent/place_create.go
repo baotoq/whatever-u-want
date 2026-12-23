@@ -19,6 +19,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/placepicture"
 	"github.com/baotoq/whatever-u-want/ent/rating"
 	"github.com/baotoq/whatever-u-want/ent/tag"
+	"github.com/baotoq/whatever-u-want/ent/turndown"
 	"github.com/google/uuid"
 )
 
@@ -278,6 +279,48 @@ func (_c *PlaceCreate) SetNillableUpdatedAt(v *time.Time) *PlaceCreate {
 	return _c
 }
 
+// SetTagsFill sets the "tags_fill" field.
+func (_c *PlaceCreate) SetTagsFill(v place.TagsFill) *PlaceCreate {
+	_c.mutation.SetTagsFill(v)
+	return _c
+}
+
+// SetNillableTagsFill sets the "tags_fill" field if the given value is not nil.
+func (_c *PlaceCreate) SetNillableTagsFill(v *place.TagsFill) *PlaceCreate {
+	if v != nil {
+		_c.SetTagsFill(*v)
+	}
+	return _c
+}
+
+// SetAreaFill sets the "area_fill" field.
+func (_c *PlaceCreate) SetAreaFill(v place.AreaFill) *PlaceCreate {
+	_c.mutation.SetAreaFill(v)
+	return _c
+}
+
+// SetNillableAreaFill sets the "area_fill" field if the given value is not nil.
+func (_c *PlaceCreate) SetNillableAreaFill(v *place.AreaFill) *PlaceCreate {
+	if v != nil {
+		_c.SetAreaFill(*v)
+	}
+	return _c
+}
+
+// SetFillChecked sets the "fill_checked" field.
+func (_c *PlaceCreate) SetFillChecked(v bool) *PlaceCreate {
+	_c.mutation.SetFillChecked(v)
+	return _c
+}
+
+// SetNillableFillChecked sets the "fill_checked" field if the given value is not nil.
+func (_c *PlaceCreate) SetNillableFillChecked(v *bool) *PlaceCreate {
+	if v != nil {
+		_c.SetFillChecked(*v)
+	}
+	return _c
+}
+
 // SetRemovedAt sets the "removed_at" field.
 func (_c *PlaceCreate) SetRemovedAt(v time.Time) *PlaceCreate {
 	_c.mutation.SetRemovedAt(v)
@@ -440,6 +483,21 @@ func (_c *PlaceCreate) AddRatings(v ...*Rating) *PlaceCreate {
 	return _c.AddRatingIDs(ids...)
 }
 
+// AddTurnDownIDs adds the "turn_downs" edge to the TurnDown entity by IDs.
+func (_c *PlaceCreate) AddTurnDownIDs(ids ...uuid.UUID) *PlaceCreate {
+	_c.mutation.AddTurnDownIDs(ids...)
+	return _c
+}
+
+// AddTurnDowns adds the "turn_downs" edges to the TurnDown entity.
+func (_c *PlaceCreate) AddTurnDowns(v ...*TurnDown) *PlaceCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddTurnDownIDs(ids...)
+}
+
 // SetPictureID sets the "picture" edge to the PlacePicture entity by ID.
 func (_c *PlaceCreate) SetPictureID(id uuid.UUID) *PlaceCreate {
 	_c.mutation.SetPictureID(id)
@@ -538,6 +596,18 @@ func (_c *PlaceCreate) defaults() {
 		v := place.DefaultUpdatedAt()
 		_c.mutation.SetUpdatedAt(v)
 	}
+	if _, ok := _c.mutation.TagsFill(); !ok {
+		v := place.DefaultTagsFill
+		_c.mutation.SetTagsFill(v)
+	}
+	if _, ok := _c.mutation.AreaFill(); !ok {
+		v := place.DefaultAreaFill
+		_c.mutation.SetAreaFill(v)
+	}
+	if _, ok := _c.mutation.FillChecked(); !ok {
+		v := place.DefaultFillChecked
+		_c.mutation.SetFillChecked(v)
+	}
 	if _, ok := _c.mutation.ID(); !ok {
 		v := place.DefaultID()
 		_c.mutation.SetID(v)
@@ -635,6 +705,25 @@ func (_c *PlaceCreate) check() error {
 	}
 	if _, ok := _c.mutation.UpdatedAt(); !ok {
 		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "Place.updated_at"`)}
+	}
+	if _, ok := _c.mutation.TagsFill(); !ok {
+		return &ValidationError{Name: "tags_fill", err: errors.New(`ent: missing required field "Place.tags_fill"`)}
+	}
+	if v, ok := _c.mutation.TagsFill(); ok {
+		if err := place.TagsFillValidator(v); err != nil {
+			return &ValidationError{Name: "tags_fill", err: fmt.Errorf(`ent: validator failed for field "Place.tags_fill": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.AreaFill(); !ok {
+		return &ValidationError{Name: "area_fill", err: errors.New(`ent: missing required field "Place.area_fill"`)}
+	}
+	if v, ok := _c.mutation.AreaFill(); ok {
+		if err := place.AreaFillValidator(v); err != nil {
+			return &ValidationError{Name: "area_fill", err: fmt.Errorf(`ent: validator failed for field "Place.area_fill": %w`, err)}
+		}
+	}
+	if _, ok := _c.mutation.FillChecked(); !ok {
+		return &ValidationError{Name: "fill_checked", err: errors.New(`ent: missing required field "Place.fill_checked"`)}
 	}
 	if len(_c.mutation.CreatorIDs()) == 0 {
 		return &ValidationError{Name: "creator", err: errors.New(`ent: missing required edge "Place.creator"`)}
@@ -745,6 +834,18 @@ func (_c *PlaceCreate) createSpec() (*Place, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.UpdatedAt(); ok {
 		_spec.SetField(place.FieldUpdatedAt, field.TypeTime, value)
 		_node.UpdatedAt = value
+	}
+	if value, ok := _c.mutation.TagsFill(); ok {
+		_spec.SetField(place.FieldTagsFill, field.TypeEnum, value)
+		_node.TagsFill = value
+	}
+	if value, ok := _c.mutation.AreaFill(); ok {
+		_spec.SetField(place.FieldAreaFill, field.TypeEnum, value)
+		_node.AreaFill = value
+	}
+	if value, ok := _c.mutation.FillChecked(); ok {
+		_spec.SetField(place.FieldFillChecked, field.TypeBool, value)
+		_node.FillChecked = value
 	}
 	if value, ok := _c.mutation.RemovedAt(); ok {
 		_spec.SetField(place.FieldRemovedAt, field.TypeTime, value)
@@ -875,6 +976,22 @@ func (_c *PlaceCreate) createSpec() (*Place, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(rating.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.TurnDownsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   place.TurnDownsTable,
+			Columns: []string{place.TurnDownsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(turndown.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -1205,6 +1322,42 @@ func (u *PlaceUpsert) SetUpdatedAt(v time.Time) *PlaceUpsert {
 // UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
 func (u *PlaceUpsert) UpdateUpdatedAt() *PlaceUpsert {
 	u.SetExcluded(place.FieldUpdatedAt)
+	return u
+}
+
+// SetTagsFill sets the "tags_fill" field.
+func (u *PlaceUpsert) SetTagsFill(v place.TagsFill) *PlaceUpsert {
+	u.Set(place.FieldTagsFill, v)
+	return u
+}
+
+// UpdateTagsFill sets the "tags_fill" field to the value that was provided on create.
+func (u *PlaceUpsert) UpdateTagsFill() *PlaceUpsert {
+	u.SetExcluded(place.FieldTagsFill)
+	return u
+}
+
+// SetAreaFill sets the "area_fill" field.
+func (u *PlaceUpsert) SetAreaFill(v place.AreaFill) *PlaceUpsert {
+	u.Set(place.FieldAreaFill, v)
+	return u
+}
+
+// UpdateAreaFill sets the "area_fill" field to the value that was provided on create.
+func (u *PlaceUpsert) UpdateAreaFill() *PlaceUpsert {
+	u.SetExcluded(place.FieldAreaFill)
+	return u
+}
+
+// SetFillChecked sets the "fill_checked" field.
+func (u *PlaceUpsert) SetFillChecked(v bool) *PlaceUpsert {
+	u.Set(place.FieldFillChecked, v)
+	return u
+}
+
+// UpdateFillChecked sets the "fill_checked" field to the value that was provided on create.
+func (u *PlaceUpsert) UpdateFillChecked() *PlaceUpsert {
+	u.SetExcluded(place.FieldFillChecked)
 	return u
 }
 
@@ -1596,6 +1749,48 @@ func (u *PlaceUpsertOne) SetUpdatedAt(v time.Time) *PlaceUpsertOne {
 func (u *PlaceUpsertOne) UpdateUpdatedAt() *PlaceUpsertOne {
 	return u.Update(func(s *PlaceUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetTagsFill sets the "tags_fill" field.
+func (u *PlaceUpsertOne) SetTagsFill(v place.TagsFill) *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.SetTagsFill(v)
+	})
+}
+
+// UpdateTagsFill sets the "tags_fill" field to the value that was provided on create.
+func (u *PlaceUpsertOne) UpdateTagsFill() *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.UpdateTagsFill()
+	})
+}
+
+// SetAreaFill sets the "area_fill" field.
+func (u *PlaceUpsertOne) SetAreaFill(v place.AreaFill) *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.SetAreaFill(v)
+	})
+}
+
+// UpdateAreaFill sets the "area_fill" field to the value that was provided on create.
+func (u *PlaceUpsertOne) UpdateAreaFill() *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.UpdateAreaFill()
+	})
+}
+
+// SetFillChecked sets the "fill_checked" field.
+func (u *PlaceUpsertOne) SetFillChecked(v bool) *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.SetFillChecked(v)
+	})
+}
+
+// UpdateFillChecked sets the "fill_checked" field to the value that was provided on create.
+func (u *PlaceUpsertOne) UpdateFillChecked() *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.UpdateFillChecked()
 	})
 }
 
@@ -2160,6 +2355,48 @@ func (u *PlaceUpsertBulk) SetUpdatedAt(v time.Time) *PlaceUpsertBulk {
 func (u *PlaceUpsertBulk) UpdateUpdatedAt() *PlaceUpsertBulk {
 	return u.Update(func(s *PlaceUpsert) {
 		s.UpdateUpdatedAt()
+	})
+}
+
+// SetTagsFill sets the "tags_fill" field.
+func (u *PlaceUpsertBulk) SetTagsFill(v place.TagsFill) *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.SetTagsFill(v)
+	})
+}
+
+// UpdateTagsFill sets the "tags_fill" field to the value that was provided on create.
+func (u *PlaceUpsertBulk) UpdateTagsFill() *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.UpdateTagsFill()
+	})
+}
+
+// SetAreaFill sets the "area_fill" field.
+func (u *PlaceUpsertBulk) SetAreaFill(v place.AreaFill) *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.SetAreaFill(v)
+	})
+}
+
+// UpdateAreaFill sets the "area_fill" field to the value that was provided on create.
+func (u *PlaceUpsertBulk) UpdateAreaFill() *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.UpdateAreaFill()
+	})
+}
+
+// SetFillChecked sets the "fill_checked" field.
+func (u *PlaceUpsertBulk) SetFillChecked(v bool) *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.SetFillChecked(v)
+	})
+}
+
+// UpdateFillChecked sets the "fill_checked" field to the value that was provided on create.
+func (u *PlaceUpsertBulk) UpdateFillChecked() *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.UpdateFillChecked()
 	})
 }
 

@@ -3,6 +3,7 @@ package picker
 import (
 	"context"
 	"math/rand/v2"
+	"slices"
 	"time"
 
 	"github.com/baotoq/whatever-u-want/ent"
@@ -49,9 +50,13 @@ func Suggest(ctx context.Context, client *ent.Client, in SuggestInput, r *rand.R
 	if err != nil {
 		return SuggestResult{}, err
 	}
+	turnedDown, err := places.DaysTurnedDown(ctx, client, ids, now)
+	if err != nil {
+		return SuggestResult{}, err
+	}
 	cands := make([]Candidate, 0, len(remaining))
 	for _, e := range remaining {
-		c := Candidate{ID: e.ID, Taste: tastes[e.ID]}
+		c := Candidate{ID: e.ID, Taste: tastes[e.ID], DaysTurnedDown: turnedDown[e.ID]}
 		last, picked := lastPicks[e.ID]
 		var lastPick *time.Time
 		if picked {
@@ -76,7 +81,7 @@ type Pick struct {
 	At    time.Time     `json:"at"`
 }
 
-func Lock(ctx context.Context, client *ent.Client, partner auth.Partner, rawPlaceID string, now time.Time) (*Pick, error) {
+func Lock(ctx context.Context, client *ent.Client, partner auth.Partner, rawPlaceID string, now time.Time, passed ...uuid.UUID) (*Pick, error) {
 	tx, err := client.Tx(ctx)
 	if err != nil {
 		return nil, err
@@ -85,6 +90,10 @@ func Lock(ctx context.Context, client *ent.Client, partner auth.Partner, rawPlac
 
 	created, err := LockIn(ctx, tx, partner, rawPlaceID, now)
 	if err != nil {
+		return nil, err
+	}
+	passed = slices.DeleteFunc(passed, func(id uuid.UUID) bool { return id == created.PlaceID })
+	if err := places.RecordTurnDowns(ctx, tx.Client(), partner.ID, passed, now); err != nil {
 		return nil, err
 	}
 	if err := tx.Commit(); err != nil {

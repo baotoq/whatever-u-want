@@ -44,6 +44,8 @@ export type Place = {
   position: Position | null;
   ratings: Rating[];
   picture: string | null;
+  autoFilled?: ("tags" | "area")[];
+  turnedDownOften?: number | null;
 };
 
 export type Point = { lat: number; lng: number };

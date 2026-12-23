@@ -25,6 +25,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/session"
 	"github.com/baotoq/whatever-u-want/ent/signinlock"
 	"github.com/baotoq/whatever-u-want/ent/tag"
+	"github.com/baotoq/whatever-u-want/ent/turndown"
 	"github.com/google/uuid"
 )
 
@@ -49,6 +50,7 @@ const (
 	TypeSession         = "Session"
 	TypeSigninLock      = "SigninLock"
 	TypeTag             = "Tag"
+	TypeTurnDown        = "TurnDown"
 )
 
 // BlacklistEntryMutation represents an operation that mutates the BlacklistEntry nodes in the graph.
@@ -2611,6 +2613,9 @@ type PartnerMutation struct {
 	ratings                    map[uuid.UUID]struct{}
 	removedratings             map[uuid.UUID]struct{}
 	clearedratings             bool
+	turn_downs                 map[uuid.UUID]struct{}
+	removedturn_downs          map[uuid.UUID]struct{}
+	clearedturn_downs          bool
 	added_photos               map[uuid.UUID]struct{}
 	removedadded_photos        map[uuid.UUID]struct{}
 	clearedadded_photos        bool
@@ -3317,6 +3322,60 @@ func (m *PartnerMutation) ResetRatings() {
 	m.removedratings = nil
 }
 
+// AddTurnDownIDs adds the "turn_downs" edge to the TurnDown entity by ids.
+func (m *PartnerMutation) AddTurnDownIDs(ids ...uuid.UUID) {
+	if m.turn_downs == nil {
+		m.turn_downs = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.turn_downs[ids[i]] = struct{}{}
+	}
+}
+
+// ClearTurnDowns clears the "turn_downs" edge to the TurnDown entity.
+func (m *PartnerMutation) ClearTurnDowns() {
+	m.clearedturn_downs = true
+}
+
+// TurnDownsCleared reports if the "turn_downs" edge to the TurnDown entity was cleared.
+func (m *PartnerMutation) TurnDownsCleared() bool {
+	return m.clearedturn_downs
+}
+
+// RemoveTurnDownIDs removes the "turn_downs" edge to the TurnDown entity by IDs.
+func (m *PartnerMutation) RemoveTurnDownIDs(ids ...uuid.UUID) {
+	if m.removedturn_downs == nil {
+		m.removedturn_downs = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.turn_downs, ids[i])
+		m.removedturn_downs[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedTurnDowns returns the removed IDs of the "turn_downs" edge to the TurnDown entity.
+func (m *PartnerMutation) RemovedTurnDownsIDs() (ids []uuid.UUID) {
+	for id := range m.removedturn_downs {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// TurnDownsIDs returns the "turn_downs" edge IDs in the mutation.
+func (m *PartnerMutation) TurnDownsIDs() (ids []uuid.UUID) {
+	for id := range m.turn_downs {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetTurnDowns resets all changes to the "turn_downs" edge.
+func (m *PartnerMutation) ResetTurnDowns() {
+	m.turn_downs = nil
+	m.clearedturn_downs = false
+	m.removedturn_downs = nil
+}
+
 // AddAddedPhotoIDs adds the "added_photos" edge to the MealPhoto entity by ids.
 func (m *PartnerMutation) AddAddedPhotoIDs(ids ...uuid.UUID) {
 	if m.added_photos == nil {
@@ -3538,7 +3597,7 @@ func (m *PartnerMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *PartnerMutation) AddedEdges() []string {
-	edges := make([]string, 0, 10)
+	edges := make([]string, 0, 11)
 	if m.sessions != nil {
 		edges = append(edges, partner.EdgeSessions)
 	}
@@ -3565,6 +3624,9 @@ func (m *PartnerMutation) AddedEdges() []string {
 	}
 	if m.ratings != nil {
 		edges = append(edges, partner.EdgeRatings)
+	}
+	if m.turn_downs != nil {
+		edges = append(edges, partner.EdgeTurnDowns)
 	}
 	if m.added_photos != nil {
 		edges = append(edges, partner.EdgeAddedPhotos)
@@ -3630,6 +3692,12 @@ func (m *PartnerMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case partner.EdgeTurnDowns:
+		ids := make([]ent.Value, 0, len(m.turn_downs))
+		for id := range m.turn_downs {
+			ids = append(ids, id)
+		}
+		return ids
 	case partner.EdgeAddedPhotos:
 		ids := make([]ent.Value, 0, len(m.added_photos))
 		for id := range m.added_photos {
@@ -3642,7 +3710,7 @@ func (m *PartnerMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *PartnerMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 10)
+	edges := make([]string, 0, 11)
 	if m.removedsessions != nil {
 		edges = append(edges, partner.EdgeSessions)
 	}
@@ -3669,6 +3737,9 @@ func (m *PartnerMutation) RemovedEdges() []string {
 	}
 	if m.removedratings != nil {
 		edges = append(edges, partner.EdgeRatings)
+	}
+	if m.removedturn_downs != nil {
+		edges = append(edges, partner.EdgeTurnDowns)
 	}
 	if m.removedadded_photos != nil {
 		edges = append(edges, partner.EdgeAddedPhotos)
@@ -3734,6 +3805,12 @@ func (m *PartnerMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case partner.EdgeTurnDowns:
+		ids := make([]ent.Value, 0, len(m.removedturn_downs))
+		for id := range m.removedturn_downs {
+			ids = append(ids, id)
+		}
+		return ids
 	case partner.EdgeAddedPhotos:
 		ids := make([]ent.Value, 0, len(m.removedadded_photos))
 		for id := range m.removedadded_photos {
@@ -3746,7 +3823,7 @@ func (m *PartnerMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *PartnerMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 10)
+	edges := make([]string, 0, 11)
 	if m.clearedsessions {
 		edges = append(edges, partner.EdgeSessions)
 	}
@@ -3773,6 +3850,9 @@ func (m *PartnerMutation) ClearedEdges() []string {
 	}
 	if m.clearedratings {
 		edges = append(edges, partner.EdgeRatings)
+	}
+	if m.clearedturn_downs {
+		edges = append(edges, partner.EdgeTurnDowns)
 	}
 	if m.clearedadded_photos {
 		edges = append(edges, partner.EdgeAddedPhotos)
@@ -3802,6 +3882,8 @@ func (m *PartnerMutation) EdgeCleared(name string) bool {
 		return m.clearedpicks
 	case partner.EdgeRatings:
 		return m.clearedratings
+	case partner.EdgeTurnDowns:
+		return m.clearedturn_downs
 	case partner.EdgeAddedPhotos:
 		return m.clearedadded_photos
 	}
@@ -3846,6 +3928,9 @@ func (m *PartnerMutation) ResetEdge(name string) error {
 		return nil
 	case partner.EdgeRatings:
 		m.ResetRatings()
+		return nil
+	case partner.EdgeTurnDowns:
+		m.ResetTurnDowns()
 		return nil
 	case partner.EdgeAddedPhotos:
 		m.ResetAddedPhotos()
@@ -4633,6 +4718,9 @@ type PlaceMutation struct {
 	status                   *place.Status
 	created_at               *time.Time
 	updated_at               *time.Time
+	tags_fill                *place.TagsFill
+	area_fill                *place.AreaFill
+	fill_checked             *bool
 	removed_at               *time.Time
 	clearedFields            map[string]struct{}
 	creator                  *int
@@ -4655,6 +4743,9 @@ type PlaceMutation struct {
 	ratings                  map[uuid.UUID]struct{}
 	removedratings           map[uuid.UUID]struct{}
 	clearedratings           bool
+	turn_downs               map[uuid.UUID]struct{}
+	removedturn_downs        map[uuid.UUID]struct{}
+	clearedturn_downs        bool
 	picture                  *uuid.UUID
 	clearedpicture           bool
 	done                     bool
@@ -5593,6 +5684,114 @@ func (m *PlaceMutation) ResetUpdatedAt() {
 	m.updated_at = nil
 }
 
+// SetTagsFill sets the "tags_fill" field.
+func (m *PlaceMutation) SetTagsFill(pf place.TagsFill) {
+	m.tags_fill = &pf
+}
+
+// TagsFill returns the value of the "tags_fill" field in the mutation.
+func (m *PlaceMutation) TagsFill() (r place.TagsFill, exists bool) {
+	v := m.tags_fill
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTagsFill returns the old "tags_fill" field's value of the Place entity.
+// If the Place object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlaceMutation) OldTagsFill(ctx context.Context) (v place.TagsFill, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTagsFill is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTagsFill requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTagsFill: %w", err)
+	}
+	return oldValue.TagsFill, nil
+}
+
+// ResetTagsFill resets all changes to the "tags_fill" field.
+func (m *PlaceMutation) ResetTagsFill() {
+	m.tags_fill = nil
+}
+
+// SetAreaFill sets the "area_fill" field.
+func (m *PlaceMutation) SetAreaFill(pf place.AreaFill) {
+	m.area_fill = &pf
+}
+
+// AreaFill returns the value of the "area_fill" field in the mutation.
+func (m *PlaceMutation) AreaFill() (r place.AreaFill, exists bool) {
+	v := m.area_fill
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAreaFill returns the old "area_fill" field's value of the Place entity.
+// If the Place object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlaceMutation) OldAreaFill(ctx context.Context) (v place.AreaFill, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAreaFill is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAreaFill requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAreaFill: %w", err)
+	}
+	return oldValue.AreaFill, nil
+}
+
+// ResetAreaFill resets all changes to the "area_fill" field.
+func (m *PlaceMutation) ResetAreaFill() {
+	m.area_fill = nil
+}
+
+// SetFillChecked sets the "fill_checked" field.
+func (m *PlaceMutation) SetFillChecked(b bool) {
+	m.fill_checked = &b
+}
+
+// FillChecked returns the value of the "fill_checked" field in the mutation.
+func (m *PlaceMutation) FillChecked() (r bool, exists bool) {
+	v := m.fill_checked
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldFillChecked returns the old "fill_checked" field's value of the Place entity.
+// If the Place object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlaceMutation) OldFillChecked(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldFillChecked is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldFillChecked requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldFillChecked: %w", err)
+	}
+	return oldValue.FillChecked, nil
+}
+
+// ResetFillChecked resets all changes to the "fill_checked" field.
+func (m *PlaceMutation) ResetFillChecked() {
+	m.fill_checked = nil
+}
+
 // SetRemovedAt sets the "removed_at" field.
 func (m *PlaceMutation) SetRemovedAt(t time.Time) {
 	m.removed_at = &t
@@ -6067,6 +6266,60 @@ func (m *PlaceMutation) ResetRatings() {
 	m.removedratings = nil
 }
 
+// AddTurnDownIDs adds the "turn_downs" edge to the TurnDown entity by ids.
+func (m *PlaceMutation) AddTurnDownIDs(ids ...uuid.UUID) {
+	if m.turn_downs == nil {
+		m.turn_downs = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.turn_downs[ids[i]] = struct{}{}
+	}
+}
+
+// ClearTurnDowns clears the "turn_downs" edge to the TurnDown entity.
+func (m *PlaceMutation) ClearTurnDowns() {
+	m.clearedturn_downs = true
+}
+
+// TurnDownsCleared reports if the "turn_downs" edge to the TurnDown entity was cleared.
+func (m *PlaceMutation) TurnDownsCleared() bool {
+	return m.clearedturn_downs
+}
+
+// RemoveTurnDownIDs removes the "turn_downs" edge to the TurnDown entity by IDs.
+func (m *PlaceMutation) RemoveTurnDownIDs(ids ...uuid.UUID) {
+	if m.removedturn_downs == nil {
+		m.removedturn_downs = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.turn_downs, ids[i])
+		m.removedturn_downs[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedTurnDowns returns the removed IDs of the "turn_downs" edge to the TurnDown entity.
+func (m *PlaceMutation) RemovedTurnDownsIDs() (ids []uuid.UUID) {
+	for id := range m.removedturn_downs {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// TurnDownsIDs returns the "turn_downs" edge IDs in the mutation.
+func (m *PlaceMutation) TurnDownsIDs() (ids []uuid.UUID) {
+	for id := range m.turn_downs {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetTurnDowns resets all changes to the "turn_downs" edge.
+func (m *PlaceMutation) ResetTurnDowns() {
+	m.turn_downs = nil
+	m.clearedturn_downs = false
+	m.removedturn_downs = nil
+}
+
 // SetPictureID sets the "picture" edge to the PlacePicture entity by id.
 func (m *PlaceMutation) SetPictureID(id uuid.UUID) {
 	m.picture = &id
@@ -6140,7 +6393,7 @@ func (m *PlaceMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *PlaceMutation) Fields() []string {
-	fields := make([]string, 0, 22)
+	fields := make([]string, 0, 25)
 	if m.name != nil {
 		fields = append(fields, place.FieldName)
 	}
@@ -6201,6 +6454,15 @@ func (m *PlaceMutation) Fields() []string {
 	if m.updated_at != nil {
 		fields = append(fields, place.FieldUpdatedAt)
 	}
+	if m.tags_fill != nil {
+		fields = append(fields, place.FieldTagsFill)
+	}
+	if m.area_fill != nil {
+		fields = append(fields, place.FieldAreaFill)
+	}
+	if m.fill_checked != nil {
+		fields = append(fields, place.FieldFillChecked)
+	}
 	if m.removed_at != nil {
 		fields = append(fields, place.FieldRemovedAt)
 	}
@@ -6255,6 +6517,12 @@ func (m *PlaceMutation) Field(name string) (ent.Value, bool) {
 		return m.UpdatedBy()
 	case place.FieldUpdatedAt:
 		return m.UpdatedAt()
+	case place.FieldTagsFill:
+		return m.TagsFill()
+	case place.FieldAreaFill:
+		return m.AreaFill()
+	case place.FieldFillChecked:
+		return m.FillChecked()
 	case place.FieldRemovedAt:
 		return m.RemovedAt()
 	case place.FieldRemovedBy:
@@ -6308,6 +6576,12 @@ func (m *PlaceMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldUpdatedBy(ctx)
 	case place.FieldUpdatedAt:
 		return m.OldUpdatedAt(ctx)
+	case place.FieldTagsFill:
+		return m.OldTagsFill(ctx)
+	case place.FieldAreaFill:
+		return m.OldAreaFill(ctx)
+	case place.FieldFillChecked:
+		return m.OldFillChecked(ctx)
 	case place.FieldRemovedAt:
 		return m.OldRemovedAt(ctx)
 	case place.FieldRemovedBy:
@@ -6460,6 +6734,27 @@ func (m *PlaceMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetUpdatedAt(v)
+		return nil
+	case place.FieldTagsFill:
+		v, ok := value.(place.TagsFill)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTagsFill(v)
+		return nil
+	case place.FieldAreaFill:
+		v, ok := value.(place.AreaFill)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAreaFill(v)
+		return nil
+	case place.FieldFillChecked:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetFillChecked(v)
 		return nil
 	case place.FieldRemovedAt:
 		v, ok := value.(time.Time)
@@ -6656,6 +6951,15 @@ func (m *PlaceMutation) ResetField(name string) error {
 	case place.FieldUpdatedAt:
 		m.ResetUpdatedAt()
 		return nil
+	case place.FieldTagsFill:
+		m.ResetTagsFill()
+		return nil
+	case place.FieldAreaFill:
+		m.ResetAreaFill()
+		return nil
+	case place.FieldFillChecked:
+		m.ResetFillChecked()
+		return nil
 	case place.FieldRemovedAt:
 		m.ResetRemovedAt()
 		return nil
@@ -6668,7 +6972,7 @@ func (m *PlaceMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *PlaceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 10)
 	if m.creator != nil {
 		edges = append(edges, place.EdgeCreator)
 	}
@@ -6692,6 +6996,9 @@ func (m *PlaceMutation) AddedEdges() []string {
 	}
 	if m.ratings != nil {
 		edges = append(edges, place.EdgeRatings)
+	}
+	if m.turn_downs != nil {
+		edges = append(edges, place.EdgeTurnDowns)
 	}
 	if m.picture != nil {
 		edges = append(edges, place.EdgePicture)
@@ -6743,6 +7050,12 @@ func (m *PlaceMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case place.EdgeTurnDowns:
+		ids := make([]ent.Value, 0, len(m.turn_downs))
+		for id := range m.turn_downs {
+			ids = append(ids, id)
+		}
+		return ids
 	case place.EdgePicture:
 		if id := m.picture; id != nil {
 			return []ent.Value{*id}
@@ -6753,7 +7066,7 @@ func (m *PlaceMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *PlaceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 10)
 	if m.removedtags != nil {
 		edges = append(edges, place.EdgeTags)
 	}
@@ -6765,6 +7078,9 @@ func (m *PlaceMutation) RemovedEdges() []string {
 	}
 	if m.removedratings != nil {
 		edges = append(edges, place.EdgeRatings)
+	}
+	if m.removedturn_downs != nil {
+		edges = append(edges, place.EdgeTurnDowns)
 	}
 	return edges
 }
@@ -6797,13 +7113,19 @@ func (m *PlaceMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case place.EdgeTurnDowns:
+		ids := make([]ent.Value, 0, len(m.removedturn_downs))
+		for id := range m.removedturn_downs {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *PlaceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 9)
+	edges := make([]string, 0, 10)
 	if m.clearedcreator {
 		edges = append(edges, place.EdgeCreator)
 	}
@@ -6827,6 +7149,9 @@ func (m *PlaceMutation) ClearedEdges() []string {
 	}
 	if m.clearedratings {
 		edges = append(edges, place.EdgeRatings)
+	}
+	if m.clearedturn_downs {
+		edges = append(edges, place.EdgeTurnDowns)
 	}
 	if m.clearedpicture {
 		edges = append(edges, place.EdgePicture)
@@ -6854,6 +7179,8 @@ func (m *PlaceMutation) EdgeCleared(name string) bool {
 		return m.clearedpicks
 	case place.EdgeRatings:
 		return m.clearedratings
+	case place.EdgeTurnDowns:
+		return m.clearedturn_downs
 	case place.EdgePicture:
 		return m.clearedpicture
 	}
@@ -6910,6 +7237,9 @@ func (m *PlaceMutation) ResetEdge(name string) error {
 		return nil
 	case place.EdgeRatings:
 		m.ResetRatings()
+		return nil
+	case place.EdgeTurnDowns:
+		m.ResetTurnDowns()
 		return nil
 	case place.EdgePicture:
 		m.ResetPicture()
@@ -9947,4 +10277,601 @@ func (m *TagMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown Tag edge %s", name)
+}
+
+// TurnDownMutation represents an operation that mutates the TurnDown nodes in the graph.
+type TurnDownMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *uuid.UUID
+	day            *string
+	turned_down_at *time.Time
+	clearedFields  map[string]struct{}
+	place          *uuid.UUID
+	clearedplace   bool
+	partner        *int
+	clearedpartner bool
+	done           bool
+	oldValue       func(context.Context) (*TurnDown, error)
+	predicates     []predicate.TurnDown
+}
+
+var _ ent.Mutation = (*TurnDownMutation)(nil)
+
+// turndownOption allows management of the mutation configuration using functional options.
+type turndownOption func(*TurnDownMutation)
+
+// newTurnDownMutation creates new mutation for the TurnDown entity.
+func newTurnDownMutation(c config, op Op, opts ...turndownOption) *TurnDownMutation {
+	m := &TurnDownMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeTurnDown,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withTurnDownID sets the ID field of the mutation.
+func withTurnDownID(id uuid.UUID) turndownOption {
+	return func(m *TurnDownMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *TurnDown
+		)
+		m.oldValue = func(ctx context.Context) (*TurnDown, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().TurnDown.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withTurnDown sets the old TurnDown of the mutation.
+func withTurnDown(node *TurnDown) turndownOption {
+	return func(m *TurnDownMutation) {
+		m.oldValue = func(context.Context) (*TurnDown, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m TurnDownMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m TurnDownMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of TurnDown entities.
+func (m *TurnDownMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *TurnDownMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *TurnDownMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().TurnDown.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetPlaceID sets the "place_id" field.
+func (m *TurnDownMutation) SetPlaceID(u uuid.UUID) {
+	m.place = &u
+}
+
+// PlaceID returns the value of the "place_id" field in the mutation.
+func (m *TurnDownMutation) PlaceID() (r uuid.UUID, exists bool) {
+	v := m.place
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPlaceID returns the old "place_id" field's value of the TurnDown entity.
+// If the TurnDown object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TurnDownMutation) OldPlaceID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPlaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPlaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPlaceID: %w", err)
+	}
+	return oldValue.PlaceID, nil
+}
+
+// ResetPlaceID resets all changes to the "place_id" field.
+func (m *TurnDownMutation) ResetPlaceID() {
+	m.place = nil
+}
+
+// SetPartnerID sets the "partner_id" field.
+func (m *TurnDownMutation) SetPartnerID(i int) {
+	m.partner = &i
+}
+
+// PartnerID returns the value of the "partner_id" field in the mutation.
+func (m *TurnDownMutation) PartnerID() (r int, exists bool) {
+	v := m.partner
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPartnerID returns the old "partner_id" field's value of the TurnDown entity.
+// If the TurnDown object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TurnDownMutation) OldPartnerID(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPartnerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPartnerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPartnerID: %w", err)
+	}
+	return oldValue.PartnerID, nil
+}
+
+// ResetPartnerID resets all changes to the "partner_id" field.
+func (m *TurnDownMutation) ResetPartnerID() {
+	m.partner = nil
+}
+
+// SetDay sets the "day" field.
+func (m *TurnDownMutation) SetDay(s string) {
+	m.day = &s
+}
+
+// Day returns the value of the "day" field in the mutation.
+func (m *TurnDownMutation) Day() (r string, exists bool) {
+	v := m.day
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDay returns the old "day" field's value of the TurnDown entity.
+// If the TurnDown object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TurnDownMutation) OldDay(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDay is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDay requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDay: %w", err)
+	}
+	return oldValue.Day, nil
+}
+
+// ResetDay resets all changes to the "day" field.
+func (m *TurnDownMutation) ResetDay() {
+	m.day = nil
+}
+
+// SetTurnedDownAt sets the "turned_down_at" field.
+func (m *TurnDownMutation) SetTurnedDownAt(t time.Time) {
+	m.turned_down_at = &t
+}
+
+// TurnedDownAt returns the value of the "turned_down_at" field in the mutation.
+func (m *TurnDownMutation) TurnedDownAt() (r time.Time, exists bool) {
+	v := m.turned_down_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTurnedDownAt returns the old "turned_down_at" field's value of the TurnDown entity.
+// If the TurnDown object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TurnDownMutation) OldTurnedDownAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTurnedDownAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTurnedDownAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTurnedDownAt: %w", err)
+	}
+	return oldValue.TurnedDownAt, nil
+}
+
+// ResetTurnedDownAt resets all changes to the "turned_down_at" field.
+func (m *TurnDownMutation) ResetTurnedDownAt() {
+	m.turned_down_at = nil
+}
+
+// ClearPlace clears the "place" edge to the Place entity.
+func (m *TurnDownMutation) ClearPlace() {
+	m.clearedplace = true
+	m.clearedFields[turndown.FieldPlaceID] = struct{}{}
+}
+
+// PlaceCleared reports if the "place" edge to the Place entity was cleared.
+func (m *TurnDownMutation) PlaceCleared() bool {
+	return m.clearedplace
+}
+
+// PlaceIDs returns the "place" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// PlaceID instead. It exists only for internal usage by the builders.
+func (m *TurnDownMutation) PlaceIDs() (ids []uuid.UUID) {
+	if id := m.place; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetPlace resets all changes to the "place" edge.
+func (m *TurnDownMutation) ResetPlace() {
+	m.place = nil
+	m.clearedplace = false
+}
+
+// ClearPartner clears the "partner" edge to the Partner entity.
+func (m *TurnDownMutation) ClearPartner() {
+	m.clearedpartner = true
+	m.clearedFields[turndown.FieldPartnerID] = struct{}{}
+}
+
+// PartnerCleared reports if the "partner" edge to the Partner entity was cleared.
+func (m *TurnDownMutation) PartnerCleared() bool {
+	return m.clearedpartner
+}
+
+// PartnerIDs returns the "partner" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// PartnerID instead. It exists only for internal usage by the builders.
+func (m *TurnDownMutation) PartnerIDs() (ids []int) {
+	if id := m.partner; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetPartner resets all changes to the "partner" edge.
+func (m *TurnDownMutation) ResetPartner() {
+	m.partner = nil
+	m.clearedpartner = false
+}
+
+// Where appends a list predicates to the TurnDownMutation builder.
+func (m *TurnDownMutation) Where(ps ...predicate.TurnDown) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the TurnDownMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *TurnDownMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.TurnDown, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *TurnDownMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *TurnDownMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (TurnDown).
+func (m *TurnDownMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *TurnDownMutation) Fields() []string {
+	fields := make([]string, 0, 4)
+	if m.place != nil {
+		fields = append(fields, turndown.FieldPlaceID)
+	}
+	if m.partner != nil {
+		fields = append(fields, turndown.FieldPartnerID)
+	}
+	if m.day != nil {
+		fields = append(fields, turndown.FieldDay)
+	}
+	if m.turned_down_at != nil {
+		fields = append(fields, turndown.FieldTurnedDownAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *TurnDownMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case turndown.FieldPlaceID:
+		return m.PlaceID()
+	case turndown.FieldPartnerID:
+		return m.PartnerID()
+	case turndown.FieldDay:
+		return m.Day()
+	case turndown.FieldTurnedDownAt:
+		return m.TurnedDownAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *TurnDownMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case turndown.FieldPlaceID:
+		return m.OldPlaceID(ctx)
+	case turndown.FieldPartnerID:
+		return m.OldPartnerID(ctx)
+	case turndown.FieldDay:
+		return m.OldDay(ctx)
+	case turndown.FieldTurnedDownAt:
+		return m.OldTurnedDownAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown TurnDown field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *TurnDownMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case turndown.FieldPlaceID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPlaceID(v)
+		return nil
+	case turndown.FieldPartnerID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPartnerID(v)
+		return nil
+	case turndown.FieldDay:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDay(v)
+		return nil
+	case turndown.FieldTurnedDownAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTurnedDownAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown TurnDown field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *TurnDownMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *TurnDownMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *TurnDownMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown TurnDown numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *TurnDownMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *TurnDownMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *TurnDownMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown TurnDown nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *TurnDownMutation) ResetField(name string) error {
+	switch name {
+	case turndown.FieldPlaceID:
+		m.ResetPlaceID()
+		return nil
+	case turndown.FieldPartnerID:
+		m.ResetPartnerID()
+		return nil
+	case turndown.FieldDay:
+		m.ResetDay()
+		return nil
+	case turndown.FieldTurnedDownAt:
+		m.ResetTurnedDownAt()
+		return nil
+	}
+	return fmt.Errorf("unknown TurnDown field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *TurnDownMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.place != nil {
+		edges = append(edges, turndown.EdgePlace)
+	}
+	if m.partner != nil {
+		edges = append(edges, turndown.EdgePartner)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *TurnDownMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case turndown.EdgePlace:
+		if id := m.place; id != nil {
+			return []ent.Value{*id}
+		}
+	case turndown.EdgePartner:
+		if id := m.partner; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *TurnDownMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *TurnDownMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *TurnDownMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.clearedplace {
+		edges = append(edges, turndown.EdgePlace)
+	}
+	if m.clearedpartner {
+		edges = append(edges, turndown.EdgePartner)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *TurnDownMutation) EdgeCleared(name string) bool {
+	switch name {
+	case turndown.EdgePlace:
+		return m.clearedplace
+	case turndown.EdgePartner:
+		return m.clearedpartner
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *TurnDownMutation) ClearEdge(name string) error {
+	switch name {
+	case turndown.EdgePlace:
+		m.ClearPlace()
+		return nil
+	case turndown.EdgePartner:
+		m.ClearPartner()
+		return nil
+	}
+	return fmt.Errorf("unknown TurnDown unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *TurnDownMutation) ResetEdge(name string) error {
+	switch name {
+	case turndown.EdgePlace:
+		m.ResetPlace()
+		return nil
+	case turndown.EdgePartner:
+		m.ResetPartner()
+		return nil
+	}
+	return fmt.Errorf("unknown TurnDown edge %s", name)
 }

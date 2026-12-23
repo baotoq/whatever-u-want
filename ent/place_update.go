@@ -19,6 +19,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/predicate"
 	"github.com/baotoq/whatever-u-want/ent/rating"
 	"github.com/baotoq/whatever-u-want/ent/tag"
+	"github.com/baotoq/whatever-u-want/ent/turndown"
 	"github.com/google/uuid"
 )
 
@@ -332,6 +333,48 @@ func (_u *PlaceUpdate) SetNillableUpdatedAt(v *time.Time) *PlaceUpdate {
 	return _u
 }
 
+// SetTagsFill sets the "tags_fill" field.
+func (_u *PlaceUpdate) SetTagsFill(v place.TagsFill) *PlaceUpdate {
+	_u.mutation.SetTagsFill(v)
+	return _u
+}
+
+// SetNillableTagsFill sets the "tags_fill" field if the given value is not nil.
+func (_u *PlaceUpdate) SetNillableTagsFill(v *place.TagsFill) *PlaceUpdate {
+	if v != nil {
+		_u.SetTagsFill(*v)
+	}
+	return _u
+}
+
+// SetAreaFill sets the "area_fill" field.
+func (_u *PlaceUpdate) SetAreaFill(v place.AreaFill) *PlaceUpdate {
+	_u.mutation.SetAreaFill(v)
+	return _u
+}
+
+// SetNillableAreaFill sets the "area_fill" field if the given value is not nil.
+func (_u *PlaceUpdate) SetNillableAreaFill(v *place.AreaFill) *PlaceUpdate {
+	if v != nil {
+		_u.SetAreaFill(*v)
+	}
+	return _u
+}
+
+// SetFillChecked sets the "fill_checked" field.
+func (_u *PlaceUpdate) SetFillChecked(v bool) *PlaceUpdate {
+	_u.mutation.SetFillChecked(v)
+	return _u
+}
+
+// SetNillableFillChecked sets the "fill_checked" field if the given value is not nil.
+func (_u *PlaceUpdate) SetNillableFillChecked(v *bool) *PlaceUpdate {
+	if v != nil {
+		_u.SetFillChecked(*v)
+	}
+	return _u
+}
+
 // SetRemovedAt sets the "removed_at" field.
 func (_u *PlaceUpdate) SetRemovedAt(v time.Time) *PlaceUpdate {
 	_u.mutation.SetRemovedAt(v)
@@ -481,6 +524,21 @@ func (_u *PlaceUpdate) AddRatings(v ...*Rating) *PlaceUpdate {
 	return _u.AddRatingIDs(ids...)
 }
 
+// AddTurnDownIDs adds the "turn_downs" edge to the TurnDown entity by IDs.
+func (_u *PlaceUpdate) AddTurnDownIDs(ids ...uuid.UUID) *PlaceUpdate {
+	_u.mutation.AddTurnDownIDs(ids...)
+	return _u
+}
+
+// AddTurnDowns adds the "turn_downs" edges to the TurnDown entity.
+func (_u *PlaceUpdate) AddTurnDowns(v ...*TurnDown) *PlaceUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTurnDownIDs(ids...)
+}
+
 // SetPictureID sets the "picture" edge to the PlacePicture entity by ID.
 func (_u *PlaceUpdate) SetPictureID(id uuid.UUID) *PlaceUpdate {
 	_u.mutation.SetPictureID(id)
@@ -607,6 +665,27 @@ func (_u *PlaceUpdate) RemoveRatings(v ...*Rating) *PlaceUpdate {
 	return _u.RemoveRatingIDs(ids...)
 }
 
+// ClearTurnDowns clears all "turn_downs" edges to the TurnDown entity.
+func (_u *PlaceUpdate) ClearTurnDowns() *PlaceUpdate {
+	_u.mutation.ClearTurnDowns()
+	return _u
+}
+
+// RemoveTurnDownIDs removes the "turn_downs" edge to TurnDown entities by IDs.
+func (_u *PlaceUpdate) RemoveTurnDownIDs(ids ...uuid.UUID) *PlaceUpdate {
+	_u.mutation.RemoveTurnDownIDs(ids...)
+	return _u
+}
+
+// RemoveTurnDowns removes "turn_downs" edges to TurnDown entities.
+func (_u *PlaceUpdate) RemoveTurnDowns(v ...*TurnDown) *PlaceUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTurnDownIDs(ids...)
+}
+
 // ClearPicture clears the "picture" edge to the PlacePicture entity.
 func (_u *PlaceUpdate) ClearPicture() *PlaceUpdate {
 	_u.mutation.ClearPicture()
@@ -685,6 +764,16 @@ func (_u *PlaceUpdate) check() error {
 	if v, ok := _u.mutation.Status(); ok {
 		if err := place.StatusValidator(v); err != nil {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Place.status": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.TagsFill(); ok {
+		if err := place.TagsFillValidator(v); err != nil {
+			return &ValidationError{Name: "tags_fill", err: fmt.Errorf(`ent: validator failed for field "Place.tags_fill": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.AreaFill(); ok {
+		if err := place.AreaFillValidator(v); err != nil {
+			return &ValidationError{Name: "area_fill", err: fmt.Errorf(`ent: validator failed for field "Place.area_fill": %w`, err)}
 		}
 	}
 	if _u.mutation.CreatorCleared() && len(_u.mutation.CreatorIDs()) > 0 {
@@ -779,6 +868,15 @@ func (_u *PlaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(place.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.TagsFill(); ok {
+		_spec.SetField(place.FieldTagsFill, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.AreaFill(); ok {
+		_spec.SetField(place.FieldAreaFill, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.FillChecked(); ok {
+		_spec.SetField(place.FieldFillChecked, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.RemovedAt(); ok {
 		_spec.SetField(place.FieldRemovedAt, field.TypeTime, value)
@@ -1046,6 +1144,51 @@ func (_u *PlaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(rating.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TurnDownsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   place.TurnDownsTable,
+			Columns: []string{place.TurnDownsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(turndown.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTurnDownsIDs(); len(nodes) > 0 && !_u.mutation.TurnDownsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   place.TurnDownsTable,
+			Columns: []string{place.TurnDownsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(turndown.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TurnDownsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   place.TurnDownsTable,
+			Columns: []string{place.TurnDownsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(turndown.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -1400,6 +1543,48 @@ func (_u *PlaceUpdateOne) SetNillableUpdatedAt(v *time.Time) *PlaceUpdateOne {
 	return _u
 }
 
+// SetTagsFill sets the "tags_fill" field.
+func (_u *PlaceUpdateOne) SetTagsFill(v place.TagsFill) *PlaceUpdateOne {
+	_u.mutation.SetTagsFill(v)
+	return _u
+}
+
+// SetNillableTagsFill sets the "tags_fill" field if the given value is not nil.
+func (_u *PlaceUpdateOne) SetNillableTagsFill(v *place.TagsFill) *PlaceUpdateOne {
+	if v != nil {
+		_u.SetTagsFill(*v)
+	}
+	return _u
+}
+
+// SetAreaFill sets the "area_fill" field.
+func (_u *PlaceUpdateOne) SetAreaFill(v place.AreaFill) *PlaceUpdateOne {
+	_u.mutation.SetAreaFill(v)
+	return _u
+}
+
+// SetNillableAreaFill sets the "area_fill" field if the given value is not nil.
+func (_u *PlaceUpdateOne) SetNillableAreaFill(v *place.AreaFill) *PlaceUpdateOne {
+	if v != nil {
+		_u.SetAreaFill(*v)
+	}
+	return _u
+}
+
+// SetFillChecked sets the "fill_checked" field.
+func (_u *PlaceUpdateOne) SetFillChecked(v bool) *PlaceUpdateOne {
+	_u.mutation.SetFillChecked(v)
+	return _u
+}
+
+// SetNillableFillChecked sets the "fill_checked" field if the given value is not nil.
+func (_u *PlaceUpdateOne) SetNillableFillChecked(v *bool) *PlaceUpdateOne {
+	if v != nil {
+		_u.SetFillChecked(*v)
+	}
+	return _u
+}
+
 // SetRemovedAt sets the "removed_at" field.
 func (_u *PlaceUpdateOne) SetRemovedAt(v time.Time) *PlaceUpdateOne {
 	_u.mutation.SetRemovedAt(v)
@@ -1549,6 +1734,21 @@ func (_u *PlaceUpdateOne) AddRatings(v ...*Rating) *PlaceUpdateOne {
 	return _u.AddRatingIDs(ids...)
 }
 
+// AddTurnDownIDs adds the "turn_downs" edge to the TurnDown entity by IDs.
+func (_u *PlaceUpdateOne) AddTurnDownIDs(ids ...uuid.UUID) *PlaceUpdateOne {
+	_u.mutation.AddTurnDownIDs(ids...)
+	return _u
+}
+
+// AddTurnDowns adds the "turn_downs" edges to the TurnDown entity.
+func (_u *PlaceUpdateOne) AddTurnDowns(v ...*TurnDown) *PlaceUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTurnDownIDs(ids...)
+}
+
 // SetPictureID sets the "picture" edge to the PlacePicture entity by ID.
 func (_u *PlaceUpdateOne) SetPictureID(id uuid.UUID) *PlaceUpdateOne {
 	_u.mutation.SetPictureID(id)
@@ -1675,6 +1875,27 @@ func (_u *PlaceUpdateOne) RemoveRatings(v ...*Rating) *PlaceUpdateOne {
 	return _u.RemoveRatingIDs(ids...)
 }
 
+// ClearTurnDowns clears all "turn_downs" edges to the TurnDown entity.
+func (_u *PlaceUpdateOne) ClearTurnDowns() *PlaceUpdateOne {
+	_u.mutation.ClearTurnDowns()
+	return _u
+}
+
+// RemoveTurnDownIDs removes the "turn_downs" edge to TurnDown entities by IDs.
+func (_u *PlaceUpdateOne) RemoveTurnDownIDs(ids ...uuid.UUID) *PlaceUpdateOne {
+	_u.mutation.RemoveTurnDownIDs(ids...)
+	return _u
+}
+
+// RemoveTurnDowns removes "turn_downs" edges to TurnDown entities.
+func (_u *PlaceUpdateOne) RemoveTurnDowns(v ...*TurnDown) *PlaceUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTurnDownIDs(ids...)
+}
+
 // ClearPicture clears the "picture" edge to the PlacePicture entity.
 func (_u *PlaceUpdateOne) ClearPicture() *PlaceUpdateOne {
 	_u.mutation.ClearPicture()
@@ -1766,6 +1987,16 @@ func (_u *PlaceUpdateOne) check() error {
 	if v, ok := _u.mutation.Status(); ok {
 		if err := place.StatusValidator(v); err != nil {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Place.status": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.TagsFill(); ok {
+		if err := place.TagsFillValidator(v); err != nil {
+			return &ValidationError{Name: "tags_fill", err: fmt.Errorf(`ent: validator failed for field "Place.tags_fill": %w`, err)}
+		}
+	}
+	if v, ok := _u.mutation.AreaFill(); ok {
+		if err := place.AreaFillValidator(v); err != nil {
+			return &ValidationError{Name: "area_fill", err: fmt.Errorf(`ent: validator failed for field "Place.area_fill": %w`, err)}
 		}
 	}
 	if _u.mutation.CreatorCleared() && len(_u.mutation.CreatorIDs()) > 0 {
@@ -1877,6 +2108,15 @@ func (_u *PlaceUpdateOne) sqlSave(ctx context.Context) (_node *Place, err error)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(place.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.TagsFill(); ok {
+		_spec.SetField(place.FieldTagsFill, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.AreaFill(); ok {
+		_spec.SetField(place.FieldAreaFill, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.FillChecked(); ok {
+		_spec.SetField(place.FieldFillChecked, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.RemovedAt(); ok {
 		_spec.SetField(place.FieldRemovedAt, field.TypeTime, value)
@@ -2144,6 +2384,51 @@ func (_u *PlaceUpdateOne) sqlSave(ctx context.Context) (_node *Place, err error)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(rating.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TurnDownsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   place.TurnDownsTable,
+			Columns: []string{place.TurnDownsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(turndown.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTurnDownsIDs(); len(nodes) > 0 && !_u.mutation.TurnDownsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   place.TurnDownsTable,
+			Columns: []string{place.TurnDownsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(turndown.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TurnDownsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   place.TurnDownsTable,
+			Columns: []string{place.TurnDownsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(turndown.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

@@ -18,6 +18,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/predicate"
 	"github.com/baotoq/whatever-u-want/ent/rating"
 	"github.com/baotoq/whatever-u-want/ent/session"
+	"github.com/baotoq/whatever-u-want/ent/turndown"
 	"github.com/google/uuid"
 )
 
@@ -196,6 +197,21 @@ func (_u *PartnerUpdate) AddRatings(v ...*Rating) *PartnerUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddRatingIDs(ids...)
+}
+
+// AddTurnDownIDs adds the "turn_downs" edge to the TurnDown entity by IDs.
+func (_u *PartnerUpdate) AddTurnDownIDs(ids ...uuid.UUID) *PartnerUpdate {
+	_u.mutation.AddTurnDownIDs(ids...)
+	return _u
+}
+
+// AddTurnDowns adds the "turn_downs" edges to the TurnDown entity.
+func (_u *PartnerUpdate) AddTurnDowns(v ...*TurnDown) *PartnerUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTurnDownIDs(ids...)
 }
 
 // AddAddedPhotoIDs adds the "added_photos" edge to the MealPhoto entity by IDs.
@@ -405,6 +421,27 @@ func (_u *PartnerUpdate) RemoveRatings(v ...*Rating) *PartnerUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRatingIDs(ids...)
+}
+
+// ClearTurnDowns clears all "turn_downs" edges to the TurnDown entity.
+func (_u *PartnerUpdate) ClearTurnDowns() *PartnerUpdate {
+	_u.mutation.ClearTurnDowns()
+	return _u
+}
+
+// RemoveTurnDownIDs removes the "turn_downs" edge to TurnDown entities by IDs.
+func (_u *PartnerUpdate) RemoveTurnDownIDs(ids ...uuid.UUID) *PartnerUpdate {
+	_u.mutation.RemoveTurnDownIDs(ids...)
+	return _u
+}
+
+// RemoveTurnDowns removes "turn_downs" edges to TurnDown entities.
+func (_u *PartnerUpdate) RemoveTurnDowns(v ...*TurnDown) *PartnerUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTurnDownIDs(ids...)
 }
 
 // ClearAddedPhotos clears all "added_photos" edges to the MealPhoto entity.
@@ -899,6 +936,51 @@ func (_u *PartnerUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.TurnDownsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.TurnDownsTable,
+			Columns: []string{partner.TurnDownsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(turndown.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTurnDownsIDs(); len(nodes) > 0 && !_u.mutation.TurnDownsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.TurnDownsTable,
+			Columns: []string{partner.TurnDownsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(turndown.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TurnDownsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.TurnDownsTable,
+			Columns: []string{partner.TurnDownsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(turndown.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	if _u.mutation.AddedPhotosCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -1129,6 +1211,21 @@ func (_u *PartnerUpdateOne) AddRatings(v ...*Rating) *PartnerUpdateOne {
 	return _u.AddRatingIDs(ids...)
 }
 
+// AddTurnDownIDs adds the "turn_downs" edge to the TurnDown entity by IDs.
+func (_u *PartnerUpdateOne) AddTurnDownIDs(ids ...uuid.UUID) *PartnerUpdateOne {
+	_u.mutation.AddTurnDownIDs(ids...)
+	return _u
+}
+
+// AddTurnDowns adds the "turn_downs" edges to the TurnDown entity.
+func (_u *PartnerUpdateOne) AddTurnDowns(v ...*TurnDown) *PartnerUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddTurnDownIDs(ids...)
+}
+
 // AddAddedPhotoIDs adds the "added_photos" edge to the MealPhoto entity by IDs.
 func (_u *PartnerUpdateOne) AddAddedPhotoIDs(ids ...uuid.UUID) *PartnerUpdateOne {
 	_u.mutation.AddAddedPhotoIDs(ids...)
@@ -1336,6 +1433,27 @@ func (_u *PartnerUpdateOne) RemoveRatings(v ...*Rating) *PartnerUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRatingIDs(ids...)
+}
+
+// ClearTurnDowns clears all "turn_downs" edges to the TurnDown entity.
+func (_u *PartnerUpdateOne) ClearTurnDowns() *PartnerUpdateOne {
+	_u.mutation.ClearTurnDowns()
+	return _u
+}
+
+// RemoveTurnDownIDs removes the "turn_downs" edge to TurnDown entities by IDs.
+func (_u *PartnerUpdateOne) RemoveTurnDownIDs(ids ...uuid.UUID) *PartnerUpdateOne {
+	_u.mutation.RemoveTurnDownIDs(ids...)
+	return _u
+}
+
+// RemoveTurnDowns removes "turn_downs" edges to TurnDown entities.
+func (_u *PartnerUpdateOne) RemoveTurnDowns(v ...*TurnDown) *PartnerUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveTurnDownIDs(ids...)
 }
 
 // ClearAddedPhotos clears all "added_photos" edges to the MealPhoto entity.
@@ -1853,6 +1971,51 @@ func (_u *PartnerUpdateOne) sqlSave(ctx context.Context) (_node *Partner, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(rating.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.TurnDownsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.TurnDownsTable,
+			Columns: []string{partner.TurnDownsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(turndown.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedTurnDownsIDs(); len(nodes) > 0 && !_u.mutation.TurnDownsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.TurnDownsTable,
+			Columns: []string{partner.TurnDownsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(turndown.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.TurnDownsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.TurnDownsTable,
+			Columns: []string{partner.TurnDownsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(turndown.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

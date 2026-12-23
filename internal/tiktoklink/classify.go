@@ -130,15 +130,17 @@ func (t text) follows(at int, options []phrase) bool {
 }
 
 func findDistricts(t text) []string {
+	return districtsWhere(t, func(s span) bool { return !t.follows(s.from, notDistrictAfter) })
+}
+
+func districtsWhere(t text, bareCounts func(span) bool) []string {
 	var found []string
 	numbered := false
 	for _, r := range loadVocabulary().districts {
 		hit := slices.ContainsFunc(r.prefixed, func(p phrase) bool { return len(t.find(p)) > 0 })
 		if !hit {
 			hit = slices.ContainsFunc(r.bare, func(p phrase) bool {
-				return slices.ContainsFunc(t.find(p), func(s span) bool {
-					return !t.follows(s.from, notDistrictAfter)
-				})
+				return slices.ContainsFunc(t.find(p), bareCounts)
 			})
 		}
 		if hit {

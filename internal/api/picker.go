@@ -89,16 +89,27 @@ func parseIDs(errs httpx.FieldErrors, field string, raw []string) []uuid.UUID {
 	return ids
 }
 
+type pickBody struct {
+	PlaceID string   `json:"placeId"`
+	Passed  []string `json:"passed"`
+}
+
 type lockBody struct {
 	PlaceID string `json:"placeId"`
 }
 
 func lockPick(w http.ResponseWriter, r *http.Request, client *ent.Client, partner auth.Partner) {
-	var body lockBody
+	var body pickBody
 	if !httpx.DecodeJSON(w, r, &body) {
 		return
 	}
-	p, err := picker.Lock(r.Context(), client, partner, body.PlaceID, time.Now())
+	errs := httpx.FieldErrors{}
+	passed := parseIDs(errs, "passed", body.Passed)
+	if len(errs) > 0 {
+		httpx.WriteError(w, r, errs)
+		return
+	}
+	p, err := picker.Lock(r.Context(), client, partner, body.PlaceID, time.Now(), passed...)
 	respond(w, r, http.StatusCreated, p, err)
 }
 

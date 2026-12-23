@@ -93,7 +93,8 @@ function Picker() {
   });
 
   const lock = useMutation({
-    mutationFn: (placeId: string) => api<Pick>("/api/picks", { method: "POST", body: { placeId } }),
+    mutationFn: ({ placeId, passed }: { placeId: string; passed: string[] }) =>
+      api<Pick>("/api/picks", { method: "POST", body: { placeId, passed } }),
     onSuccess: (pick) => {
       queryClient.setQueryData(queryKeys.todayPick, { pick });
       void queryClient.invalidateQueries({ queryKey: queryKeys.today });
@@ -287,7 +288,10 @@ function Picker() {
                 size="lg"
                 className="h-12 text-base"
                 disabled={lock.isPending || !online}
-                onClick={() => current.data && lock.mutate(current.data.id)}
+                onClick={() =>
+                  current.data &&
+                  lock.mutate({ placeId: current.data.id, passed: round.history.map((s) => s.placeId) })
+                }
               >
                 <Check />
                 Chốt quán này

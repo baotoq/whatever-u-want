@@ -153,6 +153,18 @@ func (f TagFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) 
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TagMutation", m)
 }
 
+// The TurnDownFunc type is an adapter to allow the use of ordinary
+// function as TurnDown mutator.
+type TurnDownFunc func(context.Context, *ent.TurnDownMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f TurnDownFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.TurnDownMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.TurnDownMutation", m)
+}
+
 // Condition is a hook condition function.
 type Condition func(context.Context, ent.Mutation) bool
 

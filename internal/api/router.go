@@ -43,6 +43,8 @@ func Handler() http.Handler {
 		mux.HandleFunc("PUT /api/places/{id}/rating", authed(ratePlace))
 		mux.HandleFunc("DELETE /api/places/{id}/rating", authed(unratePlace))
 
+		mux.HandleFunc("DELETE /api/places/{id}/turn-downs", authed(forgetTurnDowns))
+
 		mux.HandleFunc("PUT /api/places/{id}/position", authed(setPosition))
 		mux.HandleFunc("DELETE /api/places/{id}/position", authed(dropPosition))
 		mux.HandleFunc("POST /api/places/{id}/position/find", authed(findPosition))
@@ -98,6 +100,7 @@ func authed(fn authedFunc) http.HandlerFunc {
 			httpx.WriteError(w, r, err)
 			return
 		}
+		tidyUp(r.Context(), client)
 		fn(w, r, client, partner)
 	}
 }

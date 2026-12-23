@@ -8,9 +8,9 @@ import (
 )
 
 const (
-	normalWeight       = 4
-	recentWeight       = 2
-	longUnpickedWeight = 8
+	normalWeight       = 16
+	recentWeight       = 8
+	longUnpickedWeight = 32
 )
 
 type Candidate struct {
@@ -18,6 +18,8 @@ type Candidate struct {
 	Recent       bool
 	LongUnpicked bool
 	Taste        places.Taste
+
+	DaysTurnedDown int
 }
 
 func Choose(cands []Candidate, r *rand.Rand) (uuid.UUID, bool) {
@@ -42,9 +44,15 @@ func weight(c Candidate) int {
 	w := baseWeight(c)
 	switch {
 	case c.Taste.Disliked:
-		return w / 2
+		w /= 2
 	case c.Taste.Loved:
-		return w * 2
+		w *= 2
+	}
+	switch {
+	case c.DaysTurnedDown >= places.VeryOftenTurnedDown:
+		return w / 4
+	case c.DaysTurnedDown >= places.OftenTurnedDown:
+		return w / 2
 	default:
 		return w
 	}

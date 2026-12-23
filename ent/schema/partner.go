@@ -32,6 +32,7 @@ func (Partner) Edges() []ent.Edge {
 		edge.To("restored_entries", BlacklistEntry.Type),
 		edge.To("picks", Pick.Type),
 		edge.To("ratings", Rating.Type),
+		edge.To("turn_downs", TurnDown.Type),
 		edge.To("added_photos", MealPhoto.Type),
 	}
 }
