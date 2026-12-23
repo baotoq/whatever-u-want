@@ -144,3 +144,24 @@ func TestAPositionSetLaterGivesTheArea(t *testing.T) {
 		t.Errorf("area = %q, want Bình Thạnh", p.Area)
 	}
 }
+
+func TestARequestWaitsForTheOneAlreadyFilling(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	id := save(t, client, places.CreateInput{Name: "Lẩu Cô Ba"})
+	first, err := client.Tx(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first.Place.Update().SetNote("đang điền").ExecX(ctx)
+	time.AfterFunc(300*time.Millisecond, func() { _ = first.Commit() })
+
+	// Act
+	_, tags := tidy(t, client, id)
+
+	// Assert
+	if !slices.Equal(tags, []string{"lẩu"}) {
+		t.Errorf("tags = %q, want them filled in before the request goes on", tags)
+	}
+}

@@ -4,7 +4,6 @@ import (
 	"context"
 	"slices"
 
-	"entgo.io/ent/dialect/sql"
 	"github.com/baotoq/whatever-u-want/ent"
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/predicate"
@@ -33,7 +32,7 @@ func Run(ctx context.Context, client *ent.Client) (filled int, err error) {
 		Where(waiting...).
 		Order(ent.Asc(place.FieldID)).
 		Limit(batch).
-		ForUpdate(sql.WithLockAction(sql.SkipLocked)).
+		ForUpdate().
 		All(ctx)
 	if err != nil {
 		return 0, err
