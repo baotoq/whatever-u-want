@@ -23,6 +23,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
+	"github.com/baotoq/whatever-u-want/ent/placepicture"
 	"github.com/baotoq/whatever-u-want/ent/rating"
 	"github.com/baotoq/whatever-u-want/ent/session"
 	"github.com/baotoq/whatever-u-want/ent/signinlock"
@@ -50,6 +51,8 @@ type Client struct {
 	Pick *PickClient
 	// Place is the client for interacting with the Place builders.
 	Place *PlaceClient
+	// PlacePicture is the client for interacting with the PlacePicture builders.
+	PlacePicture *PlacePictureClient
 	// Rating is the client for interacting with the Rating builders.
 	Rating *RatingClient
 	// Session is the client for interacting with the Session builders.
@@ -76,6 +79,7 @@ func (c *Client) init() {
 	c.Partner = NewPartnerClient(c.config)
 	c.Pick = NewPickClient(c.config)
 	c.Place = NewPlaceClient(c.config)
+	c.PlacePicture = NewPlacePictureClient(c.config)
 	c.Rating = NewRatingClient(c.config)
 	c.Session = NewSessionClient(c.config)
 	c.SigninLock = NewSigninLockClient(c.config)
@@ -179,6 +183,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Partner:         NewPartnerClient(cfg),
 		Pick:            NewPickClient(cfg),
 		Place:           NewPlaceClient(cfg),
+		PlacePicture:    NewPlacePictureClient(cfg),
 		Rating:          NewRatingClient(cfg),
 		Session:         NewSessionClient(cfg),
 		SigninLock:      NewSigninLockClient(cfg),
@@ -209,6 +214,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Partner:         NewPartnerClient(cfg),
 		Pick:            NewPickClient(cfg),
 		Place:           NewPlaceClient(cfg),
+		PlacePicture:    NewPlacePictureClient(cfg),
 		Rating:          NewRatingClient(cfg),
 		Session:         NewSessionClient(cfg),
 		SigninLock:      NewSigninLockClient(cfg),
@@ -243,7 +249,7 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.BlacklistEntry, c.DailySuggestion, c.LookupQuota, c.MealPhoto, c.Partner,
-		c.Pick, c.Place, c.Rating, c.Session, c.SigninLock, c.Tag,
+		c.Pick, c.Place, c.PlacePicture, c.Rating, c.Session, c.SigninLock, c.Tag,
 	} {
 		n.Use(hooks...)
 	}
@@ -254,7 +260,7 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.BlacklistEntry, c.DailySuggestion, c.LookupQuota, c.MealPhoto, c.Partner,
-		c.Pick, c.Place, c.Rating, c.Session, c.SigninLock, c.Tag,
+		c.Pick, c.Place, c.PlacePicture, c.Rating, c.Session, c.SigninLock, c.Tag,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -277,6 +283,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Pick.mutate(ctx, m)
 	case *PlaceMutation:
 		return c.Place.mutate(ctx, m)
+	case *PlacePictureMutation:
+		return c.PlacePicture.mutate(ctx, m)
 	case *RatingMutation:
 		return c.Rating.mutate(ctx, m)
 	case *SessionMutation:
@@ -1644,6 +1652,22 @@ func (c *PlaceClient) QueryRatings(_m *Place) *RatingQuery {
 	return query
 }
 
+// QueryPicture queries the picture edge of a Place.
+func (c *PlaceClient) QueryPicture(_m *Place) *PlacePictureQuery {
+	query := (&PlacePictureClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(place.Table, place.FieldID, id),
+			sqlgraph.To(placepicture.Table, placepicture.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, place.PictureTable, place.PictureColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *PlaceClient) Hooks() []Hook {
 	return c.hooks.Place
@@ -1666,6 +1690,155 @@ func (c *PlaceClient) mutate(ctx context.Context, m *PlaceMutation) (Value, erro
 		return (&PlaceDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Place mutation op: %q", m.Op())
+	}
+}
+
+// PlacePictureClient is a client for the PlacePicture schema.
+type PlacePictureClient struct {
+	config
+}
+
+// NewPlacePictureClient returns a client for the PlacePicture from the given config.
+func NewPlacePictureClient(c config) *PlacePictureClient {
+	return &PlacePictureClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `placepicture.Hooks(f(g(h())))`.
+func (c *PlacePictureClient) Use(hooks ...Hook) {
+	c.hooks.PlacePicture = append(c.hooks.PlacePicture, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `placepicture.Intercept(f(g(h())))`.
+func (c *PlacePictureClient) Intercept(interceptors ...Interceptor) {
+	c.inters.PlacePicture = append(c.inters.PlacePicture, interceptors...)
+}
+
+// Create returns a builder for creating a PlacePicture entity.
+func (c *PlacePictureClient) Create() *PlacePictureCreate {
+	mutation := newPlacePictureMutation(c.config, OpCreate)
+	return &PlacePictureCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of PlacePicture entities.
+func (c *PlacePictureClient) CreateBulk(builders ...*PlacePictureCreate) *PlacePictureCreateBulk {
+	return &PlacePictureCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *PlacePictureClient) MapCreateBulk(slice any, setFunc func(*PlacePictureCreate, int)) *PlacePictureCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &PlacePictureCreateBulk{err: fmt.Errorf("calling to PlacePictureClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*PlacePictureCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &PlacePictureCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for PlacePicture.
+func (c *PlacePictureClient) Update() *PlacePictureUpdate {
+	mutation := newPlacePictureMutation(c.config, OpUpdate)
+	return &PlacePictureUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *PlacePictureClient) UpdateOne(_m *PlacePicture) *PlacePictureUpdateOne {
+	mutation := newPlacePictureMutation(c.config, OpUpdateOne, withPlacePicture(_m))
+	return &PlacePictureUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *PlacePictureClient) UpdateOneID(id uuid.UUID) *PlacePictureUpdateOne {
+	mutation := newPlacePictureMutation(c.config, OpUpdateOne, withPlacePictureID(id))
+	return &PlacePictureUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for PlacePicture.
+func (c *PlacePictureClient) Delete() *PlacePictureDelete {
+	mutation := newPlacePictureMutation(c.config, OpDelete)
+	return &PlacePictureDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *PlacePictureClient) DeleteOne(_m *PlacePicture) *PlacePictureDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *PlacePictureClient) DeleteOneID(id uuid.UUID) *PlacePictureDeleteOne {
+	builder := c.Delete().Where(placepicture.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &PlacePictureDeleteOne{builder}
+}
+
+// Query returns a query builder for PlacePicture.
+func (c *PlacePictureClient) Query() *PlacePictureQuery {
+	return &PlacePictureQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypePlacePicture},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a PlacePicture entity by its id.
+func (c *PlacePictureClient) Get(ctx context.Context, id uuid.UUID) (*PlacePicture, error) {
+	return c.Query().Where(placepicture.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *PlacePictureClient) GetX(ctx context.Context, id uuid.UUID) *PlacePicture {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryPlace queries the place edge of a PlacePicture.
+func (c *PlacePictureClient) QueryPlace(_m *PlacePicture) *PlaceQuery {
+	query := (&PlaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(placepicture.Table, placepicture.FieldID, id),
+			sqlgraph.To(place.Table, place.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, placepicture.PlaceTable, placepicture.PlaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *PlacePictureClient) Hooks() []Hook {
+	return c.hooks.PlacePicture
+}
+
+// Interceptors returns the client interceptors.
+func (c *PlacePictureClient) Interceptors() []Interceptor {
+	return c.inters.PlacePicture
+}
+
+func (c *PlacePictureClient) mutate(ctx context.Context, m *PlacePictureMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&PlacePictureCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&PlacePictureUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&PlacePictureUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&PlacePictureDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown PlacePicture mutation op: %q", m.Op())
 	}
 }
 
@@ -2285,11 +2458,11 @@ func (c *TagClient) mutate(ctx context.Context, m *TagMutation) (Value, error) {
 type (
 	hooks struct {
 		BlacklistEntry, DailySuggestion, LookupQuota, MealPhoto, Partner, Pick, Place,
-		Rating, Session, SigninLock, Tag []ent.Hook
+		PlacePicture, Rating, Session, SigninLock, Tag []ent.Hook
 	}
 	inters struct {
 		BlacklistEntry, DailySuggestion, LookupQuota, MealPhoto, Partner, Pick, Place,
-		Rating, Session, SigninLock, Tag []ent.Interceptor
+		PlacePicture, Rating, Session, SigninLock, Tag []ent.Interceptor
 	}
 )
 

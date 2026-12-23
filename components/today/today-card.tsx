@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, MapPin, Shuffle, Utensils } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
+import { PlacePicture } from "@/components/places/place-picture";
 import { YesterdayLine } from "@/components/today/yesterday-line";
 import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/api";
@@ -89,18 +90,21 @@ function Suggestion({ place, turnedDown, disabled, onLock, onChange }: Suggestio
   const meta = [place.area, place.priceBand && priceBandLabels[place.priceBand]].filter(Boolean).join(" · ");
   return (
     <section aria-label="Hôm nay" className={`${frame} border-primary/30 bg-primary/5`}>
-      <div className="min-w-0 space-y-1">
-        <p className="text-sm text-muted-foreground">
-          Hôm nay ăn quán này nhé?
-          {turnedDown && ` (${turnedDown.by.displayName} đổi ${turnedDown.name})`}
-        </p>
-        <h2 className="truncate text-xl font-semibold">
-          <Link href={placeHref(place.id)} className="underline-offset-4 hover:underline">
-            {place.name}
-          </Link>
-        </h2>
-        {meta && <p className="text-sm text-muted-foreground">{meta}</p>}
-        {place.dishes && <p className="truncate text-sm">{place.dishes}</p>}
+      <div className="flex gap-3">
+        <div className="min-w-0 flex-1 space-y-1">
+          <p className="text-sm text-muted-foreground">
+            Hôm nay ăn quán này nhé?
+            {turnedDown && ` (${turnedDown.by.displayName} đổi ${turnedDown.name})`}
+          </p>
+          <h2 className="truncate text-xl font-semibold">
+            <Link href={placeHref(place.id)} className="underline-offset-4 hover:underline">
+              {place.name}
+            </Link>
+          </h2>
+          {meta && <p className="text-sm text-muted-foreground">{meta}</p>}
+          {place.dishes && <p className="truncate text-sm">{place.dishes}</p>}
+        </div>
+        <PlacePicture key={place.picture} picture={place.picture} />
       </div>
       <div className="flex gap-2">
         <Button className="h-12 flex-1 text-base" disabled={disabled} onClick={() => onLock(place.id)}>

@@ -4,6 +4,7 @@ import (
 	"time"
 
 	"entgo.io/ent"
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
@@ -54,6 +55,7 @@ func (Place) Edges() []ent.Edge {
 		edge.To("blacklist_entries", BlacklistEntry.Type),
 		edge.To("picks", Pick.Type),
 		edge.To("ratings", Rating.Type),
+		edge.To("picture", PlacePicture.Type).Unique().Annotations(entsql.OnDelete(entsql.Cascade)),
 	}
 }
 

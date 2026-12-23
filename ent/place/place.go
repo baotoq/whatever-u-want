@@ -76,6 +76,8 @@ const (
 	EdgePicks = "picks"
 	// EdgeRatings holds the string denoting the ratings edge name in mutations.
 	EdgeRatings = "ratings"
+	// EdgePicture holds the string denoting the picture edge name in mutations.
+	EdgePicture = "picture"
 	// Table holds the table name of the place in the database.
 	Table = "places"
 	// CreatorTable is the table that holds the creator relation/edge.
@@ -132,6 +134,13 @@ const (
 	RatingsInverseTable = "ratings"
 	// RatingsColumn is the table column denoting the ratings relation/edge.
 	RatingsColumn = "place_id"
+	// PictureTable is the table that holds the picture relation/edge.
+	PictureTable = "place_pictures"
+	// PictureInverseTable is the table name for the PlacePicture entity.
+	// It exists in this package in order to avoid circular dependency with the "placepicture" package.
+	PictureInverseTable = "place_pictures"
+	// PictureColumn is the table column denoting the picture relation/edge.
+	PictureColumn = "place_id"
 )
 
 // Columns holds all SQL columns for place fields.
@@ -491,6 +500,13 @@ func ByRatings(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newRatingsStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByPictureField orders the results by picture field.
+func ByPictureField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newPictureStep(), sql.OrderByField(field, opts...))
+	}
+}
 func newCreatorStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -545,5 +561,12 @@ func newRatingsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(RatingsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, RatingsTable, RatingsColumn),
+	)
+}
+func newPictureStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(PictureInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2O, false, PictureTable, PictureColumn),
 	)
 }

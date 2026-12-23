@@ -240,6 +240,28 @@ var (
 			},
 		},
 	}
+	// PlacePicturesColumns holds the columns for the "place_pictures" table.
+	PlacePicturesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "large", Type: field.TypeBytes},
+		{Name: "small", Type: field.TypeBytes},
+		{Name: "bytes", Type: field.TypeInt},
+		{Name: "place_id", Type: field.TypeUUID, Unique: true},
+	}
+	// PlacePicturesTable holds the schema information for the "place_pictures" table.
+	PlacePicturesTable = &schema.Table{
+		Name:       "place_pictures",
+		Columns:    PlacePicturesColumns,
+		PrimaryKey: []*schema.Column{PlacePicturesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "place_pictures_places_picture",
+				Columns:    []*schema.Column{PlacePicturesColumns[4]},
+				RefColumns: []*schema.Column{PlacesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+	}
 	// RatingsColumns holds the columns for the "ratings" table.
 	RatingsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -366,6 +388,7 @@ var (
 		PartnersTable,
 		PicksTable,
 		PlacesTable,
+		PlacePicturesTable,
 		RatingsTable,
 		SessionsTable,
 		SigninLocksTable,
@@ -387,6 +410,7 @@ func init() {
 	PlacesTable.ForeignKeys[1].RefTable = PartnersTable
 	PlacesTable.ForeignKeys[2].RefTable = PartnersTable
 	PlacesTable.ForeignKeys[3].RefTable = PartnersTable
+	PlacePicturesTable.ForeignKeys[0].RefTable = PlacesTable
 	RatingsTable.ForeignKeys[0].RefTable = PartnersTable
 	RatingsTable.ForeignKeys[1].RefTable = PicksTable
 	RatingsTable.ForeignKeys[2].RefTable = PlacesTable

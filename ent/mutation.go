@@ -18,6 +18,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
+	"github.com/baotoq/whatever-u-want/ent/placepicture"
 	"github.com/baotoq/whatever-u-want/ent/predicate"
 	"github.com/baotoq/whatever-u-want/ent/rating"
 	"github.com/baotoq/whatever-u-want/ent/schema"
@@ -43,6 +44,7 @@ const (
 	TypePartner         = "Partner"
 	TypePick            = "Pick"
 	TypePlace           = "Place"
+	TypePlacePicture    = "PlacePicture"
 	TypeRating          = "Rating"
 	TypeSession         = "Session"
 	TypeSigninLock      = "SigninLock"
@@ -4653,6 +4655,8 @@ type PlaceMutation struct {
 	ratings                  map[uuid.UUID]struct{}
 	removedratings           map[uuid.UUID]struct{}
 	clearedratings           bool
+	picture                  *uuid.UUID
+	clearedpicture           bool
 	done                     bool
 	oldValue                 func(context.Context) (*Place, error)
 	predicates               []predicate.Place
@@ -6063,6 +6067,45 @@ func (m *PlaceMutation) ResetRatings() {
 	m.removedratings = nil
 }
 
+// SetPictureID sets the "picture" edge to the PlacePicture entity by id.
+func (m *PlaceMutation) SetPictureID(id uuid.UUID) {
+	m.picture = &id
+}
+
+// ClearPicture clears the "picture" edge to the PlacePicture entity.
+func (m *PlaceMutation) ClearPicture() {
+	m.clearedpicture = true
+}
+
+// PictureCleared reports if the "picture" edge to the PlacePicture entity was cleared.
+func (m *PlaceMutation) PictureCleared() bool {
+	return m.clearedpicture
+}
+
+// PictureID returns the "picture" edge ID in the mutation.
+func (m *PlaceMutation) PictureID() (id uuid.UUID, exists bool) {
+	if m.picture != nil {
+		return *m.picture, true
+	}
+	return
+}
+
+// PictureIDs returns the "picture" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// PictureID instead. It exists only for internal usage by the builders.
+func (m *PlaceMutation) PictureIDs() (ids []uuid.UUID) {
+	if id := m.picture; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetPicture resets all changes to the "picture" edge.
+func (m *PlaceMutation) ResetPicture() {
+	m.picture = nil
+	m.clearedpicture = false
+}
+
 // Where appends a list predicates to the PlaceMutation builder.
 func (m *PlaceMutation) Where(ps ...predicate.Place) {
 	m.predicates = append(m.predicates, ps...)
@@ -6625,7 +6668,7 @@ func (m *PlaceMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *PlaceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 8)
+	edges := make([]string, 0, 9)
 	if m.creator != nil {
 		edges = append(edges, place.EdgeCreator)
 	}
@@ -6649,6 +6692,9 @@ func (m *PlaceMutation) AddedEdges() []string {
 	}
 	if m.ratings != nil {
 		edges = append(edges, place.EdgeRatings)
+	}
+	if m.picture != nil {
+		edges = append(edges, place.EdgePicture)
 	}
 	return edges
 }
@@ -6697,13 +6743,17 @@ func (m *PlaceMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case place.EdgePicture:
+		if id := m.picture; id != nil {
+			return []ent.Value{*id}
+		}
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *PlaceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 8)
+	edges := make([]string, 0, 9)
 	if m.removedtags != nil {
 		edges = append(edges, place.EdgeTags)
 	}
@@ -6753,7 +6803,7 @@ func (m *PlaceMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *PlaceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 8)
+	edges := make([]string, 0, 9)
 	if m.clearedcreator {
 		edges = append(edges, place.EdgeCreator)
 	}
@@ -6778,6 +6828,9 @@ func (m *PlaceMutation) ClearedEdges() []string {
 	if m.clearedratings {
 		edges = append(edges, place.EdgeRatings)
 	}
+	if m.clearedpicture {
+		edges = append(edges, place.EdgePicture)
+	}
 	return edges
 }
 
@@ -6801,6 +6854,8 @@ func (m *PlaceMutation) EdgeCleared(name string) bool {
 		return m.clearedpicks
 	case place.EdgeRatings:
 		return m.clearedratings
+	case place.EdgePicture:
+		return m.clearedpicture
 	}
 	return false
 }
@@ -6820,6 +6875,9 @@ func (m *PlaceMutation) ClearEdge(name string) error {
 		return nil
 	case place.EdgePositioner:
 		m.ClearPositioner()
+		return nil
+	case place.EdgePicture:
+		m.ClearPicture()
 		return nil
 	}
 	return fmt.Errorf("unknown Place unique edge %s", name)
@@ -6853,8 +6911,595 @@ func (m *PlaceMutation) ResetEdge(name string) error {
 	case place.EdgeRatings:
 		m.ResetRatings()
 		return nil
+	case place.EdgePicture:
+		m.ResetPicture()
+		return nil
 	}
 	return fmt.Errorf("unknown Place edge %s", name)
+}
+
+// PlacePictureMutation represents an operation that mutates the PlacePicture nodes in the graph.
+type PlacePictureMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *uuid.UUID
+	large         *[]byte
+	small         *[]byte
+	bytes         *int
+	addbytes      *int
+	clearedFields map[string]struct{}
+	place         *uuid.UUID
+	clearedplace  bool
+	done          bool
+	oldValue      func(context.Context) (*PlacePicture, error)
+	predicates    []predicate.PlacePicture
+}
+
+var _ ent.Mutation = (*PlacePictureMutation)(nil)
+
+// placepictureOption allows management of the mutation configuration using functional options.
+type placepictureOption func(*PlacePictureMutation)
+
+// newPlacePictureMutation creates new mutation for the PlacePicture entity.
+func newPlacePictureMutation(c config, op Op, opts ...placepictureOption) *PlacePictureMutation {
+	m := &PlacePictureMutation{
+		config:        c,
+		op:            op,
+		typ:           TypePlacePicture,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withPlacePictureID sets the ID field of the mutation.
+func withPlacePictureID(id uuid.UUID) placepictureOption {
+	return func(m *PlacePictureMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *PlacePicture
+		)
+		m.oldValue = func(ctx context.Context) (*PlacePicture, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().PlacePicture.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withPlacePicture sets the old PlacePicture of the mutation.
+func withPlacePicture(node *PlacePicture) placepictureOption {
+	return func(m *PlacePictureMutation) {
+		m.oldValue = func(context.Context) (*PlacePicture, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m PlacePictureMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m PlacePictureMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of PlacePicture entities.
+func (m *PlacePictureMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *PlacePictureMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *PlacePictureMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().PlacePicture.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetPlaceID sets the "place_id" field.
+func (m *PlacePictureMutation) SetPlaceID(u uuid.UUID) {
+	m.place = &u
+}
+
+// PlaceID returns the value of the "place_id" field in the mutation.
+func (m *PlacePictureMutation) PlaceID() (r uuid.UUID, exists bool) {
+	v := m.place
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPlaceID returns the old "place_id" field's value of the PlacePicture entity.
+// If the PlacePicture object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlacePictureMutation) OldPlaceID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPlaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPlaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPlaceID: %w", err)
+	}
+	return oldValue.PlaceID, nil
+}
+
+// ResetPlaceID resets all changes to the "place_id" field.
+func (m *PlacePictureMutation) ResetPlaceID() {
+	m.place = nil
+}
+
+// SetLarge sets the "large" field.
+func (m *PlacePictureMutation) SetLarge(b []byte) {
+	m.large = &b
+}
+
+// Large returns the value of the "large" field in the mutation.
+func (m *PlacePictureMutation) Large() (r []byte, exists bool) {
+	v := m.large
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLarge returns the old "large" field's value of the PlacePicture entity.
+// If the PlacePicture object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlacePictureMutation) OldLarge(ctx context.Context) (v []byte, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLarge is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLarge requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLarge: %w", err)
+	}
+	return oldValue.Large, nil
+}
+
+// ResetLarge resets all changes to the "large" field.
+func (m *PlacePictureMutation) ResetLarge() {
+	m.large = nil
+}
+
+// SetSmall sets the "small" field.
+func (m *PlacePictureMutation) SetSmall(b []byte) {
+	m.small = &b
+}
+
+// Small returns the value of the "small" field in the mutation.
+func (m *PlacePictureMutation) Small() (r []byte, exists bool) {
+	v := m.small
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSmall returns the old "small" field's value of the PlacePicture entity.
+// If the PlacePicture object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlacePictureMutation) OldSmall(ctx context.Context) (v []byte, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSmall is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSmall requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSmall: %w", err)
+	}
+	return oldValue.Small, nil
+}
+
+// ResetSmall resets all changes to the "small" field.
+func (m *PlacePictureMutation) ResetSmall() {
+	m.small = nil
+}
+
+// SetBytes sets the "bytes" field.
+func (m *PlacePictureMutation) SetBytes(i int) {
+	m.bytes = &i
+	m.addbytes = nil
+}
+
+// Bytes returns the value of the "bytes" field in the mutation.
+func (m *PlacePictureMutation) Bytes() (r int, exists bool) {
+	v := m.bytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldBytes returns the old "bytes" field's value of the PlacePicture entity.
+// If the PlacePicture object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlacePictureMutation) OldBytes(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldBytes is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldBytes requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldBytes: %w", err)
+	}
+	return oldValue.Bytes, nil
+}
+
+// AddBytes adds i to the "bytes" field.
+func (m *PlacePictureMutation) AddBytes(i int) {
+	if m.addbytes != nil {
+		*m.addbytes += i
+	} else {
+		m.addbytes = &i
+	}
+}
+
+// AddedBytes returns the value that was added to the "bytes" field in this mutation.
+func (m *PlacePictureMutation) AddedBytes() (r int, exists bool) {
+	v := m.addbytes
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetBytes resets all changes to the "bytes" field.
+func (m *PlacePictureMutation) ResetBytes() {
+	m.bytes = nil
+	m.addbytes = nil
+}
+
+// ClearPlace clears the "place" edge to the Place entity.
+func (m *PlacePictureMutation) ClearPlace() {
+	m.clearedplace = true
+	m.clearedFields[placepicture.FieldPlaceID] = struct{}{}
+}
+
+// PlaceCleared reports if the "place" edge to the Place entity was cleared.
+func (m *PlacePictureMutation) PlaceCleared() bool {
+	return m.clearedplace
+}
+
+// PlaceIDs returns the "place" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// PlaceID instead. It exists only for internal usage by the builders.
+func (m *PlacePictureMutation) PlaceIDs() (ids []uuid.UUID) {
+	if id := m.place; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetPlace resets all changes to the "place" edge.
+func (m *PlacePictureMutation) ResetPlace() {
+	m.place = nil
+	m.clearedplace = false
+}
+
+// Where appends a list predicates to the PlacePictureMutation builder.
+func (m *PlacePictureMutation) Where(ps ...predicate.PlacePicture) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the PlacePictureMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *PlacePictureMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.PlacePicture, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *PlacePictureMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *PlacePictureMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (PlacePicture).
+func (m *PlacePictureMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *PlacePictureMutation) Fields() []string {
+	fields := make([]string, 0, 4)
+	if m.place != nil {
+		fields = append(fields, placepicture.FieldPlaceID)
+	}
+	if m.large != nil {
+		fields = append(fields, placepicture.FieldLarge)
+	}
+	if m.small != nil {
+		fields = append(fields, placepicture.FieldSmall)
+	}
+	if m.bytes != nil {
+		fields = append(fields, placepicture.FieldBytes)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *PlacePictureMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case placepicture.FieldPlaceID:
+		return m.PlaceID()
+	case placepicture.FieldLarge:
+		return m.Large()
+	case placepicture.FieldSmall:
+		return m.Small()
+	case placepicture.FieldBytes:
+		return m.Bytes()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *PlacePictureMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case placepicture.FieldPlaceID:
+		return m.OldPlaceID(ctx)
+	case placepicture.FieldLarge:
+		return m.OldLarge(ctx)
+	case placepicture.FieldSmall:
+		return m.OldSmall(ctx)
+	case placepicture.FieldBytes:
+		return m.OldBytes(ctx)
+	}
+	return nil, fmt.Errorf("unknown PlacePicture field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PlacePictureMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case placepicture.FieldPlaceID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPlaceID(v)
+		return nil
+	case placepicture.FieldLarge:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLarge(v)
+		return nil
+	case placepicture.FieldSmall:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSmall(v)
+		return nil
+	case placepicture.FieldBytes:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetBytes(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PlacePicture field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *PlacePictureMutation) AddedFields() []string {
+	var fields []string
+	if m.addbytes != nil {
+		fields = append(fields, placepicture.FieldBytes)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *PlacePictureMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case placepicture.FieldBytes:
+		return m.AddedBytes()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *PlacePictureMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case placepicture.FieldBytes:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddBytes(v)
+		return nil
+	}
+	return fmt.Errorf("unknown PlacePicture numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *PlacePictureMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *PlacePictureMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *PlacePictureMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown PlacePicture nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *PlacePictureMutation) ResetField(name string) error {
+	switch name {
+	case placepicture.FieldPlaceID:
+		m.ResetPlaceID()
+		return nil
+	case placepicture.FieldLarge:
+		m.ResetLarge()
+		return nil
+	case placepicture.FieldSmall:
+		m.ResetSmall()
+		return nil
+	case placepicture.FieldBytes:
+		m.ResetBytes()
+		return nil
+	}
+	return fmt.Errorf("unknown PlacePicture field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *PlacePictureMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.place != nil {
+		edges = append(edges, placepicture.EdgePlace)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *PlacePictureMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case placepicture.EdgePlace:
+		if id := m.place; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *PlacePictureMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *PlacePictureMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *PlacePictureMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedplace {
+		edges = append(edges, placepicture.EdgePlace)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *PlacePictureMutation) EdgeCleared(name string) bool {
+	switch name {
+	case placepicture.EdgePlace:
+		return m.clearedplace
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *PlacePictureMutation) ClearEdge(name string) error {
+	switch name {
+	case placepicture.EdgePlace:
+		m.ClearPlace()
+		return nil
+	}
+	return fmt.Errorf("unknown PlacePicture unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *PlacePictureMutation) ResetEdge(name string) error {
+	switch name {
+	case placepicture.EdgePlace:
+		m.ResetPlace()
+		return nil
+	}
+	return fmt.Errorf("unknown PlacePicture edge %s", name)
 }
 
 // RatingMutation represents an operation that mutates the Rating nodes in the graph.

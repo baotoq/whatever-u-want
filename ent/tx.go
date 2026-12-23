@@ -28,6 +28,8 @@ type Tx struct {
 	Pick *PickClient
 	// Place is the client for interacting with the Place builders.
 	Place *PlaceClient
+	// PlacePicture is the client for interacting with the PlacePicture builders.
+	PlacePicture *PlacePictureClient
 	// Rating is the client for interacting with the Rating builders.
 	Rating *RatingClient
 	// Session is the client for interacting with the Session builders.
@@ -174,6 +176,7 @@ func (tx *Tx) init() {
 	tx.Partner = NewPartnerClient(tx.config)
 	tx.Pick = NewPickClient(tx.config)
 	tx.Place = NewPlaceClient(tx.config)
+	tx.PlacePicture = NewPlacePictureClient(tx.config)
 	tx.Rating = NewRatingClient(tx.config)
 	tx.Session = NewSessionClient(tx.config)
 	tx.SigninLock = NewSigninLockClient(tx.config)

@@ -17,6 +17,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
+	"github.com/baotoq/whatever-u-want/ent/placepicture"
 	"github.com/baotoq/whatever-u-want/ent/predicate"
 	"github.com/baotoq/whatever-u-want/ent/rating"
 	"github.com/baotoq/whatever-u-want/ent/tag"
@@ -38,6 +39,7 @@ type PlaceQuery struct {
 	withBlacklistEntries *BlacklistEntryQuery
 	withPicks            *PickQuery
 	withRatings          *RatingQuery
+	withPicture          *PlacePictureQuery
 	modifiers            []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -251,6 +253,28 @@ func (_q *PlaceQuery) QueryRatings() *RatingQuery {
 	return query
 }
 
+// QueryPicture chains the current query on the "picture" edge.
+func (_q *PlaceQuery) QueryPicture() *PlacePictureQuery {
+	query := (&PlacePictureClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(place.Table, place.FieldID, selector),
+			sqlgraph.To(placepicture.Table, placepicture.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, place.PictureTable, place.PictureColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // First returns the first Place entity from the query.
 // Returns a *NotFoundError when no Place was found.
 func (_q *PlaceQuery) First(ctx context.Context) (*Place, error) {
@@ -451,6 +475,7 @@ func (_q *PlaceQuery) Clone() *PlaceQuery {
 		withBlacklistEntries: _q.withBlacklistEntries.Clone(),
 		withPicks:            _q.withPicks.Clone(),
 		withRatings:          _q.withRatings.Clone(),
+		withPicture:          _q.withPicture.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -546,6 +571,17 @@ func (_q *PlaceQuery) WithRatings(opts ...func(*RatingQuery)) *PlaceQuery {
 	return _q
 }
 
+// WithPicture tells the query-builder to eager-load the nodes that are connected to
+// the "picture" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *PlaceQuery) WithPicture(opts ...func(*PlacePictureQuery)) *PlaceQuery {
+	query := (&PlacePictureClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withPicture = query
+	return _q
+}
+
 // GroupBy is used to group vertices by one or more fields/columns.
 // It is often used with aggregate functions, like: count, max, mean, min, sum.
 //
@@ -624,7 +660,7 @@ func (_q *PlaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Place,
 	var (
 		nodes       = []*Place{}
 		_spec       = _q.querySpec()
-		loadedTypes = [8]bool{
+		loadedTypes = [9]bool{
 			_q.withCreator != nil,
 			_q.withUpdater != nil,
 			_q.withRemover != nil,
@@ -633,6 +669,7 @@ func (_q *PlaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Place,
 			_q.withBlacklistEntries != nil,
 			_q.withPicks != nil,
 			_q.withRatings != nil,
+			_q.withPicture != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -705,6 +742,12 @@ func (_q *PlaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Place,
 		if err := _q.loadRatings(ctx, query, nodes,
 			func(n *Place) { n.Edges.Ratings = []*Rating{} },
 			func(n *Place, e *Rating) { n.Edges.Ratings = append(n.Edges.Ratings, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withPicture; query != nil {
+		if err := _q.loadPicture(ctx, query, nodes, nil,
+			func(n *Place, e *PlacePicture) { n.Edges.Picture = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -969,6 +1012,33 @@ func (_q *PlaceQuery) loadRatings(ctx context.Context, query *RatingQuery, nodes
 	}
 	query.Where(predicate.Rating(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(place.RatingsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.PlaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "place_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *PlaceQuery) loadPicture(ctx context.Context, query *PlacePictureQuery, nodes []*Place, init func(*Place), assign func(*Place, *PlacePicture)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uuid.UUID]*Place)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(placepicture.FieldPlaceID)
+	}
+	query.Where(predicate.PlacePicture(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(place.PictureColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

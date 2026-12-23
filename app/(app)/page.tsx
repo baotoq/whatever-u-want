@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
 import { Filters } from "@/components/places/filters";
 import { PlaceCard } from "@/components/places/place-card";
+import { PasteButton } from "@/components/quick-add/paste-button";
 import { TodayCard } from "@/components/today/today-card";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -38,23 +39,22 @@ export default function PlacesPage() {
         <PlaceList />
       </Suspense>
 
-      {online ? (
-        <Button asChild size="lg" className="fixed bottom-6 left-1/2 h-12 -translate-x-1/2 rounded-full px-6 text-base shadow-lg">
-          <Link href="/places/new">
+      <div className="fixed bottom-6 left-1/2 flex -translate-x-1/2 gap-2">
+        <PasteButton />
+        {online ? (
+          <Button asChild size="lg" className="h-12 rounded-full px-5 text-base shadow-lg">
+            <Link href="/places/new">
+              <Plus />
+              Thêm quán
+            </Link>
+          </Button>
+        ) : (
+          <Button size="lg" disabled className="h-12 rounded-full px-5 text-base shadow-lg">
             <Plus />
             Thêm quán
-          </Link>
-        </Button>
-      ) : (
-        <Button
-          size="lg"
-          disabled
-          className="fixed bottom-6 left-1/2 h-12 -translate-x-1/2 rounded-full px-6 text-base shadow-lg"
-        >
-          <Plus />
-          Thêm quán
-        </Button>
-      )}
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

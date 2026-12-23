@@ -93,7 +93,7 @@ func List(ctx context.Context, client *ent.Client, f Filter) ([]Place, error) {
 	for _, p := range rows {
 		items = append(items, toPlace(p))
 	}
-	return items, nil
+	return items, addPictures(ctx, client, items)
 }
 
 type Eligible struct {

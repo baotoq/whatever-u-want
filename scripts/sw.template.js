@@ -11,11 +11,8 @@ const SHELL_ROUTES = [
   "/places/new",
   "/removed",
   "/tags",
-  "/share",
   "/nearby",
 ];
-const SHARE_CACHE = "wuw-share";
-const SHARE_ENTRY = "/__share";
 const SHELL_FILES = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 
 self.addEventListener("install", (event) => {
@@ -41,7 +38,7 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     (async () => {
-      const keep = new Set([SHELL, STATIC, SHARE_CACHE]);
+      const keep = new Set([SHELL, STATIC]);
       for (const key of await caches.keys()) {
         if (key.startsWith("wuw-") && !keep.has(key)) await caches.delete(key);
       }
@@ -80,26 +77,10 @@ async function staticFile(request) {
   return res;
 }
 
-async function receiveShare(request) {
-  const form = await request.formData();
-  const field = (name) => {
-    const value = form.get(name);
-    return typeof value === "string" ? value : "";
-  };
-  const share = { title: field("title"), text: field("text"), url: field("url"), receivedAt: Date.now() };
-  const cache = await caches.open(SHARE_CACHE);
-  await cache.put(SHARE_ENTRY, new Response(JSON.stringify(share), { headers: { "Content-Type": "application/json" } }));
-  return Response.redirect(new URL("/share", self.location.origin).href, 303);
-}
-
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-  if (request.method === "POST" && url.pathname === "/share") {
-    event.respondWith(receiveShare(request));
-    return;
-  }
   if (request.method !== "GET") return;
 
   if (request.mode === "navigate") {

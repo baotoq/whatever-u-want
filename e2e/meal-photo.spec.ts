@@ -37,6 +37,10 @@ test("a meal photo is added after a failed try, shown on the place, and removed"
   expect((await stranger.get(address!)).status()).toBe(401);
   await stranger.dispose();
 
+  await page.goto("/");
+  const card = page.getByRole("list", { name: "Danh sách quán" }).getByRole("listitem").filter({ hasText: name });
+  await expect.poll(() => card.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(320);
+
   // Act
   await page.goto("/history");
   await entry.getByRole("button", { name: `Ảnh món ở ${name}` }).click();

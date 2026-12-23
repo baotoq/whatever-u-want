@@ -16,7 +16,7 @@ export default defineConfig({
   projects: [
     {
       name: "mobile-chromium",
-      testIgnore: /(offline|share)\.spec\.ts/,
+      testIgnore: /offline\.spec\.ts/,
       use: { ...devices["Pixel 7"] },
       webServer: {
         command: `next dev --port ${e2ePort}`,
@@ -28,7 +28,7 @@ export default defineConfig({
     },
     {
       name: "production",
-      testMatch: /(offline|share)\.spec\.ts/,
+      testMatch: /offline\.spec\.ts/,
       use: { ...devices["Pixel 7"], baseURL: `http://localhost:${e2eOfflinePort}`, serviceWorkers: "allow" },
       webServer: {
         command: `node scripts/build-sw.mjs && next build && next start --port ${e2eOfflinePort}`,

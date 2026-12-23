@@ -11,6 +11,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/place"
+	"github.com/baotoq/whatever-u-want/ent/placepicture"
 	"github.com/google/uuid"
 )
 
@@ -87,9 +88,11 @@ type PlaceEdges struct {
 	Picks []*Pick `json:"picks,omitempty"`
 	// Ratings holds the value of the ratings edge.
 	Ratings []*Rating `json:"ratings,omitempty"`
+	// Picture holds the value of the picture edge.
+	Picture *PlacePicture `json:"picture,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [8]bool
+	loadedTypes [9]bool
 }
 
 // CreatorOrErr returns the Creator value or an error if the edge
@@ -170,6 +173,17 @@ func (e PlaceEdges) RatingsOrErr() ([]*Rating, error) {
 		return e.Ratings, nil
 	}
 	return nil, &NotLoadedError{edge: "ratings"}
+}
+
+// PictureOrErr returns the Picture value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e PlaceEdges) PictureOrErr() (*PlacePicture, error) {
+	if e.Picture != nil {
+		return e.Picture, nil
+	} else if e.loadedTypes[8] {
+		return nil, &NotFoundError{label: placepicture.Label}
+	}
+	return nil, &NotLoadedError{edge: "picture"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -398,6 +412,11 @@ func (_m *Place) QueryPicks() *PickQuery {
 // QueryRatings queries the "ratings" edge of the Place entity.
 func (_m *Place) QueryRatings() *RatingQuery {
 	return NewPlaceClient(_m.config).QueryRatings(_m)
+}
+
+// QueryPicture queries the "picture" edge of the Place entity.
+func (_m *Place) QueryPicture() *PlacePictureQuery {
+	return NewPlaceClient(_m.config).QueryPicture(_m)
 }
 
 // Update returns a builder for updating this Place.

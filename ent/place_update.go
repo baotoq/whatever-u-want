@@ -15,6 +15,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
+	"github.com/baotoq/whatever-u-want/ent/placepicture"
 	"github.com/baotoq/whatever-u-want/ent/predicate"
 	"github.com/baotoq/whatever-u-want/ent/rating"
 	"github.com/baotoq/whatever-u-want/ent/tag"
@@ -480,6 +481,25 @@ func (_u *PlaceUpdate) AddRatings(v ...*Rating) *PlaceUpdate {
 	return _u.AddRatingIDs(ids...)
 }
 
+// SetPictureID sets the "picture" edge to the PlacePicture entity by ID.
+func (_u *PlaceUpdate) SetPictureID(id uuid.UUID) *PlaceUpdate {
+	_u.mutation.SetPictureID(id)
+	return _u
+}
+
+// SetNillablePictureID sets the "picture" edge to the PlacePicture entity by ID if the given value is not nil.
+func (_u *PlaceUpdate) SetNillablePictureID(id *uuid.UUID) *PlaceUpdate {
+	if id != nil {
+		_u = _u.SetPictureID(*id)
+	}
+	return _u
+}
+
+// SetPicture sets the "picture" edge to the PlacePicture entity.
+func (_u *PlaceUpdate) SetPicture(v *PlacePicture) *PlaceUpdate {
+	return _u.SetPictureID(v.ID)
+}
+
 // Mutation returns the PlaceMutation object of the builder.
 func (_u *PlaceUpdate) Mutation() *PlaceMutation {
 	return _u.mutation
@@ -585,6 +605,12 @@ func (_u *PlaceUpdate) RemoveRatings(v ...*Rating) *PlaceUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRatingIDs(ids...)
+}
+
+// ClearPicture clears the "picture" edge to the PlacePicture entity.
+func (_u *PlaceUpdate) ClearPicture() *PlaceUpdate {
+	_u.mutation.ClearPicture()
+	return _u
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -1020,6 +1046,35 @@ func (_u *PlaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(rating.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.PictureCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   place.PictureTable,
+			Columns: []string{place.PictureColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(placepicture.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.PictureIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   place.PictureTable,
+			Columns: []string{place.PictureColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(placepicture.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -1494,6 +1549,25 @@ func (_u *PlaceUpdateOne) AddRatings(v ...*Rating) *PlaceUpdateOne {
 	return _u.AddRatingIDs(ids...)
 }
 
+// SetPictureID sets the "picture" edge to the PlacePicture entity by ID.
+func (_u *PlaceUpdateOne) SetPictureID(id uuid.UUID) *PlaceUpdateOne {
+	_u.mutation.SetPictureID(id)
+	return _u
+}
+
+// SetNillablePictureID sets the "picture" edge to the PlacePicture entity by ID if the given value is not nil.
+func (_u *PlaceUpdateOne) SetNillablePictureID(id *uuid.UUID) *PlaceUpdateOne {
+	if id != nil {
+		_u = _u.SetPictureID(*id)
+	}
+	return _u
+}
+
+// SetPicture sets the "picture" edge to the PlacePicture entity.
+func (_u *PlaceUpdateOne) SetPicture(v *PlacePicture) *PlaceUpdateOne {
+	return _u.SetPictureID(v.ID)
+}
+
 // Mutation returns the PlaceMutation object of the builder.
 func (_u *PlaceUpdateOne) Mutation() *PlaceMutation {
 	return _u.mutation
@@ -1599,6 +1673,12 @@ func (_u *PlaceUpdateOne) RemoveRatings(v ...*Rating) *PlaceUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveRatingIDs(ids...)
+}
+
+// ClearPicture clears the "picture" edge to the PlacePicture entity.
+func (_u *PlaceUpdateOne) ClearPicture() *PlaceUpdateOne {
+	_u.mutation.ClearPicture()
+	return _u
 }
 
 // Where appends a list predicates to the PlaceUpdate builder.
@@ -2064,6 +2144,35 @@ func (_u *PlaceUpdateOne) sqlSave(ctx context.Context) (_node *Place, err error)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(rating.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.PictureCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   place.PictureTable,
+			Columns: []string{place.PictureColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(placepicture.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.PictureIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   place.PictureTable,
+			Columns: []string{place.PictureColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(placepicture.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

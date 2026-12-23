@@ -52,6 +52,9 @@ type Result struct {
 	Tags       []string           `json:"tags"`
 	Matches    []places.LinkMatch `json:"matches"`
 	Reason     *string            `json:"reason"`
+
+	Cover           string `json:"-"`
+	ProvisionalName string `json:"-"`
 }
 
 func Lookup(ctx context.Context, client *ent.Client, deps Deps, partnerID int, text string, editing *uuid.UUID, now time.Time) (Result, error) {
@@ -101,6 +104,8 @@ func Lookup(ctx context.Context, client *ent.Client, deps Deps, partnerID int, t
 	}
 
 	found := classify(page, existing)
+	res.Cover = page.Cover
+	res.ProvisionalName = provisionalName(page.Lines, found.Dishes)
 	res.Tags = found.Tags
 	res.Name = optional(found.Name)
 	res.Dishes = optional(strings.Join(found.Dishes, ", "))

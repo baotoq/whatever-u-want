@@ -62,7 +62,7 @@ func TakeSnapshot(ctx context.Context, client *ent.Client, session auth.Authenti
 		out.LongUnpicked = LongUnpicked(p.Status, at, p.CreatedAt, now)
 		snap.Places = append(snap.Places, out)
 	}
-	return snap, nil
+	return snap, addPictures(ctx, client, snap.Places)
 }
 
 func latestPicks(ctx context.Context, client *ent.Client, ids []uuid.UUID) (map[uuid.UUID]*PickRef, error) {

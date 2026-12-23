@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PlacePicture } from "@/components/places/place-picture";
 import { Badge } from "@/components/ui/badge";
 import { lovedByBoth, placeHref, priceBandLabels, statusLabels, type Place } from "@/lib/places";
 
@@ -8,26 +9,29 @@ export function PlaceCard({ place, distance }: { place: Place; distance?: string
   return (
     <Link
       href={placeHref(place.id)}
-      className="block rounded-xl border bg-card p-4 transition-colors hover:bg-muted/50 active:bg-muted"
+      className="flex gap-3 rounded-xl border bg-card p-4 transition-colors hover:bg-muted/50 active:bg-muted"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="truncate font-medium">{place.name}</p>
-          {meta && <p className="text-sm text-muted-foreground">{meta}</p>}
+      <PlacePicture key={place.picture} picture={place.picture} />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <p className="truncate font-medium">{place.name}</p>
+            {meta && <p className="text-sm text-muted-foreground">{meta}</p>}
+          </div>
+          <Badge variant={place.status === "blacklisted" ? "destructive" : place.status === "been_there" ? "secondary" : "outline"}>{statusLabels[place.status]}</Badge>
         </div>
-        <Badge variant={place.status === "blacklisted" ? "destructive" : place.status === "been_there" ? "secondary" : "outline"}>{statusLabels[place.status]}</Badge>
+        {(place.tags.length > 0 || lovedByBoth(place)) && (
+          <div className="mt-2 flex flex-wrap gap-1">
+            {lovedByBoth(place) && <Badge>😋 Cả hai mê</Badge>}
+            {place.tags.map((t) => (
+              <Badge key={t.id} variant="secondary">
+                {t.name}
+              </Badge>
+            ))}
+          </div>
+        )}
+        <p className="mt-2 text-xs text-muted-foreground">{place.createdBy.displayName} thêm</p>
       </div>
-      {(place.tags.length > 0 || lovedByBoth(place)) && (
-        <div className="mt-2 flex flex-wrap gap-1">
-          {lovedByBoth(place) && <Badge>😋 Cả hai mê</Badge>}
-          {place.tags.map((t) => (
-            <Badge key={t.id} variant="secondary">
-              {t.name}
-            </Badge>
-          ))}
-        </div>
-      )}
-      <p className="mt-2 text-xs text-muted-foreground">{place.createdBy.displayName} thêm</p>
     </Link>
   );
 }

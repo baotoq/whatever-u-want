@@ -12,6 +12,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
+	"github.com/baotoq/whatever-u-want/ent/placepicture"
 	"github.com/baotoq/whatever-u-want/ent/rating"
 	"github.com/baotoq/whatever-u-want/ent/schema"
 	"github.com/baotoq/whatever-u-want/ent/session"
@@ -198,6 +199,24 @@ func init() {
 	placeDescID := placeFields[0].Descriptor()
 	// place.DefaultID holds the default value on creation for the id field.
 	place.DefaultID = placeDescID.Default.(func() uuid.UUID)
+	placepictureFields := schema.PlacePicture{}.Fields()
+	_ = placepictureFields
+	// placepictureDescLarge is the schema descriptor for large field.
+	placepictureDescLarge := placepictureFields[2].Descriptor()
+	// placepicture.LargeValidator is a validator for the "large" field. It is called by the builders before save.
+	placepicture.LargeValidator = placepictureDescLarge.Validators[0].(func([]byte) error)
+	// placepictureDescSmall is the schema descriptor for small field.
+	placepictureDescSmall := placepictureFields[3].Descriptor()
+	// placepicture.SmallValidator is a validator for the "small" field. It is called by the builders before save.
+	placepicture.SmallValidator = placepictureDescSmall.Validators[0].(func([]byte) error)
+	// placepictureDescBytes is the schema descriptor for bytes field.
+	placepictureDescBytes := placepictureFields[4].Descriptor()
+	// placepicture.BytesValidator is a validator for the "bytes" field. It is called by the builders before save.
+	placepicture.BytesValidator = placepictureDescBytes.Validators[0].(func(int) error)
+	// placepictureDescID is the schema descriptor for id field.
+	placepictureDescID := placepictureFields[0].Descriptor()
+	// placepicture.DefaultID holds the default value on creation for the id field.
+	placepicture.DefaultID = placepictureDescID.Default.(func() uuid.UUID)
 	ratingFields := schema.Rating{}.Fields()
 	_ = ratingFields
 	// ratingDescRatedAt is the schema descriptor for rated_at field.

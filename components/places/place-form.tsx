@@ -90,10 +90,9 @@ type PlaceFormProps = {
   submitLabel: string;
   save: (input: PlaceInput) => Promise<Place>;
   onSaved: (place: Place) => void;
-  onValuesChange?: (values: PlaceInput) => void;
 };
 
-export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLabel, save, onSaved, onValuesChange }: PlaceFormProps) {
+export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLabel, save, onSaved }: PlaceFormProps) {
   const saved = useRef<Place | null>(null);
   const mapsPlaceId = useRef<string | undefined>(undefined);
   const mapsPosition = useRef<Point | null>(null);
@@ -211,11 +210,6 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
       setLookup({ kind: "failed", message: lookupFailure(e) });
     }
   }
-
-  const values = useStore(form.store, (s) => s.values);
-  useEffect(() => {
-    onValuesChange?.(values);
-  }, [values, onValuesChange]);
 
   const lookedUpOnOpen = useRef(false);
   useEffect(() => {

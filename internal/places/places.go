@@ -74,6 +74,7 @@ type Place struct {
 	LongUnpicked *Gap           `json:"longUnpicked"`
 	Position     *Position      `json:"position"`
 	Ratings      []Rating       `json:"ratings"`
+	Picture      *string        `json:"picture"`
 }
 
 type Duplicate struct {
@@ -183,7 +184,11 @@ func get(ctx context.Context, client *ent.Client, id uuid.UUID, now time.Time) (
 		}
 		out.LongUnpicked = LongUnpicked(p.Status, last, p.CreatedAt, now)
 	}
-	return &out, nil
+	one := []Place{out}
+	if err := addPictures(ctx, client, one); err != nil {
+		return nil, err
+	}
+	return &one[0], nil
 }
 
 func notHidden(now time.Time) predicate.Place {

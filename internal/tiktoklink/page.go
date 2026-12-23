@@ -30,6 +30,7 @@ type location struct {
 type content struct {
 	Lines    []string
 	Location location
+	Cover    string
 }
 
 type PageReader struct {
@@ -83,6 +84,9 @@ func parsePage(body []byte) (content, error) {
 							Desc string `json:"desc"`
 						} `json:"contents"`
 						Location location `json:"poi"`
+						Video    struct {
+							Cover string `json:"originCover"`
+						} `json:"video"`
 					} `json:"itemStruct"`
 				} `json:"itemInfo"`
 			} `json:"webapp.video-detail"`
@@ -97,7 +101,7 @@ func parsePage(body []byte) (content, error) {
 	}
 
 	item := detail.ItemInfo.Item
-	out := content{Location: item.Location}
+	out := content{Location: item.Location, Cover: item.Video.Cover}
 	for _, c := range item.Contents {
 		out.Lines = append(out.Lines, strings.TrimSpace(c.Desc))
 	}

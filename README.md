@@ -21,9 +21,8 @@ before the 2025 reform, and warns when the place is already on the list. A TikTo
 fills in tags, dishes, area and note from the public caption and the location tagged on the video,
 by word lists and without AI, and warns when the video is already saved. Once the app has been opened
 online, the list and every place can be viewed with no connection, marked as offline and read only.
-On Android, with the app installed to the home screen, sharing a link from Google Maps, TikTok or
-any other app opens "Thêm quán" already filled in; the share is handled by the service worker on
-the phone and never reaches the server before saving.
+"Dán link" on the home screen saves the place behind a copied TikTok or Google Maps link in one go, with the
+video's cover as its picture; the couple's own latest meal photo replaces it.
 
 - **Stack**: Next.js 16.5 with a Go Route Handler (`app/api/[...path]/route.go`, routing in
   `internal/api`), ent on Postgres (pgx),
@@ -34,13 +33,14 @@ the phone and never reaches the server before saving.
   [003 Maps link autofill](specs/003-maps-link-autofill/spec.md),
   [004 long time no see](specs/004-long-time-no-see/spec.md) and
   [005 meal history](specs/005-meal-history/spec.md),
-  [006 share from other apps](specs/006-share-target/spec.md),
+  [006 share from other apps](specs/006-share-target/spec.md) (removed),
   [007 offline viewing](specs/007-offline-view/spec.md),
   [008 TikTok link autofill](specs/008-tiktok-link-autofill/spec.md),
   [009 meal photos](specs/009-meal-photos/spec.md),
   [010 places near me](specs/010-nearby-places/spec.md),
-  [011 a place ready on opening](specs/011-ready-suggestion/spec.md) and
-  [012 one-tap rating](specs/012-one-tap-rating/spec.md), built with Spec Kit.
+  [011 a place ready on opening](specs/011-ready-suggestion/spec.md),
+  [012 one-tap rating](specs/012-one-tap-rating/spec.md) and
+  [013 paste to save](specs/013-paste-to-save/spec.md), built with Spec Kit.
   Project rules live in the [constitution](.specify/memory/constitution.md).
 
 ## Local setup
@@ -120,17 +120,16 @@ pnpm test:e2e
 
 Playwright (`e2e/`, `playwright.config.ts`) covers sign-in, adding a place and blacklisting it,
 the picker (filter, skip, undo, lock in) and pasting a full Maps link (filled in, duplicate
-warning; no network call), a TikTok link (answer stubbed) and the history (a lock-in shows under today, then is deleted) the card for today on two phones and the line about yesterday, ratings by both partners, the nearby list, positions and the distance limit (with a location set by the test), a meal photo (added after a failed try, shown on the place, removed) and "Nhớ quán cũ" (a place 31 days old shows, one 30 days old does not) on a
+warning; no network call), a TikTok link (answer stubbed) and the history (a lock-in shows under today, then is deleted) the card for today on two phones and the line about yesterday, ratings by both partners, saving from a copied link, the nearby list, positions and the distance limit (with a location set by the test), a meal photo (added after a failed try, shown on the place, removed) and "Nhớ quán cũ" (a place 31 days old shows, one 30 days old does not) on a
 phone-sized Chromium. Global setup drops and recreates the local `whatever_u_want_e2e`
 database (it refuses any non-local host), migrates it and sets two test partners, then starts
 `next dev` on port 3100 against it, building into `.next-e2e` so it can run next to your own
 `pnpm dev`. Your dev database and server on port 3000 are not touched.
 
-A second project, `production`, runs `e2e/offline.spec.ts` and `e2e/share.spec.ts` against a
+A second project, `production`, runs `e2e/offline.spec.ts` against a
 production build (`next build` + `next start` on port 3101, `.next-e2e-offline`), because the
 service worker only registers in production builds: offline reload, the same filter results
-offline as online, signing out offline, and shares posted to the worker (Maps, a long caption,
-plain text, before signing in, over a half-typed form).
+offline as online, signing out offline, the nearby list and the card for today.
 
 ## Offline viewing
 

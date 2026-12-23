@@ -16,6 +16,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
+	"github.com/baotoq/whatever-u-want/ent/placepicture"
 	"github.com/baotoq/whatever-u-want/ent/rating"
 	"github.com/baotoq/whatever-u-want/ent/tag"
 	"github.com/google/uuid"
@@ -439,6 +440,25 @@ func (_c *PlaceCreate) AddRatings(v ...*Rating) *PlaceCreate {
 	return _c.AddRatingIDs(ids...)
 }
 
+// SetPictureID sets the "picture" edge to the PlacePicture entity by ID.
+func (_c *PlaceCreate) SetPictureID(id uuid.UUID) *PlaceCreate {
+	_c.mutation.SetPictureID(id)
+	return _c
+}
+
+// SetNillablePictureID sets the "picture" edge to the PlacePicture entity by ID if the given value is not nil.
+func (_c *PlaceCreate) SetNillablePictureID(id *uuid.UUID) *PlaceCreate {
+	if id != nil {
+		_c = _c.SetPictureID(*id)
+	}
+	return _c
+}
+
+// SetPicture sets the "picture" edge to the PlacePicture entity.
+func (_c *PlaceCreate) SetPicture(v *PlacePicture) *PlaceCreate {
+	return _c.SetPictureID(v.ID)
+}
+
 // Mutation returns the PlaceMutation object of the builder.
 func (_c *PlaceCreate) Mutation() *PlaceMutation {
 	return _c.mutation
@@ -855,6 +875,22 @@ func (_c *PlaceCreate) createSpec() (*Place, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(rating.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.PictureIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   place.PictureTable,
+			Columns: []string{place.PictureColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(placepicture.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

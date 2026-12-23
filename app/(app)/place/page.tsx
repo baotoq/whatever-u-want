@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, MapPin, Pencil, RotateCcw, Trash2 } from "lucide-react";
+import { ArrowLeft, MapPin, Play, Pencil, RotateCcw, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -9,6 +9,7 @@ import { PlacePhotos } from "@/components/history/place-photos";
 import { RatingFaces } from "@/components/ratings/faces";
 import { PositionControls } from "@/components/nearby/position-controls";
 import { BlacklistDialog, usePlaceAction } from "@/components/places/place-actions";
+import { PlacePicture } from "@/components/places/place-picture";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -24,6 +25,7 @@ import { api, ApiError } from "@/lib/api";
 import { useCanWrite } from "@/lib/connectivity";
 import { usePlace } from "@/lib/offline-data";
 import { priceBandLabels, statusLabels, type Place } from "@/lib/places";
+import { findTikTokLink } from "@/lib/tiktok-lookup";
 import { cn } from "@/lib/utils";
 
 const dateFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short" });
@@ -69,6 +71,8 @@ function PlaceDetail({ place }: { place: Place }) {
   const action = usePlaceAction(place);
   const write = useCanWrite();
   const path = `/api/places/${place.id}`;
+  const video = findTikTokLink(place.note) ?? findTikTokLink(place.mapsUrl);
+  const cover = place.picture?.startsWith("/api/pictures/") ? place.picture : null;
   const rows: [string, string][] = [
     ["Món", place.dishes],
     ["Khu vực", place.area],
@@ -78,6 +82,7 @@ function PlaceDetail({ place }: { place: Place }) {
 
   return (
     <article className="space-y-4">
+      <PlacePicture key={cover} picture={cover} className="h-56 w-32 rounded-xl" />
       <div className="space-y-2">
         <div className="flex items-start justify-between gap-3">
           <h1 className="text-2xl font-semibold">{place.name}</h1>
@@ -173,7 +178,16 @@ function PlaceDetail({ place }: { place: Place }) {
 
       <PlacePhotos placeId={place.id} placeName={place.name} />
 
-      {place.mapsUrl && (
+      {video && (
+        <Button variant="outline" className="h-11 w-full" asChild>
+          <a href={video} target="_blank" rel="noopener noreferrer">
+            <Play />
+            Xem TikTok
+          </a>
+        </Button>
+      )}
+
+      {place.mapsUrl && place.mapsUrl !== video && (
         <Button variant="outline" className="h-11 w-full" asChild>
           <a href={place.mapsUrl} target="_blank" rel="noopener noreferrer">
             <MapPin />

@@ -57,5 +57,5 @@ func Missed(ctx context.Context, client *ent.Client, now time.Time) ([]Place, er
 	for _, e := range entries {
 		items = append(items, e.place)
 	}
-	return items, nil
+	return items, addPictures(ctx, client, items)
 }

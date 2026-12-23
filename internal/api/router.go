@@ -48,6 +48,7 @@ func Handler() http.Handler {
 		mux.HandleFunc("POST /api/places/{id}/position/find", authed(findPosition))
 
 		mux.HandleFunc("GET /api/areas", authed(areas))
+		mux.HandleFunc("POST /api/quick-add", authed(quickAdd))
 		mux.HandleFunc("POST /api/maps/lookup", authed(lookupMapsLink))
 		mux.HandleFunc("POST /api/tiktok/lookup", authed(lookupTikTokLink))
 
@@ -60,6 +61,7 @@ func Handler() http.Handler {
 		mux.HandleFunc("PUT /api/picks/{id}/photo", authed(savePhoto))
 		mux.HandleFunc("DELETE /api/picks/{id}/photo", authed(removePhoto))
 		mux.HandleFunc("GET /api/photos/{id}", authed(readPhoto))
+		mux.HandleFunc("GET /api/pictures/{id}", authed(readPicture))
 
 		mux.HandleFunc("POST /api/picks/{id}/not-gone", authed(notGone))
 		mux.HandleFunc("POST /api/picks/undo-not-gone", authed(undoNotGone))

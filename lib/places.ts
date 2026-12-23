@@ -43,6 +43,7 @@ export type Place = {
   longUnpicked: LongUnpicked | null;
   position: Position | null;
   ratings: Rating[];
+  picture: string | null;
 };
 
 export type Point = { lat: number; lng: number };

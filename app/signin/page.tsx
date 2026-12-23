@@ -9,7 +9,6 @@ import { Label } from "@/components/ui/label";
 import { api, ApiError } from "@/lib/api";
 import { useOnline } from "@/lib/connectivity";
 import { queryKeys } from "@/lib/query-keys";
-import { hasPendingShare } from "@/lib/share";
 import { sendPendingSignOut } from "@/lib/snapshot";
 
 const timeFormat = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit" });
@@ -45,7 +44,7 @@ export default function SignInPage() {
     },
     onSubmit: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.me });
-      router.replace(hasPendingShare() ? "/places/new?from=share" : "/");
+      router.replace("/");
     },
   });
 

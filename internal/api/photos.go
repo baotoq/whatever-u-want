@@ -63,6 +63,15 @@ func removePhoto(w http.ResponseWriter, r *http.Request, client *ent.Client, _ a
 
 func readPhoto(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
 	data, err := photos.Read(r.Context(), client, r.PathValue("id"), r.URL.Query().Get("size") == "small")
+	writeJPEG(w, r, data, err)
+}
+
+func readPicture(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
+	data, err := photos.ReadCover(r.Context(), client, r.PathValue("id"), r.URL.Query().Get("size") == "small")
+	writeJPEG(w, r, data, err)
+}
+
+func writeJPEG(w http.ResponseWriter, r *http.Request, data []byte, err error) {
 	if err != nil {
 		httpx.WriteError(w, r, err)
 		return
