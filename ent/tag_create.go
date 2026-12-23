@@ -37,6 +37,20 @@ func (_c *TagCreate) SetNameKey(v string) *TagCreate {
 	return _c
 }
 
+// SetTasteIgnored sets the "taste_ignored" field.
+func (_c *TagCreate) SetTasteIgnored(v bool) *TagCreate {
+	_c.mutation.SetTasteIgnored(v)
+	return _c
+}
+
+// SetNillableTasteIgnored sets the "taste_ignored" field if the given value is not nil.
+func (_c *TagCreate) SetNillableTasteIgnored(v *bool) *TagCreate {
+	if v != nil {
+		_c.SetTasteIgnored(*v)
+	}
+	return _c
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (_c *TagCreate) SetCreatedAt(v time.Time) *TagCreate {
 	_c.mutation.SetCreatedAt(v)
@@ -115,6 +129,10 @@ func (_c *TagCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *TagCreate) defaults() {
+	if _, ok := _c.mutation.TasteIgnored(); !ok {
+		v := tag.DefaultTasteIgnored
+		_c.mutation.SetTasteIgnored(v)
+	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		v := tag.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
@@ -142,6 +160,9 @@ func (_c *TagCreate) check() error {
 		if err := tag.NameKeyValidator(v); err != nil {
 			return &ValidationError{Name: "name_key", err: fmt.Errorf(`ent: validator failed for field "Tag.name_key": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.TasteIgnored(); !ok {
+		return &ValidationError{Name: "taste_ignored", err: errors.New(`ent: missing required field "Tag.taste_ignored"`)}
 	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Tag.created_at"`)}
@@ -189,6 +210,10 @@ func (_c *TagCreate) createSpec() (*Tag, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.NameKey(); ok {
 		_spec.SetField(tag.FieldNameKey, field.TypeString, value)
 		_node.NameKey = value
+	}
+	if value, ok := _c.mutation.TasteIgnored(); ok {
+		_spec.SetField(tag.FieldTasteIgnored, field.TypeBool, value)
+		_node.TasteIgnored = value
 	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(tag.FieldCreatedAt, field.TypeTime, value)
@@ -286,6 +311,18 @@ func (u *TagUpsert) UpdateNameKey() *TagUpsert {
 	return u
 }
 
+// SetTasteIgnored sets the "taste_ignored" field.
+func (u *TagUpsert) SetTasteIgnored(v bool) *TagUpsert {
+	u.Set(tag.FieldTasteIgnored, v)
+	return u
+}
+
+// UpdateTasteIgnored sets the "taste_ignored" field to the value that was provided on create.
+func (u *TagUpsert) UpdateTasteIgnored() *TagUpsert {
+	u.SetExcluded(tag.FieldTasteIgnored)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -362,6 +399,20 @@ func (u *TagUpsertOne) SetNameKey(v string) *TagUpsertOne {
 func (u *TagUpsertOne) UpdateNameKey() *TagUpsertOne {
 	return u.Update(func(s *TagUpsert) {
 		s.UpdateNameKey()
+	})
+}
+
+// SetTasteIgnored sets the "taste_ignored" field.
+func (u *TagUpsertOne) SetTasteIgnored(v bool) *TagUpsertOne {
+	return u.Update(func(s *TagUpsert) {
+		s.SetTasteIgnored(v)
+	})
+}
+
+// UpdateTasteIgnored sets the "taste_ignored" field to the value that was provided on create.
+func (u *TagUpsertOne) UpdateTasteIgnored() *TagUpsertOne {
+	return u.Update(func(s *TagUpsert) {
+		s.UpdateTasteIgnored()
 	})
 }
 
@@ -608,6 +659,20 @@ func (u *TagUpsertBulk) SetNameKey(v string) *TagUpsertBulk {
 func (u *TagUpsertBulk) UpdateNameKey() *TagUpsertBulk {
 	return u.Update(func(s *TagUpsert) {
 		s.UpdateNameKey()
+	})
+}
+
+// SetTasteIgnored sets the "taste_ignored" field.
+func (u *TagUpsertBulk) SetTasteIgnored(v bool) *TagUpsertBulk {
+	return u.Update(func(s *TagUpsert) {
+		s.SetTasteIgnored(v)
+	})
+}
+
+// UpdateTasteIgnored sets the "taste_ignored" field to the value that was provided on create.
+func (u *TagUpsertBulk) UpdateTasteIgnored() *TagUpsertBulk {
+	return u.Update(func(s *TagUpsert) {
+		s.UpdateTasteIgnored()
 	})
 }
 

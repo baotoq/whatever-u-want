@@ -286,8 +286,12 @@ func init() {
 	tagDescNameKey := tagFields[2].Descriptor()
 	// tag.NameKeyValidator is a validator for the "name_key" field. It is called by the builders before save.
 	tag.NameKeyValidator = tagDescNameKey.Validators[0].(func(string) error)
+	// tagDescTasteIgnored is the schema descriptor for taste_ignored field.
+	tagDescTasteIgnored := tagFields[3].Descriptor()
+	// tag.DefaultTasteIgnored holds the default value on creation for the taste_ignored field.
+	tag.DefaultTasteIgnored = tagDescTasteIgnored.Default.(bool)
 	// tagDescCreatedAt is the schema descriptor for created_at field.
-	tagDescCreatedAt := tagFields[3].Descriptor()
+	tagDescCreatedAt := tagFields[4].Descriptor()
 	// tag.DefaultCreatedAt holds the default value on creation for the created_at field.
 	tag.DefaultCreatedAt = tagDescCreatedAt.Default.(func() time.Time)
 	// tagDescID is the schema descriptor for id field.

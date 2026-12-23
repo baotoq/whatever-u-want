@@ -18,6 +18,7 @@ func (Tag) Fields() []ent.Field {
 		field.UUID("id", uuid.UUID{}).Default(newID).Immutable(),
 		field.String("name").NotEmpty().MaxRuneLen(30),
 		field.String("name_key").NotEmpty().Unique(),
+		field.Bool("taste_ignored").Default(false),
 		field.Time("created_at").Default(time.Now).Immutable(),
 	}
 }

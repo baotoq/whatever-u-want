@@ -66,6 +66,11 @@ func NameKey(v string) predicate.Tag {
 	return predicate.Tag(sql.FieldEQ(FieldNameKey, v))
 }
 
+// TasteIgnored applies equality check predicate on the "taste_ignored" field. It's identical to TasteIgnoredEQ.
+func TasteIgnored(v bool) predicate.Tag {
+	return predicate.Tag(sql.FieldEQ(FieldTasteIgnored, v))
+}
+
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
 func CreatedAt(v time.Time) predicate.Tag {
 	return predicate.Tag(sql.FieldEQ(FieldCreatedAt, v))
@@ -199,6 +204,16 @@ func NameKeyEqualFold(v string) predicate.Tag {
 // NameKeyContainsFold applies the ContainsFold predicate on the "name_key" field.
 func NameKeyContainsFold(v string) predicate.Tag {
 	return predicate.Tag(sql.FieldContainsFold(FieldNameKey, v))
+}
+
+// TasteIgnoredEQ applies the EQ predicate on the "taste_ignored" field.
+func TasteIgnoredEQ(v bool) predicate.Tag {
+	return predicate.Tag(sql.FieldEQ(FieldTasteIgnored, v))
+}
+
+// TasteIgnoredNEQ applies the NEQ predicate on the "taste_ignored" field.
+func TasteIgnoredNEQ(v bool) predicate.Tag {
+	return predicate.Tag(sql.FieldNEQ(FieldTasteIgnored, v))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.

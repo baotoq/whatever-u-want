@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { RequiresConnection } from "@/components/requires-connection";
+import { TagTasteLine, type TagTaste } from "@/components/tags/tag-taste";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -60,6 +61,12 @@ function TagsPageOnline() {
     queryFn: () => api<{ items: TagWithCount[] }>("/api/tags"),
     select: (data) => data.items,
   });
+  const taste = useQuery({
+    queryKey: queryKeys.tagTaste,
+    queryFn: () => api<{ items: TagTaste[] }>("/api/tags/taste"),
+    select: (data) => new Map(data.items.map((t) => [t.tagId, t])),
+    staleTime: 0,
+  });
 
   return (
     <div className="space-y-4">
@@ -83,6 +90,7 @@ function TagsPageOnline() {
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{t.name}</p>
                 <p className="text-xs text-muted-foreground">{t.placeCount} quán</p>
+                <TagTasteLine name={t.name} taste={taste.data?.get(t.id)} />
               </div>
               <RenameDialog tag={t} />
               <DeleteDialog tag={t} />

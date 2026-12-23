@@ -178,3 +178,27 @@ func TestChooseNeverLeavesAPlaceOut(t *testing.T) {
 		t.Error("the only place was left out")
 	}
 }
+
+func TestChooseLeansTowardsTheLearnedTasteOfUnratedPlaces(t *testing.T) {
+	// Arrange
+	cands := candidates(7)
+	cands[0].Lean = 1
+	cands[1].Lean = -1
+	cands[2].Lean = 1
+	cands[2].Taste.Rated = true
+
+	// Act
+	counts := countDraws(t, cands)
+
+	// Assert
+	others := 0
+	for _, c := range cands[3:] {
+		others += counts[c.ID]
+	}
+	normal := float64(others) / 4
+	for i, want := range []float64{1.5, 0.67, 1} {
+		if ratio := float64(counts[cands[i].ID]) / normal; ratio < want*0.88 || ratio > want*1.12 {
+			t.Errorf("candidate %d drawn %.2f times as often as normal, want about %.2f", i, ratio, want)
+		}
+	}
+}

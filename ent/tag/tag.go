@@ -19,6 +19,8 @@ const (
 	FieldName = "name"
 	// FieldNameKey holds the string denoting the name_key field in the database.
 	FieldNameKey = "name_key"
+	// FieldTasteIgnored holds the string denoting the taste_ignored field in the database.
+	FieldTasteIgnored = "taste_ignored"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
 	FieldCreatedAt = "created_at"
 	// EdgePlaces holds the string denoting the places edge name in mutations.
@@ -37,6 +39,7 @@ var Columns = []string{
 	FieldID,
 	FieldName,
 	FieldNameKey,
+	FieldTasteIgnored,
 	FieldCreatedAt,
 }
 
@@ -61,6 +64,8 @@ var (
 	NameValidator func(string) error
 	// NameKeyValidator is a validator for the "name_key" field. It is called by the builders before save.
 	NameKeyValidator func(string) error
+	// DefaultTasteIgnored holds the default value on creation for the "taste_ignored" field.
+	DefaultTasteIgnored bool
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
 	// DefaultID holds the default value on creation for the "id" field.
@@ -83,6 +88,11 @@ func ByName(opts ...sql.OrderTermOption) OrderOption {
 // ByNameKey orders the results by the name_key field.
 func ByNameKey(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldNameKey, opts...).ToFunc()
+}
+
+// ByTasteIgnored orders the results by the taste_ignored field.
+func ByTasteIgnored(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldTasteIgnored, opts...).ToFunc()
 }
 
 // ByCreatedAt orders the results by the created_at field.

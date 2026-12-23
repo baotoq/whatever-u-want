@@ -77,6 +77,8 @@ func Handler() http.Handler {
 
 		mux.HandleFunc("GET /api/tags", authed(listTags))
 		mux.HandleFunc("POST /api/tags", authed(createTag))
+		mux.HandleFunc("GET /api/tags/taste", authed(listTaste))
+		mux.HandleFunc("PUT /api/tags/{id}/taste", authed(setTaste))
 		mux.HandleFunc("PATCH /api/tags/{id}", authed(renameTag))
 		mux.HandleFunc("DELETE /api/tags/{id}", authed(deleteTag))
 

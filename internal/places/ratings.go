@@ -75,6 +75,7 @@ func Unrate(ctx context.Context, client *ent.Client, partnerID int, rawID string
 }
 
 type Taste struct {
+	Rated    bool
 	Loved    bool
 	Disliked bool
 }
@@ -88,6 +89,7 @@ func Tastes(ctx context.Context, client *ent.Client, ids []uuid.UUID) (map[uuid.
 	tastes := map[uuid.UUID]Taste{}
 	for _, r := range rows {
 		t := tastes[r.PlaceID]
+		t.Rated = true
 		switch r.Value {
 		case rating.ValueGood:
 			good[r.PlaceID]++

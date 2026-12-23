@@ -349,6 +349,7 @@ var (
 		{Name: "id", Type: field.TypeUUID},
 		{Name: "name", Type: field.TypeString, Size: 30},
 		{Name: "name_key", Type: field.TypeString, Unique: true},
+		{Name: "taste_ignored", Type: field.TypeBool, Default: false},
 		{Name: "created_at", Type: field.TypeTime},
 	}
 	// TagsTable holds the schema information for the "tags" table.

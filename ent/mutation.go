@@ -9754,6 +9754,7 @@ type TagMutation struct {
 	id            *uuid.UUID
 	name          *string
 	name_key      *string
+	taste_ignored *bool
 	created_at    *time.Time
 	clearedFields map[string]struct{}
 	places        map[uuid.UUID]struct{}
@@ -9940,6 +9941,42 @@ func (m *TagMutation) ResetNameKey() {
 	m.name_key = nil
 }
 
+// SetTasteIgnored sets the "taste_ignored" field.
+func (m *TagMutation) SetTasteIgnored(b bool) {
+	m.taste_ignored = &b
+}
+
+// TasteIgnored returns the value of the "taste_ignored" field in the mutation.
+func (m *TagMutation) TasteIgnored() (r bool, exists bool) {
+	v := m.taste_ignored
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTasteIgnored returns the old "taste_ignored" field's value of the Tag entity.
+// If the Tag object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TagMutation) OldTasteIgnored(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTasteIgnored is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTasteIgnored requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTasteIgnored: %w", err)
+	}
+	return oldValue.TasteIgnored, nil
+}
+
+// ResetTasteIgnored resets all changes to the "taste_ignored" field.
+func (m *TagMutation) ResetTasteIgnored() {
+	m.taste_ignored = nil
+}
+
 // SetCreatedAt sets the "created_at" field.
 func (m *TagMutation) SetCreatedAt(t time.Time) {
 	m.created_at = &t
@@ -10064,12 +10101,15 @@ func (m *TagMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *TagMutation) Fields() []string {
-	fields := make([]string, 0, 3)
+	fields := make([]string, 0, 4)
 	if m.name != nil {
 		fields = append(fields, tag.FieldName)
 	}
 	if m.name_key != nil {
 		fields = append(fields, tag.FieldNameKey)
+	}
+	if m.taste_ignored != nil {
+		fields = append(fields, tag.FieldTasteIgnored)
 	}
 	if m.created_at != nil {
 		fields = append(fields, tag.FieldCreatedAt)
@@ -10086,6 +10126,8 @@ func (m *TagMutation) Field(name string) (ent.Value, bool) {
 		return m.Name()
 	case tag.FieldNameKey:
 		return m.NameKey()
+	case tag.FieldTasteIgnored:
+		return m.TasteIgnored()
 	case tag.FieldCreatedAt:
 		return m.CreatedAt()
 	}
@@ -10101,6 +10143,8 @@ func (m *TagMutation) OldField(ctx context.Context, name string) (ent.Value, err
 		return m.OldName(ctx)
 	case tag.FieldNameKey:
 		return m.OldNameKey(ctx)
+	case tag.FieldTasteIgnored:
+		return m.OldTasteIgnored(ctx)
 	case tag.FieldCreatedAt:
 		return m.OldCreatedAt(ctx)
 	}
@@ -10125,6 +10169,13 @@ func (m *TagMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetNameKey(v)
+		return nil
+	case tag.FieldTasteIgnored:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTasteIgnored(v)
 		return nil
 	case tag.FieldCreatedAt:
 		v, ok := value.(time.Time)
@@ -10187,6 +10238,9 @@ func (m *TagMutation) ResetField(name string) error {
 		return nil
 	case tag.FieldNameKey:
 		m.ResetNameKey()
+		return nil
+	case tag.FieldTasteIgnored:
+		m.ResetTasteIgnored()
 		return nil
 	case tag.FieldCreatedAt:
 		m.ResetCreatedAt()

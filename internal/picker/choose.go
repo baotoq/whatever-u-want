@@ -1,6 +1,7 @@
 package picker
 
 import (
+	"math"
 	"math/rand/v2"
 
 	"github.com/baotoq/whatever-u-want/internal/places"
@@ -11,6 +12,8 @@ const (
 	normalWeight       = 16
 	recentWeight       = 8
 	longUnpickedWeight = 32
+
+	leanFactor = 1.5
 )
 
 type Candidate struct {
@@ -20,6 +23,7 @@ type Candidate struct {
 	Taste        places.Taste
 
 	DaysTurnedDown int
+	Lean           float64
 }
 
 func Choose(cands []Candidate, r *rand.Rand) (uuid.UUID, bool) {
@@ -41,7 +45,7 @@ func Choose(cands []Candidate, r *rand.Rand) (uuid.UUID, bool) {
 }
 
 func weight(c Candidate) int {
-	w := baseWeight(c)
+	w := baseWeight(c) * leanPercent(c)
 	switch {
 	case c.Taste.Disliked:
 		w /= 2
@@ -56,6 +60,13 @@ func weight(c Candidate) int {
 	default:
 		return w
 	}
+}
+
+func leanPercent(c Candidate) int {
+	if c.Taste.Rated {
+		return 100
+	}
+	return int(math.Round(100 * math.Pow(leanFactor, c.Lean)))
 }
 
 func baseWeight(c Candidate) int {

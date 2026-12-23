@@ -12,6 +12,7 @@ import (
 	"github.com/baotoq/whatever-u-want/internal/auth"
 	"github.com/baotoq/whatever-u-want/internal/places"
 	"github.com/baotoq/whatever-u-want/internal/platform/httpx"
+	"github.com/baotoq/whatever-u-want/internal/taste"
 	"github.com/google/uuid"
 )
 
@@ -54,9 +55,13 @@ func Suggest(ctx context.Context, client *ent.Client, in SuggestInput, r *rand.R
 	if err != nil {
 		return SuggestResult{}, err
 	}
+	leans, err := taste.Leans(ctx, client, now)
+	if err != nil {
+		return SuggestResult{}, err
+	}
 	cands := make([]Candidate, 0, len(remaining))
 	for _, e := range remaining {
-		c := Candidate{ID: e.ID, Taste: tastes[e.ID], DaysTurnedDown: turnedDown[e.ID]}
+		c := Candidate{ID: e.ID, Taste: tastes[e.ID], DaysTurnedDown: turnedDown[e.ID], Lean: leans[e.ID]}
 		last, picked := lastPicks[e.ID]
 		var lastPick *time.Time
 		if picked {

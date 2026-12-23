@@ -2,11 +2,13 @@ package api
 
 import (
 	"net/http"
+	"time"
 
 	"github.com/baotoq/whatever-u-want/ent"
 	"github.com/baotoq/whatever-u-want/internal/auth"
 	"github.com/baotoq/whatever-u-want/internal/platform/httpx"
 	"github.com/baotoq/whatever-u-want/internal/tags"
+	"github.com/baotoq/whatever-u-want/internal/taste"
 )
 
 func listTags(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
@@ -38,5 +40,23 @@ func renameTag(w http.ResponseWriter, r *http.Request, client *ent.Client, _ aut
 
 func deleteTag(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
 	err := tags.Delete(r.Context(), client, r.PathValue("id"))
+	respond(w, r, http.StatusNoContent, nil, err)
+}
+
+func listTaste(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
+	items, err := taste.Learn(r.Context(), client, time.Now())
+	respond(w, r, http.StatusOK, map[string]any{"items": items}, err)
+}
+
+type tasteBody struct {
+	Ignored bool `json:"ignored"`
+}
+
+func setTaste(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
+	var body tasteBody
+	if !httpx.DecodeJSON(w, r, &body) {
+		return
+	}
+	err := taste.Ignore(r.Context(), client, r.PathValue("id"), body.Ignored)
 	respond(w, r, http.StatusNoContent, nil, err)
 }

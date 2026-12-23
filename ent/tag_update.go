@@ -58,6 +58,20 @@ func (_u *TagUpdate) SetNillableNameKey(v *string) *TagUpdate {
 	return _u
 }
 
+// SetTasteIgnored sets the "taste_ignored" field.
+func (_u *TagUpdate) SetTasteIgnored(v bool) *TagUpdate {
+	_u.mutation.SetTasteIgnored(v)
+	return _u
+}
+
+// SetNillableTasteIgnored sets the "taste_ignored" field if the given value is not nil.
+func (_u *TagUpdate) SetNillableTasteIgnored(v *bool) *TagUpdate {
+	if v != nil {
+		_u.SetTasteIgnored(*v)
+	}
+	return _u
+}
+
 // AddPlaceIDs adds the "places" edge to the Place entity by IDs.
 func (_u *TagUpdate) AddPlaceIDs(ids ...uuid.UUID) *TagUpdate {
 	_u.mutation.AddPlaceIDs(ids...)
@@ -165,6 +179,9 @@ func (_u *TagUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.NameKey(); ok {
 		_spec.SetField(tag.FieldNameKey, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.TasteIgnored(); ok {
+		_spec.SetField(tag.FieldTasteIgnored, field.TypeBool, value)
+	}
 	if _u.mutation.PlacesCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.M2M,
@@ -256,6 +273,20 @@ func (_u *TagUpdateOne) SetNameKey(v string) *TagUpdateOne {
 func (_u *TagUpdateOne) SetNillableNameKey(v *string) *TagUpdateOne {
 	if v != nil {
 		_u.SetNameKey(*v)
+	}
+	return _u
+}
+
+// SetTasteIgnored sets the "taste_ignored" field.
+func (_u *TagUpdateOne) SetTasteIgnored(v bool) *TagUpdateOne {
+	_u.mutation.SetTasteIgnored(v)
+	return _u
+}
+
+// SetNillableTasteIgnored sets the "taste_ignored" field if the given value is not nil.
+func (_u *TagUpdateOne) SetNillableTasteIgnored(v *bool) *TagUpdateOne {
+	if v != nil {
+		_u.SetTasteIgnored(*v)
 	}
 	return _u
 }
@@ -396,6 +427,9 @@ func (_u *TagUpdateOne) sqlSave(ctx context.Context) (_node *Tag, err error) {
 	}
 	if value, ok := _u.mutation.NameKey(); ok {
 		_spec.SetField(tag.FieldNameKey, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.TasteIgnored(); ok {
+		_spec.SetField(tag.FieldTasteIgnored, field.TypeBool, value)
 	}
 	if _u.mutation.PlacesCleared() {
 		edge := &sqlgraph.EdgeSpec{
