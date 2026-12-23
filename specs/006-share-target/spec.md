@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-20
 
-**Status**: Draft
+**Status**: Removed on 2026-12-23 at the owner's request; replaced by [013 paste to save](../013-paste-to-save/spec.md)
 
 **Input**: User description: "Share từ app khác vào: bấm Share trên TikTok, Instagram hay Maps thì
 mở thẳng form 'Thêm quán', link điền sẵn. Dùng Web Share Target, chỉ chạy trên Android, iPhone
