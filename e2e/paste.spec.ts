@@ -115,3 +115,71 @@ test("a link that cannot be read saves nothing", async ({ page }) => {
   await expect(page.getByRole("dialog")).toContainText("Chưa lưu được");
   await expect(page.getByRole("link", { name: "Thêm bằng tay" })).toBeVisible();
 });
+
+test("the cover of a saved video shows in the list, on its page and disappears when it cannot load", async ({ page }) => {
+  const run = `hinh${Date.now()}`;
+  const link = `https://www.tiktok.com/@a/video/${Date.now()}`;
+  const picture = "/api/pictures/0194a1b2-0000-7000-8000-000000000000";
+
+  // Arrange
+  await signIn(page);
+  const created = await page.request.post("/api/places", { data: { name: `Lẩu ${run}`, note: link } });
+  const place = { ...(await created.json()), picture };
+  const withPicture = (p: { id: string }) => (p.id === place.id ? { ...p, picture } : p);
+  await page.route(/\/api\/places(\?.*)?$/, async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as { items: { id: string }[] };
+    await route.fulfill({ response, json: { items: body.items.map(withPicture) } });
+  });
+  await page.route(`**/api/places/${place.id}`, (route) => route.fulfill({ json: place }));
+  await page.route("**/api/quick-add", (route) =>
+    route.fulfill({ json: { place, guessedName: false, matches: [], reason: null } }),
+  );
+  await page.route("**/api/pictures/**", (route) => route.fulfill({ path: "public/icons/icon-192.png" }));
+  await copy(page, link);
+  const loaded = (img: HTMLImageElement) => img.complete && img.naturalWidth > 0;
+
+  // Act
+  await page.getByRole("button", { name: "Dán link" }).click();
+
+  // Assert
+  await expect.poll(() => page.getByRole("dialog").locator("img").evaluate(loaded)).toBe(true);
+  await page.getByRole("button", { name: "Xong" }).click();
+  await expect.poll(() => inList(page, run).locator("img").evaluate(loaded)).toBe(true);
+  await inList(page, run).getByRole("link").click();
+  await expect(page.getByRole("heading", { name: `Lẩu ${run}` })).toBeVisible();
+  await expect.poll(() => page.locator("article img").evaluate(loaded)).toBe(true);
+
+  // Arrange
+  await page.unroute("**/api/pictures/**");
+
+  // Act: the picture does not exist on the server
+  await page.goto("/");
+
+  // Assert
+  await expect(inList(page, run)).toBeVisible();
+  await expect(inList(page, run).locator("img")).toHaveCount(0);
+  await page.unrouteAll({ behavior: "ignoreErrors" });
+});
+
+test("a link of a blacklisted place shows who did it and why", async ({ page }) => {
+  const run = `che${Date.now()}`;
+  const link = mapsLink(run);
+
+  // Arrange
+  await signIn(page);
+  const created = await page.request.post("/api/places", { data: { name: `Lẩu Bò ${run}`, mapsUrl: link } });
+  const { id } = (await created.json()) as { id: string };
+  await page.request.post(`/api/places/${id}/blacklist`, { data: { reason: "đông quá" } });
+  await copy(page, link);
+
+  // Act
+  await page.getByRole("button", { name: "Dán link" }).click();
+
+  // Assert
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Có rồi nè");
+  await expect(dialog).toContainText(`${partners.anh.name} chê: đông quá`);
+  await dialog.getByRole("button", { name: "Thôi" }).click();
+  await expect(inList(page, run)).toHaveCount(0);
+});

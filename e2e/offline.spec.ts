@@ -59,6 +59,7 @@ test("the list, a detail view and disabled changes work offline", async ({ page,
   await expect(page.getByText("Đang offline")).toBeVisible();
   await expect(page.getByRole("list", { name: "Danh sách quán" }).getByText(`Phở Thìn ${run}`)).toBeVisible();
   await expect(page.getByRole("button", { name: "Thêm quán" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Dán link" })).toBeDisabled();
 
   // Act
   await page.getByRole("list", { name: "Danh sách quán" }).getByText(`Phở Thìn ${run}`).click();
