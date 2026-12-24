@@ -45,22 +45,33 @@ var (
 			},
 		},
 	}
-	// DailySuggestionsColumns holds the columns for the "daily_suggestions" table.
-	DailySuggestionsColumns = []*schema.Column{
-		{Name: "id", Type: field.TypeString, Size: 10},
+	// DatePlansColumns holds the columns for the "date_plans" table.
+	DatePlansColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "started_on", Type: field.TypeString, Size: 10},
 		{Name: "turned_down", Type: field.TypeJSON},
+		{Name: "day", Type: field.TypeString, Nullable: true, Size: 10},
+		{Name: "meal", Type: field.TypeEnum, Enums: []string{"lunch", "dinner"}, Default: "dinner"},
+		{Name: "locked_at", Type: field.TypeTime, Nullable: true},
 		{Name: "place_id", Type: field.TypeUUID, Nullable: true},
+		{Name: "locked_by", Type: field.TypeInt, Nullable: true},
 	}
-	// DailySuggestionsTable holds the schema information for the "daily_suggestions" table.
-	DailySuggestionsTable = &schema.Table{
-		Name:       "daily_suggestions",
-		Columns:    DailySuggestionsColumns,
-		PrimaryKey: []*schema.Column{DailySuggestionsColumns[0]},
+	// DatePlansTable holds the schema information for the "date_plans" table.
+	DatePlansTable = &schema.Table{
+		Name:       "date_plans",
+		Columns:    DatePlansColumns,
+		PrimaryKey: []*schema.Column{DatePlansColumns[0]},
 		ForeignKeys: []*schema.ForeignKey{
 			{
-				Symbol:     "daily_suggestions_places_place",
-				Columns:    []*schema.Column{DailySuggestionsColumns[2]},
+				Symbol:     "date_plans_places_place",
+				Columns:    []*schema.Column{DatePlansColumns[6]},
 				RefColumns: []*schema.Column{PlacesColumns[0]},
+				OnDelete:   schema.SetNull,
+			},
+			{
+				Symbol:     "date_plans_partners_locker",
+				Columns:    []*schema.Column{DatePlansColumns[7]},
+				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 		},
@@ -125,6 +136,8 @@ var (
 		{Name: "id", Type: field.TypeUUID},
 		{Name: "picked_at", Type: field.TypeTime},
 		{Name: "outcome", Type: field.TypeEnum, Enums: []string{"pending", "marked", "kept", "skipped"}, Default: "pending"},
+		{Name: "meal", Type: field.TypeEnum, Nullable: true, Enums: []string{"lunch", "dinner"}},
+		{Name: "agreed_at", Type: field.TypeTime, Nullable: true},
 		{Name: "picked_by", Type: field.TypeInt},
 		{Name: "place_id", Type: field.TypeUUID},
 	}
@@ -136,13 +149,13 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "picks_partners_picks",
-				Columns:    []*schema.Column{PicksColumns[3]},
+				Columns:    []*schema.Column{PicksColumns[5]},
 				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "picks_places_picks",
-				Columns:    []*schema.Column{PicksColumns[4]},
+				Columns:    []*schema.Column{PicksColumns[6]},
 				RefColumns: []*schema.Column{PlacesColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
@@ -161,7 +174,7 @@ var (
 			{
 				Name:    "pick_place_id_picked_at",
 				Unique:  false,
-				Columns: []*schema.Column{PicksColumns[4], PicksColumns[1]},
+				Columns: []*schema.Column{PicksColumns[6], PicksColumns[1]},
 			},
 		},
 	}
@@ -421,7 +434,7 @@ var (
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		BlacklistEntriesTable,
-		DailySuggestionsTable,
+		DatePlansTable,
 		LookupQuotaTable,
 		MealPhotosTable,
 		PartnersTable,
@@ -441,7 +454,8 @@ func init() {
 	BlacklistEntriesTable.ForeignKeys[0].RefTable = PartnersTable
 	BlacklistEntriesTable.ForeignKeys[1].RefTable = PartnersTable
 	BlacklistEntriesTable.ForeignKeys[2].RefTable = PlacesTable
-	DailySuggestionsTable.ForeignKeys[0].RefTable = PlacesTable
+	DatePlansTable.ForeignKeys[0].RefTable = PlacesTable
+	DatePlansTable.ForeignKeys[1].RefTable = PartnersTable
 	MealPhotosTable.ForeignKeys[0].RefTable = PartnersTable
 	MealPhotosTable.ForeignKeys[1].RefTable = PicksTable
 	PicksTable.ForeignKeys[0].RefTable = PartnersTable

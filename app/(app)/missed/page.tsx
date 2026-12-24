@@ -1,11 +1,12 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Check, MapPin } from "lucide-react";
+import { ArrowLeft, MapPin } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { longUnpickedLabel } from "@/components/places/long-unpicked";
 import { RequiresConnection } from "@/components/requires-connection";
+import { LockButtons } from "@/components/today/lock-buttons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/api";
@@ -56,7 +57,7 @@ function MissedPlacesPageOnline() {
         </Button>
         <h1 className="text-xl font-semibold">Nhớ quán cũ</h1>
       </div>
-      <p className="text-sm text-muted-foreground">Quán đã ăn mà hơn 30 ngày chưa chốt lại.</p>
+      <p className="text-sm text-muted-foreground">Quán đã ăn mà hơn 60 ngày chưa chốt lại.</p>
       {missed.isPending ? (
         <p className="text-muted-foreground">Đang tải...</p>
       ) : missed.isError ? (
@@ -94,11 +95,7 @@ function MissedPlace({ place, locking, onLock }: { place: Place; locking: boolea
         {meta && <p className="text-sm text-muted-foreground">{meta}</p>}
         {place.dishes && <p className="line-clamp-2 text-sm">{place.dishes}</p>}
       </div>
-      <div className="flex gap-2">
-        <Button className="h-11 flex-1" disabled={locking} onClick={onLock}>
-          <Check />
-          Chốt quán này
-        </Button>
+      <LockButtons place={place} disabled={locking} onLockToday={onLock}>
         {place.mapsUrl && (
           <Button variant="outline" className="h-11" asChild>
             <a href={place.mapsUrl} target="_blank" rel="noopener noreferrer" aria-label="Mở Google Maps">
@@ -107,7 +104,7 @@ function MissedPlace({ place, locking, onLock }: { place: Place; locking: boolea
             </a>
           </Button>
         )}
-      </div>
+      </LockButtons>
     </li>
   );
 }

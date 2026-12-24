@@ -28,12 +28,14 @@ type EntryPlace struct {
 }
 
 type Entry struct {
-	ID    uuid.UUID     `json:"id"`
-	At    time.Time     `json:"at"`
-	By    auth.Partner  `json:"by"`
-	Day   string        `json:"day"`
-	Place EntryPlace    `json:"place"`
-	Photo *photos.Photo `json:"photo"`
+	ID       uuid.UUID     `json:"id"`
+	At       time.Time     `json:"at"`
+	By       auth.Partner  `json:"by"`
+	AgreedAt *time.Time    `json:"agreedAt"`
+	Meal     *pick.Meal    `json:"meal"`
+	Day      string        `json:"day"`
+	Place    EntryPlace    `json:"place"`
+	Photo    *photos.Photo `json:"photo"`
 }
 
 type Page struct {
@@ -86,10 +88,12 @@ func toEntry(row *ent.Pick, now time.Time) Entry {
 	p := row.Edges.Place
 	picker := row.Edges.Picker
 	entry := Entry{
-		ID:  row.ID,
-		At:  row.PickedAt.UTC(),
-		By:  auth.Partner{ID: picker.ID, DisplayName: picker.DisplayName},
-		Day: vietnamDay(row.PickedAt),
+		ID:       row.ID,
+		At:       row.PickedAt.UTC(),
+		By:       auth.Partner{ID: picker.ID, DisplayName: picker.DisplayName},
+		AgreedAt: row.AgreedAt,
+		Meal:     row.Meal,
+		Day:      vietnamDay(row.PickedAt),
 		Place: EntryPlace{
 			ID:         p.ID,
 			Name:       p.Name,

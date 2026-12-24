@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { partners } from "./env";
+import { moveDate } from "./plan";
 
 test("a lock-in shows in the history and can be deleted", async ({ page }) => {
   const tag = `hist${Date.now()}`;
@@ -10,6 +11,7 @@ test("a lock-in shows in the history and can be deleted", async ({ page }) => {
   await page.getByLabel("Passcode").fill(partners.anh.passcode);
   await page.getByRole("button", { name: "Vào" }).click();
   await expect(page.getByRole("banner").getByText(partners.anh.name)).toBeVisible();
+  await moveDate(page, 0);
   await page.getByRole("link", { name: "Thêm quán" }).click();
   await page.getByLabel("Tên quán *").fill(name);
   await page.getByLabel("Tag").fill(tag);

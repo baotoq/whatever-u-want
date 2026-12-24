@@ -24,6 +24,10 @@ const (
 	FieldPickedAt = "picked_at"
 	// FieldOutcome holds the string denoting the outcome field in the database.
 	FieldOutcome = "outcome"
+	// FieldMeal holds the string denoting the meal field in the database.
+	FieldMeal = "meal"
+	// FieldAgreedAt holds the string denoting the agreed_at field in the database.
+	FieldAgreedAt = "agreed_at"
 	// EdgePlace holds the string denoting the place edge name in mutations.
 	EdgePlace = "place"
 	// EdgePicker holds the string denoting the picker edge name in mutations.
@@ -71,6 +75,8 @@ var Columns = []string{
 	FieldPickedBy,
 	FieldPickedAt,
 	FieldOutcome,
+	FieldMeal,
+	FieldAgreedAt,
 }
 
 // ValidColumn reports if the column name is valid (part of the table columns).
@@ -118,6 +124,29 @@ func OutcomeValidator(o Outcome) error {
 	}
 }
 
+// Meal defines the type for the "meal" enum field.
+type Meal string
+
+// Meal values.
+const (
+	MealLunch  Meal = "lunch"
+	MealDinner Meal = "dinner"
+)
+
+func (m Meal) String() string {
+	return string(m)
+}
+
+// MealValidator is a validator for the "meal" field enum values. It is called by the builders before save.
+func MealValidator(m Meal) error {
+	switch m {
+	case MealLunch, MealDinner:
+		return nil
+	default:
+		return fmt.Errorf("pick: invalid enum value for meal field: %q", m)
+	}
+}
+
 // OrderOption defines the ordering options for the Pick queries.
 type OrderOption func(*sql.Selector)
 
@@ -144,6 +173,16 @@ func ByPickedAt(opts ...sql.OrderTermOption) OrderOption {
 // ByOutcome orders the results by the outcome field.
 func ByOutcome(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldOutcome, opts...).ToFunc()
+}
+
+// ByMeal orders the results by the meal field.
+func ByMeal(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldMeal, opts...).ToFunc()
+}
+
+// ByAgreedAt orders the results by the agreed_at field.
+func ByAgreedAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldAgreedAt, opts...).ToFunc()
 }
 
 // ByPlaceField orders the results by place field.

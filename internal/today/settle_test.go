@@ -98,17 +98,19 @@ func TestSettleLeavesAPartnersLaterChangeAlone(t *testing.T) {
 	}
 }
 
-func TestNotGoneTakesYesterdayBackAndCanBeUndone(t *testing.T) {
+func TestNotGoneTakesTheLastMealBackAndCanBeUndone(t *testing.T) {
 	// Arrange
 	client := setup(t)
 	ctx := context.Background()
 	id := addPlace(client, "Lẩu Cô Ba", place.StatusWantToTry)
-	picked := addPick(client, id, noon.AddDate(0, 0, -1))
+	day, agreed := noon.AddDate(0, 0, -5), noon.AddDate(0, 0, -8)
+	picked := client.Pick.Create().SetPlaceID(id).SetPickedBy(2).SetPickedAt(day).
+		SetAgreedAt(agreed).SetMeal(pick.MealLunch).SaveX(ctx).ID
 	if err := Settle(ctx, client, noon); err != nil {
 		t.Fatalf("Settle: %v", err)
 	}
-	if y := must(t)(Read(ctx, client, noon)).Yesterday; y == nil || y.PickID != picked || y.PlaceName != "Lẩu Cô Ba" {
-		t.Fatalf("yesterday = %+v", y)
+	if last := must(t)(Read(ctx, client, noon)).LastMeal; last == nil || last.PickID != picked || last.PlaceName != "Lẩu Cô Ba" {
+		t.Fatalf("last meal = %+v", last)
 	}
 
 	// Act
@@ -131,8 +133,11 @@ func TestNotGoneTakesYesterdayBackAndCanBeUndone(t *testing.T) {
 		t.Fatalf("UndoNotGone: %v", err)
 	}
 	back := client.Pick.Query().OnlyX(ctx)
-	if back.PickedBy != 2 || !back.PickedAt.Equal(noon.AddDate(0, 0, -1)) || statusOf(client, id) != place.StatusBeenThere {
-		t.Errorf("lock-in %+v, status %s", back, statusOf(client, id))
+	if back.PickedBy != 2 || !back.PickedAt.Equal(day) || !back.AgreedAt.Equal(agreed) || *back.Meal != pick.MealLunch {
+		t.Errorf("lock-in %+v, want it as before", back)
+	}
+	if statusOf(client, id) != place.StatusBeenThere {
+		t.Errorf("status %s, want been_there", statusOf(client, id))
 	}
 }
 
@@ -156,12 +161,12 @@ func TestNotGoneKeepsAPlaceVisitedOnAnotherDay(t *testing.T) {
 	}
 }
 
-func TestOnlyYesterdayCanBeTakenBack(t *testing.T) {
+func TestOnlyMealsOfTheLastWeekCanBeTakenBack(t *testing.T) {
 	// Arrange
 	client := setup(t)
 	ctx := context.Background()
 	id := addPlace(client, "a", place.StatusWantToTry)
-	old := addPick(client, id, noon.AddDate(0, 0, -2))
+	old := addPick(client, id, noon.AddDate(0, 0, -8))
 	if err := Settle(ctx, client, noon); err != nil {
 		t.Fatalf("Settle: %v", err)
 	}
@@ -219,5 +224,44 @@ func TestNotGoneTakesTheMealsRatingsBackAndUndoReturnsThem(t *testing.T) {
 	}
 	if !maps.Equal(returned, map[int]string{1: "bad", 2: "good"}) {
 		t.Errorf("after undo = %v", returned)
+	}
+}
+
+func TestTheLastMealStaysForAWeekOrUntilBothRated(t *testing.T) {
+	tests := []struct {
+		name    string
+		daysAgo int
+		rated   map[int]int
+		want    bool
+	}{
+		{"yesterday, rated by both", 1, map[int]int{1: 0, 2: 0}, true},
+		{"3 days ago, not rated", 3, nil, true},
+		{"3 days ago, rated by one", 3, map[int]int{1: 0}, true},
+		{"3 days ago, rated by both", 3, map[int]int{1: 0, 2: 2}, false},
+		{"3 days ago, rated by both after an earlier meal", 3, map[int]int{1: 9, 2: 9}, true},
+		{"7 days ago", 7, nil, true},
+		{"8 days ago", 8, nil, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Arrange
+			client := setup(t)
+			ctx := context.Background()
+			id := addPlace(client, "a", place.StatusBeenThere)
+			addPick(client, id, noon.AddDate(0, 0, -tt.daysAgo))
+			for partner, daysAgo := range tt.rated {
+				if _, err := places.Rate(ctx, client, partner, id.String(), places.RateInput{Value: "good"}, noon.AddDate(0, 0, -daysAgo)); err != nil {
+					t.Fatalf("Rate: %v", err)
+				}
+			}
+
+			// Act
+			last := opened(t, client, noon).LastMeal
+
+			// Assert
+			if (last != nil) != tt.want {
+				t.Errorf("last meal = %+v, want shown: %v", last, tt.want)
+			}
+		})
 	}
 }

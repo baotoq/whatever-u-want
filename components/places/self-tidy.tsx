@@ -25,7 +25,7 @@ export function TurnedDownNote({ place }: { place: Place }) {
   if (!place.turnedDownOften) return null;
   return (
     <div className="space-y-2 rounded-lg border bg-muted/50 p-3 text-sm">
-      <p>Bị đổi {place.turnedDownOften} ngày gần đây nên ít được gợi ý hơn.</p>
+      <p>Bị đổi {place.turnedDownOften} lần gần đây nên ít được gợi ý hơn.</p>
       <Button
         variant="outline"
         className="h-10"

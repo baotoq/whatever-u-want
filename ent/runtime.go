@@ -6,7 +6,7 @@ import (
 	"time"
 
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
-	"github.com/baotoq/whatever-u-want/ent/dailysuggestion"
+	"github.com/baotoq/whatever-u-want/ent/dateplan"
 	"github.com/baotoq/whatever-u-want/ent/lookupquota"
 	"github.com/baotoq/whatever-u-want/ent/mealphoto"
 	"github.com/baotoq/whatever-u-want/ent/partner"
@@ -42,16 +42,24 @@ func init() {
 	blacklistentryDescID := blacklistentryFields[0].Descriptor()
 	// blacklistentry.DefaultID holds the default value on creation for the id field.
 	blacklistentry.DefaultID = blacklistentryDescID.Default.(func() uuid.UUID)
-	dailysuggestionFields := schema.DailySuggestion{}.Fields()
-	_ = dailysuggestionFields
-	// dailysuggestionDescTurnedDown is the schema descriptor for turned_down field.
-	dailysuggestionDescTurnedDown := dailysuggestionFields[2].Descriptor()
-	// dailysuggestion.DefaultTurnedDown holds the default value on creation for the turned_down field.
-	dailysuggestion.DefaultTurnedDown = dailysuggestionDescTurnedDown.Default.([]schema.TurnedDown)
-	// dailysuggestionDescID is the schema descriptor for id field.
-	dailysuggestionDescID := dailysuggestionFields[0].Descriptor()
-	// dailysuggestion.IDValidator is a validator for the "id" field. It is called by the builders before save.
-	dailysuggestion.IDValidator = dailysuggestionDescID.Validators[0].(func(string) error)
+	dateplanFields := schema.DatePlan{}.Fields()
+	_ = dateplanFields
+	// dateplanDescStartedOn is the schema descriptor for started_on field.
+	dateplanDescStartedOn := dateplanFields[1].Descriptor()
+	// dateplan.StartedOnValidator is a validator for the "started_on" field. It is called by the builders before save.
+	dateplan.StartedOnValidator = dateplanDescStartedOn.Validators[0].(func(string) error)
+	// dateplanDescTurnedDown is the schema descriptor for turned_down field.
+	dateplanDescTurnedDown := dateplanFields[3].Descriptor()
+	// dateplan.DefaultTurnedDown holds the default value on creation for the turned_down field.
+	dateplan.DefaultTurnedDown = dateplanDescTurnedDown.Default.([]schema.TurnedDown)
+	// dateplanDescDay is the schema descriptor for day field.
+	dateplanDescDay := dateplanFields[4].Descriptor()
+	// dateplan.DayValidator is a validator for the "day" field. It is called by the builders before save.
+	dateplan.DayValidator = dateplanDescDay.Validators[0].(func(string) error)
+	// dateplanDescID is the schema descriptor for id field.
+	dateplanDescID := dateplanFields[0].Descriptor()
+	// dateplan.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	dateplan.IDValidator = dateplanDescID.Validators[0].(func(int) error)
 	lookupquotaFields := schema.LookupQuota{}.Fields()
 	_ = lookupquotaFields
 	// lookupquotaDescCount is the schema descriptor for count field.

@@ -21,16 +21,16 @@ func (f BlacklistEntryFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Val
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BlacklistEntryMutation", m)
 }
 
-// The DailySuggestionFunc type is an adapter to allow the use of ordinary
-// function as DailySuggestion mutator.
-type DailySuggestionFunc func(context.Context, *ent.DailySuggestionMutation) (ent.Value, error)
+// The DatePlanFunc type is an adapter to allow the use of ordinary
+// function as DatePlan mutator.
+type DatePlanFunc func(context.Context, *ent.DatePlanMutation) (ent.Value, error)
 
 // Mutate calls f(ctx, m).
-func (f DailySuggestionFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-	if mv, ok := m.(*ent.DailySuggestionMutation); ok {
+func (f DatePlanFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.DatePlanMutation); ok {
 		return f(ctx, mv)
 	}
-	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.DailySuggestionMutation", m)
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.DatePlanMutation", m)
 }
 
 // The LookupQuotaFunc type is an adapter to allow the use of ordinary

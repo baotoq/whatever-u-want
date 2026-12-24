@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/baotoq/whatever-u-want/ent"
+	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/internal/auth"
 	"github.com/baotoq/whatever-u-want/internal/places"
@@ -323,10 +324,10 @@ func TestRecentPicksAreSuggestedLessOften(t *testing.T) {
 	recent := addPlace(t, client, "Phở Thìn", place.StatusWantToTry)
 	other := addPlace(t, client, "Bún bò", place.StatusWantToTry)
 	old := addPlace(t, client, "Lẩu Thái", place.StatusWantToTry)
-	if _, err := Lock(ctx, client, anh, recent.String(), t0.Add(-6*24*time.Hour)); err != nil {
+	if _, err := Lock(ctx, client, anh, recent.String(), t0.Add(-27*24*time.Hour)); err != nil {
 		t.Fatalf("Lock: %v", err)
 	}
-	if _, err := Lock(ctx, client, anh, old.String(), t0.Add(-8*24*time.Hour)); err != nil {
+	if _, err := Lock(ctx, client, anh, old.String(), t0.Add(-29*24*time.Hour)); err != nil {
 		t.Fatalf("Lock: %v", err)
 	}
 	r := rand.New(rand.NewPCG(1, 2))
@@ -343,10 +344,10 @@ func TestRecentPicksAreSuggestedLessOften(t *testing.T) {
 
 	// Assert
 	if ratio := float64(counts[recent]) / float64(counts[other]); ratio < 0.35 || ratio > 0.65 {
-		t.Errorf("place picked 6 days ago suggested %.2f times as often as a never picked one, want about 0.5", ratio)
+		t.Errorf("place picked 27 days ago suggested %.2f times as often as a never picked one, want about 0.5", ratio)
 	}
 	if ratio := float64(counts[old]) / float64(counts[other]); ratio < 0.8 || ratio > 1.25 {
-		t.Errorf("place picked 8 days ago suggested %.2f times as often as a never picked one, want about 1", ratio)
+		t.Errorf("place picked 29 days ago suggested %.2f times as often as a never picked one, want about 1", ratio)
 	}
 }
 
@@ -360,7 +361,7 @@ func TestLongUnpickedPlacesAreSuggestedMoreOften(t *testing.T) {
 	if _, err := Lock(ctx, client, anh, recent.String(), t0.Add(-6*24*time.Hour)); err != nil {
 		t.Fatalf("Lock: %v", err)
 	}
-	if _, err := Lock(ctx, client, em, missed.String(), t0.AddDate(0, 0, -40)); err != nil {
+	if _, err := Lock(ctx, client, em, missed.String(), t0.AddDate(0, 0, -61)); err != nil {
 		t.Fatalf("Lock: %v", err)
 	}
 	r := rand.New(rand.NewPCG(1, 2))
@@ -374,7 +375,7 @@ func TestLongUnpickedPlacesAreSuggestedMoreOften(t *testing.T) {
 			t.Fatalf("Suggest: %v", err)
 		}
 		counts[res.Place.ID]++
-		if res.Place.ID == missed && res.Place.LongUnpicked != nil && res.Place.LongUnpicked.Days == 40 {
+		if res.Place.ID == missed && res.Place.LongUnpicked != nil && res.Place.LongUnpicked.Days == 61 {
 			labelled = true
 		}
 	}
@@ -384,10 +385,10 @@ func TestLongUnpickedPlacesAreSuggestedMoreOften(t *testing.T) {
 		t.Errorf("place picked 6 days ago suggested %.2f times as often as a normal one, want about 0.5", ratio)
 	}
 	if ratio := float64(counts[missed]) / float64(counts[normal]); ratio < 1.6 || ratio > 2.5 {
-		t.Errorf("place picked 40 days ago suggested %.2f times as often as a normal one, want about 2", ratio)
+		t.Errorf("place picked 61 days ago suggested %.2f times as often as a normal one, want about 2", ratio)
 	}
 	if !labelled {
-		t.Error("suggestion of the place picked 40 days ago has no longUnpicked of 40 days")
+		t.Error("suggestion of the place picked 61 days ago has no longUnpicked of 61 days")
 	}
 }
 
@@ -466,5 +467,44 @@ func TestTastesNeedBothToLoveButOneToDislike(t *testing.T) {
 	}
 	if !got[both].Loved || got[one].Loved || got[one].Disliked || got[split].Loved || !got[split].Disliked {
 		t.Errorf("tastes = %+v", got)
+	}
+}
+
+func TestCandidatesKnowTheFoodOfTheLastMealsAndOfTheMealAhead(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	for i, name := range []string{"Lẩu Cô Ba", "Quán nướng", "Sushi Hokkaido", "Pizza 4P's"} {
+		id := addPlace(t, client, name, place.StatusBlacklisted)
+		client.Pick.Create().SetPlaceID(id).SetPickedBy(1).SetPickedAt(t0.AddDate(0, 0, -7*(i+1))).SetOutcome(pick.OutcomeKept).ExecX(ctx)
+	}
+	today := addPlace(t, client, "Phở Lệ", place.StatusBlacklisted)
+	client.Pick.Create().SetPlaceID(today).SetPickedBy(1).SetPickedAt(t0).ExecX(ctx)
+	type food struct {
+		last, before bool
+		suits        int
+	}
+	want := map[uuid.UUID]food{
+		addPlace(t, client, "Lẩu Thái", place.StatusWantToTry):   {true, false, 1},
+		addPlace(t, client, "Ramen Ichi", place.StatusWantToTry): {false, true, 0},
+		addPlace(t, client, "Pizza Home", place.StatusWantToTry): {false, false, 0},
+		addPlace(t, client, "Phở Thìn", place.StatusWantToTry):   {false, false, -1},
+	}
+	eligible, _, err := places.EligiblePlaces(ctx, client, places.Filter{}, nil)
+	if err != nil {
+		t.Fatalf("EligiblePlaces: %v", err)
+	}
+
+	// Act
+	cands, err := readCandidates(ctx, client, eligible, pick.MealDinner, t0)
+
+	// Assert
+	if err != nil || len(cands) != len(want) {
+		t.Fatalf("%d candidates, %v; want %d", len(cands), err, len(want))
+	}
+	for _, c := range cands {
+		if got := (food{c.SameAsLast, c.SameAsBefore, c.SuitsMeal}); got != want[c.ID] {
+			t.Errorf("%s = %+v, want %+v", client.Place.GetX(ctx, c.ID).Name, got, want[c.ID])
+		}
 	}
 }

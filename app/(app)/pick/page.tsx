@@ -3,12 +3,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CalendarDays, Check, History, Plus, RotateCcw, Shuffle, SlidersHorizontal, Undo2, Utensils } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { toast } from "sonner";
 import { SkipList } from "@/components/picker/skip-list";
 import { SuggestionCard } from "@/components/picker/suggestion-card";
 import { FilterSheet } from "@/components/places/filter-sheet";
 import { BlacklistDialog, usePlaceAction } from "@/components/places/place-actions";
+import { LockButtons } from "@/components/today/lock-buttons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { api, ApiError, type Partner } from "@/lib/api";
@@ -31,14 +32,13 @@ import { placeHref, type Pick, type Place, type SuggestResult } from "@/lib/plac
 import { needsConnection, useCanWrite, useOnline } from "@/lib/connectivity";
 import { LocationError, locationMessage } from "@/lib/location";
 import { nextLimit, placesWithin } from "@/lib/nearby";
-import { usePlace, useTodayPick } from "@/lib/offline-data";
+import { usePlace, useToday, useTodayPick } from "@/lib/offline-data";
 import { queryKeys } from "@/lib/query-keys";
+import { lockedWhen, whenName } from "@/lib/today";
 
 type Outcome = { kind: "empty" } | { kind: "exhausted"; poolSize: number };
 
 type SuggestRequest = { filters: PlaceFilters; exclude: string[] };
-
-const timeFormat = new Intl.DateTimeFormat("vi-VN", { timeStyle: "short" });
 
 const subscribeNothing = () => () => {};
 
@@ -65,6 +65,8 @@ function Picker() {
 
   const online = useOnline();
   const today = useTodayPick();
+  const date = useToday();
+  const meal = date.state?.plan.meal;
 
   const suggest = useMutation({
     mutationFn: async ({ filters: f, exclude }: SuggestRequest) => {
@@ -77,6 +79,7 @@ function Picker() {
           filters: { status: f.status, tags: f.tag, area: f.area.trim(), price: f.price },
           exclude,
           ...(reach ? { within: reach.ids } : {}),
+          ...(meal ? { meal } : {}),
         },
       });
     },
@@ -187,7 +190,7 @@ function Picker() {
         </FilterSheet>
       </div>
 
-      {today.data && <TodayPick pick={today.data} />}
+      {today.data ? <TodayPick pick={today.data} today={date.today} /> : <PlaceForTheDate {...date} />}
 
       {filters.withinKm && unknown > 0 && (
         <p className="text-sm text-muted-foreground">
@@ -277,28 +280,27 @@ function Picker() {
               Đổi quán khác
             </Button>
           </div>
-          <div className="grid grid-cols-[1fr_auto] gap-2">
-            {today.data?.place.id === current.data.id ? (
-              <Button size="lg" className="h-12 text-base" disabled>
+          {today.data?.place.id === current.data.id ? (
+            <div className="flex gap-2">
+              <Button size="lg" className="h-12 flex-1 text-base" disabled>
                 <Check />
                 Đã chốt hôm nay
               </Button>
-            ) : (
-              <Button
-                size="lg"
-                className="h-12 text-base"
-                disabled={lock.isPending || !online}
-                onClick={() =>
-                  current.data &&
-                  lock.mutate({ placeId: current.data.id, passed: round.history.map((s) => s.placeId) })
-                }
-              >
-                <Check />
-                Chốt quán này
-              </Button>
-            )}
-            <BlacklistDialog place={current.data} onBlacklisted={skip} />
-          </div>
+              <BlacklistDialog place={current.data} onBlacklisted={skip} />
+            </div>
+          ) : (
+            <LockButtons
+              place={current.data}
+              passed={round.history.map((s) => s.placeId)}
+              disabled={lock.isPending || !online}
+              onLockToday={() =>
+                current.data &&
+                lock.mutate({ placeId: current.data.id, passed: round.history.map((s) => s.placeId) })
+              }
+            >
+              <BlacklistDialog place={current.data} onBlacklisted={skip} />
+            </LockButtons>
+          )}
           {!online && <p className="text-sm text-muted-foreground">{needsConnection}</p>}
         </>
       ) : (
@@ -325,24 +327,16 @@ function Picker() {
   );
 }
 
-function TodayPick({ pick }: { pick: Pick }) {
+function TodayPick({ pick, today }: { pick: Pick; today: string }) {
   const action = usePlaceAction(pick.place);
   const write = useCanWrite();
 
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm">
-      <Utensils className="size-5 shrink-0 text-primary" />
-      <div className="min-w-0 flex-1">
-        <p className="truncate">
-          Hôm nay ăn{" "}
-          <Link href={placeHref(pick.place.id)} className="font-medium underline-offset-4 hover:underline">
-            {pick.place.name}
-          </Link>
-        </p>
-        <p className="text-xs text-muted-foreground">
-          {pick.by.displayName} chốt lúc {timeFormat.format(new Date(pick.at))}
-        </p>
-      </div>
+    <Banner
+      when="Hôm nay"
+      place={pick.place}
+      note={`${pick.by.displayName} chốt ${lockedWhen(pick.agreedAt ?? pick.at, today)}`}
+    >
       {pick.place.status === "want_to_try" && (
         <Button
           size="sm"
@@ -358,6 +352,36 @@ function TodayPick({ pick }: { pick: Pick }) {
           Đã ăn rồi
         </Button>
       )}
+    </Banner>
+  );
+}
+
+function PlaceForTheDate({ state, today }: ReturnType<typeof useToday>) {
+  const plan = state?.plan;
+  if (!state?.suggestion || !plan?.day || !plan.lockedBy || !plan.lockedAt) return null;
+  return (
+    <Banner
+      when={whenName(plan.day, plan.meal, today)}
+      place={state.suggestion}
+      note={`${plan.lockedBy.displayName} chốt ${lockedWhen(plan.lockedAt, today)}`}
+    />
+  );
+}
+
+function Banner({ when, place, note, children }: { when: string; place: Place; note: string; children?: ReactNode }) {
+  return (
+    <div className="flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm">
+      <Utensils className="size-5 shrink-0 text-primary" />
+      <div className="min-w-0 flex-1">
+        <p className="truncate">
+          {when} ăn{" "}
+          <Link href={placeHref(place.id)} className="font-medium underline-offset-4 hover:underline">
+            {place.name}
+          </Link>
+        </p>
+        <p className="text-xs text-muted-foreground">{note}</p>
+      </div>
+      {children}
     </div>
   );
 }

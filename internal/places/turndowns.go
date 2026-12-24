@@ -11,10 +11,9 @@ import (
 )
 
 const (
-	OftenTurnedDown     = 3
-	VeryOftenTurnedDown = 6
-	turnDownWindow      = 60 * 24 * time.Hour
-	keepTurnDowns       = 180 * 24 * time.Hour
+	OftenTurnedDown     = 2
+	VeryOftenTurnedDown = 4
+	turnDownWindow      = 180 * 24 * time.Hour
 )
 
 func RecordTurnDowns(ctx context.Context, client *ent.Client, partnerID int, ids []uuid.UUID, now time.Time) error {
@@ -66,12 +65,12 @@ func ForgetTurnDowns(ctx context.Context, client *ent.Client, rawID string, now 
 	})
 }
 
-func ForgetTurnDownsOn(ctx context.Context, client *ent.Client, day string) error {
-	_, err := client.TurnDown.Delete().Where(turndown.Day(day)).Exec(ctx)
+func ForgetTurnDownsSince(ctx context.Context, client *ent.Client, ids []uuid.UUID, day string) error {
+	_, err := client.TurnDown.Delete().Where(turndown.PlaceIDIn(ids...), turndown.DayGTE(day)).Exec(ctx)
 	return err
 }
 
 func DropOldTurnDowns(ctx context.Context, client *ent.Client, now time.Time) error {
-	_, err := client.TurnDown.Delete().Where(turndown.TurnedDownAtLTE(now.Add(-keepTurnDowns))).Exec(ctx)
+	_, err := client.TurnDown.Delete().Where(turndown.TurnedDownAtLTE(now.Add(-turnDownWindow))).Exec(ctx)
 	return err
 }

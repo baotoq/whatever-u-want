@@ -16,11 +16,12 @@ import (
 	"github.com/google/uuid"
 )
 
-const RecentWindow = 7 * 24 * time.Hour
+const RecentWindow = 28 * 24 * time.Hour
 
 type SuggestInput struct {
 	Filter  places.Filter
 	Exclude []uuid.UUID
+	Meal    pick.Meal
 }
 
 type SuggestResult struct {
@@ -39,37 +40,9 @@ func Suggest(ctx context.Context, client *ent.Client, in SuggestInput, r *rand.R
 		return result, nil
 	}
 
-	ids := make([]uuid.UUID, 0, len(remaining))
-	for _, e := range remaining {
-		ids = append(ids, e.ID)
-	}
-	lastPicks, err := places.LastPicks(ctx, client, ids)
+	cands, err := readCandidates(ctx, client, remaining, in.Meal, now)
 	if err != nil {
 		return SuggestResult{}, err
-	}
-	tastes, err := places.Tastes(ctx, client, ids)
-	if err != nil {
-		return SuggestResult{}, err
-	}
-	turnedDown, err := places.DaysTurnedDown(ctx, client, ids, now)
-	if err != nil {
-		return SuggestResult{}, err
-	}
-	leans, err := taste.Leans(ctx, client, now)
-	if err != nil {
-		return SuggestResult{}, err
-	}
-	cands := make([]Candidate, 0, len(remaining))
-	for _, e := range remaining {
-		c := Candidate{ID: e.ID, Taste: tastes[e.ID], DaysTurnedDown: turnedDown[e.ID], Lean: leans[e.ID]}
-		last, picked := lastPicks[e.ID]
-		var lastPick *time.Time
-		if picked {
-			lastPick = &last
-			c.Recent = last.After(now.Add(-RecentWindow))
-		}
-		c.LongUnpicked = places.LongUnpicked(e.Status, lastPick, e.CreatedAt, now) != nil
-		cands = append(cands, c)
 	}
 	id, _ := Choose(cands, r)
 	result.Place, err = places.Get(ctx, client, id.String(), now)
@@ -79,11 +52,59 @@ func Suggest(ctx context.Context, client *ent.Client, in SuggestInput, r *rand.R
 	return result, nil
 }
 
+func readCandidates(ctx context.Context, client *ent.Client, eligible []places.Eligible, meal pick.Meal, now time.Time) ([]Candidate, error) {
+	ids := make([]uuid.UUID, 0, len(eligible))
+	for _, e := range eligible {
+		ids = append(ids, e.ID)
+	}
+	lastPicks, err := places.LastPicks(ctx, client, ids)
+	if err != nil {
+		return nil, err
+	}
+	tastes, err := places.Tastes(ctx, client, ids)
+	if err != nil {
+		return nil, err
+	}
+	turnedDown, err := places.DaysTurnedDown(ctx, client, ids, now)
+	if err != nil {
+		return nil, err
+	}
+	leans, err := taste.Leans(ctx, client, now)
+	if err != nil {
+		return nil, err
+	}
+	food, err := readFood(ctx, client, ids)
+	if err != nil {
+		return nil, err
+	}
+	eaten, err := readEatenKinds(ctx, client, now)
+	if err != nil {
+		return nil, err
+	}
+	cands := make([]Candidate, 0, len(eligible))
+	for _, e := range eligible {
+		c := Candidate{ID: e.ID, Taste: tastes[e.ID], DaysTurnedDown: turnedDown[e.ID], Lean: leans[e.ID]}
+		last, picked := lastPicks[e.ID]
+		var lastPick *time.Time
+		if picked {
+			lastPick = &last
+			c.Recent = last.After(now.Add(-RecentWindow))
+		}
+		c.LongUnpicked = places.LongUnpicked(e.Status, lastPick, e.CreatedAt, now) != nil
+		c.SameAsLast, c.SameAsBefore = eaten.sharedWith(food[e.ID])
+		c.SuitsMeal = suits(food[e.ID], meal)
+		cands = append(cands, c)
+	}
+	return cands, nil
+}
+
 type Pick struct {
-	ID    uuid.UUID     `json:"id"`
-	Place *places.Place `json:"place"`
-	By    auth.Partner  `json:"by"`
-	At    time.Time     `json:"at"`
+	ID       uuid.UUID     `json:"id"`
+	Place    *places.Place `json:"place"`
+	By       auth.Partner  `json:"by"`
+	At       time.Time     `json:"at"`
+	AgreedAt *time.Time    `json:"agreedAt"`
+	Meal     *pick.Meal    `json:"meal"`
 }
 
 func Lock(ctx context.Context, client *ent.Client, partner auth.Partner, rawPlaceID string, now time.Time, passed ...uuid.UUID) (*Pick, error) {
@@ -93,12 +114,11 @@ func Lock(ctx context.Context, client *ent.Client, partner auth.Partner, rawPlac
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	created, err := LockIn(ctx, tx, partner, rawPlaceID, now)
+	created, err := LockIn(ctx, tx, partner, rawPlaceID, nil, now)
 	if err != nil {
 		return nil, err
 	}
-	passed = slices.DeleteFunc(passed, func(id uuid.UUID) bool { return id == created.PlaceID })
-	if err := places.RecordTurnDowns(ctx, tx.Client(), partner.ID, passed, now); err != nil {
+	if err := RecordPassed(ctx, tx, partner, passed, created.PlaceID, now); err != nil {
 		return nil, err
 	}
 	if err := tx.Commit(); err != nil {
@@ -112,7 +132,25 @@ func Lock(ctx context.Context, client *ent.Client, partner auth.Partner, rawPlac
 	return &Pick{ID: created.ID, Place: p, By: partner, At: created.PickedAt.UTC()}, nil
 }
 
-func LockIn(ctx context.Context, tx *ent.Tx, partner auth.Partner, rawPlaceID string, now time.Time) (*ent.Pick, error) {
+func LockIn(ctx context.Context, tx *ent.Tx, partner auth.Partner, rawPlaceID string, meal *pick.Meal, now time.Time) (*ent.Pick, error) {
+	target, err := Lockable(ctx, tx, rawPlaceID)
+	if err != nil {
+		return nil, err
+	}
+	return tx.Pick.Create().
+		SetPlaceID(target.ID).
+		SetPickedBy(partner.ID).
+		SetPickedAt(now).
+		SetNillableMeal(meal).
+		Save(ctx)
+}
+
+func RecordPassed(ctx context.Context, tx *ent.Tx, partner auth.Partner, passed []uuid.UUID, chosen uuid.UUID, now time.Time) error {
+	passed = slices.DeleteFunc(slices.Clone(passed), func(id uuid.UUID) bool { return id == chosen })
+	return places.RecordTurnDowns(ctx, tx.Client(), partner.ID, passed, now)
+}
+
+func Lockable(ctx context.Context, tx *ent.Tx, rawPlaceID string) (*ent.Place, error) {
 	placeID, err := uuid.Parse(rawPlaceID)
 	if err != nil {
 		return nil, httpx.FieldErrors{"placeId": "invalid"}
@@ -130,11 +168,7 @@ func LockIn(ctx context.Context, tx *ent.Tx, partner auth.Partner, rawPlaceID st
 	if target.Status == place.StatusBlacklisted {
 		return nil, httpx.ConflictError{Body: httpx.ErrorBody{Error: "conflict"}}
 	}
-	return tx.Pick.Create().
-		SetPlaceID(placeID).
-		SetPickedBy(partner.ID).
-		SetPickedAt(now).
-		Save(ctx)
+	return target, nil
 }
 
 func Today(ctx context.Context, client *ent.Client, now time.Time) (*Pick, error) {
@@ -160,10 +194,16 @@ func Today(ctx context.Context, client *ent.Client, now time.Time) (*Pick, error
 		return nil, err
 	}
 	picker := row.Edges.Picker
-	return &Pick{
+	out := &Pick{
 		ID:    row.ID,
 		Place: p,
 		By:    auth.Partner{ID: picker.ID, DisplayName: picker.DisplayName},
 		At:    row.PickedAt.UTC(),
-	}, nil
+		Meal:  row.Meal,
+	}
+	if row.AgreedAt != nil {
+		agreed := row.AgreedAt.UTC()
+		out.AgreedAt = &agreed
+	}
+	return out, nil
 }

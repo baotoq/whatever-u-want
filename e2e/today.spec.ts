@@ -1,8 +1,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { partners } from "./env";
+import { card, forgetMeals, moveDate, readToday, startPlan, turnDown } from "./plan";
 import { shiftBack } from "./shifttime";
-
-type Today = { suggestion: { id: string; name: string } | null; exhausted: boolean };
 
 async function signIn(page: Page, who: keyof typeof partners) {
   await page.goto("/signin");
@@ -22,16 +21,6 @@ async function addPlace(page: Page, name: string) {
   return ((await res.json()) as { id: string }).id;
 }
 
-async function forgetToday(page: Page) {
-  const { items, today } = (await (await page.request.get("/api/picks")).json()) as {
-    items: { id: string; day: string }[];
-    today: string;
-  };
-  for (const pick of items.filter((p) => p.day === today)) await page.request.delete(`/api/picks/${pick.id}`);
-}
-
-const card = (page: Page) => page.getByRole("region", { name: "Hôm nay" });
-
 async function suggested(page: Page) {
   await expect(card(page).getByRole("button", { name: "Chốt" })).toBeEnabled();
   return (await card(page).getByRole("heading").textContent()) ?? "";
@@ -41,7 +30,8 @@ test("one tap locks in the suggestion both partners see", async ({ page, browser
   // Arrange
   await signIn(page, "anh");
   await addPlace(page, `Sẵn ${Date.now()}`);
-  await forgetToday(page);
+  await forgetMeals(page, "today");
+  await moveDate(page, 0);
   const em = await otherPhone(browser);
 
   // Act
@@ -51,6 +41,7 @@ test("one tap locks in the suggestion both partners see", async ({ page, browser
   // Assert
   const name = await suggested(page);
   await expect(card(em).getByRole("heading")).toHaveText(name);
+  await expect(card(em)).toContainText("Tối nay");
 
   // Act
   await card(page).getByRole("button", { name: "Chốt" }).click();
@@ -69,7 +60,8 @@ test("either partner changes the suggestion for both until nothing is left", asy
   await signIn(page, "anh");
   await addPlace(page, `Đổi 1 ${Date.now()}`);
   await addPlace(page, `Đổi 2 ${Date.now()}`);
-  await forgetToday(page);
+  await forgetMeals(page, "today");
+  await startPlan(page);
   const em = await otherPhone(browser);
   await em.goto("/");
   const first = await suggested(em);
@@ -85,11 +77,8 @@ test("either partner changes the suggestion for both until nothing is left", asy
   await expect(card(page)).toContainText(`${partners.em.name} đổi ${first}`);
 
   // Arrange: turn down the rest
-  let today = (await (await page.request.get("/api/today")).json()) as Today;
-  while (today.suggestion) {
-    const res = await page.request.post("/api/today/change", { data: { placeId: today.suggestion.id } });
-    today = (await res.json()) as Today;
-  }
+  let today = await readToday(page);
+  while (today.suggestion) today = await turnDown(page, today.suggestion.id);
   await page.reload();
   await expect(card(page)).toContainText("Đổi hết quán rồi");
 

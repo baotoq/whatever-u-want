@@ -175,6 +175,12 @@ func (_u *PickUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.Outcome(); ok {
 		_spec.SetField(pick.FieldOutcome, field.TypeEnum, value)
 	}
+	if _u.mutation.MealCleared() {
+		_spec.ClearField(pick.FieldMeal, field.TypeEnum)
+	}
+	if _u.mutation.AgreedAtCleared() {
+		_spec.ClearField(pick.FieldAgreedAt, field.TypeTime)
+	}
 	if _u.mutation.RatingsCleared() {
 		edge := &sqlgraph.EdgeSpec{
 			Rel:     sqlgraph.O2M,
@@ -444,6 +450,12 @@ func (_u *PickUpdateOne) sqlSave(ctx context.Context) (_node *Pick, err error) {
 	}
 	if value, ok := _u.mutation.Outcome(); ok {
 		_spec.SetField(pick.FieldOutcome, field.TypeEnum, value)
+	}
+	if _u.mutation.MealCleared() {
+		_spec.ClearField(pick.FieldMeal, field.TypeEnum)
+	}
+	if _u.mutation.AgreedAtCleared() {
+		_spec.ClearField(pick.FieldAgreedAt, field.TypeTime)
 	}
 	if _u.mutation.RatingsCleared() {
 		edge := &sqlgraph.EdgeSpec{

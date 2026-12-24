@@ -12,59 +12,61 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/baotoq/whatever-u-want/ent/dailysuggestion"
+	"github.com/baotoq/whatever-u-want/ent/dateplan"
+	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/predicate"
 	"github.com/google/uuid"
 )
 
-// DailySuggestionQuery is the builder for querying DailySuggestion entities.
-type DailySuggestionQuery struct {
+// DatePlanQuery is the builder for querying DatePlan entities.
+type DatePlanQuery struct {
 	config
 	ctx        *QueryContext
-	order      []dailysuggestion.OrderOption
+	order      []dateplan.OrderOption
 	inters     []Interceptor
-	predicates []predicate.DailySuggestion
+	predicates []predicate.DatePlan
 	withPlace  *PlaceQuery
+	withLocker *PartnerQuery
 	modifiers  []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
 	path func(context.Context) (*sql.Selector, error)
 }
 
-// Where adds a new predicate for the DailySuggestionQuery builder.
-func (_q *DailySuggestionQuery) Where(ps ...predicate.DailySuggestion) *DailySuggestionQuery {
+// Where adds a new predicate for the DatePlanQuery builder.
+func (_q *DatePlanQuery) Where(ps ...predicate.DatePlan) *DatePlanQuery {
 	_q.predicates = append(_q.predicates, ps...)
 	return _q
 }
 
 // Limit the number of records to be returned by this query.
-func (_q *DailySuggestionQuery) Limit(limit int) *DailySuggestionQuery {
+func (_q *DatePlanQuery) Limit(limit int) *DatePlanQuery {
 	_q.ctx.Limit = &limit
 	return _q
 }
 
 // Offset to start from.
-func (_q *DailySuggestionQuery) Offset(offset int) *DailySuggestionQuery {
+func (_q *DatePlanQuery) Offset(offset int) *DatePlanQuery {
 	_q.ctx.Offset = &offset
 	return _q
 }
 
 // Unique configures the query builder to filter duplicate records on query.
 // By default, unique is set to true, and can be disabled using this method.
-func (_q *DailySuggestionQuery) Unique(unique bool) *DailySuggestionQuery {
+func (_q *DatePlanQuery) Unique(unique bool) *DatePlanQuery {
 	_q.ctx.Unique = &unique
 	return _q
 }
 
 // Order specifies how the records should be ordered.
-func (_q *DailySuggestionQuery) Order(o ...dailysuggestion.OrderOption) *DailySuggestionQuery {
+func (_q *DatePlanQuery) Order(o ...dateplan.OrderOption) *DatePlanQuery {
 	_q.order = append(_q.order, o...)
 	return _q
 }
 
 // QueryPlace chains the current query on the "place" edge.
-func (_q *DailySuggestionQuery) QueryPlace() *PlaceQuery {
+func (_q *DatePlanQuery) QueryPlace() *PlaceQuery {
 	query := (&PlaceClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
@@ -75,9 +77,9 @@ func (_q *DailySuggestionQuery) QueryPlace() *PlaceQuery {
 			return nil, err
 		}
 		step := sqlgraph.NewStep(
-			sqlgraph.From(dailysuggestion.Table, dailysuggestion.FieldID, selector),
+			sqlgraph.From(dateplan.Table, dateplan.FieldID, selector),
 			sqlgraph.To(place.Table, place.FieldID),
-			sqlgraph.Edge(sqlgraph.M2O, false, dailysuggestion.PlaceTable, dailysuggestion.PlaceColumn),
+			sqlgraph.Edge(sqlgraph.M2O, false, dateplan.PlaceTable, dateplan.PlaceColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -85,21 +87,43 @@ func (_q *DailySuggestionQuery) QueryPlace() *PlaceQuery {
 	return query
 }
 
-// First returns the first DailySuggestion entity from the query.
-// Returns a *NotFoundError when no DailySuggestion was found.
-func (_q *DailySuggestionQuery) First(ctx context.Context) (*DailySuggestion, error) {
+// QueryLocker chains the current query on the "locker" edge.
+func (_q *DatePlanQuery) QueryLocker() *PartnerQuery {
+	query := (&PartnerClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(dateplan.Table, dateplan.FieldID, selector),
+			sqlgraph.To(partner.Table, partner.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, false, dateplan.LockerTable, dateplan.LockerColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// First returns the first DatePlan entity from the query.
+// Returns a *NotFoundError when no DatePlan was found.
+func (_q *DatePlanQuery) First(ctx context.Context) (*DatePlan, error) {
 	nodes, err := _q.Limit(1).All(setContextOp(ctx, _q.ctx, ent.OpQueryFirst))
 	if err != nil {
 		return nil, err
 	}
 	if len(nodes) == 0 {
-		return nil, &NotFoundError{dailysuggestion.Label}
+		return nil, &NotFoundError{dateplan.Label}
 	}
 	return nodes[0], nil
 }
 
 // FirstX is like First, but panics if an error occurs.
-func (_q *DailySuggestionQuery) FirstX(ctx context.Context) *DailySuggestion {
+func (_q *DatePlanQuery) FirstX(ctx context.Context) *DatePlan {
 	node, err := _q.First(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -107,22 +131,22 @@ func (_q *DailySuggestionQuery) FirstX(ctx context.Context) *DailySuggestion {
 	return node
 }
 
-// FirstID returns the first DailySuggestion ID from the query.
-// Returns a *NotFoundError when no DailySuggestion ID was found.
-func (_q *DailySuggestionQuery) FirstID(ctx context.Context) (id string, err error) {
-	var ids []string
+// FirstID returns the first DatePlan ID from the query.
+// Returns a *NotFoundError when no DatePlan ID was found.
+func (_q *DatePlanQuery) FirstID(ctx context.Context) (id int, err error) {
+	var ids []int
 	if ids, err = _q.Limit(1).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryFirstID)); err != nil {
 		return
 	}
 	if len(ids) == 0 {
-		err = &NotFoundError{dailysuggestion.Label}
+		err = &NotFoundError{dateplan.Label}
 		return
 	}
 	return ids[0], nil
 }
 
 // FirstIDX is like FirstID, but panics if an error occurs.
-func (_q *DailySuggestionQuery) FirstIDX(ctx context.Context) string {
+func (_q *DatePlanQuery) FirstIDX(ctx context.Context) int {
 	id, err := _q.FirstID(ctx)
 	if err != nil && !IsNotFound(err) {
 		panic(err)
@@ -130,10 +154,10 @@ func (_q *DailySuggestionQuery) FirstIDX(ctx context.Context) string {
 	return id
 }
 
-// Only returns a single DailySuggestion entity found by the query, ensuring it only returns one.
-// Returns a *NotSingularError when more than one DailySuggestion entity is found.
-// Returns a *NotFoundError when no DailySuggestion entities are found.
-func (_q *DailySuggestionQuery) Only(ctx context.Context) (*DailySuggestion, error) {
+// Only returns a single DatePlan entity found by the query, ensuring it only returns one.
+// Returns a *NotSingularError when more than one DatePlan entity is found.
+// Returns a *NotFoundError when no DatePlan entities are found.
+func (_q *DatePlanQuery) Only(ctx context.Context) (*DatePlan, error) {
 	nodes, err := _q.Limit(2).All(setContextOp(ctx, _q.ctx, ent.OpQueryOnly))
 	if err != nil {
 		return nil, err
@@ -142,14 +166,14 @@ func (_q *DailySuggestionQuery) Only(ctx context.Context) (*DailySuggestion, err
 	case 1:
 		return nodes[0], nil
 	case 0:
-		return nil, &NotFoundError{dailysuggestion.Label}
+		return nil, &NotFoundError{dateplan.Label}
 	default:
-		return nil, &NotSingularError{dailysuggestion.Label}
+		return nil, &NotSingularError{dateplan.Label}
 	}
 }
 
 // OnlyX is like Only, but panics if an error occurs.
-func (_q *DailySuggestionQuery) OnlyX(ctx context.Context) *DailySuggestion {
+func (_q *DatePlanQuery) OnlyX(ctx context.Context) *DatePlan {
 	node, err := _q.Only(ctx)
 	if err != nil {
 		panic(err)
@@ -157,11 +181,11 @@ func (_q *DailySuggestionQuery) OnlyX(ctx context.Context) *DailySuggestion {
 	return node
 }
 
-// OnlyID is like Only, but returns the only DailySuggestion ID in the query.
-// Returns a *NotSingularError when more than one DailySuggestion ID is found.
+// OnlyID is like Only, but returns the only DatePlan ID in the query.
+// Returns a *NotSingularError when more than one DatePlan ID is found.
 // Returns a *NotFoundError when no entities are found.
-func (_q *DailySuggestionQuery) OnlyID(ctx context.Context) (id string, err error) {
-	var ids []string
+func (_q *DatePlanQuery) OnlyID(ctx context.Context) (id int, err error) {
+	var ids []int
 	if ids, err = _q.Limit(2).IDs(setContextOp(ctx, _q.ctx, ent.OpQueryOnlyID)); err != nil {
 		return
 	}
@@ -169,15 +193,15 @@ func (_q *DailySuggestionQuery) OnlyID(ctx context.Context) (id string, err erro
 	case 1:
 		id = ids[0]
 	case 0:
-		err = &NotFoundError{dailysuggestion.Label}
+		err = &NotFoundError{dateplan.Label}
 	default:
-		err = &NotSingularError{dailysuggestion.Label}
+		err = &NotSingularError{dateplan.Label}
 	}
 	return
 }
 
 // OnlyIDX is like OnlyID, but panics if an error occurs.
-func (_q *DailySuggestionQuery) OnlyIDX(ctx context.Context) string {
+func (_q *DatePlanQuery) OnlyIDX(ctx context.Context) int {
 	id, err := _q.OnlyID(ctx)
 	if err != nil {
 		panic(err)
@@ -185,18 +209,18 @@ func (_q *DailySuggestionQuery) OnlyIDX(ctx context.Context) string {
 	return id
 }
 
-// All executes the query and returns a list of DailySuggestions.
-func (_q *DailySuggestionQuery) All(ctx context.Context) ([]*DailySuggestion, error) {
+// All executes the query and returns a list of DatePlans.
+func (_q *DatePlanQuery) All(ctx context.Context) ([]*DatePlan, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryAll)
 	if err := _q.prepareQuery(ctx); err != nil {
 		return nil, err
 	}
-	qr := querierAll[[]*DailySuggestion, *DailySuggestionQuery]()
-	return withInterceptors[[]*DailySuggestion](ctx, _q, qr, _q.inters)
+	qr := querierAll[[]*DatePlan, *DatePlanQuery]()
+	return withInterceptors[[]*DatePlan](ctx, _q, qr, _q.inters)
 }
 
 // AllX is like All, but panics if an error occurs.
-func (_q *DailySuggestionQuery) AllX(ctx context.Context) []*DailySuggestion {
+func (_q *DatePlanQuery) AllX(ctx context.Context) []*DatePlan {
 	nodes, err := _q.All(ctx)
 	if err != nil {
 		panic(err)
@@ -204,20 +228,20 @@ func (_q *DailySuggestionQuery) AllX(ctx context.Context) []*DailySuggestion {
 	return nodes
 }
 
-// IDs executes the query and returns a list of DailySuggestion IDs.
-func (_q *DailySuggestionQuery) IDs(ctx context.Context) (ids []string, err error) {
+// IDs executes the query and returns a list of DatePlan IDs.
+func (_q *DatePlanQuery) IDs(ctx context.Context) (ids []int, err error) {
 	if _q.ctx.Unique == nil && _q.path != nil {
 		_q.Unique(true)
 	}
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryIDs)
-	if err = _q.Select(dailysuggestion.FieldID).Scan(ctx, &ids); err != nil {
+	if err = _q.Select(dateplan.FieldID).Scan(ctx, &ids); err != nil {
 		return nil, err
 	}
 	return ids, nil
 }
 
 // IDsX is like IDs, but panics if an error occurs.
-func (_q *DailySuggestionQuery) IDsX(ctx context.Context) []string {
+func (_q *DatePlanQuery) IDsX(ctx context.Context) []int {
 	ids, err := _q.IDs(ctx)
 	if err != nil {
 		panic(err)
@@ -226,16 +250,16 @@ func (_q *DailySuggestionQuery) IDsX(ctx context.Context) []string {
 }
 
 // Count returns the count of the given query.
-func (_q *DailySuggestionQuery) Count(ctx context.Context) (int, error) {
+func (_q *DatePlanQuery) Count(ctx context.Context) (int, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryCount)
 	if err := _q.prepareQuery(ctx); err != nil {
 		return 0, err
 	}
-	return withInterceptors[int](ctx, _q, querierCount[*DailySuggestionQuery](), _q.inters)
+	return withInterceptors[int](ctx, _q, querierCount[*DatePlanQuery](), _q.inters)
 }
 
 // CountX is like Count, but panics if an error occurs.
-func (_q *DailySuggestionQuery) CountX(ctx context.Context) int {
+func (_q *DatePlanQuery) CountX(ctx context.Context) int {
 	count, err := _q.Count(ctx)
 	if err != nil {
 		panic(err)
@@ -244,7 +268,7 @@ func (_q *DailySuggestionQuery) CountX(ctx context.Context) int {
 }
 
 // Exist returns true if the query has elements in the graph.
-func (_q *DailySuggestionQuery) Exist(ctx context.Context) (bool, error) {
+func (_q *DatePlanQuery) Exist(ctx context.Context) (bool, error) {
 	ctx = setContextOp(ctx, _q.ctx, ent.OpQueryExist)
 	switch _, err := _q.FirstID(ctx); {
 	case IsNotFound(err):
@@ -257,7 +281,7 @@ func (_q *DailySuggestionQuery) Exist(ctx context.Context) (bool, error) {
 }
 
 // ExistX is like Exist, but panics if an error occurs.
-func (_q *DailySuggestionQuery) ExistX(ctx context.Context) bool {
+func (_q *DatePlanQuery) ExistX(ctx context.Context) bool {
 	exist, err := _q.Exist(ctx)
 	if err != nil {
 		panic(err)
@@ -265,19 +289,20 @@ func (_q *DailySuggestionQuery) ExistX(ctx context.Context) bool {
 	return exist
 }
 
-// Clone returns a duplicate of the DailySuggestionQuery builder, including all associated steps. It can be
+// Clone returns a duplicate of the DatePlanQuery builder, including all associated steps. It can be
 // used to prepare common query builders and use them differently after the clone is made.
-func (_q *DailySuggestionQuery) Clone() *DailySuggestionQuery {
+func (_q *DatePlanQuery) Clone() *DatePlanQuery {
 	if _q == nil {
 		return nil
 	}
-	return &DailySuggestionQuery{
+	return &DatePlanQuery{
 		config:     _q.config,
 		ctx:        _q.ctx.Clone(),
-		order:      append([]dailysuggestion.OrderOption{}, _q.order...),
+		order:      append([]dateplan.OrderOption{}, _q.order...),
 		inters:     append([]Interceptor{}, _q.inters...),
-		predicates: append([]predicate.DailySuggestion{}, _q.predicates...),
+		predicates: append([]predicate.DatePlan{}, _q.predicates...),
 		withPlace:  _q.withPlace.Clone(),
+		withLocker: _q.withLocker.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -287,12 +312,23 @@ func (_q *DailySuggestionQuery) Clone() *DailySuggestionQuery {
 
 // WithPlace tells the query-builder to eager-load the nodes that are connected to
 // the "place" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *DailySuggestionQuery) WithPlace(opts ...func(*PlaceQuery)) *DailySuggestionQuery {
+func (_q *DatePlanQuery) WithPlace(opts ...func(*PlaceQuery)) *DatePlanQuery {
 	query := (&PlaceClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
 	_q.withPlace = query
+	return _q
+}
+
+// WithLocker tells the query-builder to eager-load the nodes that are connected to
+// the "locker" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *DatePlanQuery) WithLocker(opts ...func(*PartnerQuery)) *DatePlanQuery {
+	query := (&PartnerClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withLocker = query
 	return _q
 }
 
@@ -302,19 +338,19 @@ func (_q *DailySuggestionQuery) WithPlace(opts ...func(*PlaceQuery)) *DailySugge
 // Example:
 //
 //	var v []struct {
-//		PlaceID uuid.UUID `json:"place_id,omitempty"`
+//		StartedOn string `json:"started_on,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
-//	client.DailySuggestion.Query().
-//		GroupBy(dailysuggestion.FieldPlaceID).
+//	client.DatePlan.Query().
+//		GroupBy(dateplan.FieldStartedOn).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
-func (_q *DailySuggestionQuery) GroupBy(field string, fields ...string) *DailySuggestionGroupBy {
+func (_q *DatePlanQuery) GroupBy(field string, fields ...string) *DatePlanGroupBy {
 	_q.ctx.Fields = append([]string{field}, fields...)
-	grbuild := &DailySuggestionGroupBy{build: _q}
+	grbuild := &DatePlanGroupBy{build: _q}
 	grbuild.flds = &_q.ctx.Fields
-	grbuild.label = dailysuggestion.Label
+	grbuild.label = dateplan.Label
 	grbuild.scan = grbuild.Scan
 	return grbuild
 }
@@ -325,26 +361,26 @@ func (_q *DailySuggestionQuery) GroupBy(field string, fields ...string) *DailySu
 // Example:
 //
 //	var v []struct {
-//		PlaceID uuid.UUID `json:"place_id,omitempty"`
+//		StartedOn string `json:"started_on,omitempty"`
 //	}
 //
-//	client.DailySuggestion.Query().
-//		Select(dailysuggestion.FieldPlaceID).
+//	client.DatePlan.Query().
+//		Select(dateplan.FieldStartedOn).
 //		Scan(ctx, &v)
-func (_q *DailySuggestionQuery) Select(fields ...string) *DailySuggestionSelect {
+func (_q *DatePlanQuery) Select(fields ...string) *DatePlanSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)
-	sbuild := &DailySuggestionSelect{DailySuggestionQuery: _q}
-	sbuild.label = dailysuggestion.Label
+	sbuild := &DatePlanSelect{DatePlanQuery: _q}
+	sbuild.label = dateplan.Label
 	sbuild.flds, sbuild.scan = &_q.ctx.Fields, sbuild.Scan
 	return sbuild
 }
 
-// Aggregate returns a DailySuggestionSelect configured with the given aggregations.
-func (_q *DailySuggestionQuery) Aggregate(fns ...AggregateFunc) *DailySuggestionSelect {
+// Aggregate returns a DatePlanSelect configured with the given aggregations.
+func (_q *DatePlanQuery) Aggregate(fns ...AggregateFunc) *DatePlanSelect {
 	return _q.Select().Aggregate(fns...)
 }
 
-func (_q *DailySuggestionQuery) prepareQuery(ctx context.Context) error {
+func (_q *DatePlanQuery) prepareQuery(ctx context.Context) error {
 	for _, inter := range _q.inters {
 		if inter == nil {
 			return fmt.Errorf("ent: uninitialized interceptor (forgotten import ent/runtime?)")
@@ -356,7 +392,7 @@ func (_q *DailySuggestionQuery) prepareQuery(ctx context.Context) error {
 		}
 	}
 	for _, f := range _q.ctx.Fields {
-		if !dailysuggestion.ValidColumn(f) {
+		if !dateplan.ValidColumn(f) {
 			return &ValidationError{Name: f, err: fmt.Errorf("ent: invalid field %q for query", f)}
 		}
 	}
@@ -370,19 +406,20 @@ func (_q *DailySuggestionQuery) prepareQuery(ctx context.Context) error {
 	return nil
 }
 
-func (_q *DailySuggestionQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*DailySuggestion, error) {
+func (_q *DatePlanQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*DatePlan, error) {
 	var (
-		nodes       = []*DailySuggestion{}
+		nodes       = []*DatePlan{}
 		_spec       = _q.querySpec()
-		loadedTypes = [1]bool{
+		loadedTypes = [2]bool{
 			_q.withPlace != nil,
+			_q.withLocker != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
-		return (*DailySuggestion).scanValues(nil, columns)
+		return (*DatePlan).scanValues(nil, columns)
 	}
 	_spec.Assign = func(columns []string, values []any) error {
-		node := &DailySuggestion{config: _q.config}
+		node := &DatePlan{config: _q.config}
 		nodes = append(nodes, node)
 		node.Edges.loadedTypes = loadedTypes
 		return node.assignValues(columns, values)
@@ -401,16 +438,22 @@ func (_q *DailySuggestionQuery) sqlAll(ctx context.Context, hooks ...queryHook) 
 	}
 	if query := _q.withPlace; query != nil {
 		if err := _q.loadPlace(ctx, query, nodes, nil,
-			func(n *DailySuggestion, e *Place) { n.Edges.Place = e }); err != nil {
+			func(n *DatePlan, e *Place) { n.Edges.Place = e }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withLocker; query != nil {
+		if err := _q.loadLocker(ctx, query, nodes, nil,
+			func(n *DatePlan, e *Partner) { n.Edges.Locker = e }); err != nil {
 			return nil, err
 		}
 	}
 	return nodes, nil
 }
 
-func (_q *DailySuggestionQuery) loadPlace(ctx context.Context, query *PlaceQuery, nodes []*DailySuggestion, init func(*DailySuggestion), assign func(*DailySuggestion, *Place)) error {
+func (_q *DatePlanQuery) loadPlace(ctx context.Context, query *PlaceQuery, nodes []*DatePlan, init func(*DatePlan), assign func(*DatePlan, *Place)) error {
 	ids := make([]uuid.UUID, 0, len(nodes))
-	nodeids := make(map[uuid.UUID][]*DailySuggestion)
+	nodeids := make(map[uuid.UUID][]*DatePlan)
 	for i := range nodes {
 		if nodes[i].PlaceID == nil {
 			continue
@@ -440,8 +483,40 @@ func (_q *DailySuggestionQuery) loadPlace(ctx context.Context, query *PlaceQuery
 	}
 	return nil
 }
+func (_q *DatePlanQuery) loadLocker(ctx context.Context, query *PartnerQuery, nodes []*DatePlan, init func(*DatePlan), assign func(*DatePlan, *Partner)) error {
+	ids := make([]int, 0, len(nodes))
+	nodeids := make(map[int][]*DatePlan)
+	for i := range nodes {
+		if nodes[i].LockedBy == nil {
+			continue
+		}
+		fk := *nodes[i].LockedBy
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(partner.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "locked_by" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
 
-func (_q *DailySuggestionQuery) sqlCount(ctx context.Context) (int, error) {
+func (_q *DatePlanQuery) sqlCount(ctx context.Context) (int, error) {
 	_spec := _q.querySpec()
 	if len(_q.modifiers) > 0 {
 		_spec.Modifiers = _q.modifiers
@@ -453,8 +528,8 @@ func (_q *DailySuggestionQuery) sqlCount(ctx context.Context) (int, error) {
 	return sqlgraph.CountNodes(ctx, _q.driver, _spec)
 }
 
-func (_q *DailySuggestionQuery) querySpec() *sqlgraph.QuerySpec {
-	_spec := sqlgraph.NewQuerySpec(dailysuggestion.Table, dailysuggestion.Columns, sqlgraph.NewFieldSpec(dailysuggestion.FieldID, field.TypeString))
+func (_q *DatePlanQuery) querySpec() *sqlgraph.QuerySpec {
+	_spec := sqlgraph.NewQuerySpec(dateplan.Table, dateplan.Columns, sqlgraph.NewFieldSpec(dateplan.FieldID, field.TypeInt))
 	_spec.From = _q.sql
 	if unique := _q.ctx.Unique; unique != nil {
 		_spec.Unique = *unique
@@ -463,14 +538,17 @@ func (_q *DailySuggestionQuery) querySpec() *sqlgraph.QuerySpec {
 	}
 	if fields := _q.ctx.Fields; len(fields) > 0 {
 		_spec.Node.Columns = make([]string, 0, len(fields))
-		_spec.Node.Columns = append(_spec.Node.Columns, dailysuggestion.FieldID)
+		_spec.Node.Columns = append(_spec.Node.Columns, dateplan.FieldID)
 		for i := range fields {
-			if fields[i] != dailysuggestion.FieldID {
+			if fields[i] != dateplan.FieldID {
 				_spec.Node.Columns = append(_spec.Node.Columns, fields[i])
 			}
 		}
 		if _q.withPlace != nil {
-			_spec.Node.AddColumnOnce(dailysuggestion.FieldPlaceID)
+			_spec.Node.AddColumnOnce(dateplan.FieldPlaceID)
+		}
+		if _q.withLocker != nil {
+			_spec.Node.AddColumnOnce(dateplan.FieldLockedBy)
 		}
 	}
 	if ps := _q.predicates; len(ps) > 0 {
@@ -496,12 +574,12 @@ func (_q *DailySuggestionQuery) querySpec() *sqlgraph.QuerySpec {
 	return _spec
 }
 
-func (_q *DailySuggestionQuery) sqlQuery(ctx context.Context) *sql.Selector {
+func (_q *DatePlanQuery) sqlQuery(ctx context.Context) *sql.Selector {
 	builder := sql.Dialect(_q.driver.Dialect())
-	t1 := builder.Table(dailysuggestion.Table)
+	t1 := builder.Table(dateplan.Table)
 	columns := _q.ctx.Fields
 	if len(columns) == 0 {
-		columns = dailysuggestion.Columns
+		columns = dateplan.Columns
 	}
 	selector := builder.Select(t1.Columns(columns...)...).From(t1)
 	if _q.sql != nil {
@@ -534,7 +612,7 @@ func (_q *DailySuggestionQuery) sqlQuery(ctx context.Context) *sql.Selector {
 // ForUpdate locks the selected rows against concurrent updates, and prevent them from being
 // updated, deleted or "selected ... for update" by other sessions, until the transaction is
 // either committed or rolled-back.
-func (_q *DailySuggestionQuery) ForUpdate(opts ...sql.LockOption) *DailySuggestionQuery {
+func (_q *DatePlanQuery) ForUpdate(opts ...sql.LockOption) *DatePlanQuery {
 	if _q.driver.Dialect() == dialect.Postgres {
 		_q.Unique(false)
 	}
@@ -547,7 +625,7 @@ func (_q *DailySuggestionQuery) ForUpdate(opts ...sql.LockOption) *DailySuggesti
 // ForShare behaves similarly to ForUpdate, except that it acquires a shared mode lock
 // on any rows that are read. Other sessions can read the rows, but cannot modify them
 // until your transaction commits.
-func (_q *DailySuggestionQuery) ForShare(opts ...sql.LockOption) *DailySuggestionQuery {
+func (_q *DatePlanQuery) ForShare(opts ...sql.LockOption) *DatePlanQuery {
 	if _q.driver.Dialect() == dialect.Postgres {
 		_q.Unique(false)
 	}
@@ -558,33 +636,33 @@ func (_q *DailySuggestionQuery) ForShare(opts ...sql.LockOption) *DailySuggestio
 }
 
 // Modify adds a query modifier for attaching custom logic to queries.
-func (_q *DailySuggestionQuery) Modify(modifiers ...func(s *sql.Selector)) *DailySuggestionSelect {
+func (_q *DatePlanQuery) Modify(modifiers ...func(s *sql.Selector)) *DatePlanSelect {
 	_q.modifiers = append(_q.modifiers, modifiers...)
 	return _q.Select()
 }
 
-// DailySuggestionGroupBy is the group-by builder for DailySuggestion entities.
-type DailySuggestionGroupBy struct {
+// DatePlanGroupBy is the group-by builder for DatePlan entities.
+type DatePlanGroupBy struct {
 	selector
-	build *DailySuggestionQuery
+	build *DatePlanQuery
 }
 
 // Aggregate adds the given aggregation functions to the group-by query.
-func (_g *DailySuggestionGroupBy) Aggregate(fns ...AggregateFunc) *DailySuggestionGroupBy {
+func (_g *DatePlanGroupBy) Aggregate(fns ...AggregateFunc) *DatePlanGroupBy {
 	_g.fns = append(_g.fns, fns...)
 	return _g
 }
 
 // Scan applies the selector query and scans the result into the given value.
-func (_g *DailySuggestionGroupBy) Scan(ctx context.Context, v any) error {
+func (_g *DatePlanGroupBy) Scan(ctx context.Context, v any) error {
 	ctx = setContextOp(ctx, _g.build.ctx, ent.OpQueryGroupBy)
 	if err := _g.build.prepareQuery(ctx); err != nil {
 		return err
 	}
-	return scanWithInterceptors[*DailySuggestionQuery, *DailySuggestionGroupBy](ctx, _g.build, _g, _g.build.inters, v)
+	return scanWithInterceptors[*DatePlanQuery, *DatePlanGroupBy](ctx, _g.build, _g, _g.build.inters, v)
 }
 
-func (_g *DailySuggestionGroupBy) sqlScan(ctx context.Context, root *DailySuggestionQuery, v any) error {
+func (_g *DatePlanGroupBy) sqlScan(ctx context.Context, root *DatePlanQuery, v any) error {
 	selector := root.sqlQuery(ctx).Select()
 	aggregation := make([]string, 0, len(_g.fns))
 	for _, fn := range _g.fns {
@@ -611,28 +689,28 @@ func (_g *DailySuggestionGroupBy) sqlScan(ctx context.Context, root *DailySugges
 	return sql.ScanSlice(rows, v)
 }
 
-// DailySuggestionSelect is the builder for selecting fields of DailySuggestion entities.
-type DailySuggestionSelect struct {
-	*DailySuggestionQuery
+// DatePlanSelect is the builder for selecting fields of DatePlan entities.
+type DatePlanSelect struct {
+	*DatePlanQuery
 	selector
 }
 
 // Aggregate adds the given aggregation functions to the selector query.
-func (_s *DailySuggestionSelect) Aggregate(fns ...AggregateFunc) *DailySuggestionSelect {
+func (_s *DatePlanSelect) Aggregate(fns ...AggregateFunc) *DatePlanSelect {
 	_s.fns = append(_s.fns, fns...)
 	return _s
 }
 
 // Scan applies the selector query and scans the result into the given value.
-func (_s *DailySuggestionSelect) Scan(ctx context.Context, v any) error {
+func (_s *DatePlanSelect) Scan(ctx context.Context, v any) error {
 	ctx = setContextOp(ctx, _s.ctx, ent.OpQuerySelect)
 	if err := _s.prepareQuery(ctx); err != nil {
 		return err
 	}
-	return scanWithInterceptors[*DailySuggestionQuery, *DailySuggestionSelect](ctx, _s.DailySuggestionQuery, _s, _s.inters, v)
+	return scanWithInterceptors[*DatePlanQuery, *DatePlanSelect](ctx, _s.DatePlanQuery, _s, _s.inters, v)
 }
 
-func (_s *DailySuggestionSelect) sqlScan(ctx context.Context, root *DailySuggestionQuery, v any) error {
+func (_s *DatePlanSelect) sqlScan(ctx context.Context, root *DatePlanQuery, v any) error {
 	selector := root.sqlQuery(ctx)
 	aggregation := make([]string, 0, len(_s.fns))
 	for _, fn := range _s.fns {
@@ -654,7 +732,7 @@ func (_s *DailySuggestionSelect) sqlScan(ctx context.Context, root *DailySuggest
 }
 
 // Modify adds a query modifier for attaching custom logic to queries.
-func (_s *DailySuggestionSelect) Modify(modifiers ...func(s *sql.Selector)) *DailySuggestionSelect {
+func (_s *DatePlanSelect) Modify(modifiers ...func(s *sql.Selector)) *DatePlanSelect {
 	_s.modifiers = append(_s.modifiers, modifiers...)
 	return _s
 }

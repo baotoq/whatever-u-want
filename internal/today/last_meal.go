@@ -14,8 +14,14 @@ import (
 	"github.com/google/uuid"
 )
 
-type Yesterday struct {
+const (
+	lastMealDays = 7
+	partners     = 2
+)
+
+type LastMeal struct {
 	PickID    uuid.UUID       `json:"pickId"`
+	Day       string          `json:"day"`
 	PlaceID   uuid.UUID       `json:"placeId"`
 	PlaceName string          `json:"placeName"`
 	HasPhoto  bool            `json:"hasPhoto"`
@@ -30,25 +36,27 @@ type UndoRating struct {
 }
 
 type Undo struct {
-	PlaceID uuid.UUID    `json:"placeId"`
-	At      time.Time    `json:"at"`
-	By      int          `json:"by"`
-	Marked  bool         `json:"marked"`
-	Ratings []UndoRating `json:"ratings"`
+	PlaceID  uuid.UUID    `json:"placeId"`
+	At       time.Time    `json:"at"`
+	By       int          `json:"by"`
+	AgreedAt *time.Time   `json:"agreedAt"`
+	Meal     *pick.Meal   `json:"meal"`
+	Marked   bool         `json:"marked"`
+	Ratings  []UndoRating `json:"ratings"`
 }
 
-func finalOfYesterday(now time.Time) []predicate.Pick {
+func mealsOfLastDays(now time.Time) []predicate.Pick {
 	today := startOfDay(now)
 	return []predicate.Pick{
-		pick.PickedAtGTE(today.AddDate(0, 0, -1)),
+		pick.PickedAtGTE(today.AddDate(0, 0, -lastMealDays)),
 		pick.PickedAtLT(today),
-		pick.OutcomeIn(pick.OutcomeMarked, pick.OutcomeKept),
+		eaten,
 	}
 }
 
-func readYesterday(ctx context.Context, client *ent.Client, now time.Time) (*Yesterday, error) {
+func readLastMeal(ctx context.Context, client *ent.Client, now time.Time) (*LastMeal, error) {
 	row, err := client.Pick.Query().
-		Where(finalOfYesterday(now)...).
+		Where(mealsOfLastDays(now)...).
 		Where(pick.HasPlaceWith(place.RemovedAtIsNil())).
 		Order(ent.Desc(pick.FieldPickedAt)).
 		WithPlace(func(q *ent.PlaceQuery) { q.WithRatings(places.WithRatings) }).
@@ -59,19 +67,31 @@ func readYesterday(ctx context.Context, client *ent.Client, now time.Time) (*Yes
 	if err != nil {
 		return nil, err
 	}
-	hasPhoto, err := row.QueryPhoto().Exist(ctx)
-	if err != nil {
-		return nil, err
-	}
 	p := row.Edges.Place
-	return &Yesterday{
+	last := &LastMeal{
 		PickID:    row.ID,
+		Day:       dayOf(row.PickedAt),
 		PlaceID:   p.ID,
 		PlaceName: p.Name,
-		HasPhoto:  hasPhoto,
 		CanRate:   p.Status != place.StatusBlacklisted,
 		Ratings:   places.RatingsOf(p),
-	}, nil
+	}
+	done := !last.CanRate || ratedByBoth(p, startOfDay(row.PickedAt))
+	if done && last.Day != dayOf(now.AddDate(0, 0, -1)) {
+		return nil, nil
+	}
+	last.HasPhoto, err = row.QueryPhoto().Exist(ctx)
+	return last, err
+}
+
+func ratedByBoth(p *ent.Place, since time.Time) bool {
+	n := 0
+	for _, r := range p.Edges.Ratings {
+		if !r.RatedAt.Before(since) {
+			n++
+		}
+	}
+	return n == partners
 }
 
 func NotGone(ctx context.Context, client *ent.Client, rawPickID string, now time.Time) (Undo, error) {
@@ -85,14 +105,14 @@ func NotGone(ctx context.Context, client *ent.Client, rawPickID string, now time
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	row, err := tx.Pick.Query().Where(finalOfYesterday(now)...).Where(pick.ID(id)).ForUpdate().Only(ctx)
+	row, err := tx.Pick.Query().Where(mealsOfLastDays(now)...).Where(pick.ID(id)).ForUpdate().Only(ctx)
 	if ent.IsNotFound(err) {
 		return Undo{}, httpx.ErrNotFound
 	}
 	if err != nil {
 		return Undo{}, err
 	}
-	undo := Undo{PlaceID: row.PlaceID, At: row.PickedAt.UTC(), By: row.PickedBy}
+	undo := Undo{PlaceID: row.PlaceID, At: row.PickedAt.UTC(), By: row.PickedBy, AgreedAt: row.AgreedAt, Meal: row.Meal}
 	if undo.Ratings, err = takeBackRatings(ctx, tx, row.ID); err != nil {
 		return Undo{}, err
 	}
@@ -118,11 +138,17 @@ func NotGone(ctx context.Context, client *ent.Client, rawPickID string, now time
 
 func UndoNotGone(ctx context.Context, client *ent.Client, undo Undo, now time.Time) error {
 	today := startOfDay(now)
-	if undo.At.Before(today.AddDate(0, 0, -1)) || !undo.At.Before(today) {
+	if undo.At.Before(today.AddDate(0, 0, -lastMealDays)) || !undo.At.Before(today) {
 		return httpx.FieldErrors{"at": "invalid"}
 	}
 	if undo.By != 1 && undo.By != 2 {
 		return httpx.FieldErrors{"by": "invalid"}
+	}
+	if undo.AgreedAt != nil && undo.AgreedAt.After(now) {
+		return httpx.FieldErrors{"agreedAt": "invalid"}
+	}
+	if undo.Meal != nil && pick.MealValidator(*undo.Meal) != nil {
+		return httpx.FieldErrors{"meal": "invalid"}
 	}
 	for _, r := range undo.Ratings {
 		if !r.valid() {
@@ -157,6 +183,8 @@ func UndoNotGone(ctx context.Context, client *ent.Client, undo Undo, now time.Ti
 		SetPlaceID(undo.PlaceID).
 		SetPickedBy(undo.By).
 		SetPickedAt(undo.At).
+		SetNillableAgreedAt(undo.AgreedAt).
+		SetNillableMeal(undo.Meal).
 		SetOutcome(outcome).
 		Save(ctx)
 	if err != nil {

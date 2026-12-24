@@ -71,6 +71,11 @@ func PickedAt(v time.Time) predicate.Pick {
 	return predicate.Pick(sql.FieldEQ(FieldPickedAt, v))
 }
 
+// AgreedAt applies equality check predicate on the "agreed_at" field. It's identical to AgreedAtEQ.
+func AgreedAt(v time.Time) predicate.Pick {
+	return predicate.Pick(sql.FieldEQ(FieldAgreedAt, v))
+}
+
 // PlaceIDEQ applies the EQ predicate on the "place_id" field.
 func PlaceIDEQ(v uuid.UUID) predicate.Pick {
 	return predicate.Pick(sql.FieldEQ(FieldPlaceID, v))
@@ -169,6 +174,86 @@ func OutcomeIn(vs ...Outcome) predicate.Pick {
 // OutcomeNotIn applies the NotIn predicate on the "outcome" field.
 func OutcomeNotIn(vs ...Outcome) predicate.Pick {
 	return predicate.Pick(sql.FieldNotIn(FieldOutcome, vs...))
+}
+
+// MealEQ applies the EQ predicate on the "meal" field.
+func MealEQ(v Meal) predicate.Pick {
+	return predicate.Pick(sql.FieldEQ(FieldMeal, v))
+}
+
+// MealNEQ applies the NEQ predicate on the "meal" field.
+func MealNEQ(v Meal) predicate.Pick {
+	return predicate.Pick(sql.FieldNEQ(FieldMeal, v))
+}
+
+// MealIn applies the In predicate on the "meal" field.
+func MealIn(vs ...Meal) predicate.Pick {
+	return predicate.Pick(sql.FieldIn(FieldMeal, vs...))
+}
+
+// MealNotIn applies the NotIn predicate on the "meal" field.
+func MealNotIn(vs ...Meal) predicate.Pick {
+	return predicate.Pick(sql.FieldNotIn(FieldMeal, vs...))
+}
+
+// MealIsNil applies the IsNil predicate on the "meal" field.
+func MealIsNil() predicate.Pick {
+	return predicate.Pick(sql.FieldIsNull(FieldMeal))
+}
+
+// MealNotNil applies the NotNil predicate on the "meal" field.
+func MealNotNil() predicate.Pick {
+	return predicate.Pick(sql.FieldNotNull(FieldMeal))
+}
+
+// AgreedAtEQ applies the EQ predicate on the "agreed_at" field.
+func AgreedAtEQ(v time.Time) predicate.Pick {
+	return predicate.Pick(sql.FieldEQ(FieldAgreedAt, v))
+}
+
+// AgreedAtNEQ applies the NEQ predicate on the "agreed_at" field.
+func AgreedAtNEQ(v time.Time) predicate.Pick {
+	return predicate.Pick(sql.FieldNEQ(FieldAgreedAt, v))
+}
+
+// AgreedAtIn applies the In predicate on the "agreed_at" field.
+func AgreedAtIn(vs ...time.Time) predicate.Pick {
+	return predicate.Pick(sql.FieldIn(FieldAgreedAt, vs...))
+}
+
+// AgreedAtNotIn applies the NotIn predicate on the "agreed_at" field.
+func AgreedAtNotIn(vs ...time.Time) predicate.Pick {
+	return predicate.Pick(sql.FieldNotIn(FieldAgreedAt, vs...))
+}
+
+// AgreedAtGT applies the GT predicate on the "agreed_at" field.
+func AgreedAtGT(v time.Time) predicate.Pick {
+	return predicate.Pick(sql.FieldGT(FieldAgreedAt, v))
+}
+
+// AgreedAtGTE applies the GTE predicate on the "agreed_at" field.
+func AgreedAtGTE(v time.Time) predicate.Pick {
+	return predicate.Pick(sql.FieldGTE(FieldAgreedAt, v))
+}
+
+// AgreedAtLT applies the LT predicate on the "agreed_at" field.
+func AgreedAtLT(v time.Time) predicate.Pick {
+	return predicate.Pick(sql.FieldLT(FieldAgreedAt, v))
+}
+
+// AgreedAtLTE applies the LTE predicate on the "agreed_at" field.
+func AgreedAtLTE(v time.Time) predicate.Pick {
+	return predicate.Pick(sql.FieldLTE(FieldAgreedAt, v))
+}
+
+// AgreedAtIsNil applies the IsNil predicate on the "agreed_at" field.
+func AgreedAtIsNil() predicate.Pick {
+	return predicate.Pick(sql.FieldIsNull(FieldAgreedAt))
+}
+
+// AgreedAtNotNil applies the NotNil predicate on the "agreed_at" field.
+func AgreedAtNotNil() predicate.Pick {
+	return predicate.Pick(sql.FieldNotNull(FieldAgreedAt))
 }
 
 // HasPlace applies the HasEdge predicate on the "place" edge.

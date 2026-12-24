@@ -6,6 +6,7 @@ import { filterSnapshot } from "@/lib/offline-filter";
 import type { Pick, Place } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
 import { useSnapshot } from "@/lib/snapshot";
+import { current, currentDay, dayOf, type Today } from "@/lib/today";
 
 export type Source = "server" | "stored" | "none";
 
@@ -88,8 +89,6 @@ export function usePlace(id: string) {
   };
 }
 
-const vietnamDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
-
 export function useTodayPick() {
   const snapshot = useSnapshot();
   const today = useQuery({
@@ -97,11 +96,14 @@ export function useTodayPick() {
     queryFn: () => api<{ pick: Pick | null }>("/api/picks/today"),
     select: (data) => data.pick,
   });
-  const storedPick =
-    snapshot?.todayPick &&
-    vietnamDay.format(new Date(snapshot.todayPick.at)) === vietnamDay.format(new Date())
-      ? snapshot.todayPick
-      : null;
+  const storedPick = snapshot?.todayPick && dayOf(snapshot.todayPick.at) === currentDay() ? snapshot.todayPick : null;
   const useStored = today.data === undefined && (today.isPending || unreachable(today.error));
   return { data: today.data !== undefined ? today.data : useStored ? storedPick : null };
+}
+
+export function useToday() {
+  const snapshot = useSnapshot();
+  const query = useQuery({ queryKey: queryKeys.today, queryFn: () => api<Today>("/api/today") });
+  const today = currentDay();
+  return { today, state: current([query.data, snapshot?.today], today), isPending: query.isPending };
 }

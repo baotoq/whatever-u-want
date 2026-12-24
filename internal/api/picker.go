@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/baotoq/whatever-u-want/ent"
+	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/internal/auth"
 	"github.com/baotoq/whatever-u-want/internal/picker"
@@ -26,6 +27,7 @@ type suggestBody struct {
 	} `json:"filters"`
 	Exclude []string  `json:"exclude"`
 	Within  *[]string `json:"within"`
+	Meal    pick.Meal `json:"meal"`
 }
 
 func suggest(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
@@ -55,6 +57,9 @@ func parseSuggest(body suggestBody) (picker.SuggestInput, error) {
 	if body.Within != nil {
 		within = parseIDs(errs, "within", *body.Within)
 	}
+	if body.Meal != "" && pick.MealValidator(body.Meal) != nil {
+		errs["meal"] = "invalid"
+	}
 	if len(errs) > 0 {
 		return picker.SuggestInput{}, errs
 	}
@@ -69,7 +74,7 @@ func parseSuggest(body suggestBody) (picker.SuggestInput, error) {
 		return picker.SuggestInput{}, err
 	}
 	filter.Within = within
-	return picker.SuggestInput{Filter: filter, Exclude: exclude}, nil
+	return picker.SuggestInput{Filter: filter, Exclude: exclude, Meal: body.Meal}, nil
 }
 
 func parseIDs(errs httpx.FieldErrors, field string, raw []string) []uuid.UUID {
@@ -94,19 +99,22 @@ type pickBody struct {
 	Passed  []string `json:"passed"`
 }
 
-type lockBody struct {
-	PlaceID string `json:"placeId"`
+func decodePick(w http.ResponseWriter, r *http.Request) (body pickBody, passed []uuid.UUID, ok bool) {
+	if !httpx.DecodeJSON(w, r, &body) {
+		return body, nil, false
+	}
+	errs := httpx.FieldErrors{}
+	passed = parseIDs(errs, "passed", body.Passed)
+	if len(errs) > 0 {
+		httpx.WriteError(w, r, errs)
+		return body, nil, false
+	}
+	return body, passed, true
 }
 
 func lockPick(w http.ResponseWriter, r *http.Request, client *ent.Client, partner auth.Partner) {
-	var body pickBody
-	if !httpx.DecodeJSON(w, r, &body) {
-		return
-	}
-	errs := httpx.FieldErrors{}
-	passed := parseIDs(errs, "passed", body.Passed)
-	if len(errs) > 0 {
-		httpx.WriteError(w, r, errs)
+	body, passed, ok := decodePick(w, r)
+	if !ok {
 		return
 	}
 	p, err := picker.Lock(r.Context(), client, partner, body.PlaceID, time.Now(), passed...)

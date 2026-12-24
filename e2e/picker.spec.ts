@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { partners } from "./env";
+import { moveDate } from "./plan";
 
 async function addPlace(page: Page, name: string, tag: string) {
   await page.getByRole("link", { name: "Thêm quán" }).click();
@@ -20,6 +21,7 @@ test("pick a place, skip it, undo, then lock it in", async ({ page }) => {
   await page.getByLabel("Passcode").fill(partners.em.passcode);
   await page.getByRole("button", { name: "Vào" }).click();
   await expect(page.getByRole("banner").getByText(partners.em.name)).toBeVisible();
+  await moveDate(page, 0);
   for (const name of names) {
     await addPlace(page, name, tag);
   }

@@ -52,9 +52,9 @@ internal/
 └── api/{today,picker,router}.go
 app/calendar/[file]/route.ts      # static calendar files
 lib/{today,calendar,places,history,offline-data}.ts
-components/today/{today-card,date-sheet,last-meal-line,lock-buttons}.tsx
+components/today/{today-card,date-sheet,last-meal-line,lock-buttons}.tsx, use-today-action.ts
 app/(app)/{pick,missed,place}/page.tsx, components/history/history-entry.tsx
-e2e/week.spec.ts, e2e/{today,tidy,missed,rating,offline}.spec.ts, e2e/shifttime/
+e2e/week.spec.ts, e2e/plan.ts, e2e/{today,tidy,missed,rating,offline,history,picker,taste}.spec.ts, e2e/shifttime/
 ```
 
 ## Risks

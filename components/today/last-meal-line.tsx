@@ -15,14 +15,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { api, ApiError } from "@/lib/api";
-import { useCanWrite } from "@/lib/connectivity";
 import { refreshSnapshot } from "@/lib/snapshot";
-import type { NotGoneUndo, Today } from "@/lib/today";
+import { pastDayName, type LastMeal, type NotGoneUndo } from "@/lib/today";
 
-export function YesterdayLine({ yesterday }: { yesterday: NonNullable<Today["yesterday"]> }) {
+export function LastMealLine({ meal, today, disabled }: { meal: LastMeal; today: string; disabled: boolean }) {
   const [asking, setAsking] = useState(false);
   const queryClient = useQueryClient();
-  const write = useCanWrite();
 
   const refresh = async () => {
     await Promise.all(["places", "place", "picks"].map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
@@ -32,7 +30,7 @@ export function YesterdayLine({ yesterday }: { yesterday: NonNullable<Today["yes
   const undo = async (body: NotGoneUndo) => {
     try {
       await api<void>("/api/picks/undo-not-gone", { method: "POST", body });
-      toast.success("Đã lấy lại lần chốt hôm qua");
+      toast.success("Đã lấy lại bữa đó");
     } catch {
       toast.error("Không lấy lại được.");
     }
@@ -40,9 +38,9 @@ export function YesterdayLine({ yesterday }: { yesterday: NonNullable<Today["yes
   };
 
   const notGone = useMutation({
-    mutationFn: () => api<NotGoneUndo>(`/api/picks/${yesterday.pickId}/not-gone`, { method: "POST" }),
+    mutationFn: () => api<NotGoneUndo>(`/api/picks/${meal.pickId}/not-gone`, { method: "POST" }),
     onSuccess: (body) => {
-      toast.success("Đã bỏ lần chốt hôm qua", {
+      toast.success("Đã bỏ bữa đó", {
         duration: 8000,
         action: { label: "Hoàn tác", onClick: () => void undo(body) },
       });
@@ -56,26 +54,28 @@ export function YesterdayLine({ yesterday }: { yesterday: NonNullable<Today["yes
   });
 
   return (
-    <section aria-label="Hôm qua" className="space-y-1 text-sm text-muted-foreground">
+    <section aria-label="Bữa gần nhất" className="space-y-1 text-sm text-muted-foreground">
       <div className="flex items-center gap-2">
-        <p className="min-w-0 truncate">Hôm qua ăn {yesterday.placeName}</p>
+        <p className="min-w-0 truncate">
+          {pastDayName(meal.day, today)} ăn {meal.placeName}
+        </p>
         <Button
           variant="ghost"
           size="sm"
           className="ml-auto h-9 shrink-0"
-          disabled={write.disabled || notGone.isPending}
-          onClick={() => (yesterday.hasPhoto ? setAsking(true) : notGone.mutate())}
+          disabled={disabled || notGone.isPending}
+          onClick={() => (meal.hasPhoto ? setAsking(true) : notGone.mutate())}
         >
           Không đi
         </Button>
       </div>
-      {yesterday.canRate && (
-        <RatingFaces placeId={yesterday.placeId} pickId={yesterday.pickId} given={yesterday.ratings} />
+      {meal.canRate && (
+        <RatingFaces placeId={meal.placeId} pickId={meal.pickId} given={meal.ratings} disabled={disabled} />
       )}
       <Dialog open={asking} onOpenChange={setAsking}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Bỏ lần chốt hôm qua?</DialogTitle>
+            <DialogTitle>Bỏ bữa này?</DialogTitle>
             <DialogDescription>Ảnh của lần này cũng bị xoá, không lấy lại được.</DialogDescription>
           </DialogHeader>
           <DialogFooter>

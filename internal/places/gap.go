@@ -10,7 +10,7 @@ import (
 	"github.com/google/uuid"
 )
 
-const LongUnpickedDays = 30
+const LongUnpickedDays = 60
 
 var Vietnam = time.FixedZone("ICT", 7*60*60)
 

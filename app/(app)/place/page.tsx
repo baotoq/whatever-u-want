@@ -24,9 +24,11 @@ import {
 } from "@/components/ui/dialog";
 import { api, ApiError } from "@/lib/api";
 import { useCanWrite } from "@/lib/connectivity";
+import { shortDate } from "@/lib/history";
 import { usePlace } from "@/lib/offline-data";
 import { priceBandLabels, statusLabels, type Place } from "@/lib/places";
 import { findTikTokLink } from "@/lib/tiktok-lookup";
+import { dayOf } from "@/lib/today";
 import { cn } from "@/lib/utils";
 
 const dateFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short" });
@@ -231,7 +233,7 @@ function PlaceDetail({ place }: { place: Place }) {
         </p>
         {place.lastPick && (
           <p>
-            Chốt đi ăn lần cuối lúc {dateFormat.format(new Date(place.lastPick.at))} bởi {place.lastPick.by.displayName}
+            Chốt đi ăn lần cuối ngày {shortDate(dayOf(place.lastPick.at))} bởi {place.lastPick.by.displayName}
           </p>
         )}
         {place.updatedAt !== place.createdAt && (

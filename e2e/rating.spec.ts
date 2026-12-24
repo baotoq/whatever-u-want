@@ -43,7 +43,7 @@ test("each partner rates yesterday's meal with one tap", async ({ page, browser 
   // Assert
   await expect(face(page, "Ngon")).toHaveAttribute("aria-pressed", "true");
   await em.goto("/");
-  const line = em.getByRole("region", { name: "Hôm qua" });
+  const line = em.getByRole("region", { name: "Bữa gần nhất" });
   await expect(line).toContainText(`${partners.anh.name}: 😋 Ngon`);
   await expect(face(em, "Ngon")).toHaveAttribute("aria-pressed", "false");
 

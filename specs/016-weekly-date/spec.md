@@ -88,13 +88,14 @@ The line about the last meal, with "Không đi" and the three faces, no longer d
 
 **Why this priority**: Somebody who goes out once a week does not open the app exactly on the next day.
 
-**Independent Test**: Open the app three days after a date: the line names the day and both can still rate; once both have, it is gone.
+**Independent Test**: Open the app three days after a date: the line names the day and both can still rate; once both have since that day,
+it is gone.
 
 **Acceptance Scenarios**:
 
 1. **Given** a date 3 days ago that a partner has not rated, **When** the app opens, **Then** the line "Thứ Bảy ăn {quán}" is there with
    the faces and "Không đi".
-2. **Given** both rated a date, **When** the app opens from the second day after it on, **Then** the line is gone.
+2. **Given** both have rated the place since the date, **When** the app opens from the second day after it on, **Then** the line is gone.
 3. **Given** a date more than 7 days ago or a newer one, **When** the app opens, **Then** its line is gone.
 
 ---
@@ -140,7 +141,8 @@ One tap adds a repeating event to the phone's calendar, on the day and at the ti
 - A tap on a place that is no longer the current one, because the other partner changed it meanwhile, does nothing but refresh the card.
 - The place locked in for later is blacklisted or removed before the day: the lock-in is void and another place shows.
 - On the day itself another place is locked in through the picker: as before, the day's last lock-in is the meal.
-- A meal on a day before the date: it is today's meal on that day; the place for the date stays.
+- A meal on a day before the date: it is today's meal on that day, and the place for the date stays. If it was at that very place, a new date
+  begins the day after.
 - Every place was turned down: "Xem lại từ đầu", as before; it forgets the turn-downs for this date.
 - No connection: the card shows the place for the date until its day is over, also when it was loaded on an earlier day.
 - "Rẻ", "cay", "hẹn hò" and "việt" are not kinds of food to vary, nor are tags of the couple's own that name no food.
@@ -188,7 +190,7 @@ One tap adds a repeating event to the phone's calendar, on the day and at the ti
 | "Lâu rồi chưa ăn", twice as often and in "Nhớ quán cũ" (004) | more than 30 days | more than 60 days |
 | Often turned down, half as often (014) | 3 days within 60 | 2 days within 180 |
 | Very often turned down, a quarter as often (014) | 6 days within 60 | 4 days within 180 |
-| Line about the last meal (011, 012) | 1 day | 7 days, from the second on only until both have rated |
+| Line about the last meal (011, 012) | 1 day | 7 days, from the second on only until both have rated since |
 
 **Reminder**
 

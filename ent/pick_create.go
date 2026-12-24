@@ -68,6 +68,34 @@ func (_c *PickCreate) SetNillableOutcome(v *pick.Outcome) *PickCreate {
 	return _c
 }
 
+// SetMeal sets the "meal" field.
+func (_c *PickCreate) SetMeal(v pick.Meal) *PickCreate {
+	_c.mutation.SetMeal(v)
+	return _c
+}
+
+// SetNillableMeal sets the "meal" field if the given value is not nil.
+func (_c *PickCreate) SetNillableMeal(v *pick.Meal) *PickCreate {
+	if v != nil {
+		_c.SetMeal(*v)
+	}
+	return _c
+}
+
+// SetAgreedAt sets the "agreed_at" field.
+func (_c *PickCreate) SetAgreedAt(v time.Time) *PickCreate {
+	_c.mutation.SetAgreedAt(v)
+	return _c
+}
+
+// SetNillableAgreedAt sets the "agreed_at" field if the given value is not nil.
+func (_c *PickCreate) SetNillableAgreedAt(v *time.Time) *PickCreate {
+	if v != nil {
+		_c.SetAgreedAt(*v)
+	}
+	return _c
+}
+
 // SetID sets the "id" field.
 func (_c *PickCreate) SetID(v uuid.UUID) *PickCreate {
 	_c.mutation.SetID(v)
@@ -200,6 +228,11 @@ func (_c *PickCreate) check() error {
 			return &ValidationError{Name: "outcome", err: fmt.Errorf(`ent: validator failed for field "Pick.outcome": %w`, err)}
 		}
 	}
+	if v, ok := _c.mutation.Meal(); ok {
+		if err := pick.MealValidator(v); err != nil {
+			return &ValidationError{Name: "meal", err: fmt.Errorf(`ent: validator failed for field "Pick.meal": %w`, err)}
+		}
+	}
 	if len(_c.mutation.PlaceIDs()) == 0 {
 		return &ValidationError{Name: "place", err: errors.New(`ent: missing required edge "Pick.place"`)}
 	}
@@ -249,6 +282,14 @@ func (_c *PickCreate) createSpec() (*Pick, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Outcome(); ok {
 		_spec.SetField(pick.FieldOutcome, field.TypeEnum, value)
 		_node.Outcome = value
+	}
+	if value, ok := _c.mutation.Meal(); ok {
+		_spec.SetField(pick.FieldMeal, field.TypeEnum, value)
+		_node.Meal = &value
+	}
+	if value, ok := _c.mutation.AgreedAt(); ok {
+		_spec.SetField(pick.FieldAgreedAt, field.TypeTime, value)
+		_node.AgreedAt = &value
 	}
 	if nodes := _c.mutation.PlaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
@@ -405,6 +446,12 @@ func (u *PickUpsertOne) UpdateNewValues() *PickUpsertOne {
 		}
 		if _, exists := u.create.mutation.PickedAt(); exists {
 			s.SetIgnore(pick.FieldPickedAt)
+		}
+		if _, exists := u.create.mutation.Meal(); exists {
+			s.SetIgnore(pick.FieldMeal)
+		}
+		if _, exists := u.create.mutation.AgreedAt(); exists {
+			s.SetIgnore(pick.FieldAgreedAt)
 		}
 	}))
 	return u
@@ -642,6 +689,12 @@ func (u *PickUpsertBulk) UpdateNewValues() *PickUpsertBulk {
 			}
 			if _, exists := b.mutation.PickedAt(); exists {
 				s.SetIgnore(pick.FieldPickedAt)
+			}
+			if _, exists := b.mutation.Meal(); exists {
+				s.SetIgnore(pick.FieldMeal)
+			}
+			if _, exists := b.mutation.AgreedAt(); exists {
+				s.SetIgnore(pick.FieldAgreedAt)
 			}
 		}
 	}))

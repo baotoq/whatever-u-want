@@ -23,14 +23,14 @@ func TestMissedListsLongUnpickedPlacesLongestGapFirst(t *testing.T) {
 			client.Pick.Create().SetPlaceID(p.ID).SetPickedBy(2).SetPickedAt(t0.AddDate(0, 0, -d)).ExecX(ctx)
 		}
 	}
-	add("ba lăm", place.StatusBeenThere, 200, 120, 35)
-	add("sáu mươi", place.StatusBeenThere, 200, 60)
+	add("sáu lăm", place.StatusBeenThere, 200, 120, 65)
 	add("chín mươi", place.StatusBeenThere, 200, 90)
-	add("mười", place.StatusBeenThere, 200, 90, 10)
-	add("bốn lăm chưa chốt", place.StatusBeenThere, 45)
+	add("trăm hai", place.StatusBeenThere, 200, 120)
+	add("sáu mươi", place.StatusBeenThere, 200, 90, 60)
+	add("bảy lăm chưa chốt", place.StatusBeenThere, 75)
 	add("mới thêm", place.StatusBeenThere, 5)
 	add("bị chê", place.StatusBlacklisted, 200, 100)
-	add("muốn thử", place.StatusWantToTry, 200, 50)
+	add("muốn thử", place.StatusWantToTry, 200, 80)
 	add("đã xoá", place.StatusBeenThere, 200, 70)
 	client.Place.Update().Where(place.Name("đã xoá")).SetRemovedAt(t0).ExecX(ctx)
 
@@ -50,9 +50,8 @@ func TestMissedListsLongUnpickedPlacesLongestGapFirst(t *testing.T) {
 	for _, p := range got {
 		rows = append(rows, row{p.Name, p.LongUnpicked.Days, p.LongUnpicked.NeverPicked})
 	}
-	want := []row{{"chín mươi", 90, false}, {"sáu mươi", 60, false}, {"bốn lăm chưa chốt", 45, true}, {"ba lăm", 35, false}}
+	want := []row{{"trăm hai", 120, false}, {"chín mươi", 90, false}, {"bảy lăm chưa chốt", 75, true}, {"sáu lăm", 65, false}}
 	if !slices.Equal(rows, want) {
 		t.Errorf("Missed = %v, want %v", rows, want)
 	}
 }
-

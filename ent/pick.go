@@ -29,6 +29,10 @@ type Pick struct {
 	PickedAt time.Time `json:"picked_at,omitempty"`
 	// Outcome holds the value of the "outcome" field.
 	Outcome pick.Outcome `json:"outcome,omitempty"`
+	// Meal holds the value of the "meal" field.
+	Meal *pick.Meal `json:"meal,omitempty"`
+	// AgreedAt holds the value of the "agreed_at" field.
+	AgreedAt *time.Time `json:"agreed_at,omitempty"`
 	// Edges holds the relations/edges for other nodes in the graph.
 	// The values are being populated by the PickQuery when eager-loading is set.
 	Edges        PickEdges `json:"edges"`
@@ -99,9 +103,9 @@ func (*Pick) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case pick.FieldPickedBy:
 			values[i] = new(sql.NullInt64)
-		case pick.FieldOutcome:
+		case pick.FieldOutcome, pick.FieldMeal:
 			values[i] = new(sql.NullString)
-		case pick.FieldPickedAt:
+		case pick.FieldPickedAt, pick.FieldAgreedAt:
 			values[i] = new(sql.NullTime)
 		case pick.FieldID, pick.FieldPlaceID:
 			values[i] = new(uuid.UUID)
@@ -149,6 +153,20 @@ func (_m *Pick) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field outcome", values[i])
 			} else if value.Valid {
 				_m.Outcome = pick.Outcome(value.String)
+			}
+		case pick.FieldMeal:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field meal", values[i])
+			} else if value.Valid {
+				_m.Meal = new(pick.Meal)
+				*_m.Meal = pick.Meal(value.String)
+			}
+		case pick.FieldAgreedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field agreed_at", values[i])
+			} else if value.Valid {
+				_m.AgreedAt = new(time.Time)
+				*_m.AgreedAt = value.Time
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -217,6 +235,16 @@ func (_m *Pick) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("outcome=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Outcome))
+	builder.WriteString(", ")
+	if v := _m.Meal; v != nil {
+		builder.WriteString("meal=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.AgreedAt; v != nil {
+		builder.WriteString("agreed_at=")
+		builder.WriteString(v.Format(time.ANSIC))
+	}
 	builder.WriteByte(')')
 	return builder.String()
 }

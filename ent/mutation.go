@@ -12,7 +12,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
-	"github.com/baotoq/whatever-u-want/ent/dailysuggestion"
+	"github.com/baotoq/whatever-u-want/ent/dateplan"
 	"github.com/baotoq/whatever-u-want/ent/lookupquota"
 	"github.com/baotoq/whatever-u-want/ent/mealphoto"
 	"github.com/baotoq/whatever-u-want/ent/partner"
@@ -38,19 +38,19 @@ const (
 	OpUpdateOne = ent.OpUpdateOne
 
 	// Node types.
-	TypeBlacklistEntry  = "BlacklistEntry"
-	TypeDailySuggestion = "DailySuggestion"
-	TypeLookupQuota     = "LookupQuota"
-	TypeMealPhoto       = "MealPhoto"
-	TypePartner         = "Partner"
-	TypePick            = "Pick"
-	TypePlace           = "Place"
-	TypePlacePicture    = "PlacePicture"
-	TypeRating          = "Rating"
-	TypeSession         = "Session"
-	TypeSigninLock      = "SigninLock"
-	TypeTag             = "Tag"
-	TypeTurnDown        = "TurnDown"
+	TypeBlacklistEntry = "BlacklistEntry"
+	TypeDatePlan       = "DatePlan"
+	TypeLookupQuota    = "LookupQuota"
+	TypeMealPhoto      = "MealPhoto"
+	TypePartner        = "Partner"
+	TypePick           = "Pick"
+	TypePlace          = "Place"
+	TypePlacePicture   = "PlacePicture"
+	TypeRating         = "Rating"
+	TypeSession        = "Session"
+	TypeSigninLock     = "SigninLock"
+	TypeTag            = "Tag"
+	TypeTurnDown       = "TurnDown"
 )
 
 // BlacklistEntryMutation represents an operation that mutates the BlacklistEntry nodes in the graph.
@@ -925,33 +925,39 @@ func (m *BlacklistEntryMutation) ResetEdge(name string) error {
 	return fmt.Errorf("unknown BlacklistEntry edge %s", name)
 }
 
-// DailySuggestionMutation represents an operation that mutates the DailySuggestion nodes in the graph.
-type DailySuggestionMutation struct {
+// DatePlanMutation represents an operation that mutates the DatePlan nodes in the graph.
+type DatePlanMutation struct {
 	config
 	op                Op
 	typ               string
-	id                *string
+	id                *int
+	started_on        *string
 	turned_down       *[]schema.TurnedDown
 	appendturned_down []schema.TurnedDown
+	day               *string
+	meal              *dateplan.Meal
+	locked_at         *time.Time
 	clearedFields     map[string]struct{}
 	place             *uuid.UUID
 	clearedplace      bool
+	locker            *int
+	clearedlocker     bool
 	done              bool
-	oldValue          func(context.Context) (*DailySuggestion, error)
-	predicates        []predicate.DailySuggestion
+	oldValue          func(context.Context) (*DatePlan, error)
+	predicates        []predicate.DatePlan
 }
 
-var _ ent.Mutation = (*DailySuggestionMutation)(nil)
+var _ ent.Mutation = (*DatePlanMutation)(nil)
 
-// dailysuggestionOption allows management of the mutation configuration using functional options.
-type dailysuggestionOption func(*DailySuggestionMutation)
+// dateplanOption allows management of the mutation configuration using functional options.
+type dateplanOption func(*DatePlanMutation)
 
-// newDailySuggestionMutation creates new mutation for the DailySuggestion entity.
-func newDailySuggestionMutation(c config, op Op, opts ...dailysuggestionOption) *DailySuggestionMutation {
-	m := &DailySuggestionMutation{
+// newDatePlanMutation creates new mutation for the DatePlan entity.
+func newDatePlanMutation(c config, op Op, opts ...dateplanOption) *DatePlanMutation {
+	m := &DatePlanMutation{
 		config:        c,
 		op:            op,
-		typ:           TypeDailySuggestion,
+		typ:           TypeDatePlan,
 		clearedFields: make(map[string]struct{}),
 	}
 	for _, opt := range opts {
@@ -960,20 +966,20 @@ func newDailySuggestionMutation(c config, op Op, opts ...dailysuggestionOption) 
 	return m
 }
 
-// withDailySuggestionID sets the ID field of the mutation.
-func withDailySuggestionID(id string) dailysuggestionOption {
-	return func(m *DailySuggestionMutation) {
+// withDatePlanID sets the ID field of the mutation.
+func withDatePlanID(id int) dateplanOption {
+	return func(m *DatePlanMutation) {
 		var (
 			err   error
 			once  sync.Once
-			value *DailySuggestion
+			value *DatePlan
 		)
-		m.oldValue = func(ctx context.Context) (*DailySuggestion, error) {
+		m.oldValue = func(ctx context.Context) (*DatePlan, error) {
 			once.Do(func() {
 				if m.done {
 					err = errors.New("querying old values post mutation is not allowed")
 				} else {
-					value, err = m.Client().DailySuggestion.Get(ctx, id)
+					value, err = m.Client().DatePlan.Get(ctx, id)
 				}
 			})
 			return value, err
@@ -982,10 +988,10 @@ func withDailySuggestionID(id string) dailysuggestionOption {
 	}
 }
 
-// withDailySuggestion sets the old DailySuggestion of the mutation.
-func withDailySuggestion(node *DailySuggestion) dailysuggestionOption {
-	return func(m *DailySuggestionMutation) {
-		m.oldValue = func(context.Context) (*DailySuggestion, error) {
+// withDatePlan sets the old DatePlan of the mutation.
+func withDatePlan(node *DatePlan) dateplanOption {
+	return func(m *DatePlanMutation) {
+		m.oldValue = func(context.Context) (*DatePlan, error) {
 			return node, nil
 		}
 		m.id = &node.ID
@@ -994,7 +1000,7 @@ func withDailySuggestion(node *DailySuggestion) dailysuggestionOption {
 
 // Client returns a new `ent.Client` from the mutation. If the mutation was
 // executed in a transaction (ent.Tx), a transactional client is returned.
-func (m DailySuggestionMutation) Client() *Client {
+func (m DatePlanMutation) Client() *Client {
 	client := &Client{config: m.config}
 	client.init()
 	return client
@@ -1002,7 +1008,7 @@ func (m DailySuggestionMutation) Client() *Client {
 
 // Tx returns an `ent.Tx` for mutations that were executed in transactions;
 // it returns an error otherwise.
-func (m DailySuggestionMutation) Tx() (*Tx, error) {
+func (m DatePlanMutation) Tx() (*Tx, error) {
 	if _, ok := m.driver.(*txDriver); !ok {
 		return nil, errors.New("ent: mutation is not running in a transaction")
 	}
@@ -1012,14 +1018,14 @@ func (m DailySuggestionMutation) Tx() (*Tx, error) {
 }
 
 // SetID sets the value of the id field. Note that this
-// operation is only accepted on creation of DailySuggestion entities.
-func (m *DailySuggestionMutation) SetID(id string) {
+// operation is only accepted on creation of DatePlan entities.
+func (m *DatePlanMutation) SetID(id int) {
 	m.id = &id
 }
 
 // ID returns the ID value in the mutation. Note that the ID is only available
 // if it was provided to the builder or after it was returned from the database.
-func (m *DailySuggestionMutation) ID() (id string, exists bool) {
+func (m *DatePlanMutation) ID() (id int, exists bool) {
 	if m.id == nil {
 		return
 	}
@@ -1030,28 +1036,64 @@ func (m *DailySuggestionMutation) ID() (id string, exists bool) {
 // That means, if the mutation is applied within a transaction with an isolation level such
 // as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
 // or updated by the mutation.
-func (m *DailySuggestionMutation) IDs(ctx context.Context) ([]string, error) {
+func (m *DatePlanMutation) IDs(ctx context.Context) ([]int, error) {
 	switch {
 	case m.op.Is(OpUpdateOne | OpDeleteOne):
 		id, exists := m.ID()
 		if exists {
-			return []string{id}, nil
+			return []int{id}, nil
 		}
 		fallthrough
 	case m.op.Is(OpUpdate | OpDelete):
-		return m.Client().DailySuggestion.Query().Where(m.predicates...).IDs(ctx)
+		return m.Client().DatePlan.Query().Where(m.predicates...).IDs(ctx)
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
 }
 
+// SetStartedOn sets the "started_on" field.
+func (m *DatePlanMutation) SetStartedOn(s string) {
+	m.started_on = &s
+}
+
+// StartedOn returns the value of the "started_on" field in the mutation.
+func (m *DatePlanMutation) StartedOn() (r string, exists bool) {
+	v := m.started_on
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldStartedOn returns the old "started_on" field's value of the DatePlan entity.
+// If the DatePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DatePlanMutation) OldStartedOn(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldStartedOn is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldStartedOn requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldStartedOn: %w", err)
+	}
+	return oldValue.StartedOn, nil
+}
+
+// ResetStartedOn resets all changes to the "started_on" field.
+func (m *DatePlanMutation) ResetStartedOn() {
+	m.started_on = nil
+}
+
 // SetPlaceID sets the "place_id" field.
-func (m *DailySuggestionMutation) SetPlaceID(u uuid.UUID) {
+func (m *DatePlanMutation) SetPlaceID(u uuid.UUID) {
 	m.place = &u
 }
 
 // PlaceID returns the value of the "place_id" field in the mutation.
-func (m *DailySuggestionMutation) PlaceID() (r uuid.UUID, exists bool) {
+func (m *DatePlanMutation) PlaceID() (r uuid.UUID, exists bool) {
 	v := m.place
 	if v == nil {
 		return
@@ -1059,10 +1101,10 @@ func (m *DailySuggestionMutation) PlaceID() (r uuid.UUID, exists bool) {
 	return *v, true
 }
 
-// OldPlaceID returns the old "place_id" field's value of the DailySuggestion entity.
-// If the DailySuggestion object wasn't provided to the builder, the object is fetched from the database.
+// OldPlaceID returns the old "place_id" field's value of the DatePlan entity.
+// If the DatePlan object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DailySuggestionMutation) OldPlaceID(ctx context.Context) (v *uuid.UUID, err error) {
+func (m *DatePlanMutation) OldPlaceID(ctx context.Context) (v *uuid.UUID, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldPlaceID is only allowed on UpdateOne operations")
 	}
@@ -1077,31 +1119,31 @@ func (m *DailySuggestionMutation) OldPlaceID(ctx context.Context) (v *uuid.UUID,
 }
 
 // ClearPlaceID clears the value of the "place_id" field.
-func (m *DailySuggestionMutation) ClearPlaceID() {
+func (m *DatePlanMutation) ClearPlaceID() {
 	m.place = nil
-	m.clearedFields[dailysuggestion.FieldPlaceID] = struct{}{}
+	m.clearedFields[dateplan.FieldPlaceID] = struct{}{}
 }
 
 // PlaceIDCleared returns if the "place_id" field was cleared in this mutation.
-func (m *DailySuggestionMutation) PlaceIDCleared() bool {
-	_, ok := m.clearedFields[dailysuggestion.FieldPlaceID]
+func (m *DatePlanMutation) PlaceIDCleared() bool {
+	_, ok := m.clearedFields[dateplan.FieldPlaceID]
 	return ok
 }
 
 // ResetPlaceID resets all changes to the "place_id" field.
-func (m *DailySuggestionMutation) ResetPlaceID() {
+func (m *DatePlanMutation) ResetPlaceID() {
 	m.place = nil
-	delete(m.clearedFields, dailysuggestion.FieldPlaceID)
+	delete(m.clearedFields, dateplan.FieldPlaceID)
 }
 
 // SetTurnedDown sets the "turned_down" field.
-func (m *DailySuggestionMutation) SetTurnedDown(sd []schema.TurnedDown) {
+func (m *DatePlanMutation) SetTurnedDown(sd []schema.TurnedDown) {
 	m.turned_down = &sd
 	m.appendturned_down = nil
 }
 
 // TurnedDown returns the value of the "turned_down" field in the mutation.
-func (m *DailySuggestionMutation) TurnedDown() (r []schema.TurnedDown, exists bool) {
+func (m *DatePlanMutation) TurnedDown() (r []schema.TurnedDown, exists bool) {
 	v := m.turned_down
 	if v == nil {
 		return
@@ -1109,10 +1151,10 @@ func (m *DailySuggestionMutation) TurnedDown() (r []schema.TurnedDown, exists bo
 	return *v, true
 }
 
-// OldTurnedDown returns the old "turned_down" field's value of the DailySuggestion entity.
-// If the DailySuggestion object wasn't provided to the builder, the object is fetched from the database.
+// OldTurnedDown returns the old "turned_down" field's value of the DatePlan entity.
+// If the DatePlan object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *DailySuggestionMutation) OldTurnedDown(ctx context.Context) (v []schema.TurnedDown, err error) {
+func (m *DatePlanMutation) OldTurnedDown(ctx context.Context) (v []schema.TurnedDown, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldTurnedDown is only allowed on UpdateOne operations")
 	}
@@ -1127,12 +1169,12 @@ func (m *DailySuggestionMutation) OldTurnedDown(ctx context.Context) (v []schema
 }
 
 // AppendTurnedDown adds sd to the "turned_down" field.
-func (m *DailySuggestionMutation) AppendTurnedDown(sd []schema.TurnedDown) {
+func (m *DatePlanMutation) AppendTurnedDown(sd []schema.TurnedDown) {
 	m.appendturned_down = append(m.appendturned_down, sd...)
 }
 
 // AppendedTurnedDown returns the list of values that were appended to the "turned_down" field in this mutation.
-func (m *DailySuggestionMutation) AppendedTurnedDown() ([]schema.TurnedDown, bool) {
+func (m *DatePlanMutation) AppendedTurnedDown() ([]schema.TurnedDown, bool) {
 	if len(m.appendturned_down) == 0 {
 		return nil, false
 	}
@@ -1140,26 +1182,209 @@ func (m *DailySuggestionMutation) AppendedTurnedDown() ([]schema.TurnedDown, boo
 }
 
 // ResetTurnedDown resets all changes to the "turned_down" field.
-func (m *DailySuggestionMutation) ResetTurnedDown() {
+func (m *DatePlanMutation) ResetTurnedDown() {
 	m.turned_down = nil
 	m.appendturned_down = nil
 }
 
+// SetDay sets the "day" field.
+func (m *DatePlanMutation) SetDay(s string) {
+	m.day = &s
+}
+
+// Day returns the value of the "day" field in the mutation.
+func (m *DatePlanMutation) Day() (r string, exists bool) {
+	v := m.day
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDay returns the old "day" field's value of the DatePlan entity.
+// If the DatePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DatePlanMutation) OldDay(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDay is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDay requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDay: %w", err)
+	}
+	return oldValue.Day, nil
+}
+
+// ClearDay clears the value of the "day" field.
+func (m *DatePlanMutation) ClearDay() {
+	m.day = nil
+	m.clearedFields[dateplan.FieldDay] = struct{}{}
+}
+
+// DayCleared returns if the "day" field was cleared in this mutation.
+func (m *DatePlanMutation) DayCleared() bool {
+	_, ok := m.clearedFields[dateplan.FieldDay]
+	return ok
+}
+
+// ResetDay resets all changes to the "day" field.
+func (m *DatePlanMutation) ResetDay() {
+	m.day = nil
+	delete(m.clearedFields, dateplan.FieldDay)
+}
+
+// SetMeal sets the "meal" field.
+func (m *DatePlanMutation) SetMeal(d dateplan.Meal) {
+	m.meal = &d
+}
+
+// Meal returns the value of the "meal" field in the mutation.
+func (m *DatePlanMutation) Meal() (r dateplan.Meal, exists bool) {
+	v := m.meal
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMeal returns the old "meal" field's value of the DatePlan entity.
+// If the DatePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DatePlanMutation) OldMeal(ctx context.Context) (v dateplan.Meal, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMeal is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMeal requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMeal: %w", err)
+	}
+	return oldValue.Meal, nil
+}
+
+// ResetMeal resets all changes to the "meal" field.
+func (m *DatePlanMutation) ResetMeal() {
+	m.meal = nil
+}
+
+// SetLockedBy sets the "locked_by" field.
+func (m *DatePlanMutation) SetLockedBy(i int) {
+	m.locker = &i
+}
+
+// LockedBy returns the value of the "locked_by" field in the mutation.
+func (m *DatePlanMutation) LockedBy() (r int, exists bool) {
+	v := m.locker
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLockedBy returns the old "locked_by" field's value of the DatePlan entity.
+// If the DatePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DatePlanMutation) OldLockedBy(ctx context.Context) (v *int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLockedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLockedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLockedBy: %w", err)
+	}
+	return oldValue.LockedBy, nil
+}
+
+// ClearLockedBy clears the value of the "locked_by" field.
+func (m *DatePlanMutation) ClearLockedBy() {
+	m.locker = nil
+	m.clearedFields[dateplan.FieldLockedBy] = struct{}{}
+}
+
+// LockedByCleared returns if the "locked_by" field was cleared in this mutation.
+func (m *DatePlanMutation) LockedByCleared() bool {
+	_, ok := m.clearedFields[dateplan.FieldLockedBy]
+	return ok
+}
+
+// ResetLockedBy resets all changes to the "locked_by" field.
+func (m *DatePlanMutation) ResetLockedBy() {
+	m.locker = nil
+	delete(m.clearedFields, dateplan.FieldLockedBy)
+}
+
+// SetLockedAt sets the "locked_at" field.
+func (m *DatePlanMutation) SetLockedAt(t time.Time) {
+	m.locked_at = &t
+}
+
+// LockedAt returns the value of the "locked_at" field in the mutation.
+func (m *DatePlanMutation) LockedAt() (r time.Time, exists bool) {
+	v := m.locked_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLockedAt returns the old "locked_at" field's value of the DatePlan entity.
+// If the DatePlan object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *DatePlanMutation) OldLockedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLockedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLockedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLockedAt: %w", err)
+	}
+	return oldValue.LockedAt, nil
+}
+
+// ClearLockedAt clears the value of the "locked_at" field.
+func (m *DatePlanMutation) ClearLockedAt() {
+	m.locked_at = nil
+	m.clearedFields[dateplan.FieldLockedAt] = struct{}{}
+}
+
+// LockedAtCleared returns if the "locked_at" field was cleared in this mutation.
+func (m *DatePlanMutation) LockedAtCleared() bool {
+	_, ok := m.clearedFields[dateplan.FieldLockedAt]
+	return ok
+}
+
+// ResetLockedAt resets all changes to the "locked_at" field.
+func (m *DatePlanMutation) ResetLockedAt() {
+	m.locked_at = nil
+	delete(m.clearedFields, dateplan.FieldLockedAt)
+}
+
 // ClearPlace clears the "place" edge to the Place entity.
-func (m *DailySuggestionMutation) ClearPlace() {
+func (m *DatePlanMutation) ClearPlace() {
 	m.clearedplace = true
-	m.clearedFields[dailysuggestion.FieldPlaceID] = struct{}{}
+	m.clearedFields[dateplan.FieldPlaceID] = struct{}{}
 }
 
 // PlaceCleared reports if the "place" edge to the Place entity was cleared.
-func (m *DailySuggestionMutation) PlaceCleared() bool {
+func (m *DatePlanMutation) PlaceCleared() bool {
 	return m.PlaceIDCleared() || m.clearedplace
 }
 
 // PlaceIDs returns the "place" edge IDs in the mutation.
 // Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
 // PlaceID instead. It exists only for internal usage by the builders.
-func (m *DailySuggestionMutation) PlaceIDs() (ids []uuid.UUID) {
+func (m *DatePlanMutation) PlaceIDs() (ids []uuid.UUID) {
 	if id := m.place; id != nil {
 		ids = append(ids, *id)
 	}
@@ -1167,20 +1392,60 @@ func (m *DailySuggestionMutation) PlaceIDs() (ids []uuid.UUID) {
 }
 
 // ResetPlace resets all changes to the "place" edge.
-func (m *DailySuggestionMutation) ResetPlace() {
+func (m *DatePlanMutation) ResetPlace() {
 	m.place = nil
 	m.clearedplace = false
 }
 
-// Where appends a list predicates to the DailySuggestionMutation builder.
-func (m *DailySuggestionMutation) Where(ps ...predicate.DailySuggestion) {
+// SetLockerID sets the "locker" edge to the Partner entity by id.
+func (m *DatePlanMutation) SetLockerID(id int) {
+	m.locker = &id
+}
+
+// ClearLocker clears the "locker" edge to the Partner entity.
+func (m *DatePlanMutation) ClearLocker() {
+	m.clearedlocker = true
+	m.clearedFields[dateplan.FieldLockedBy] = struct{}{}
+}
+
+// LockerCleared reports if the "locker" edge to the Partner entity was cleared.
+func (m *DatePlanMutation) LockerCleared() bool {
+	return m.LockedByCleared() || m.clearedlocker
+}
+
+// LockerID returns the "locker" edge ID in the mutation.
+func (m *DatePlanMutation) LockerID() (id int, exists bool) {
+	if m.locker != nil {
+		return *m.locker, true
+	}
+	return
+}
+
+// LockerIDs returns the "locker" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// LockerID instead. It exists only for internal usage by the builders.
+func (m *DatePlanMutation) LockerIDs() (ids []int) {
+	if id := m.locker; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetLocker resets all changes to the "locker" edge.
+func (m *DatePlanMutation) ResetLocker() {
+	m.locker = nil
+	m.clearedlocker = false
+}
+
+// Where appends a list predicates to the DatePlanMutation builder.
+func (m *DatePlanMutation) Where(ps ...predicate.DatePlan) {
 	m.predicates = append(m.predicates, ps...)
 }
 
-// WhereP appends storage-level predicates to the DailySuggestionMutation builder. Using this method,
+// WhereP appends storage-level predicates to the DatePlanMutation builder. Using this method,
 // users can use type-assertion to append predicates that do not depend on any generated package.
-func (m *DailySuggestionMutation) WhereP(ps ...func(*sql.Selector)) {
-	p := make([]predicate.DailySuggestion, len(ps))
+func (m *DatePlanMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.DatePlan, len(ps))
 	for i := range ps {
 		p[i] = ps[i]
 	}
@@ -1188,30 +1453,45 @@ func (m *DailySuggestionMutation) WhereP(ps ...func(*sql.Selector)) {
 }
 
 // Op returns the operation name.
-func (m *DailySuggestionMutation) Op() Op {
+func (m *DatePlanMutation) Op() Op {
 	return m.op
 }
 
 // SetOp allows setting the mutation operation.
-func (m *DailySuggestionMutation) SetOp(op Op) {
+func (m *DatePlanMutation) SetOp(op Op) {
 	m.op = op
 }
 
-// Type returns the node type of this mutation (DailySuggestion).
-func (m *DailySuggestionMutation) Type() string {
+// Type returns the node type of this mutation (DatePlan).
+func (m *DatePlanMutation) Type() string {
 	return m.typ
 }
 
 // Fields returns all fields that were changed during this mutation. Note that in
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
-func (m *DailySuggestionMutation) Fields() []string {
-	fields := make([]string, 0, 2)
+func (m *DatePlanMutation) Fields() []string {
+	fields := make([]string, 0, 7)
+	if m.started_on != nil {
+		fields = append(fields, dateplan.FieldStartedOn)
+	}
 	if m.place != nil {
-		fields = append(fields, dailysuggestion.FieldPlaceID)
+		fields = append(fields, dateplan.FieldPlaceID)
 	}
 	if m.turned_down != nil {
-		fields = append(fields, dailysuggestion.FieldTurnedDown)
+		fields = append(fields, dateplan.FieldTurnedDown)
+	}
+	if m.day != nil {
+		fields = append(fields, dateplan.FieldDay)
+	}
+	if m.meal != nil {
+		fields = append(fields, dateplan.FieldMeal)
+	}
+	if m.locker != nil {
+		fields = append(fields, dateplan.FieldLockedBy)
+	}
+	if m.locked_at != nil {
+		fields = append(fields, dateplan.FieldLockedAt)
 	}
 	return fields
 }
@@ -1219,12 +1499,22 @@ func (m *DailySuggestionMutation) Fields() []string {
 // Field returns the value of a field with the given name. The second boolean
 // return value indicates that this field was not set, or was not defined in the
 // schema.
-func (m *DailySuggestionMutation) Field(name string) (ent.Value, bool) {
+func (m *DatePlanMutation) Field(name string) (ent.Value, bool) {
 	switch name {
-	case dailysuggestion.FieldPlaceID:
+	case dateplan.FieldStartedOn:
+		return m.StartedOn()
+	case dateplan.FieldPlaceID:
 		return m.PlaceID()
-	case dailysuggestion.FieldTurnedDown:
+	case dateplan.FieldTurnedDown:
 		return m.TurnedDown()
+	case dateplan.FieldDay:
+		return m.Day()
+	case dateplan.FieldMeal:
+		return m.Meal()
+	case dateplan.FieldLockedBy:
+		return m.LockedBy()
+	case dateplan.FieldLockedAt:
+		return m.LockedAt()
 	}
 	return nil, false
 }
@@ -1232,118 +1522,206 @@ func (m *DailySuggestionMutation) Field(name string) (ent.Value, bool) {
 // OldField returns the old value of the field from the database. An error is
 // returned if the mutation operation is not UpdateOne, or the query to the
 // database failed.
-func (m *DailySuggestionMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+func (m *DatePlanMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
-	case dailysuggestion.FieldPlaceID:
+	case dateplan.FieldStartedOn:
+		return m.OldStartedOn(ctx)
+	case dateplan.FieldPlaceID:
 		return m.OldPlaceID(ctx)
-	case dailysuggestion.FieldTurnedDown:
+	case dateplan.FieldTurnedDown:
 		return m.OldTurnedDown(ctx)
+	case dateplan.FieldDay:
+		return m.OldDay(ctx)
+	case dateplan.FieldMeal:
+		return m.OldMeal(ctx)
+	case dateplan.FieldLockedBy:
+		return m.OldLockedBy(ctx)
+	case dateplan.FieldLockedAt:
+		return m.OldLockedAt(ctx)
 	}
-	return nil, fmt.Errorf("unknown DailySuggestion field %s", name)
+	return nil, fmt.Errorf("unknown DatePlan field %s", name)
 }
 
 // SetField sets the value of a field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *DailySuggestionMutation) SetField(name string, value ent.Value) error {
+func (m *DatePlanMutation) SetField(name string, value ent.Value) error {
 	switch name {
-	case dailysuggestion.FieldPlaceID:
+	case dateplan.FieldStartedOn:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetStartedOn(v)
+		return nil
+	case dateplan.FieldPlaceID:
 		v, ok := value.(uuid.UUID)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetPlaceID(v)
 		return nil
-	case dailysuggestion.FieldTurnedDown:
+	case dateplan.FieldTurnedDown:
 		v, ok := value.([]schema.TurnedDown)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetTurnedDown(v)
 		return nil
+	case dateplan.FieldDay:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDay(v)
+		return nil
+	case dateplan.FieldMeal:
+		v, ok := value.(dateplan.Meal)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMeal(v)
+		return nil
+	case dateplan.FieldLockedBy:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLockedBy(v)
+		return nil
+	case dateplan.FieldLockedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLockedAt(v)
+		return nil
 	}
-	return fmt.Errorf("unknown DailySuggestion field %s", name)
+	return fmt.Errorf("unknown DatePlan field %s", name)
 }
 
 // AddedFields returns all numeric fields that were incremented/decremented during
 // this mutation.
-func (m *DailySuggestionMutation) AddedFields() []string {
-	return nil
+func (m *DatePlanMutation) AddedFields() []string {
+	var fields []string
+	return fields
 }
 
 // AddedField returns the numeric value that was incremented/decremented on a field
 // with the given name. The second boolean return value indicates that this field
 // was not set, or was not defined in the schema.
-func (m *DailySuggestionMutation) AddedField(name string) (ent.Value, bool) {
+func (m *DatePlanMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
 	return nil, false
 }
 
 // AddField adds the value to the field with the given name. It returns an error if
 // the field is not defined in the schema, or if the type mismatched the field
 // type.
-func (m *DailySuggestionMutation) AddField(name string, value ent.Value) error {
+func (m *DatePlanMutation) AddField(name string, value ent.Value) error {
 	switch name {
 	}
-	return fmt.Errorf("unknown DailySuggestion numeric field %s", name)
+	return fmt.Errorf("unknown DatePlan numeric field %s", name)
 }
 
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
-func (m *DailySuggestionMutation) ClearedFields() []string {
+func (m *DatePlanMutation) ClearedFields() []string {
 	var fields []string
-	if m.FieldCleared(dailysuggestion.FieldPlaceID) {
-		fields = append(fields, dailysuggestion.FieldPlaceID)
+	if m.FieldCleared(dateplan.FieldPlaceID) {
+		fields = append(fields, dateplan.FieldPlaceID)
+	}
+	if m.FieldCleared(dateplan.FieldDay) {
+		fields = append(fields, dateplan.FieldDay)
+	}
+	if m.FieldCleared(dateplan.FieldLockedBy) {
+		fields = append(fields, dateplan.FieldLockedBy)
+	}
+	if m.FieldCleared(dateplan.FieldLockedAt) {
+		fields = append(fields, dateplan.FieldLockedAt)
 	}
 	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
 // cleared in this mutation.
-func (m *DailySuggestionMutation) FieldCleared(name string) bool {
+func (m *DatePlanMutation) FieldCleared(name string) bool {
 	_, ok := m.clearedFields[name]
 	return ok
 }
 
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
-func (m *DailySuggestionMutation) ClearField(name string) error {
+func (m *DatePlanMutation) ClearField(name string) error {
 	switch name {
-	case dailysuggestion.FieldPlaceID:
+	case dateplan.FieldPlaceID:
 		m.ClearPlaceID()
 		return nil
+	case dateplan.FieldDay:
+		m.ClearDay()
+		return nil
+	case dateplan.FieldLockedBy:
+		m.ClearLockedBy()
+		return nil
+	case dateplan.FieldLockedAt:
+		m.ClearLockedAt()
+		return nil
 	}
-	return fmt.Errorf("unknown DailySuggestion nullable field %s", name)
+	return fmt.Errorf("unknown DatePlan nullable field %s", name)
 }
 
 // ResetField resets all changes in the mutation for the field with the given name.
 // It returns an error if the field is not defined in the schema.
-func (m *DailySuggestionMutation) ResetField(name string) error {
+func (m *DatePlanMutation) ResetField(name string) error {
 	switch name {
-	case dailysuggestion.FieldPlaceID:
+	case dateplan.FieldStartedOn:
+		m.ResetStartedOn()
+		return nil
+	case dateplan.FieldPlaceID:
 		m.ResetPlaceID()
 		return nil
-	case dailysuggestion.FieldTurnedDown:
+	case dateplan.FieldTurnedDown:
 		m.ResetTurnedDown()
 		return nil
+	case dateplan.FieldDay:
+		m.ResetDay()
+		return nil
+	case dateplan.FieldMeal:
+		m.ResetMeal()
+		return nil
+	case dateplan.FieldLockedBy:
+		m.ResetLockedBy()
+		return nil
+	case dateplan.FieldLockedAt:
+		m.ResetLockedAt()
+		return nil
 	}
-	return fmt.Errorf("unknown DailySuggestion field %s", name)
+	return fmt.Errorf("unknown DatePlan field %s", name)
 }
 
 // AddedEdges returns all edge names that were set/added in this mutation.
-func (m *DailySuggestionMutation) AddedEdges() []string {
-	edges := make([]string, 0, 1)
+func (m *DatePlanMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
 	if m.place != nil {
-		edges = append(edges, dailysuggestion.EdgePlace)
+		edges = append(edges, dateplan.EdgePlace)
+	}
+	if m.locker != nil {
+		edges = append(edges, dateplan.EdgeLocker)
 	}
 	return edges
 }
 
 // AddedIDs returns all IDs (to other nodes) that were added for the given edge
 // name in this mutation.
-func (m *DailySuggestionMutation) AddedIDs(name string) []ent.Value {
+func (m *DatePlanMutation) AddedIDs(name string) []ent.Value {
 	switch name {
-	case dailysuggestion.EdgePlace:
+	case dateplan.EdgePlace:
 		if id := m.place; id != nil {
+			return []ent.Value{*id}
+		}
+	case dateplan.EdgeLocker:
+		if id := m.locker; id != nil {
 			return []ent.Value{*id}
 		}
 	}
@@ -1351,56 +1729,67 @@ func (m *DailySuggestionMutation) AddedIDs(name string) []ent.Value {
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
-func (m *DailySuggestionMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 1)
+func (m *DatePlanMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
 	return edges
 }
 
 // RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
 // the given name in this mutation.
-func (m *DailySuggestionMutation) RemovedIDs(name string) []ent.Value {
+func (m *DatePlanMutation) RemovedIDs(name string) []ent.Value {
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
-func (m *DailySuggestionMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 1)
+func (m *DatePlanMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
 	if m.clearedplace {
-		edges = append(edges, dailysuggestion.EdgePlace)
+		edges = append(edges, dateplan.EdgePlace)
+	}
+	if m.clearedlocker {
+		edges = append(edges, dateplan.EdgeLocker)
 	}
 	return edges
 }
 
 // EdgeCleared returns a boolean which indicates if the edge with the given name
 // was cleared in this mutation.
-func (m *DailySuggestionMutation) EdgeCleared(name string) bool {
+func (m *DatePlanMutation) EdgeCleared(name string) bool {
 	switch name {
-	case dailysuggestion.EdgePlace:
+	case dateplan.EdgePlace:
 		return m.clearedplace
+	case dateplan.EdgeLocker:
+		return m.clearedlocker
 	}
 	return false
 }
 
 // ClearEdge clears the value of the edge with the given name. It returns an error
 // if that edge is not defined in the schema.
-func (m *DailySuggestionMutation) ClearEdge(name string) error {
+func (m *DatePlanMutation) ClearEdge(name string) error {
 	switch name {
-	case dailysuggestion.EdgePlace:
+	case dateplan.EdgePlace:
 		m.ClearPlace()
 		return nil
+	case dateplan.EdgeLocker:
+		m.ClearLocker()
+		return nil
 	}
-	return fmt.Errorf("unknown DailySuggestion unique edge %s", name)
+	return fmt.Errorf("unknown DatePlan unique edge %s", name)
 }
 
 // ResetEdge resets all changes to the edge with the given name in this mutation.
 // It returns an error if the edge is not defined in the schema.
-func (m *DailySuggestionMutation) ResetEdge(name string) error {
+func (m *DatePlanMutation) ResetEdge(name string) error {
 	switch name {
-	case dailysuggestion.EdgePlace:
+	case dateplan.EdgePlace:
 		m.ResetPlace()
 		return nil
+	case dateplan.EdgeLocker:
+		m.ResetLocker()
+		return nil
 	}
-	return fmt.Errorf("unknown DailySuggestion edge %s", name)
+	return fmt.Errorf("unknown DatePlan edge %s", name)
 }
 
 // LookupQuotaMutation represents an operation that mutates the LookupQuota nodes in the graph.
@@ -3947,6 +4336,8 @@ type PickMutation struct {
 	id             *uuid.UUID
 	picked_at      *time.Time
 	outcome        *pick.Outcome
+	meal           *pick.Meal
+	agreed_at      *time.Time
 	clearedFields  map[string]struct{}
 	place          *uuid.UUID
 	clearedplace   bool
@@ -4210,6 +4601,104 @@ func (m *PickMutation) ResetOutcome() {
 	m.outcome = nil
 }
 
+// SetMeal sets the "meal" field.
+func (m *PickMutation) SetMeal(pi pick.Meal) {
+	m.meal = &pi
+}
+
+// Meal returns the value of the "meal" field in the mutation.
+func (m *PickMutation) Meal() (r pick.Meal, exists bool) {
+	v := m.meal
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMeal returns the old "meal" field's value of the Pick entity.
+// If the Pick object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PickMutation) OldMeal(ctx context.Context) (v *pick.Meal, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMeal is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMeal requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMeal: %w", err)
+	}
+	return oldValue.Meal, nil
+}
+
+// ClearMeal clears the value of the "meal" field.
+func (m *PickMutation) ClearMeal() {
+	m.meal = nil
+	m.clearedFields[pick.FieldMeal] = struct{}{}
+}
+
+// MealCleared returns if the "meal" field was cleared in this mutation.
+func (m *PickMutation) MealCleared() bool {
+	_, ok := m.clearedFields[pick.FieldMeal]
+	return ok
+}
+
+// ResetMeal resets all changes to the "meal" field.
+func (m *PickMutation) ResetMeal() {
+	m.meal = nil
+	delete(m.clearedFields, pick.FieldMeal)
+}
+
+// SetAgreedAt sets the "agreed_at" field.
+func (m *PickMutation) SetAgreedAt(t time.Time) {
+	m.agreed_at = &t
+}
+
+// AgreedAt returns the value of the "agreed_at" field in the mutation.
+func (m *PickMutation) AgreedAt() (r time.Time, exists bool) {
+	v := m.agreed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAgreedAt returns the old "agreed_at" field's value of the Pick entity.
+// If the Pick object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PickMutation) OldAgreedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAgreedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAgreedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAgreedAt: %w", err)
+	}
+	return oldValue.AgreedAt, nil
+}
+
+// ClearAgreedAt clears the value of the "agreed_at" field.
+func (m *PickMutation) ClearAgreedAt() {
+	m.agreed_at = nil
+	m.clearedFields[pick.FieldAgreedAt] = struct{}{}
+}
+
+// AgreedAtCleared returns if the "agreed_at" field was cleared in this mutation.
+func (m *PickMutation) AgreedAtCleared() bool {
+	_, ok := m.clearedFields[pick.FieldAgreedAt]
+	return ok
+}
+
+// ResetAgreedAt resets all changes to the "agreed_at" field.
+func (m *PickMutation) ResetAgreedAt() {
+	m.agreed_at = nil
+	delete(m.clearedFields, pick.FieldAgreedAt)
+}
+
 // ClearPlace clears the "place" edge to the Place entity.
 func (m *PickMutation) ClearPlace() {
 	m.clearedplace = true
@@ -4404,7 +4893,7 @@ func (m *PickMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *PickMutation) Fields() []string {
-	fields := make([]string, 0, 4)
+	fields := make([]string, 0, 6)
 	if m.place != nil {
 		fields = append(fields, pick.FieldPlaceID)
 	}
@@ -4416,6 +4905,12 @@ func (m *PickMutation) Fields() []string {
 	}
 	if m.outcome != nil {
 		fields = append(fields, pick.FieldOutcome)
+	}
+	if m.meal != nil {
+		fields = append(fields, pick.FieldMeal)
+	}
+	if m.agreed_at != nil {
+		fields = append(fields, pick.FieldAgreedAt)
 	}
 	return fields
 }
@@ -4433,6 +4928,10 @@ func (m *PickMutation) Field(name string) (ent.Value, bool) {
 		return m.PickedAt()
 	case pick.FieldOutcome:
 		return m.Outcome()
+	case pick.FieldMeal:
+		return m.Meal()
+	case pick.FieldAgreedAt:
+		return m.AgreedAt()
 	}
 	return nil, false
 }
@@ -4450,6 +4949,10 @@ func (m *PickMutation) OldField(ctx context.Context, name string) (ent.Value, er
 		return m.OldPickedAt(ctx)
 	case pick.FieldOutcome:
 		return m.OldOutcome(ctx)
+	case pick.FieldMeal:
+		return m.OldMeal(ctx)
+	case pick.FieldAgreedAt:
+		return m.OldAgreedAt(ctx)
 	}
 	return nil, fmt.Errorf("unknown Pick field %s", name)
 }
@@ -4487,6 +4990,20 @@ func (m *PickMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetOutcome(v)
 		return nil
+	case pick.FieldMeal:
+		v, ok := value.(pick.Meal)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMeal(v)
+		return nil
+	case pick.FieldAgreedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAgreedAt(v)
+		return nil
 	}
 	return fmt.Errorf("unknown Pick field %s", name)
 }
@@ -4519,7 +5036,14 @@ func (m *PickMutation) AddField(name string, value ent.Value) error {
 // ClearedFields returns all nullable fields that were cleared during this
 // mutation.
 func (m *PickMutation) ClearedFields() []string {
-	return nil
+	var fields []string
+	if m.FieldCleared(pick.FieldMeal) {
+		fields = append(fields, pick.FieldMeal)
+	}
+	if m.FieldCleared(pick.FieldAgreedAt) {
+		fields = append(fields, pick.FieldAgreedAt)
+	}
+	return fields
 }
 
 // FieldCleared returns a boolean indicating if a field with the given name was
@@ -4532,6 +5056,14 @@ func (m *PickMutation) FieldCleared(name string) bool {
 // ClearField clears the value of the field with the given name. It returns an
 // error if the field is not defined in the schema.
 func (m *PickMutation) ClearField(name string) error {
+	switch name {
+	case pick.FieldMeal:
+		m.ClearMeal()
+		return nil
+	case pick.FieldAgreedAt:
+		m.ClearAgreedAt()
+		return nil
+	}
 	return fmt.Errorf("unknown Pick nullable field %s", name)
 }
 
@@ -4550,6 +5082,12 @@ func (m *PickMutation) ResetField(name string) error {
 		return nil
 	case pick.FieldOutcome:
 		m.ResetOutcome()
+		return nil
+	case pick.FieldMeal:
+		m.ResetMeal()
+		return nil
+	case pick.FieldAgreedAt:
+		m.ResetAgreedAt()
 		return nil
 	}
 	return fmt.Errorf("unknown Pick field %s", name)

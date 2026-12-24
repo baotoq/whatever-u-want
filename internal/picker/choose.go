@@ -14,6 +14,7 @@ const (
 	longUnpickedWeight = 32
 
 	leanFactor = 1.5
+	mealFactor = 1.5
 )
 
 type Candidate struct {
@@ -24,6 +25,10 @@ type Candidate struct {
 
 	DaysTurnedDown int
 	Lean           float64
+
+	SameAsLast   bool
+	SameAsBefore bool
+	SuitsMeal    int
 }
 
 func Choose(cands []Candidate, r *rand.Rand) (uuid.UUID, bool) {
@@ -45,7 +50,7 @@ func Choose(cands []Candidate, r *rand.Rand) (uuid.UUID, bool) {
 }
 
 func weight(c Candidate) int {
-	w := baseWeight(c) * leanPercent(c)
+	w := baseWeight(c) * leanPercent(c) * percent(mealFactor, float64(c.SuitsMeal)) / 100
 	switch {
 	case c.Taste.Disliked:
 		w /= 2
@@ -54,19 +59,28 @@ func weight(c Candidate) int {
 	}
 	switch {
 	case c.DaysTurnedDown >= places.VeryOftenTurnedDown:
-		return w / 4
+		w /= 4
 	case c.DaysTurnedDown >= places.OftenTurnedDown:
-		return w / 2
-	default:
-		return w
+		w /= 2
 	}
+	switch {
+	case c.SameAsLast:
+		w /= 4
+	case c.SameAsBefore:
+		w /= 2
+	}
+	return w
 }
 
 func leanPercent(c Candidate) int {
 	if c.Taste.Rated {
 		return 100
 	}
-	return int(math.Round(100 * math.Pow(leanFactor, c.Lean)))
+	return percent(leanFactor, c.Lean)
+}
+
+func percent(factor, exponent float64) int {
+	return int(math.Round(100 * math.Pow(factor, exponent)))
 }
 
 func baseWeight(c Candidate) int {

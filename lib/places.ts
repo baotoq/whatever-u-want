@@ -68,7 +68,9 @@ export function lovedByBoth(place: Place) {
 
 export type PickRef = { by: Partner; at: string };
 
-export type Pick = PickRef & { id: string; place: Place };
+export type Meal = "lunch" | "dinner";
+
+export type Pick = PickRef & { id: string; place: Place; agreedAt: string | null; meal: Meal | null };
 
 export type SuggestResult = { place: Place | null; poolSize: number; remaining: number };
 

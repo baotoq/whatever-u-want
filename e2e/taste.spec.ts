@@ -36,13 +36,13 @@ async function rateThreePlaces(phones: Page[], tag: string, value: "good" | "bad
 
 async function shareOf(page: Page, id: string, tag: string) {
   const rounds = 150;
-  let hits = 0;
-  for (let i = 0; i < rounds; i++) {
-    const res = await page.request.post("/api/picker/suggest", { data: { filters: { tags: [tag] }, exclude: [] } });
-    const { place } = (await res.json()) as { place: { id: string } };
-    if (place.id === id) hits++;
-  }
-  return hits / rounds;
+  const drawn = await Promise.all(
+    Array.from({ length: rounds }, async () => {
+      const res = await page.request.post("/api/picker/suggest", { data: { filters: { tags: [tag] }, exclude: [] } });
+      return ((await res.json()) as { place: { id: string } }).place.id;
+    }),
+  );
+  return drawn.filter((d) => d === id).length / rounds;
 }
 
 const row = (page: Page, tag: string) => page.getByRole("listitem").filter({ hasText: tag });

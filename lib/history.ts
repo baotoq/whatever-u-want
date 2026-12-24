@@ -1,11 +1,13 @@
 import type { Partner } from "@/lib/api";
 import type { MealPhoto } from "@/lib/photos";
-import type { PlaceStatus } from "@/lib/places";
+import type { Meal, PlaceStatus } from "@/lib/places";
 
 export type HistoryEntry = {
   id: string;
   at: string;
   by: Partner;
+  agreedAt: string | null;
+  meal: Meal | null;
   day: string;
   place: {
     id: string;

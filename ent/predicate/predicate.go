@@ -9,8 +9,8 @@ import (
 // BlacklistEntry is the predicate function for blacklistentry builders.
 type BlacklistEntry func(*sql.Selector)
 
-// DailySuggestion is the predicate function for dailysuggestion builders.
-type DailySuggestion func(*sql.Selector)
+// DatePlan is the predicate function for dateplan builders.
+type DatePlan func(*sql.Selector)
 
 // LookupQuota is the predicate function for lookupquota builders.
 type LookupQuota func(*sql.Selector)

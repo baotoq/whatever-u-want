@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { partners } from "./env";
+import { card, forgetMeals, moveDate, startPlan } from "./plan";
 
 async function signIn(page: Page) {
   await page.goto("/signin");
@@ -159,15 +160,24 @@ test("the nearby list works offline", async ({ page, context }) => {
   await expect(entry).toContainText("300 m");
 });
 
-test("today's card shows offline with its buttons disabled", async ({ page, context }) => {
+test("the place for the date shows offline, also on a later day, with its buttons disabled", async ({ page, context }) => {
   const run = `the${Date.now().toString(36)}`;
 
   // Arrange
   await signIn(page);
   await addPlaces(page, run);
+  await forgetMeals(page, "today");
+  await startPlan(page);
+  await moveDate(page, 1);
+  await page.goto("/");
+  await expect(card(page)).toContainText("Tối mai");
+  await card(page).getByRole("button", { name: "Chốt", exact: true }).click();
+  await expect(card(page)).toContainText("chốt lúc");
   await readyOffline(page, run);
-  const card = page.getByRole("region", { name: "Hôm nay" });
-  const shown = (await card.getByRole("heading").textContent()) ?? "";
+  await expect
+    .poll(() => page.evaluate(() => Boolean(JSON.parse(localStorage.getItem("wuw.snapshot") ?? "null")?.today.plan.lockedBy)))
+    .toBe(true);
+  const shown = (await card(page).getByRole("heading").textContent()) ?? "";
   await context.setOffline(true);
 
   // Act
@@ -175,6 +185,25 @@ test("today's card shows offline with its buttons disabled", async ({ page, cont
 
   // Assert
   await expect(page.getByText("Đang offline")).toBeVisible();
-  await expect(card.getByRole("heading")).toHaveText(shown);
-  await expect(card.getByRole("button", { name: "Đổi" })).toBeDisabled();
+  await expect(card(page).getByRole("heading")).toHaveText(shown);
+  await expect(card(page)).toContainText("Tối mai");
+  await expect(card(page)).toContainText("chốt lúc");
+  await expect(card(page).getByRole("button", { name: "Đổi" })).toBeDisabled();
+
+  // Act: the day itself
+  await page.clock.setFixedTime(Date.now() + 86_400_000);
+  await page.reload();
+
+  // Assert
+  await expect(card(page).getByRole("heading")).toHaveText(shown);
+  await expect(card(page)).toContainText("Tối nay");
+  await expect(card(page)).toContainText("chốt từ hôm qua");
+
+  // Act: the day after
+  await page.clock.setFixedTime(Date.now() + 2 * 86_400_000);
+  await page.reload();
+
+  // Assert
+  await expect(page.getByRole("list", { name: "Danh sách quán" }).getByText(`Phở Thìn ${run}`)).toBeVisible();
+  await expect(card(page)).toHaveCount(0);
 });

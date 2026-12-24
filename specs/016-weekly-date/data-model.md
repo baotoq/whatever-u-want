@@ -16,7 +16,8 @@
 States: open → locked in (for a later day) → pick created, open again → started over once the plan has ended. "Chốt" for today creates the pick
 at once.
 
-A plan has ended when today is after `day` (or `started_on`, if open) and there is a meal since then, or that week's Sunday is over.
+A plan has ended when there was a meal on or after `day` (or `started_on`, if open), when there was one at `place_id` since `started_on`, or
+when the Sunday after `day` is over.
 
 ## `picks` (changed)
 

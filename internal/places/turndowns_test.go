@@ -34,7 +34,8 @@ func TestTurnDownsCountDaysSinceTheLastPick(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	turnDown(anh, 70)
+	turnDown(anh, 181)
+	turnDown(anh, 170)
 	turnDown(anh, 5)
 	turnDown(anh, 4)
 	turnDown(em, 4)
@@ -50,8 +51,8 @@ func TestTurnDownsCountDaysSinceTheLastPick(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if days[refused] != 4 || days[chosen] != 0 {
-		t.Errorf("refused %d days, chosen %d; want 4 and 0", days[refused], days[chosen])
+	if days[refused] != 5 || days[chosen] != 0 {
+		t.Errorf("refused %d days, chosen %d; want 5 and 0", days[refused], days[chosen])
 	}
 
 	// Act

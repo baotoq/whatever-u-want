@@ -21,6 +21,7 @@ import { api, ApiError } from "@/lib/api";
 import type { HistoryEntry as Entry } from "@/lib/history";
 import { queryKeys } from "@/lib/query-keys";
 import { placeHref } from "@/lib/places";
+import { dayAndMonth, dayOf, mealNames } from "@/lib/today";
 
 const timeFormat = new Intl.DateTimeFormat("vi-VN", { timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
 
@@ -31,7 +32,7 @@ export function HistoryEntry({ entry, isLastPick }: { entry: Entry; isLastPick: 
   return (
     <li className="flex items-start gap-3 rounded-xl border p-3">
       <p className="w-12 shrink-0 pt-0.5 text-sm tabular-nums text-muted-foreground">
-        {timeFormat.format(new Date(entry.at))}
+        {entry.agreedAt ? mealNames[entry.meal ?? "dinner"] : timeFormat.format(new Date(entry.at))}
       </p>
       <div className="min-w-0 flex-1 space-y-1">
         <p className="font-medium">
@@ -45,7 +46,9 @@ export function HistoryEntry({ entry, isLastPick }: { entry: Entry; isLastPick: 
         </p>
         <div className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground">
           {place.area && <span>{place.area} ·</span>}
-          <span>{entry.by.displayName} chốt</span>
+          <span>
+            {entry.by.displayName} chốt{entry.agreedAt && ` từ ${dayAndMonth(dayOf(entry.agreedAt))}`}
+          </span>
           {isLastPick && <Badge>Chốt cuối</Badge>}
           {place.status === "blacklisted" && <Badge variant="destructive">Đã chê</Badge>}
           {place.removed && <Badge variant="outline">Đã xóa</Badge>}

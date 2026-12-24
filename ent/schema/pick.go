@@ -22,6 +22,8 @@ func (Pick) Fields() []ent.Field {
 		field.Int("picked_by").Immutable(),
 		field.Time("picked_at").Default(time.Now).Immutable(),
 		field.Enum("outcome").Values("pending", "marked", "kept", "skipped").Default("pending"),
+		field.Enum("meal").Values("lunch", "dinner").Optional().Nillable().Immutable(),
+		field.Time("agreed_at").Optional().Nillable().Immutable(),
 	}
 }
 

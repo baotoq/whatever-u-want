@@ -145,9 +145,9 @@ func TestChooseFollowsTheRatings(t *testing.T) {
 func TestChooseLowersTheChanceOfPlacesOftenTurnedDown(t *testing.T) {
 	// Arrange
 	cands := candidates(7)
-	cands[0].DaysTurnedDown = 3
-	cands[1].DaysTurnedDown = 6
-	cands[2].DaysTurnedDown = 2
+	cands[0].DaysTurnedDown = 2
+	cands[1].DaysTurnedDown = 4
+	cands[2].DaysTurnedDown = 1
 
 	// Act
 	counts := countDraws(t, cands)
@@ -167,7 +167,7 @@ func TestChooseLowersTheChanceOfPlacesOftenTurnedDown(t *testing.T) {
 
 func TestChooseNeverLeavesAPlaceOut(t *testing.T) {
 	// Arrange
-	c := Candidate{ID: uuid.New(), Recent: true, DaysTurnedDown: 60}
+	c := Candidate{ID: uuid.New(), Recent: true, DaysTurnedDown: 60, Lean: -1, SameAsLast: true, SuitsMeal: -1}
 	c.Taste.Disliked = true
 
 	// Act
@@ -198,6 +198,30 @@ func TestChooseLeansTowardsTheLearnedTasteOfUnratedPlaces(t *testing.T) {
 	normal := float64(others) / 4
 	for i, want := range []float64{1.5, 0.67, 1} {
 		if ratio := float64(counts[cands[i].ID]) / normal; ratio < want*0.88 || ratio > want*1.12 {
+			t.Errorf("candidate %d drawn %.2f times as often as normal, want about %.2f", i, ratio, want)
+		}
+	}
+}
+
+func TestChooseVariesTheFoodAndFitsTheMeal(t *testing.T) {
+	// Arrange
+	cands := candidates(8)
+	cands[0].SameAsLast = true
+	cands[1].SameAsBefore = true
+	cands[2].SuitsMeal = 1
+	cands[3].SuitsMeal = -1
+
+	// Act
+	counts := countDraws(t, cands)
+
+	// Assert
+	others := 0
+	for _, c := range cands[4:] {
+		others += counts[c.ID]
+	}
+	normal := float64(others) / 4
+	for i, want := range []float64{0.25, 0.5, 1.5, 0.67} {
+		if ratio := float64(counts[cands[i].ID]) / normal; ratio < want*0.8 || ratio > want*1.2 {
 			t.Errorf("candidate %d drawn %.2f times as often as normal, want about %.2f", i, ratio, want)
 		}
 	}

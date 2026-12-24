@@ -70,6 +70,9 @@ func Handler() http.Handler {
 
 		mux.HandleFunc("GET /api/today", authed(readToday))
 		mux.HandleFunc("POST /api/today/lock", authed(lockToday))
+		mux.HandleFunc("DELETE /api/today/lock", authed(reopenToday))
+		mux.HandleFunc("PUT /api/today/day", authed(moveToday))
+		mux.HandleFunc("PUT /api/today/place", authed(chooseToday))
 		mux.HandleFunc("POST /api/today/change", authed(changeToday))
 		mux.HandleFunc("POST /api/today/restart", authed(restartToday))
 

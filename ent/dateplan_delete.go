@@ -8,30 +8,30 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
-	"github.com/baotoq/whatever-u-want/ent/dailysuggestion"
+	"github.com/baotoq/whatever-u-want/ent/dateplan"
 	"github.com/baotoq/whatever-u-want/ent/predicate"
 )
 
-// DailySuggestionDelete is the builder for deleting a DailySuggestion entity.
-type DailySuggestionDelete struct {
+// DatePlanDelete is the builder for deleting a DatePlan entity.
+type DatePlanDelete struct {
 	config
 	hooks    []Hook
-	mutation *DailySuggestionMutation
+	mutation *DatePlanMutation
 }
 
-// Where appends a list predicates to the DailySuggestionDelete builder.
-func (_d *DailySuggestionDelete) Where(ps ...predicate.DailySuggestion) *DailySuggestionDelete {
+// Where appends a list predicates to the DatePlanDelete builder.
+func (_d *DatePlanDelete) Where(ps ...predicate.DatePlan) *DatePlanDelete {
 	_d.mutation.Where(ps...)
 	return _d
 }
 
 // Exec executes the deletion query and returns how many vertices were deleted.
-func (_d *DailySuggestionDelete) Exec(ctx context.Context) (int, error) {
+func (_d *DatePlanDelete) Exec(ctx context.Context) (int, error) {
 	return withHooks(ctx, _d.sqlExec, _d.mutation, _d.hooks)
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_d *DailySuggestionDelete) ExecX(ctx context.Context) int {
+func (_d *DatePlanDelete) ExecX(ctx context.Context) int {
 	n, err := _d.Exec(ctx)
 	if err != nil {
 		panic(err)
@@ -39,8 +39,8 @@ func (_d *DailySuggestionDelete) ExecX(ctx context.Context) int {
 	return n
 }
 
-func (_d *DailySuggestionDelete) sqlExec(ctx context.Context) (int, error) {
-	_spec := sqlgraph.NewDeleteSpec(dailysuggestion.Table, sqlgraph.NewFieldSpec(dailysuggestion.FieldID, field.TypeString))
+func (_d *DatePlanDelete) sqlExec(ctx context.Context) (int, error) {
+	_spec := sqlgraph.NewDeleteSpec(dateplan.Table, sqlgraph.NewFieldSpec(dateplan.FieldID, field.TypeInt))
 	if ps := _d.mutation.predicates; len(ps) > 0 {
 		_spec.Predicate = func(selector *sql.Selector) {
 			for i := range ps {
@@ -56,32 +56,32 @@ func (_d *DailySuggestionDelete) sqlExec(ctx context.Context) (int, error) {
 	return affected, err
 }
 
-// DailySuggestionDeleteOne is the builder for deleting a single DailySuggestion entity.
-type DailySuggestionDeleteOne struct {
-	_d *DailySuggestionDelete
+// DatePlanDeleteOne is the builder for deleting a single DatePlan entity.
+type DatePlanDeleteOne struct {
+	_d *DatePlanDelete
 }
 
-// Where appends a list predicates to the DailySuggestionDelete builder.
-func (_d *DailySuggestionDeleteOne) Where(ps ...predicate.DailySuggestion) *DailySuggestionDeleteOne {
+// Where appends a list predicates to the DatePlanDelete builder.
+func (_d *DatePlanDeleteOne) Where(ps ...predicate.DatePlan) *DatePlanDeleteOne {
 	_d._d.mutation.Where(ps...)
 	return _d
 }
 
 // Exec executes the deletion query.
-func (_d *DailySuggestionDeleteOne) Exec(ctx context.Context) error {
+func (_d *DatePlanDeleteOne) Exec(ctx context.Context) error {
 	n, err := _d._d.Exec(ctx)
 	switch {
 	case err != nil:
 		return err
 	case n == 0:
-		return &NotFoundError{dailysuggestion.Label}
+		return &NotFoundError{dateplan.Label}
 	default:
 		return nil
 	}
 }
 
 // ExecX is like Exec, but panics if an error occurs.
-func (_d *DailySuggestionDeleteOne) ExecX(ctx context.Context) {
+func (_d *DatePlanDeleteOne) ExecX(ctx context.Context) {
 	if err := _d.Exec(ctx); err != nil {
 		panic(err)
 	}

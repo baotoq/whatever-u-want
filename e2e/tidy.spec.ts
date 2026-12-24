@@ -1,8 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { partners } from "./env";
+import { card, forgetMeals, moveDate, startPlan, suggest } from "./plan";
 import { shiftBack } from "./shifttime";
-
-type Today = { suggestion: { id: string } | null; exhausted: boolean };
 
 test.use({ geolocation: { latitude: 10.795, longitude: 106.7218 }, permissions: ["geolocation"] });
 
@@ -24,28 +23,9 @@ async function openPlace(page: Page, id: string, name: string) {
   await expect(page.getByRole("heading", { name })).toBeVisible();
 }
 
-async function forgetToday(page: Page) {
-  const { items, today } = (await (await page.request.get("/api/picks")).json()) as {
-    items: { id: string; day: string }[];
-    today: string;
-  };
-  for (const pick of items.filter((p) => p.day === today)) await page.request.delete(`/api/picks/${pick.id}`);
-}
-
-async function suggestToday(page: Page, id: string) {
-  let today = (await (await page.request.get("/api/today")).json()) as Today;
-  while (today.suggestion?.id !== id) {
-    const res = today.suggestion
-      ? await page.request.post("/api/today/change", { data: { placeId: today.suggestion.id } })
-      : await page.request.post("/api/today/restart");
-    expect(res.ok()).toBeTruthy();
-    today = (await res.json()) as Today;
-  }
-}
-
 const tag = (page: Page, name: string) => page.getByRole("article").getByText(name, { exact: true });
 const area = (page: Page) => page.locator("dl > div").filter({ hasText: /^Khu vực/ }).getByRole("definition");
-const turnedDown = (page: Page) => page.getByText(/Bị đổi \d+ ngày gần đây/);
+const turnedDown = (page: Page) => page.getByText(/Bị đổi \d+ lần gần đây/);
 
 test("a place saved with only a name and a note gets its tag and area", async ({ page }) => {
   const name = `Lẩu Cô Ba ${Date.now()}`;
@@ -148,22 +128,22 @@ test("a tag and an area a partner removed do not come back", async ({ page }) =>
   await expect(area(page)).toHaveCount(0);
 });
 
-test("a place turned down on three days comes up less until a partner ends that", async ({ page }) => {
+test("a place turned down for two dates comes up less until a partner ends that", async ({ page }) => {
   const name = `Hay Bị Đổi ${Date.now()}`;
 
   // Arrange
   await signIn(page);
   const id = await addPlace(page, { name });
-  await forgetToday(page);
-  const card = page.getByRole("region", { name: "Hôm nay" });
+  await forgetMeals(page, "today");
 
   // Act
-  for (const daysAgo of [2, 1, 0]) {
-    await suggestToday(page, id);
+  for (const daysAgo of [7, 0]) {
+    await startPlan(page);
+    await suggest(page, id);
     await page.goto("/");
-    await expect(card.getByRole("heading")).toHaveText(name);
-    await card.getByRole("button", { name: "Đổi" }).click();
-    await expect(card.getByText(name, { exact: true })).toHaveCount(0);
+    await expect(card(page).getByRole("heading")).toHaveText(name);
+    await card(page).getByRole("button", { name: "Đổi" }).click();
+    await expect(card(page).getByText(name, { exact: true })).toHaveCount(0);
     if (daysAgo > 0) {
       shiftBack("turndown", id, daysAgo);
       await openPlace(page, id, name);
@@ -173,7 +153,7 @@ test("a place turned down on three days comes up less until a partner ends that"
   await openPlace(page, id, name);
 
   // Assert
-  await expect(turnedDown(page)).toHaveText("Bị đổi 3 ngày gần đây nên ít được gợi ý hơn.");
+  await expect(turnedDown(page)).toHaveText("Bị đổi 2 lần gần đây nên ít được gợi ý hơn.");
 
   // Act
   await page.getByRole("button", { name: "Gợi ý lại như thường" }).click();
@@ -189,6 +169,7 @@ test("places passed over in the picker count once another is chosen, and choosin
 
   // Arrange
   await signIn(page);
+  await moveDate(page, 0);
   const ids: Record<string, string> = {};
   for (const name of [`Bún ${run}`, `Cơm ${run}`]) ids[name] = await addPlace(page, { name, tags: [run] });
   await page.goto("/pick");
@@ -217,14 +198,12 @@ test("places passed over in the picker count once another is chosen, and choosin
   expect(request.postDataJSON()).toEqual({ placeId: ids[chosen], passed: [ids[passed]] });
   await expect(page.getByRole("button", { name: "Đã chốt hôm nay" })).toBeVisible();
 
-  // Arrange: the same on two more days
-  for (const daysAgo of [2, 1]) {
-    shiftBack("turndown", ids[passed], daysAgo);
-    const again = await page.request.post("/api/picks", { data: { placeId: ids[chosen], passed: [ids[passed]] } });
-    expect(again.ok()).toBeTruthy();
-  }
+  // Arrange: the same on another day
+  shiftBack("turndown", ids[passed], 7);
+  const again = await page.request.post("/api/picks", { data: { placeId: ids[chosen], passed: [ids[passed]] } });
+  expect(again.ok()).toBeTruthy();
   await openPlace(page, ids[passed], passed);
-  await expect(turnedDown(page)).toContainText("3 ngày");
+  await expect(turnedDown(page)).toContainText("2 lần");
 
   // Act
   await page.goto("/pick");

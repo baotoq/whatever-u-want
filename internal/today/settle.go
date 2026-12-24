@@ -7,6 +7,19 @@ import (
 	"github.com/baotoq/whatever-u-want/ent"
 )
 
+const keepLockedDates = `
+WITH due AS (
+	SELECT id, place_id, locked_by, locked_at, day, meal FROM date_plans
+	WHERE locked_at IS NOT NULL AND day <= $1
+	FOR UPDATE
+), kept AS (
+	INSERT INTO picks (id, place_id, picked_by, picked_at, outcome, meal, agreed_at)
+	SELECT gen_random_uuid(), pl.id, due.locked_by, due.day::timestamp AT TIME ZONE 'Asia/Ho_Chi_Minh', 'pending', due.meal, due.locked_at
+	FROM due
+	JOIN places pl ON pl.id = due.place_id AND pl.removed_at IS NULL AND pl.status <> 'blacklisted'
+)
+UPDATE date_plans SET locked_by = NULL, locked_at = NULL WHERE id IN (SELECT id FROM due)`
+
 const settlePastPicks = `
 WITH due AS (
 	SELECT id FROM picks WHERE outcome = 'pending' AND picked_at < $1 FOR UPDATE
@@ -32,6 +45,9 @@ END
 WHERE id IN (SELECT id FROM due)`
 
 func Settle(ctx context.Context, client *ent.Client, now time.Time) error {
+	if _, err := client.ExecContext(ctx, keepLockedDates, dayOf(now)); err != nil {
+		return err
+	}
 	_, err := client.ExecContext(ctx, settlePastPicks, startOfDay(now))
 	return err
 }

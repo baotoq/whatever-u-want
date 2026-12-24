@@ -9,7 +9,8 @@ side by side on Sunday.
 ## R2. When a plan ends
 
 It ends once its day is over and a meal took place on or after that day, at the latest after the Sunday of that week. So a missed Saturday
-still leaves Sunday, and a forgotten "Chốt" does not keep one place for weeks. An open day counts from the day the plan started.
+still leaves Sunday, and a forgotten "Chốt" does not keep one place for weeks. An open day counts from the day the plan started. A meal at
+the planned place before its day ends the plan as well.
 
 ## R3. The usual day is set when the plan starts
 

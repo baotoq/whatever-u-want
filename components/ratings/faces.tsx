@@ -9,9 +9,9 @@ import { queryKeys } from "@/lib/query-keys";
 import { useSnapshot } from "@/lib/snapshot";
 import { cn } from "@/lib/utils";
 
-type RatingFacesProps = { placeId: string; pickId?: string; given: Rating[] };
+type RatingFacesProps = { placeId: string; pickId?: string; given: Rating[]; disabled?: boolean };
 
-export function RatingFaces({ placeId, pickId, given }: RatingFacesProps) {
+export function RatingFaces({ placeId, pickId, given, disabled = false }: RatingFacesProps) {
   const snapshot = useSnapshot();
   const me = useQuery({ queryKey: queryKeys.me, queryFn: () => api<{ partner: Partner }>("/api/auth/me") });
   const partner = me.data?.partner ?? snapshot?.partner;
@@ -29,7 +29,7 @@ export function RatingFaces({ placeId, pickId, given }: RatingFacesProps) {
             key={value}
             type="button"
             aria-pressed={mine === value}
-            disabled={write.disabled || rate.isPending || !partner}
+            disabled={disabled || write.disabled || rate.isPending || !partner}
             className={cn(
               "flex h-11 items-center gap-1 rounded-full border px-3 text-sm transition-colors disabled:opacity-60",
               mine === value ? "border-primary bg-primary/10 font-medium text-foreground" : "text-muted-foreground",
