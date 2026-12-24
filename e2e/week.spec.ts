@@ -106,10 +106,11 @@ test("either partner moves, reopens or changes a date that was locked in", async
   // Arrange
   await signIn(page, "anh");
   const id = await addPlace(page, `Hẹn 1 ${run}`);
-  await addPlace(page, `Hẹn 2 ${run}`);
   await forgetMeals(page, "today");
   await startPlan(page);
   await suggest(page, id);
+  // Arrange: one place that suggest cannot have turned down
+  await addPlace(page, `Hẹn 2 ${run}`);
   await moveDate(page, 1);
   const phone = await otherPhone(browser);
   await page.goto("/");
