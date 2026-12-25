@@ -34,6 +34,8 @@ type Tx struct {
 	Rating *RatingClient
 	// Session is the client for interacting with the Session builders.
 	Session *SessionClient
+	// ShareKey is the client for interacting with the ShareKey builders.
+	ShareKey *ShareKeyClient
 	// SigninLock is the client for interacting with the SigninLock builders.
 	SigninLock *SigninLockClient
 	// Tag is the client for interacting with the Tag builders.
@@ -181,6 +183,7 @@ func (tx *Tx) init() {
 	tx.PlacePicture = NewPlacePictureClient(tx.config)
 	tx.Rating = NewRatingClient(tx.config)
 	tx.Session = NewSessionClient(tx.config)
+	tx.ShareKey = NewShareKeyClient(tx.config)
 	tx.SigninLock = NewSigninLockClient(tx.config)
 	tx.Tag = NewTagClient(tx.config)
 	tx.TurnDown = NewTurnDownClient(tx.config)

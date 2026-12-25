@@ -344,6 +344,28 @@ var (
 			},
 		},
 	}
+	// ShareKeysColumns holds the columns for the "share_keys" table.
+	ShareKeysColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "key_hash", Type: field.TypeBytes, Unique: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "last_used_at", Type: field.TypeTime, Nullable: true},
+		{Name: "partner_id", Type: field.TypeInt, Unique: true},
+	}
+	// ShareKeysTable holds the schema information for the "share_keys" table.
+	ShareKeysTable = &schema.Table{
+		Name:       "share_keys",
+		Columns:    ShareKeysColumns,
+		PrimaryKey: []*schema.Column{ShareKeysColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "share_keys_partners_share_key",
+				Columns:    []*schema.Column{ShareKeysColumns[4]},
+				RefColumns: []*schema.Column{PartnersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+	}
 	// SigninLocksColumns holds the columns for the "signin_locks" table.
 	SigninLocksColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -443,6 +465,7 @@ var (
 		PlacePicturesTable,
 		RatingsTable,
 		SessionsTable,
+		ShareKeysTable,
 		SigninLocksTable,
 		TagsTable,
 		TurnDownsTable,
@@ -469,6 +492,7 @@ func init() {
 	RatingsTable.ForeignKeys[1].RefTable = PicksTable
 	RatingsTable.ForeignKeys[2].RefTable = PlacesTable
 	SessionsTable.ForeignKeys[0].RefTable = PartnersTable
+	ShareKeysTable.ForeignKeys[0].RefTable = PartnersTable
 	TurnDownsTable.ForeignKeys[0].RefTable = PartnersTable
 	TurnDownsTable.ForeignKeys[1].RefTable = PlacesTable
 	TagPlacesTable.ForeignKeys[0].RefTable = TagsTable

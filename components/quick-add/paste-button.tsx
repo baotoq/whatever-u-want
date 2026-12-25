@@ -7,6 +7,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { PlaceMatchWarning } from "@/components/places/place-match-warning";
 import { PlacePicture } from "@/components/places/place-picture";
+import { ShareHint } from "@/components/share/share-hint";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -104,6 +105,7 @@ export function PasteButton() {
                 value={typed}
                 onChange={(e) => setTyped(e.target.value)}
               />
+              <ShareHint />
               <DialogFooter>
                 <Button type="submit" className="h-11" disabled={!typed.trim()}>
                   Lưu quán
@@ -232,6 +234,7 @@ function Saved({ place, guessedName, onDone, onChanged }: SavedProps) {
           )}
         </div>
       </div>
+      <ShareHint />
       <DialogFooter>
         <Button type="button" variant="outline" className="h-11" disabled={busy} onClick={() => undo.mutate()}>
           Hoàn tác

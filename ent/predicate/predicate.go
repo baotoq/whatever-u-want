@@ -36,6 +36,9 @@ type Rating func(*sql.Selector)
 // Session is the predicate function for session builders.
 type Session func(*sql.Selector)
 
+// ShareKey is the predicate function for sharekey builders.
+type ShareKey func(*sql.Selector)
+
 // SigninLock is the predicate function for signinlock builders.
 type SigninLock func(*sql.Selector)
 

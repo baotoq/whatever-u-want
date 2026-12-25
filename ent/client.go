@@ -26,6 +26,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/placepicture"
 	"github.com/baotoq/whatever-u-want/ent/rating"
 	"github.com/baotoq/whatever-u-want/ent/session"
+	"github.com/baotoq/whatever-u-want/ent/sharekey"
 	"github.com/baotoq/whatever-u-want/ent/signinlock"
 	"github.com/baotoq/whatever-u-want/ent/tag"
 	"github.com/baotoq/whatever-u-want/ent/turndown"
@@ -58,6 +59,8 @@ type Client struct {
 	Rating *RatingClient
 	// Session is the client for interacting with the Session builders.
 	Session *SessionClient
+	// ShareKey is the client for interacting with the ShareKey builders.
+	ShareKey *ShareKeyClient
 	// SigninLock is the client for interacting with the SigninLock builders.
 	SigninLock *SigninLockClient
 	// Tag is the client for interacting with the Tag builders.
@@ -85,6 +88,7 @@ func (c *Client) init() {
 	c.PlacePicture = NewPlacePictureClient(c.config)
 	c.Rating = NewRatingClient(c.config)
 	c.Session = NewSessionClient(c.config)
+	c.ShareKey = NewShareKeyClient(c.config)
 	c.SigninLock = NewSigninLockClient(c.config)
 	c.Tag = NewTagClient(c.config)
 	c.TurnDown = NewTurnDownClient(c.config)
@@ -190,6 +194,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		PlacePicture:   NewPlacePictureClient(cfg),
 		Rating:         NewRatingClient(cfg),
 		Session:        NewSessionClient(cfg),
+		ShareKey:       NewShareKeyClient(cfg),
 		SigninLock:     NewSigninLockClient(cfg),
 		Tag:            NewTagClient(cfg),
 		TurnDown:       NewTurnDownClient(cfg),
@@ -222,6 +227,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		PlacePicture:   NewPlacePictureClient(cfg),
 		Rating:         NewRatingClient(cfg),
 		Session:        NewSessionClient(cfg),
+		ShareKey:       NewShareKeyClient(cfg),
 		SigninLock:     NewSigninLockClient(cfg),
 		Tag:            NewTagClient(cfg),
 		TurnDown:       NewTurnDownClient(cfg),
@@ -255,7 +261,8 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.BlacklistEntry, c.DatePlan, c.LookupQuota, c.MealPhoto, c.Partner, c.Pick,
-		c.Place, c.PlacePicture, c.Rating, c.Session, c.SigninLock, c.Tag, c.TurnDown,
+		c.Place, c.PlacePicture, c.Rating, c.Session, c.ShareKey, c.SigninLock, c.Tag,
+		c.TurnDown,
 	} {
 		n.Use(hooks...)
 	}
@@ -266,7 +273,8 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.BlacklistEntry, c.DatePlan, c.LookupQuota, c.MealPhoto, c.Partner, c.Pick,
-		c.Place, c.PlacePicture, c.Rating, c.Session, c.SigninLock, c.Tag, c.TurnDown,
+		c.Place, c.PlacePicture, c.Rating, c.Session, c.ShareKey, c.SigninLock, c.Tag,
+		c.TurnDown,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -295,6 +303,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.Rating.mutate(ctx, m)
 	case *SessionMutation:
 		return c.Session.mutate(ctx, m)
+	case *ShareKeyMutation:
+		return c.ShareKey.mutate(ctx, m)
 	case *SigninLockMutation:
 		return c.SigninLock.mutate(ctx, m)
 	case *TagMutation:
@@ -1067,6 +1077,22 @@ func (c *PartnerClient) QuerySessions(_m *Partner) *SessionQuery {
 			sqlgraph.From(partner.Table, partner.FieldID, id),
 			sqlgraph.To(session.Table, session.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, partner.SessionsTable, partner.SessionsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryShareKey queries the share_key edge of a Partner.
+func (c *PartnerClient) QueryShareKey(_m *Partner) *ShareKeyQuery {
+	query := (&ShareKeyClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(partner.Table, partner.FieldID, id),
+			sqlgraph.To(sharekey.Table, sharekey.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, partner.ShareKeyTable, partner.ShareKeyColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -2228,6 +2254,155 @@ func (c *SessionClient) mutate(ctx context.Context, m *SessionMutation) (Value, 
 	}
 }
 
+// ShareKeyClient is a client for the ShareKey schema.
+type ShareKeyClient struct {
+	config
+}
+
+// NewShareKeyClient returns a client for the ShareKey from the given config.
+func NewShareKeyClient(c config) *ShareKeyClient {
+	return &ShareKeyClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `sharekey.Hooks(f(g(h())))`.
+func (c *ShareKeyClient) Use(hooks ...Hook) {
+	c.hooks.ShareKey = append(c.hooks.ShareKey, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `sharekey.Intercept(f(g(h())))`.
+func (c *ShareKeyClient) Intercept(interceptors ...Interceptor) {
+	c.inters.ShareKey = append(c.inters.ShareKey, interceptors...)
+}
+
+// Create returns a builder for creating a ShareKey entity.
+func (c *ShareKeyClient) Create() *ShareKeyCreate {
+	mutation := newShareKeyMutation(c.config, OpCreate)
+	return &ShareKeyCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of ShareKey entities.
+func (c *ShareKeyClient) CreateBulk(builders ...*ShareKeyCreate) *ShareKeyCreateBulk {
+	return &ShareKeyCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ShareKeyClient) MapCreateBulk(slice any, setFunc func(*ShareKeyCreate, int)) *ShareKeyCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ShareKeyCreateBulk{err: fmt.Errorf("calling to ShareKeyClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ShareKeyCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ShareKeyCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for ShareKey.
+func (c *ShareKeyClient) Update() *ShareKeyUpdate {
+	mutation := newShareKeyMutation(c.config, OpUpdate)
+	return &ShareKeyUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ShareKeyClient) UpdateOne(_m *ShareKey) *ShareKeyUpdateOne {
+	mutation := newShareKeyMutation(c.config, OpUpdateOne, withShareKey(_m))
+	return &ShareKeyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ShareKeyClient) UpdateOneID(id int) *ShareKeyUpdateOne {
+	mutation := newShareKeyMutation(c.config, OpUpdateOne, withShareKeyID(id))
+	return &ShareKeyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for ShareKey.
+func (c *ShareKeyClient) Delete() *ShareKeyDelete {
+	mutation := newShareKeyMutation(c.config, OpDelete)
+	return &ShareKeyDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ShareKeyClient) DeleteOne(_m *ShareKey) *ShareKeyDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ShareKeyClient) DeleteOneID(id int) *ShareKeyDeleteOne {
+	builder := c.Delete().Where(sharekey.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ShareKeyDeleteOne{builder}
+}
+
+// Query returns a query builder for ShareKey.
+func (c *ShareKeyClient) Query() *ShareKeyQuery {
+	return &ShareKeyQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeShareKey},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a ShareKey entity by its id.
+func (c *ShareKeyClient) Get(ctx context.Context, id int) (*ShareKey, error) {
+	return c.Query().Where(sharekey.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ShareKeyClient) GetX(ctx context.Context, id int) *ShareKey {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryPartner queries the partner edge of a ShareKey.
+func (c *ShareKeyClient) QueryPartner(_m *ShareKey) *PartnerQuery {
+	query := (&PartnerClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(sharekey.Table, sharekey.FieldID, id),
+			sqlgraph.To(partner.Table, partner.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, sharekey.PartnerTable, sharekey.PartnerColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *ShareKeyClient) Hooks() []Hook {
+	return c.hooks.ShareKey
+}
+
+// Interceptors returns the client interceptors.
+func (c *ShareKeyClient) Interceptors() []Interceptor {
+	return c.inters.ShareKey
+}
+
+func (c *ShareKeyClient) mutate(ctx context.Context, m *ShareKeyMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ShareKeyCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ShareKeyUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ShareKeyUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ShareKeyDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown ShareKey mutation op: %q", m.Op())
+	}
+}
+
 // SigninLockClient is a client for the SigninLock schema.
 type SigninLockClient struct {
 	config
@@ -2679,11 +2854,12 @@ func (c *TurnDownClient) mutate(ctx context.Context, m *TurnDownMutation) (Value
 type (
 	hooks struct {
 		BlacklistEntry, DatePlan, LookupQuota, MealPhoto, Partner, Pick, Place,
-		PlacePicture, Rating, Session, SigninLock, Tag, TurnDown []ent.Hook
+		PlacePicture, Rating, Session, ShareKey, SigninLock, Tag, TurnDown []ent.Hook
 	}
 	inters struct {
 		BlacklistEntry, DatePlan, LookupQuota, MealPhoto, Partner, Pick, Place,
-		PlacePicture, Rating, Session, SigninLock, Tag, TurnDown []ent.Interceptor
+		PlacePicture, Rating, Session, ShareKey, SigninLock, Tag,
+		TurnDown []ent.Interceptor
 	}
 )
 

@@ -16,6 +16,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/rating"
 	"github.com/baotoq/whatever-u-want/ent/schema"
 	"github.com/baotoq/whatever-u-want/ent/session"
+	"github.com/baotoq/whatever-u-want/ent/sharekey"
 	"github.com/baotoq/whatever-u-want/ent/signinlock"
 	"github.com/baotoq/whatever-u-want/ent/tag"
 	"github.com/baotoq/whatever-u-want/ent/turndown"
@@ -258,6 +259,16 @@ func init() {
 	sessionDescID := sessionFields[0].Descriptor()
 	// session.DefaultID holds the default value on creation for the id field.
 	session.DefaultID = sessionDescID.Default.(func() uuid.UUID)
+	sharekeyFields := schema.ShareKey{}.Fields()
+	_ = sharekeyFields
+	// sharekeyDescKeyHash is the schema descriptor for key_hash field.
+	sharekeyDescKeyHash := sharekeyFields[1].Descriptor()
+	// sharekey.KeyHashValidator is a validator for the "key_hash" field. It is called by the builders before save.
+	sharekey.KeyHashValidator = sharekeyDescKeyHash.Validators[0].(func([]byte) error)
+	// sharekeyDescCreatedAt is the schema descriptor for created_at field.
+	sharekeyDescCreatedAt := sharekeyFields[2].Descriptor()
+	// sharekey.DefaultCreatedAt holds the default value on creation for the created_at field.
+	sharekey.DefaultCreatedAt = sharekeyDescCreatedAt.Default.(func() time.Time)
 	signinlockFields := schema.SigninLock{}.Fields()
 	_ = signinlockFields
 	// signinlockDescFailedAttempts is the schema descriptor for failed_attempts field.

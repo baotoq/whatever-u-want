@@ -18,6 +18,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/predicate"
 	"github.com/baotoq/whatever-u-want/ent/rating"
 	"github.com/baotoq/whatever-u-want/ent/session"
+	"github.com/baotoq/whatever-u-want/ent/sharekey"
 	"github.com/baotoq/whatever-u-want/ent/turndown"
 	"github.com/google/uuid"
 )
@@ -77,6 +78,25 @@ func (_u *PartnerUpdate) AddSessions(v ...*Session) *PartnerUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddSessionIDs(ids...)
+}
+
+// SetShareKeyID sets the "share_key" edge to the ShareKey entity by ID.
+func (_u *PartnerUpdate) SetShareKeyID(id int) *PartnerUpdate {
+	_u.mutation.SetShareKeyID(id)
+	return _u
+}
+
+// SetNillableShareKeyID sets the "share_key" edge to the ShareKey entity by ID if the given value is not nil.
+func (_u *PartnerUpdate) SetNillableShareKeyID(id *int) *PartnerUpdate {
+	if id != nil {
+		_u = _u.SetShareKeyID(*id)
+	}
+	return _u
+}
+
+// SetShareKey sets the "share_key" edge to the ShareKey entity.
+func (_u *PartnerUpdate) SetShareKey(v *ShareKey) *PartnerUpdate {
+	return _u.SetShareKeyID(v.ID)
 }
 
 // AddCreatedPlaceIDs adds the "created_places" edge to the Place entity by IDs.
@@ -253,6 +273,12 @@ func (_u *PartnerUpdate) RemoveSessions(v ...*Session) *PartnerUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveSessionIDs(ids...)
+}
+
+// ClearShareKey clears the "share_key" edge to the ShareKey entity.
+func (_u *PartnerUpdate) ClearShareKey() *PartnerUpdate {
+	_u.mutation.ClearShareKey()
+	return _u
 }
 
 // ClearCreatedPlaces clears all "created_places" edges to the Place entity.
@@ -569,6 +595,35 @@ func (_u *PartnerUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(session.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ShareKeyCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   partner.ShareKeyTable,
+			Columns: []string{partner.ShareKeyColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(sharekey.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ShareKeyIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   partner.ShareKeyTable,
+			Columns: []string{partner.ShareKeyColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(sharekey.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {
@@ -1091,6 +1146,25 @@ func (_u *PartnerUpdateOne) AddSessions(v ...*Session) *PartnerUpdateOne {
 	return _u.AddSessionIDs(ids...)
 }
 
+// SetShareKeyID sets the "share_key" edge to the ShareKey entity by ID.
+func (_u *PartnerUpdateOne) SetShareKeyID(id int) *PartnerUpdateOne {
+	_u.mutation.SetShareKeyID(id)
+	return _u
+}
+
+// SetNillableShareKeyID sets the "share_key" edge to the ShareKey entity by ID if the given value is not nil.
+func (_u *PartnerUpdateOne) SetNillableShareKeyID(id *int) *PartnerUpdateOne {
+	if id != nil {
+		_u = _u.SetShareKeyID(*id)
+	}
+	return _u
+}
+
+// SetShareKey sets the "share_key" edge to the ShareKey entity.
+func (_u *PartnerUpdateOne) SetShareKey(v *ShareKey) *PartnerUpdateOne {
+	return _u.SetShareKeyID(v.ID)
+}
+
 // AddCreatedPlaceIDs adds the "created_places" edge to the Place entity by IDs.
 func (_u *PartnerUpdateOne) AddCreatedPlaceIDs(ids ...uuid.UUID) *PartnerUpdateOne {
 	_u.mutation.AddCreatedPlaceIDs(ids...)
@@ -1265,6 +1339,12 @@ func (_u *PartnerUpdateOne) RemoveSessions(v ...*Session) *PartnerUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveSessionIDs(ids...)
+}
+
+// ClearShareKey clears the "share_key" edge to the ShareKey entity.
+func (_u *PartnerUpdateOne) ClearShareKey() *PartnerUpdateOne {
+	_u.mutation.ClearShareKey()
+	return _u
 }
 
 // ClearCreatedPlaces clears all "created_places" edges to the Place entity.
@@ -1611,6 +1691,35 @@ func (_u *PartnerUpdateOne) sqlSave(ctx context.Context) (_node *Partner, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(session.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.ShareKeyCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   partner.ShareKeyTable,
+			Columns: []string{partner.ShareKeyColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(sharekey.FieldID, field.TypeInt),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.ShareKeyIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   partner.ShareKeyTable,
+			Columns: []string{partner.ShareKeyColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(sharekey.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

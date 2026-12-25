@@ -23,6 +23,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/rating"
 	"github.com/baotoq/whatever-u-want/ent/schema"
 	"github.com/baotoq/whatever-u-want/ent/session"
+	"github.com/baotoq/whatever-u-want/ent/sharekey"
 	"github.com/baotoq/whatever-u-want/ent/signinlock"
 	"github.com/baotoq/whatever-u-want/ent/tag"
 	"github.com/baotoq/whatever-u-want/ent/turndown"
@@ -48,6 +49,7 @@ const (
 	TypePlacePicture   = "PlacePicture"
 	TypeRating         = "Rating"
 	TypeSession        = "Session"
+	TypeShareKey       = "ShareKey"
 	TypeSigninLock     = "SigninLock"
 	TypeTag            = "Tag"
 	TypeTurnDown       = "TurnDown"
@@ -2978,6 +2980,8 @@ type PartnerMutation struct {
 	sessions                   map[uuid.UUID]struct{}
 	removedsessions            map[uuid.UUID]struct{}
 	clearedsessions            bool
+	share_key                  *int
+	clearedshare_key           bool
 	created_places             map[uuid.UUID]struct{}
 	removedcreated_places      map[uuid.UUID]struct{}
 	clearedcreated_places      bool
@@ -3277,6 +3281,45 @@ func (m *PartnerMutation) ResetSessions() {
 	m.sessions = nil
 	m.clearedsessions = false
 	m.removedsessions = nil
+}
+
+// SetShareKeyID sets the "share_key" edge to the ShareKey entity by id.
+func (m *PartnerMutation) SetShareKeyID(id int) {
+	m.share_key = &id
+}
+
+// ClearShareKey clears the "share_key" edge to the ShareKey entity.
+func (m *PartnerMutation) ClearShareKey() {
+	m.clearedshare_key = true
+}
+
+// ShareKeyCleared reports if the "share_key" edge to the ShareKey entity was cleared.
+func (m *PartnerMutation) ShareKeyCleared() bool {
+	return m.clearedshare_key
+}
+
+// ShareKeyID returns the "share_key" edge ID in the mutation.
+func (m *PartnerMutation) ShareKeyID() (id int, exists bool) {
+	if m.share_key != nil {
+		return *m.share_key, true
+	}
+	return
+}
+
+// ShareKeyIDs returns the "share_key" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// ShareKeyID instead. It exists only for internal usage by the builders.
+func (m *PartnerMutation) ShareKeyIDs() (ids []int) {
+	if id := m.share_key; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetShareKey resets all changes to the "share_key" edge.
+func (m *PartnerMutation) ResetShareKey() {
+	m.share_key = nil
+	m.clearedshare_key = false
 }
 
 // AddCreatedPlaceIDs adds the "created_places" edge to the Place entity by ids.
@@ -3986,9 +4029,12 @@ func (m *PartnerMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *PartnerMutation) AddedEdges() []string {
-	edges := make([]string, 0, 11)
+	edges := make([]string, 0, 12)
 	if m.sessions != nil {
 		edges = append(edges, partner.EdgeSessions)
+	}
+	if m.share_key != nil {
+		edges = append(edges, partner.EdgeShareKey)
 	}
 	if m.created_places != nil {
 		edges = append(edges, partner.EdgeCreatedPlaces)
@@ -4033,6 +4079,10 @@ func (m *PartnerMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case partner.EdgeShareKey:
+		if id := m.share_key; id != nil {
+			return []ent.Value{*id}
+		}
 	case partner.EdgeCreatedPlaces:
 		ids := make([]ent.Value, 0, len(m.created_places))
 		for id := range m.created_places {
@@ -4099,7 +4149,7 @@ func (m *PartnerMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *PartnerMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 11)
+	edges := make([]string, 0, 12)
 	if m.removedsessions != nil {
 		edges = append(edges, partner.EdgeSessions)
 	}
@@ -4212,9 +4262,12 @@ func (m *PartnerMutation) RemovedIDs(name string) []ent.Value {
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *PartnerMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 11)
+	edges := make([]string, 0, 12)
 	if m.clearedsessions {
 		edges = append(edges, partner.EdgeSessions)
+	}
+	if m.clearedshare_key {
+		edges = append(edges, partner.EdgeShareKey)
 	}
 	if m.clearedcreated_places {
 		edges = append(edges, partner.EdgeCreatedPlaces)
@@ -4255,6 +4308,8 @@ func (m *PartnerMutation) EdgeCleared(name string) bool {
 	switch name {
 	case partner.EdgeSessions:
 		return m.clearedsessions
+	case partner.EdgeShareKey:
+		return m.clearedshare_key
 	case partner.EdgeCreatedPlaces:
 		return m.clearedcreated_places
 	case partner.EdgeUpdatedPlaces:
@@ -4283,6 +4338,9 @@ func (m *PartnerMutation) EdgeCleared(name string) bool {
 // if that edge is not defined in the schema.
 func (m *PartnerMutation) ClearEdge(name string) error {
 	switch name {
+	case partner.EdgeShareKey:
+		m.ClearShareKey()
+		return nil
 	}
 	return fmt.Errorf("unknown Partner unique edge %s", name)
 }
@@ -4293,6 +4351,9 @@ func (m *PartnerMutation) ResetEdge(name string) error {
 	switch name {
 	case partner.EdgeSessions:
 		m.ResetSessions()
+		return nil
+	case partner.EdgeShareKey:
+		m.ResetShareKey()
 		return nil
 	case partner.EdgeCreatedPlaces:
 		m.ResetCreatedPlaces()
@@ -9765,6 +9826,573 @@ func (m *SessionMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown Session edge %s", name)
+}
+
+// ShareKeyMutation represents an operation that mutates the ShareKey nodes in the graph.
+type ShareKeyMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *int
+	key_hash       *[]byte
+	created_at     *time.Time
+	last_used_at   *time.Time
+	clearedFields  map[string]struct{}
+	partner        *int
+	clearedpartner bool
+	done           bool
+	oldValue       func(context.Context) (*ShareKey, error)
+	predicates     []predicate.ShareKey
+}
+
+var _ ent.Mutation = (*ShareKeyMutation)(nil)
+
+// sharekeyOption allows management of the mutation configuration using functional options.
+type sharekeyOption func(*ShareKeyMutation)
+
+// newShareKeyMutation creates new mutation for the ShareKey entity.
+func newShareKeyMutation(c config, op Op, opts ...sharekeyOption) *ShareKeyMutation {
+	m := &ShareKeyMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeShareKey,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withShareKeyID sets the ID field of the mutation.
+func withShareKeyID(id int) sharekeyOption {
+	return func(m *ShareKeyMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *ShareKey
+		)
+		m.oldValue = func(ctx context.Context) (*ShareKey, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().ShareKey.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withShareKey sets the old ShareKey of the mutation.
+func withShareKey(node *ShareKey) sharekeyOption {
+	return func(m *ShareKeyMutation) {
+		m.oldValue = func(context.Context) (*ShareKey, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ShareKeyMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ShareKeyMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ShareKeyMutation) ID() (id int, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ShareKeyMutation) IDs(ctx context.Context) ([]int, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []int{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().ShareKey.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetPartnerID sets the "partner_id" field.
+func (m *ShareKeyMutation) SetPartnerID(i int) {
+	m.partner = &i
+}
+
+// PartnerID returns the value of the "partner_id" field in the mutation.
+func (m *ShareKeyMutation) PartnerID() (r int, exists bool) {
+	v := m.partner
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPartnerID returns the old "partner_id" field's value of the ShareKey entity.
+// If the ShareKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareKeyMutation) OldPartnerID(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPartnerID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPartnerID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPartnerID: %w", err)
+	}
+	return oldValue.PartnerID, nil
+}
+
+// ResetPartnerID resets all changes to the "partner_id" field.
+func (m *ShareKeyMutation) ResetPartnerID() {
+	m.partner = nil
+}
+
+// SetKeyHash sets the "key_hash" field.
+func (m *ShareKeyMutation) SetKeyHash(b []byte) {
+	m.key_hash = &b
+}
+
+// KeyHash returns the value of the "key_hash" field in the mutation.
+func (m *ShareKeyMutation) KeyHash() (r []byte, exists bool) {
+	v := m.key_hash
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKeyHash returns the old "key_hash" field's value of the ShareKey entity.
+// If the ShareKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareKeyMutation) OldKeyHash(ctx context.Context) (v []byte, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKeyHash is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKeyHash requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKeyHash: %w", err)
+	}
+	return oldValue.KeyHash, nil
+}
+
+// ResetKeyHash resets all changes to the "key_hash" field.
+func (m *ShareKeyMutation) ResetKeyHash() {
+	m.key_hash = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *ShareKeyMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *ShareKeyMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the ShareKey entity.
+// If the ShareKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareKeyMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *ShareKeyMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetLastUsedAt sets the "last_used_at" field.
+func (m *ShareKeyMutation) SetLastUsedAt(t time.Time) {
+	m.last_used_at = &t
+}
+
+// LastUsedAt returns the value of the "last_used_at" field in the mutation.
+func (m *ShareKeyMutation) LastUsedAt() (r time.Time, exists bool) {
+	v := m.last_used_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLastUsedAt returns the old "last_used_at" field's value of the ShareKey entity.
+// If the ShareKey object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ShareKeyMutation) OldLastUsedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLastUsedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLastUsedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLastUsedAt: %w", err)
+	}
+	return oldValue.LastUsedAt, nil
+}
+
+// ClearLastUsedAt clears the value of the "last_used_at" field.
+func (m *ShareKeyMutation) ClearLastUsedAt() {
+	m.last_used_at = nil
+	m.clearedFields[sharekey.FieldLastUsedAt] = struct{}{}
+}
+
+// LastUsedAtCleared returns if the "last_used_at" field was cleared in this mutation.
+func (m *ShareKeyMutation) LastUsedAtCleared() bool {
+	_, ok := m.clearedFields[sharekey.FieldLastUsedAt]
+	return ok
+}
+
+// ResetLastUsedAt resets all changes to the "last_used_at" field.
+func (m *ShareKeyMutation) ResetLastUsedAt() {
+	m.last_used_at = nil
+	delete(m.clearedFields, sharekey.FieldLastUsedAt)
+}
+
+// ClearPartner clears the "partner" edge to the Partner entity.
+func (m *ShareKeyMutation) ClearPartner() {
+	m.clearedpartner = true
+	m.clearedFields[sharekey.FieldPartnerID] = struct{}{}
+}
+
+// PartnerCleared reports if the "partner" edge to the Partner entity was cleared.
+func (m *ShareKeyMutation) PartnerCleared() bool {
+	return m.clearedpartner
+}
+
+// PartnerIDs returns the "partner" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// PartnerID instead. It exists only for internal usage by the builders.
+func (m *ShareKeyMutation) PartnerIDs() (ids []int) {
+	if id := m.partner; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetPartner resets all changes to the "partner" edge.
+func (m *ShareKeyMutation) ResetPartner() {
+	m.partner = nil
+	m.clearedpartner = false
+}
+
+// Where appends a list predicates to the ShareKeyMutation builder.
+func (m *ShareKeyMutation) Where(ps ...predicate.ShareKey) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ShareKeyMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ShareKeyMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.ShareKey, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ShareKeyMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ShareKeyMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (ShareKey).
+func (m *ShareKeyMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ShareKeyMutation) Fields() []string {
+	fields := make([]string, 0, 4)
+	if m.partner != nil {
+		fields = append(fields, sharekey.FieldPartnerID)
+	}
+	if m.key_hash != nil {
+		fields = append(fields, sharekey.FieldKeyHash)
+	}
+	if m.created_at != nil {
+		fields = append(fields, sharekey.FieldCreatedAt)
+	}
+	if m.last_used_at != nil {
+		fields = append(fields, sharekey.FieldLastUsedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ShareKeyMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case sharekey.FieldPartnerID:
+		return m.PartnerID()
+	case sharekey.FieldKeyHash:
+		return m.KeyHash()
+	case sharekey.FieldCreatedAt:
+		return m.CreatedAt()
+	case sharekey.FieldLastUsedAt:
+		return m.LastUsedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ShareKeyMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case sharekey.FieldPartnerID:
+		return m.OldPartnerID(ctx)
+	case sharekey.FieldKeyHash:
+		return m.OldKeyHash(ctx)
+	case sharekey.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case sharekey.FieldLastUsedAt:
+		return m.OldLastUsedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown ShareKey field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ShareKeyMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case sharekey.FieldPartnerID:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPartnerID(v)
+		return nil
+	case sharekey.FieldKeyHash:
+		v, ok := value.([]byte)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKeyHash(v)
+		return nil
+	case sharekey.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case sharekey.FieldLastUsedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLastUsedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown ShareKey field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ShareKeyMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ShareKeyMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ShareKeyMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown ShareKey numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ShareKeyMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(sharekey.FieldLastUsedAt) {
+		fields = append(fields, sharekey.FieldLastUsedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ShareKeyMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ShareKeyMutation) ClearField(name string) error {
+	switch name {
+	case sharekey.FieldLastUsedAt:
+		m.ClearLastUsedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown ShareKey nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ShareKeyMutation) ResetField(name string) error {
+	switch name {
+	case sharekey.FieldPartnerID:
+		m.ResetPartnerID()
+		return nil
+	case sharekey.FieldKeyHash:
+		m.ResetKeyHash()
+		return nil
+	case sharekey.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case sharekey.FieldLastUsedAt:
+		m.ResetLastUsedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown ShareKey field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ShareKeyMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.partner != nil {
+		edges = append(edges, sharekey.EdgePartner)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ShareKeyMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case sharekey.EdgePartner:
+		if id := m.partner; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ShareKeyMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ShareKeyMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ShareKeyMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedpartner {
+		edges = append(edges, sharekey.EdgePartner)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ShareKeyMutation) EdgeCleared(name string) bool {
+	switch name {
+	case sharekey.EdgePartner:
+		return m.clearedpartner
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ShareKeyMutation) ClearEdge(name string) error {
+	switch name {
+	case sharekey.EdgePartner:
+		m.ClearPartner()
+		return nil
+	}
+	return fmt.Errorf("unknown ShareKey unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ShareKeyMutation) ResetEdge(name string) error {
+	switch name {
+	case sharekey.EdgePartner:
+		m.ResetPartner()
+		return nil
+	}
+	return fmt.Errorf("unknown ShareKey edge %s", name)
 }
 
 // SigninLockMutation represents an operation that mutates the SigninLock nodes in the graph.

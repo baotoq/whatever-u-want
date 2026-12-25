@@ -51,6 +51,10 @@ func Handler() http.Handler {
 
 		mux.HandleFunc("GET /api/areas", authed(areas))
 		mux.HandleFunc("POST /api/quick-add", authed(quickAdd))
+		mux.HandleFunc("POST /api/share", share)
+		mux.HandleFunc("GET /api/share-key", authed(readShareKey))
+		mux.HandleFunc("POST /api/share-key", authed(newShareKey))
+		mux.HandleFunc("DELETE /api/share-key", authed(dropShareKey))
 		mux.HandleFunc("POST /api/maps/lookup", authed(lookupMapsLink))
 		mux.HandleFunc("POST /api/tiktok/lookup", authed(lookupTikTokLink))
 

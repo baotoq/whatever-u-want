@@ -10,6 +10,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/baotoq/whatever-u-want/ent/partner"
+	"github.com/baotoq/whatever-u-want/ent/sharekey"
 )
 
 // Partner is the model entity for the Partner schema.
@@ -33,6 +34,8 @@ type Partner struct {
 type PartnerEdges struct {
 	// Sessions holds the value of the sessions edge.
 	Sessions []*Session `json:"sessions,omitempty"`
+	// ShareKey holds the value of the share_key edge.
+	ShareKey *ShareKey `json:"share_key,omitempty"`
 	// CreatedPlaces holds the value of the created_places edge.
 	CreatedPlaces []*Place `json:"created_places,omitempty"`
 	// UpdatedPlaces holds the value of the updated_places edge.
@@ -55,7 +58,7 @@ type PartnerEdges struct {
 	AddedPhotos []*MealPhoto `json:"added_photos,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [11]bool
+	loadedTypes [12]bool
 }
 
 // SessionsOrErr returns the Sessions value or an error if the edge
@@ -67,10 +70,21 @@ func (e PartnerEdges) SessionsOrErr() ([]*Session, error) {
 	return nil, &NotLoadedError{edge: "sessions"}
 }
 
+// ShareKeyOrErr returns the ShareKey value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e PartnerEdges) ShareKeyOrErr() (*ShareKey, error) {
+	if e.ShareKey != nil {
+		return e.ShareKey, nil
+	} else if e.loadedTypes[1] {
+		return nil, &NotFoundError{label: sharekey.Label}
+	}
+	return nil, &NotLoadedError{edge: "share_key"}
+}
+
 // CreatedPlacesOrErr returns the CreatedPlaces value or an error if the edge
 // was not loaded in eager-loading.
 func (e PartnerEdges) CreatedPlacesOrErr() ([]*Place, error) {
-	if e.loadedTypes[1] {
+	if e.loadedTypes[2] {
 		return e.CreatedPlaces, nil
 	}
 	return nil, &NotLoadedError{edge: "created_places"}
@@ -79,7 +93,7 @@ func (e PartnerEdges) CreatedPlacesOrErr() ([]*Place, error) {
 // UpdatedPlacesOrErr returns the UpdatedPlaces value or an error if the edge
 // was not loaded in eager-loading.
 func (e PartnerEdges) UpdatedPlacesOrErr() ([]*Place, error) {
-	if e.loadedTypes[2] {
+	if e.loadedTypes[3] {
 		return e.UpdatedPlaces, nil
 	}
 	return nil, &NotLoadedError{edge: "updated_places"}
@@ -88,7 +102,7 @@ func (e PartnerEdges) UpdatedPlacesOrErr() ([]*Place, error) {
 // RemovedPlacesOrErr returns the RemovedPlaces value or an error if the edge
 // was not loaded in eager-loading.
 func (e PartnerEdges) RemovedPlacesOrErr() ([]*Place, error) {
-	if e.loadedTypes[3] {
+	if e.loadedTypes[4] {
 		return e.RemovedPlaces, nil
 	}
 	return nil, &NotLoadedError{edge: "removed_places"}
@@ -97,7 +111,7 @@ func (e PartnerEdges) RemovedPlacesOrErr() ([]*Place, error) {
 // PositionedPlacesOrErr returns the PositionedPlaces value or an error if the edge
 // was not loaded in eager-loading.
 func (e PartnerEdges) PositionedPlacesOrErr() ([]*Place, error) {
-	if e.loadedTypes[4] {
+	if e.loadedTypes[5] {
 		return e.PositionedPlaces, nil
 	}
 	return nil, &NotLoadedError{edge: "positioned_places"}
@@ -106,7 +120,7 @@ func (e PartnerEdges) PositionedPlacesOrErr() ([]*Place, error) {
 // BlacklistedEntriesOrErr returns the BlacklistedEntries value or an error if the edge
 // was not loaded in eager-loading.
 func (e PartnerEdges) BlacklistedEntriesOrErr() ([]*BlacklistEntry, error) {
-	if e.loadedTypes[5] {
+	if e.loadedTypes[6] {
 		return e.BlacklistedEntries, nil
 	}
 	return nil, &NotLoadedError{edge: "blacklisted_entries"}
@@ -115,7 +129,7 @@ func (e PartnerEdges) BlacklistedEntriesOrErr() ([]*BlacklistEntry, error) {
 // RestoredEntriesOrErr returns the RestoredEntries value or an error if the edge
 // was not loaded in eager-loading.
 func (e PartnerEdges) RestoredEntriesOrErr() ([]*BlacklistEntry, error) {
-	if e.loadedTypes[6] {
+	if e.loadedTypes[7] {
 		return e.RestoredEntries, nil
 	}
 	return nil, &NotLoadedError{edge: "restored_entries"}
@@ -124,7 +138,7 @@ func (e PartnerEdges) RestoredEntriesOrErr() ([]*BlacklistEntry, error) {
 // PicksOrErr returns the Picks value or an error if the edge
 // was not loaded in eager-loading.
 func (e PartnerEdges) PicksOrErr() ([]*Pick, error) {
-	if e.loadedTypes[7] {
+	if e.loadedTypes[8] {
 		return e.Picks, nil
 	}
 	return nil, &NotLoadedError{edge: "picks"}
@@ -133,7 +147,7 @@ func (e PartnerEdges) PicksOrErr() ([]*Pick, error) {
 // RatingsOrErr returns the Ratings value or an error if the edge
 // was not loaded in eager-loading.
 func (e PartnerEdges) RatingsOrErr() ([]*Rating, error) {
-	if e.loadedTypes[8] {
+	if e.loadedTypes[9] {
 		return e.Ratings, nil
 	}
 	return nil, &NotLoadedError{edge: "ratings"}
@@ -142,7 +156,7 @@ func (e PartnerEdges) RatingsOrErr() ([]*Rating, error) {
 // TurnDownsOrErr returns the TurnDowns value or an error if the edge
 // was not loaded in eager-loading.
 func (e PartnerEdges) TurnDownsOrErr() ([]*TurnDown, error) {
-	if e.loadedTypes[9] {
+	if e.loadedTypes[10] {
 		return e.TurnDowns, nil
 	}
 	return nil, &NotLoadedError{edge: "turn_downs"}
@@ -151,7 +165,7 @@ func (e PartnerEdges) TurnDownsOrErr() ([]*TurnDown, error) {
 // AddedPhotosOrErr returns the AddedPhotos value or an error if the edge
 // was not loaded in eager-loading.
 func (e PartnerEdges) AddedPhotosOrErr() ([]*MealPhoto, error) {
-	if e.loadedTypes[10] {
+	if e.loadedTypes[11] {
 		return e.AddedPhotos, nil
 	}
 	return nil, &NotLoadedError{edge: "added_photos"}
@@ -223,6 +237,11 @@ func (_m *Partner) Value(name string) (ent.Value, error) {
 // QuerySessions queries the "sessions" edge of the Partner entity.
 func (_m *Partner) QuerySessions() *SessionQuery {
 	return NewPartnerClient(_m.config).QuerySessions(_m)
+}
+
+// QueryShareKey queries the "share_key" edge of the Partner entity.
+func (_m *Partner) QueryShareKey() *ShareKeyQuery {
+	return NewPartnerClient(_m.config).QueryShareKey(_m)
 }
 
 // QueryCreatedPlaces queries the "created_places" edge of the Partner entity.

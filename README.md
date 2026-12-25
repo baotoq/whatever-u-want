@@ -25,7 +25,8 @@ fills in tags, dishes, area and note from the public caption and the location ta
 by word lists and without AI, and warns when the video is already saved. Once the app has been opened
 online, the list and every place can be viewed with no connection, marked as offline and read only.
 "Dán link" on the home screen saves the place behind a copied TikTok or Google Maps link in one go, with the
-video's cover as its picture; the couple's own latest meal photo replaces it.
+video's cover as its picture; the couple's own latest meal photo replaces it. On an iPhone, the shortcut
+"Lưu quán" does the same from the share sheet of TikTok or Google Maps, without opening the app.
 
 - **Stack**: Next.js 16.5 with a Go Route Handler (`app/api/[...path]/route.go`, routing in
   `internal/api`), ent on Postgres (pgx),
@@ -46,8 +47,9 @@ video's cover as its picture; the couple's own latest meal photo replaces it.
   [013 paste to save](specs/013-paste-to-save/spec.md),
   [014 the app tidies up by itself](specs/014-self-tidy/spec.md),
   [015 the app learns the couple's taste](specs/015-learned-taste/spec.md),
-  [016 the place for this week's date](specs/016-weekly-date/spec.md) and
-  [017 a backup place near the date](specs/017-backup-place/spec.md), built with Spec Kit.
+  [016 the place for this week's date](specs/016-weekly-date/spec.md),
+  [017 a backup place near the date](specs/017-backup-place/spec.md) and
+  [018 save a place from the share button](specs/018-save-from-share/spec.md), built with Spec Kit.
   Project rules live in the [constitution](.specify/memory/constitution.md).
 
 ## Local setup
@@ -127,7 +129,7 @@ pnpm test:e2e
 
 Playwright (`e2e/`, `playwright.config.ts`) covers sign-in, adding a place and blacklisting it,
 the picker (filter, skip, undo, lock in) and pasting a full Maps link (filled in, duplicate
-warning; no network call), a TikTok link (answer stubbed) and the history (a lock-in shows under today, then is deleted) the card for the next date on two phones, locking in ahead, the day sheet with its calendar links and the line about the last date, swapping a closed place for one nearby, ratings by both partners, saving from a copied link, the nearby list, positions and the distance limit (with a location set by the test), a meal photo (added after a failed try, shown on the place, removed) and "Nhớ quán cũ" (a place 61 days old shows, one 60 days old does not) on a
+warning; no network call), a TikTok link (answer stubbed) and the history (a lock-in shows under today, then is deleted) the card for the next date on two phones, locking in ahead, the day sheet with its calendar links and the line about the last date, swapping a closed place for one nearby, ratings by both partners, saving from a copied link, saving from another app with a share key, the nearby list, positions and the distance limit (with a location set by the test), a meal photo (added after a failed try, shown on the place, removed) and "Nhớ quán cũ" (a place 61 days old shows, one 60 days old does not) on a
 phone-sized Chromium. Global setup drops and recreates the local `whatever_u_want_e2e`
 database (it refuses any non-local host), migrates it and sets two test partners, then starts
 `next dev` on port 3100 against it, building into `.next-e2e` so it can run next to your own
@@ -147,6 +149,18 @@ for offline use is one snapshot from `GET /api/offline/snapshot`, kept in `local
 removed on sign-out or when the session has expired. Place details live at `/place?id=` so one
 cached page serves every place; `/places/{id}` forwards there. To check offline behaviour locally
 use `pnpm build && pnpm start`, not `pnpm dev`.
+
+## Shortcut "Lưu quán"
+
+iPhones do not offer web apps in the share sheet, so an Apple shortcut sends what was shared to `POST /api/share`.
+Each partner makes a key for it under "Dán link" → "Lưu thẳng từ nút Chia sẻ"; it can only add places, and only
+its SHA-256 is stored. `public/luu-quan.shortcut` holds the app's address and no key. It only has to be built
+again when the address changes, on a Mac, because iPhones take signed shortcuts only (Apple receives a copy):
+
+```bash
+node scripts/build-shortcut.mjs https://<app> luu-quan.unsigned.shortcut
+shortcuts sign --mode anyone --input luu-quan.unsigned.shortcut --output public/luu-quan.shortcut
+```
 
 ## Deploy (Vercel and Neon)
 

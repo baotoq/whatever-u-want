@@ -263,6 +263,29 @@ func HasSessionsWith(preds ...predicate.Session) predicate.Partner {
 	})
 }
 
+// HasShareKey applies the HasEdge predicate on the "share_key" edge.
+func HasShareKey() predicate.Partner {
+	return predicate.Partner(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, ShareKeyTable, ShareKeyColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasShareKeyWith applies the HasEdge predicate on the "share_key" edge with a given conditions (other predicates).
+func HasShareKeyWith(preds ...predicate.ShareKey) predicate.Partner {
+	return predicate.Partner(func(s *sql.Selector) {
+		step := newShareKeyStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasCreatedPlaces applies the HasEdge predicate on the "created_places" edge.
 func HasCreatedPlaces() predicate.Partner {
 	return predicate.Partner(func(s *sql.Selector) {

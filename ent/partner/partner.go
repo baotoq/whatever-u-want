@@ -22,6 +22,8 @@ const (
 	FieldCreatedAt = "created_at"
 	// EdgeSessions holds the string denoting the sessions edge name in mutations.
 	EdgeSessions = "sessions"
+	// EdgeShareKey holds the string denoting the share_key edge name in mutations.
+	EdgeShareKey = "share_key"
 	// EdgeCreatedPlaces holds the string denoting the created_places edge name in mutations.
 	EdgeCreatedPlaces = "created_places"
 	// EdgeUpdatedPlaces holds the string denoting the updated_places edge name in mutations.
@@ -51,6 +53,13 @@ const (
 	SessionsInverseTable = "sessions"
 	// SessionsColumn is the table column denoting the sessions relation/edge.
 	SessionsColumn = "partner_id"
+	// ShareKeyTable is the table that holds the share_key relation/edge.
+	ShareKeyTable = "share_keys"
+	// ShareKeyInverseTable is the table name for the ShareKey entity.
+	// It exists in this package in order to avoid circular dependency with the "sharekey" package.
+	ShareKeyInverseTable = "share_keys"
+	// ShareKeyColumn is the table column denoting the share_key relation/edge.
+	ShareKeyColumn = "partner_id"
 	// CreatedPlacesTable is the table that holds the created_places relation/edge.
 	CreatedPlacesTable = "places"
 	// CreatedPlacesInverseTable is the table name for the Place entity.
@@ -186,6 +195,13 @@ func BySessionsCount(opts ...sql.OrderTermOption) OrderOption {
 func BySessions(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	return func(s *sql.Selector) {
 		sqlgraph.OrderByNeighborTerms(s, newSessionsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByShareKeyField orders the results by share_key field.
+func ByShareKeyField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newShareKeyStep(), sql.OrderByField(field, opts...))
 	}
 }
 
@@ -333,6 +349,13 @@ func newSessionsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(SessionsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, SessionsTable, SessionsColumn),
+	)
+}
+func newShareKeyStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(ShareKeyInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2O, false, ShareKeyTable, ShareKeyColumn),
 	)
 }
 func newCreatedPlacesStep() *sqlgraph.Step {

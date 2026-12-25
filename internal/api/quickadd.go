@@ -31,16 +31,20 @@ func quickAdd(w http.ResponseWriter, r *http.Request, client *ent.Client, partne
 		httpx.WriteError(w, r, httpx.FieldErrors{"text": "too_long"})
 		return
 	}
-	now := time.Now()
-	deps := quickadd.NewDeps(client, lookupDeps(), tiktokDeps(), partner.ID, now)
-	res, err := quickadd.Add(r.Context(), client, deps, partner.ID, body.Text, body.Force, now)
+	res, err := saveLink(r, client, partner, body.Text, body.Force, time.Now())
 	if writeQuotaExceeded(w, err) {
 		return
 	}
+	respond(w, r, http.StatusOK, res, err)
+}
+
+func saveLink(r *http.Request, client *ent.Client, partner auth.Partner, text string, force bool, now time.Time) (quickadd.Result, error) {
+	deps := quickadd.NewDeps(client, lookupDeps(), tiktokDeps(), partner.ID, now)
+	res, err := quickadd.Add(r.Context(), client, deps, partner.ID, text, force, now)
 	res.Place, err = tidied(r.Context(), client, res.Place, err)
 	if err == nil {
 		slog.InfoContext(r.Context(), "quick add", "saved", res.Place != nil, "reason", deref(res.Reason),
 			"matches", len(res.Matches), "picture", res.Place != nil && res.Place.Picture != nil)
 	}
-	respond(w, r, http.StatusOK, res, err)
+	return res, err
 }

@@ -18,6 +18,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/rating"
 	"github.com/baotoq/whatever-u-want/ent/session"
+	"github.com/baotoq/whatever-u-want/ent/sharekey"
 	"github.com/baotoq/whatever-u-want/ent/turndown"
 	"github.com/google/uuid"
 )
@@ -75,6 +76,25 @@ func (_c *PartnerCreate) AddSessions(v ...*Session) *PartnerCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddSessionIDs(ids...)
+}
+
+// SetShareKeyID sets the "share_key" edge to the ShareKey entity by ID.
+func (_c *PartnerCreate) SetShareKeyID(id int) *PartnerCreate {
+	_c.mutation.SetShareKeyID(id)
+	return _c
+}
+
+// SetNillableShareKeyID sets the "share_key" edge to the ShareKey entity by ID if the given value is not nil.
+func (_c *PartnerCreate) SetNillableShareKeyID(id *int) *PartnerCreate {
+	if id != nil {
+		_c = _c.SetShareKeyID(*id)
+	}
+	return _c
+}
+
+// SetShareKey sets the "share_key" edge to the ShareKey entity.
+func (_c *PartnerCreate) SetShareKey(v *ShareKey) *PartnerCreate {
+	return _c.SetShareKeyID(v.ID)
 }
 
 // AddCreatedPlaceIDs adds the "created_places" edge to the Place entity by IDs.
@@ -348,6 +368,22 @@ func (_c *PartnerCreate) createSpec() (*Partner, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(session.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.ShareKeyIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   partner.ShareKeyTable,
+			Columns: []string{partner.ShareKeyColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(sharekey.FieldID, field.TypeInt),
 			},
 		}
 		for _, k := range nodes {

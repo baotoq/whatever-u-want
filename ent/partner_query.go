@@ -21,6 +21,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/predicate"
 	"github.com/baotoq/whatever-u-want/ent/rating"
 	"github.com/baotoq/whatever-u-want/ent/session"
+	"github.com/baotoq/whatever-u-want/ent/sharekey"
 	"github.com/baotoq/whatever-u-want/ent/turndown"
 )
 
@@ -32,6 +33,7 @@ type PartnerQuery struct {
 	inters                 []Interceptor
 	predicates             []predicate.Partner
 	withSessions           *SessionQuery
+	withShareKey           *ShareKeyQuery
 	withCreatedPlaces      *PlaceQuery
 	withUpdatedPlaces      *PlaceQuery
 	withRemovedPlaces      *PlaceQuery
@@ -94,6 +96,28 @@ func (_q *PartnerQuery) QuerySessions() *SessionQuery {
 			sqlgraph.From(partner.Table, partner.FieldID, selector),
 			sqlgraph.To(session.Table, session.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, partner.SessionsTable, partner.SessionsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryShareKey chains the current query on the "share_key" edge.
+func (_q *PartnerQuery) QueryShareKey() *ShareKeyQuery {
+	query := (&ShareKeyClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(partner.Table, partner.FieldID, selector),
+			sqlgraph.To(sharekey.Table, sharekey.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, partner.ShareKeyTable, partner.ShareKeyColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -514,6 +538,7 @@ func (_q *PartnerQuery) Clone() *PartnerQuery {
 		inters:                 append([]Interceptor{}, _q.inters...),
 		predicates:             append([]predicate.Partner{}, _q.predicates...),
 		withSessions:           _q.withSessions.Clone(),
+		withShareKey:           _q.withShareKey.Clone(),
 		withCreatedPlaces:      _q.withCreatedPlaces.Clone(),
 		withUpdatedPlaces:      _q.withUpdatedPlaces.Clone(),
 		withRemovedPlaces:      _q.withRemovedPlaces.Clone(),
@@ -539,6 +564,17 @@ func (_q *PartnerQuery) WithSessions(opts ...func(*SessionQuery)) *PartnerQuery 
 		opt(query)
 	}
 	_q.withSessions = query
+	return _q
+}
+
+// WithShareKey tells the query-builder to eager-load the nodes that are connected to
+// the "share_key" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *PartnerQuery) WithShareKey(opts ...func(*ShareKeyQuery)) *PartnerQuery {
+	query := (&ShareKeyClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withShareKey = query
 	return _q
 }
 
@@ -730,8 +766,9 @@ func (_q *PartnerQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Part
 	var (
 		nodes       = []*Partner{}
 		_spec       = _q.querySpec()
-		loadedTypes = [11]bool{
+		loadedTypes = [12]bool{
 			_q.withSessions != nil,
+			_q.withShareKey != nil,
 			_q.withCreatedPlaces != nil,
 			_q.withUpdatedPlaces != nil,
 			_q.withRemovedPlaces != nil,
@@ -769,6 +806,12 @@ func (_q *PartnerQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Part
 		if err := _q.loadSessions(ctx, query, nodes,
 			func(n *Partner) { n.Edges.Sessions = []*Session{} },
 			func(n *Partner, e *Session) { n.Edges.Sessions = append(n.Edges.Sessions, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withShareKey; query != nil {
+		if err := _q.loadShareKey(ctx, query, nodes, nil,
+			func(n *Partner, e *ShareKey) { n.Edges.ShareKey = e }); err != nil {
 			return nil, err
 		}
 	}
@@ -862,6 +905,33 @@ func (_q *PartnerQuery) loadSessions(ctx context.Context, query *SessionQuery, n
 	}
 	query.Where(predicate.Session(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(partner.SessionsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.PartnerID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "partner_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *PartnerQuery) loadShareKey(ctx context.Context, query *ShareKeyQuery, nodes []*Partner, init func(*Partner), assign func(*Partner, *ShareKey)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int]*Partner)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(sharekey.FieldPartnerID)
+	}
+	query.Where(predicate.ShareKey(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(partner.ShareKeyColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

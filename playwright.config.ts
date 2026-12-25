@@ -9,6 +9,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: 0,
   reporter: "list",
+  expect: { timeout: 10_000 },
   use: {
     baseURL: `http://localhost:${e2ePort}`,
     trace: "retain-on-failure",

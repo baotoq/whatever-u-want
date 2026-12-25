@@ -24,6 +24,7 @@ func (Partner) Fields() []ent.Field {
 func (Partner) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.To("sessions", Session.Type),
+		edge.To("share_key", ShareKey.Type).Unique(),
 		edge.To("created_places", Place.Type),
 		edge.To("updated_places", Place.Type),
 		edge.To("removed_places", Place.Type),

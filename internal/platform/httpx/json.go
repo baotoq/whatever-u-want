@@ -28,18 +28,33 @@ type ConflictError struct {
 func (c ConflictError) Error() string { return "conflict" }
 
 func DecodeJSON(w http.ResponseWriter, r *http.Request, dst any) bool {
-	r.Body = http.MaxBytesReader(w, r.Body, maxBodyBytes)
-	dec := json.NewDecoder(r.Body)
-	dec.DisallowUnknownFields()
-	if err := dec.Decode(dst); err != nil {
-		WriteJSON(w, http.StatusBadRequest, ErrorBody{Error: "invalid_body"})
-		return false
-	}
-	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
+	if err := ReadJSON(w, r, dst); err != nil {
 		WriteJSON(w, http.StatusBadRequest, ErrorBody{Error: "invalid_body"})
 		return false
 	}
 	return true
+}
+
+func ReadJSON(w http.ResponseWriter, r *http.Request, dst any) error {
+	r.Body = http.MaxBytesReader(w, r.Body, maxBodyBytes)
+	dec := json.NewDecoder(r.Body)
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(dst); err != nil {
+		return err
+	}
+	if _, err := dec.Token(); !errors.Is(err, io.EOF) {
+		return errors.New("more than one JSON value")
+	}
+	return nil
+}
+
+func WriteText(w http.ResponseWriter, status int, text string) {
+	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(status)
+	if _, err := io.WriteString(w, text); err != nil {
+		slog.Error("write response failed", "error", err)
+	}
 }
 
 func WriteJSON(w http.ResponseWriter, status int, body any) {

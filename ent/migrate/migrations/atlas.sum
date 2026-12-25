@@ -1,4 +1,4 @@
-h1:cG6JDGIVX1x/f8JFoAue0EOLGKta4W4S4GJ4+Ut50Ac=
+h1:vtg4lpp2m+O8kX0iJWvbsvidXPsIS0RFIKhRTDWvI2s=
 20261220102345_init.up.sql h1:iENo4GLL+galY3x4gPHn1s3hKtoDAX6+NuwPKN4ag+I=
 20261220102350_seed_tags.up.sql h1:GZshD09RfS6GSbo702j7JYhRKJjVvu4jPd0b4Js5oyQ=
 20261220103224_signin_lock.up.sql h1:TE3gcyzNNC+PaAXlyOJNr4jAinvPBrpP8BjwCTmLbc0=
@@ -12,3 +12,4 @@ h1:cG6JDGIVX1x/f8JFoAue0EOLGKta4W4S4GJ4+Ut50Ac=
 20261223034107_add_self_tidy.up.sql h1:yIzsm8kotvnhtRqOwt7VdJDtaeWTXuO4G5FOu+oTKDA=
 20261223071133_add_tag_taste.up.sql h1:ZGvtvrKEZKSW/ikzYSpUSInYNMT7Js+Eq0bUTD/7Jsg=
 20261224074314_add_date_plans.up.sql h1:yq1k694cBGT6q2lEZ64etYux7VG+TEZ5y3Grz3CZeEA=
+20261225045459_add_sharing.up.sql h1:ARbciGPuOY4HQ92Fk8ITcA6hM0ak1rx0LtoRX4QWurs=
