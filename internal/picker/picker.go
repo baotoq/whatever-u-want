@@ -57,7 +57,7 @@ func readCandidates(ctx context.Context, client *ent.Client, eligible []places.E
 	for _, e := range eligible {
 		ids = append(ids, e.ID)
 	}
-	lastPicks, err := places.LastPicks(ctx, client, ids)
+	lastPicks, err := places.LastMeals(ctx, client, ids)
 	if err != nil {
 		return nil, err
 	}

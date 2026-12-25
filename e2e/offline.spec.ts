@@ -207,3 +207,28 @@ test("the place for the date shows offline, also on a later day, with its button
   await expect(page.getByRole("list", { name: "Danh sách quán" }).getByText(`Phở Thìn ${run}`)).toBeVisible();
   await expect(card(page)).toHaveCount(0);
 });
+
+test("today's backups show offline, without the tap", async ({ page, context }) => {
+  const run = `phong${Date.now().toString(36)}`;
+
+  // Arrange
+  await signIn(page);
+  await addPlaces(page, run);
+  const found = await page.request.get(`/api/places?tag=${run}&q=${encodeURIComponent("pho thin")}`);
+  const [pho] = (await found.json()).items as { id: string }[];
+  await page.request.post("/api/picks", { data: { placeId: pho.id } });
+  const backups = card(page).getByRole("list", { name: "Quán dự phòng" });
+  await readyOffline(page, run);
+  await expect(backups).toBeVisible();
+  const shown = await backups.innerText();
+  await context.setOffline(true);
+
+  // Act
+  await page.reload();
+
+  // Assert
+  await expect(page.getByText("Đang offline")).toBeVisible();
+  await expect(card(page).getByRole("heading")).toHaveText(`Hôm nay ăn Phở Thìn ${run}`);
+  expect(await backups.innerText()).toBe(shown);
+  await expect(backups.getByRole("button").first()).toBeDisabled();
+});

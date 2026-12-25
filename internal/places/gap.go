@@ -7,12 +7,15 @@ import (
 	"github.com/baotoq/whatever-u-want/ent"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
+	"github.com/baotoq/whatever-u-want/ent/predicate"
 	"github.com/google/uuid"
 )
 
 const LongUnpickedDays = 60
 
 var Vietnam = time.FixedZone("ICT", 7*60*60)
+
+var notReplaced = pick.OutcomeNEQ(pick.OutcomeSkipped)
 
 type Gap struct {
 	Days        int  `json:"days"`
@@ -44,7 +47,11 @@ func LongUnpicked(status place.Status, lastPick *time.Time, createdAt, now time.
 	return &gap
 }
 
-func LastPicks(ctx context.Context, client *ent.Client, ids []uuid.UUID) (map[uuid.UUID]time.Time, error) {
+func LastMeals(ctx context.Context, client *ent.Client, ids []uuid.UUID) (map[uuid.UUID]time.Time, error) {
+	return lastPicks(ctx, client, ids, notReplaced)
+}
+
+func lastPicks(ctx context.Context, client *ent.Client, ids []uuid.UUID, only ...predicate.Pick) (map[uuid.UUID]time.Time, error) {
 	last := make(map[uuid.UUID]time.Time, len(ids))
 	if len(ids) == 0 {
 		return last, nil
@@ -55,6 +62,7 @@ func LastPicks(ctx context.Context, client *ent.Client, ids []uuid.UUID) (map[uu
 	}
 	err := client.Pick.Query().
 		Where(pick.PlaceIDIn(ids...)).
+		Where(only...).
 		GroupBy(pick.FieldPlaceID).
 		Aggregate(ent.Max(pick.FieldPickedAt)).
 		Scan(ctx, &rows)

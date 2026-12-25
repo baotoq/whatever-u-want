@@ -4,11 +4,13 @@ import { CalendarDays, Check, ChevronDown, MapPin, Shuffle, Utensils } from "luc
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { PlacePicture } from "@/components/places/place-picture";
+import { Backups } from "@/components/today/backups";
 import { DateSheet } from "@/components/today/date-sheet";
 import { LastMealLine } from "@/components/today/last-meal-line";
 import { useTodayAction } from "@/components/today/use-today-action";
 import { Button } from "@/components/ui/button";
 import { useCanWrite } from "@/lib/connectivity";
+import { mapsHref } from "@/lib/maps-lookup";
 import { useToday } from "@/lib/offline-data";
 import { placeHref, priceBandLabels, type Meal, type Pick, type Place } from "@/lib/places";
 import { isNextWeek, lockedWhen, whenLabel, whenName, type Today } from "@/lib/today";
@@ -27,7 +29,7 @@ export function TodayCard() {
   return (
     <>
       {state.pick ? (
-        <TodaysMeal pick={state.pick} today={today}>
+        <TodaysMeal state={state} pick={state.pick} today={today} disabled={disabled} act={act.mutate}>
           {state.suggestion && state.plan.lockedBy && state.plan.day && (
             <p className="text-sm">
               {whenName(state.plan.day, state.plan.meal, today)} ăn <PlaceLink place={state.suggestion} />
@@ -49,15 +51,14 @@ export function TodayCard() {
   );
 }
 
-type NextDateProps = {
+type CardProps = {
   state: Today;
-  place: Place;
   today: string;
   disabled: boolean;
   act: ReturnType<typeof useTodayAction>["mutate"];
 };
 
-function NextDate({ state, place, today, disabled, act }: NextDateProps) {
+function NextDate({ state, place, today, disabled, act }: CardProps & { place: Place }) {
   const [sheet, setSheet] = useState({ open: false, locking: false });
   const { plan, turnedDown } = state;
   const week = plan.day && isNextWeek(plan.day, today) ? "Kèo tuần sau" : "Kèo tuần này";
@@ -148,7 +149,7 @@ function NextDate({ state, place, today, disabled, act }: NextDateProps) {
   );
 }
 
-function TodaysMeal({ pick, today, children }: { pick: Pick; today: string; children: ReactNode }) {
+function TodaysMeal({ state, pick, today, disabled, act, children }: CardProps & { pick: Pick; children: ReactNode }) {
   return (
     <section aria-label={label} className={`${frame} border-primary/30 bg-primary/5`}>
       <div className="min-w-0 space-y-1">
@@ -162,11 +163,16 @@ function TodaysMeal({ pick, today, children }: { pick: Pick; today: string; chil
       </div>
       {children}
       <div className="flex gap-2">
-        {pick.place.mapsUrl && <MapsButton href={pick.place.mapsUrl} />}
+        <MapsButton href={mapsHref(pick.place)} />
         <Button variant="outline" className="h-12 text-base" asChild>
           <Link href="/pick">Chọn bữa khác</Link>
         </Button>
       </div>
+      <Backups
+        backups={state.backups ?? []}
+        disabled={disabled}
+        onChoose={(placeId) => act({ do: "switch", pickId: pick.id, placeId })}
+      />
     </section>
   );
 }

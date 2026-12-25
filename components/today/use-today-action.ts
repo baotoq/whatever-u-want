@@ -11,6 +11,7 @@ type Action =
   | { do: "choose"; placeId: string; passed?: string[] }
   | { do: "change"; placeId: string }
   | { do: "move"; day: string; meal: Meal }
+  | { do: "switch"; pickId: string; placeId: string }
   | { do: "restart" | "reopen" };
 
 const requests = {
@@ -18,6 +19,7 @@ const requests = {
   choose: ["PUT", "/api/today/place"],
   change: ["POST", "/api/today/change"],
   move: ["PUT", "/api/today/day"],
+  switch: ["POST", "/api/today/switch"],
   restart: ["POST", "/api/today/restart"],
   reopen: ["DELETE", "/api/today/lock"],
 } as const;
@@ -30,6 +32,21 @@ function announce({ pick, suggestion, plan }: Today, placeId: string) {
 
 export function useTodayAction() {
   const queryClient = useQueryClient();
+
+  const refresh = async () => {
+    await Promise.all(["places", "place", "picks"].map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
+    void refreshSnapshot(true);
+  };
+
+  const switchBack = async (pickId: string) => {
+    try {
+      await api<void>(`/api/picks/${pickId}`, { method: "DELETE" });
+    } catch (e) {
+      if (!(e instanceof ApiError && e.status === 404)) toast.error("Không đổi lại được, thử lại sau.");
+    }
+    await refresh();
+  };
+
   return useMutation({
     mutationFn: (action: Action) => {
       const { do: name, ...body } = action;
@@ -39,11 +56,15 @@ export function useTodayAction() {
     onSuccess: (state, action) => {
       queryClient.setQueryData(queryKeys.today, state);
       if (action.do === "lock" || action.do === "choose") announce(state, action.placeId);
-      if (state.pick) {
-        void queryClient.invalidateQueries({ queryKey: ["places"] });
-        void queryClient.invalidateQueries({ queryKey: ["picks"] });
+      if (action.do === "switch" && state.pick?.place.id === action.placeId) {
+        const { id, place } = state.pick;
+        toast.success(`Qua ${place.name}!`, {
+          duration: 8000,
+          action: { label: "Hoàn tác", onClick: () => void switchBack(id) },
+        });
       }
-      void refreshSnapshot(true);
+      if (state.pick) void refresh();
+      else void refreshSnapshot(true);
     },
     onError: (e) => {
       toast.error(

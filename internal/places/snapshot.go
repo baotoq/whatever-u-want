@@ -71,7 +71,7 @@ func latestPicks(ctx context.Context, client *ent.Client, ids []uuid.UUID) (map[
 		return refs, nil
 	}
 	picks, err := client.Pick.Query().
-		Where(pick.PlaceIDIn(ids...)).
+		Where(pick.PlaceIDIn(ids...), notReplaced).
 		Order(ent.Desc(pick.FieldPickedAt), ent.Desc(pick.FieldID)).
 		WithPicker().
 		All(ctx)

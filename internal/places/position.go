@@ -2,6 +2,7 @@ package places
 
 import (
 	"context"
+	"math"
 	"net/url"
 	"regexp"
 	"strconv"
@@ -21,6 +22,13 @@ type Point struct {
 
 func (p Point) inVietnam() bool {
 	return p.Lat >= 8 && p.Lat <= 24 && p.Lng >= 102 && p.Lng <= 110
+}
+
+func (p Point) MetresTo(q Point) float64 {
+	const earthRadius, rad = 6_371_000, math.Pi / 180
+	h := math.Pow(math.Sin((q.Lat-p.Lat)*rad/2), 2) +
+		math.Cos(p.Lat*rad)*math.Cos(q.Lat*rad)*math.Pow(math.Sin((q.Lng-p.Lng)*rad/2), 2)
+	return 2 * earthRadius * math.Asin(math.Sqrt(h))
 }
 
 type Position struct {
@@ -143,7 +151,7 @@ func FillPosition(ctx context.Context, client *ent.Client, rawID, link string, f
 	})
 }
 
-func toPosition(p *ent.Place) *Position {
+func PositionOf(p *ent.Place) *Position {
 	if p.PositionSource == nil || p.Lat == nil || p.Lng == nil {
 		return nil
 	}

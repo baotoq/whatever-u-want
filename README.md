@@ -13,7 +13,8 @@ stripped of location data and stored in Postgres (at most 750 MB in all), and a 
 photos of past meals there. The home screen has one place ready for the next date, about once a week
 and the same for both, on the day they usually go; one tap locks it in or changes it. Locked in ahead,
 it becomes that day's meal by itself, and the day after, a place they wanted to try counts as "Đã đi"
-unless they say they did not go. Kinds of food from the last three dates come up less, and the food
+unless they say they did not go. On the day itself, up to two saved places close by are listed under it,
+in case it is closed or full; one tap goes there instead. Kinds of food from the last three dates come up less, and the food
 fits lunch or dinner. A weekly event can be added to the phone's calendar. Each partner can rate the
 last date with one tap; places both like come up twice as often, places one dislikes half as often. "Gần đây" lists places by distance from the phone, whose location is
 not sent to the server, and the picker can be limited to 1, 3 or 5 km; a place's position comes from
@@ -44,8 +45,9 @@ video's cover as its picture; the couple's own latest meal photo replaces it.
   [012 one-tap rating](specs/012-one-tap-rating/spec.md),
   [013 paste to save](specs/013-paste-to-save/spec.md),
   [014 the app tidies up by itself](specs/014-self-tidy/spec.md),
-  [015 the app learns the couple's taste](specs/015-learned-taste/spec.md) and
-  [016 the place for this week's date](specs/016-weekly-date/spec.md), built with Spec Kit.
+  [015 the app learns the couple's taste](specs/015-learned-taste/spec.md),
+  [016 the place for this week's date](specs/016-weekly-date/spec.md) and
+  [017 a backup place near the date](specs/017-backup-place/spec.md), built with Spec Kit.
   Project rules live in the [constitution](.specify/memory/constitution.md).
 
 ## Local setup
@@ -125,7 +127,7 @@ pnpm test:e2e
 
 Playwright (`e2e/`, `playwright.config.ts`) covers sign-in, adding a place and blacklisting it,
 the picker (filter, skip, undo, lock in) and pasting a full Maps link (filled in, duplicate
-warning; no network call), a TikTok link (answer stubbed) and the history (a lock-in shows under today, then is deleted) the card for the next date on two phones, locking in ahead, the day sheet with its calendar links and the line about the last date, ratings by both partners, saving from a copied link, the nearby list, positions and the distance limit (with a location set by the test), a meal photo (added after a failed try, shown on the place, removed) and "Nhớ quán cũ" (a place 61 days old shows, one 60 days old does not) on a
+warning; no network call), a TikTok link (answer stubbed) and the history (a lock-in shows under today, then is deleted) the card for the next date on two phones, locking in ahead, the day sheet with its calendar links and the line about the last date, swapping a closed place for one nearby, ratings by both partners, saving from a copied link, the nearby list, positions and the distance limit (with a location set by the test), a meal photo (added after a failed try, shown on the place, removed) and "Nhớ quán cũ" (a place 61 days old shows, one 60 days old does not) on a
 phone-sized Chromium. Global setup drops and recreates the local `whatever_u_want_e2e`
 database (it refuses any non-local host), migrates it and sets two test partners, then starts
 `next dev` on port 3100 against it, building into `.next-e2e` so it can run next to your own
@@ -134,7 +136,7 @@ database (it refuses any non-local host), migrates it and sets two test partners
 A second project, `production`, runs `e2e/offline.spec.ts` against a
 production build (`next build` + `next start` on port 3101, `.next-e2e-offline`), because the
 service worker only registers in production builds: offline reload, the same filter results
-offline as online, signing out offline, the nearby list and the card for the next date.
+offline as online, signing out offline, the nearby list, the card for the next date and today's backups.
 
 ## Offline viewing
 

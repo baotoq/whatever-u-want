@@ -169,7 +169,7 @@ func CheckName(ctx context.Context, client *ent.Client, name string, now time.Ti
 func get(ctx context.Context, client *ent.Client, id uuid.UUID, now time.Time) (*Place, error) {
 	p, err := withEdges(client.Place.Query()).
 		WithPicks(func(pq *ent.PickQuery) {
-			pq.Order(ent.Desc(pick.FieldPickedAt)).Limit(1).WithPicker()
+			pq.Where(notReplaced).Order(ent.Desc(pick.FieldPickedAt)).Limit(1).WithPicker()
 		}).
 		Where(place.ID(id), notHidden(now)).
 		Only(ctx)
@@ -346,7 +346,7 @@ func toPlace(p *ent.Place) Place {
 		UpdatedBy: partnerRef(p.Edges.Updater),
 		UpdatedAt: p.UpdatedAt.UTC(),
 		RemovedAt: utc(p.RemovedAt),
-		Position:  toPosition(p),
+		Position:  PositionOf(p),
 		Ratings:   RatingsOf(p),
 
 		AutoFilled: autoFilled(p),

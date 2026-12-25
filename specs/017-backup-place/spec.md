@@ -75,8 +75,8 @@ comes up in suggestions as often as before.
 
 - **FR-001**: On the day of a meal, the home screen MUST list up to two saved places close to that day's place, without a tap and without
   asking for the phone's location.
-- **FR-002**: A place MUST NOT be listed when it is blacklisted, removed, rated "Dở" by at least one partner, turned down for this date, or
-  was itself locked in earlier that day.
+- **FR-002**: A place MUST NOT be listed when it is blacklisted, removed, rated "Dở" by at least one partner, turned down for this date,
+  locked in for a later day, or was itself locked in earlier that day.
 - **FR-003**: Places within 3 km in a straight line come first, the nearest on top. Free lines go to places in the same area whose distance is
   not known, those both partners like first, then the latest saved.
 - **FR-004**: Each line MUST show the name, with a link to the place, and the distance or the shared area.
@@ -85,13 +85,14 @@ comes up in suggestions as often as before.
 
 - **FR-005**: Either partner MUST be able to make a backup the meal of the day with one tap. It keeps lunch or dinner of the one it replaces.
 - **FR-006**: The app MUST offer to take the switch back in the message that confirms it.
-- **FR-007**: A lock-in that was replaced on the same day MUST NOT count as eaten: not for "Đã đi", the last meal, "recently eaten" or
+- **FR-007**: Today's meal MUST lead to Google Maps, through its link or, without one, a search for its name and area.
+- **FR-008**: A lock-in that was replaced on the same day MUST NOT count as eaten: not for "Đã đi", the last meal, "recently eaten" or
   "Lâu rồi chưa ăn".
-- **FR-008**: A tap on a card that is no longer current MUST NOT change anything but the card.
+- **FR-009**: A tap on a card that is no longer current MUST NOT change anything but the card.
 
 **Access and offline**
 
-- **FR-009**: Backups MUST be visible and usable only for signed-in partners. Offline they MUST show what was loaded last, without the action.
+- **FR-010**: Backups MUST be visible and usable only for signed-in partners. Offline they MUST show what was loaded last, without the action.
 
 ### Key Entities
 

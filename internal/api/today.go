@@ -70,6 +70,20 @@ func restartToday(w http.ResponseWriter, r *http.Request, client *ent.Client, _ 
 	respond(w, r, http.StatusOK, state, err)
 }
 
+type switchBody struct {
+	PickID  string `json:"pickId"`
+	PlaceID string `json:"placeId"`
+}
+
+func switchToday(w http.ResponseWriter, r *http.Request, client *ent.Client, partner auth.Partner) {
+	var body switchBody
+	if !httpx.DecodeJSON(w, r, &body) {
+		return
+	}
+	state, err := today.Switch(r.Context(), client, partner, body.PickID, body.PlaceID, time.Now())
+	respond(w, r, http.StatusOK, state, err)
+}
+
 func notGone(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
 	undo, err := today.NotGone(r.Context(), client, r.PathValue("id"), time.Now())
 	respond(w, r, http.StatusOK, undo, err)

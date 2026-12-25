@@ -23,6 +23,9 @@ The day's last lock-in already is its meal (features 002 and 011). "Qua đây" a
 usual meal is guessed right later. The request names the lock-in it replaces: when that is no longer the current one, nothing happens.
 "Hoàn tác" deletes the new one, which the history can do already.
 
+Places saved from TikTok have no Maps link, but a couple in front of a closed door needs the way. The button then opens
+[Google's search link](https://developers.google.com/maps/documentation/urls/get-started#search-action) with name and area; it needs no key.
+
 ## R4. Replaced lock-ins
 
 Since feature 011 a replaced lock-in gets the outcome `skipped` the next day, but "recently eaten" still counted it for 28 days. A closed place

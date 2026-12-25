@@ -31,6 +31,7 @@ type Plan struct {
 type State struct {
 	Day        string        `json:"day"`
 	Pick       *picker.Pick  `json:"pick"`
+	Backups    []Backup      `json:"backups"`
 	Suggestion *places.Place `json:"suggestion"`
 	Plan       Plan          `json:"plan"`
 	TurnedDown *TurnedDown   `json:"turnedDown"`
@@ -143,7 +144,7 @@ func withPlan(ctx context.Context, client *ent.Client, now time.Time, act change
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	state := State{Day: dayOf(now)}
+	state := State{Day: dayOf(now), Backups: []Backup{}}
 	row, err := openPlan(ctx, tx, now)
 	if err != nil {
 		return State{}, err
@@ -159,6 +160,11 @@ func withPlan(ctx context.Context, client *ent.Client, now time.Time, act change
 			return State{}, err
 		}
 		if state.Pick, err = picker.Today(ctx, tx.Client(), now); err != nil {
+			return State{}, err
+		}
+	}
+	if state.Pick != nil {
+		if state.Backups, err = readBackups(ctx, tx, row, state.Pick.Place, now); err != nil {
 			return State{}, err
 		}
 	}

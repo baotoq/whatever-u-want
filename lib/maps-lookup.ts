@@ -1,5 +1,6 @@
 import { api, ApiError, type Partner } from "@/lib/api";
-import type { PlaceStatus, Point } from "@/lib/places";
+import type { Place, PlaceStatus, Point } from "@/lib/places";
+import { findTikTokLink } from "@/lib/tiktok-lookup";
 
 export type LinkMatch = {
   id: string;
@@ -25,6 +26,12 @@ const mapsLink = /https:\/\/(maps\.app\.goo\.gl\/|goo\.gl\/maps|maps\.google\.co
 
 export function looksLikeMapsLink(text: string): boolean {
   return mapsLink.test(text);
+}
+
+export function mapsHref({ mapsUrl, name, area }: Pick<Place, "mapsUrl" | "name" | "area">): string {
+  if (mapsUrl && !findTikTokLink(mapsUrl)) return mapsUrl;
+  const query = new URLSearchParams({ api: "1", query: [name, area].filter(Boolean).join(", ") });
+  return `https://www.google.com/maps/search/?${query}`;
 }
 
 export function lookupMapsLink(text: string, placeId?: string): Promise<MapsLookup> {

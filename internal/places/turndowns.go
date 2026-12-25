@@ -46,7 +46,7 @@ func DaysTurnedDown(ctx context.Context, client *ent.Client, ids []uuid.UUID, no
 	if err != nil || len(rows) == 0 {
 		return days, err
 	}
-	lastPicks, err := LastPicks(ctx, client, ids)
+	lastPicks, err := lastPicks(ctx, client, ids)
 	if err != nil {
 		return nil, err
 	}

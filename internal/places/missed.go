@@ -22,7 +22,7 @@ func Missed(ctx context.Context, client *ent.Client, now time.Time) ([]Place, er
 	for _, p := range rows {
 		ids = append(ids, p.ID)
 	}
-	lastPicks, err := LastPicks(ctx, client, ids)
+	lastPicks, err := LastMeals(ctx, client, ids)
 	if err != nil {
 		return nil, err
 	}
