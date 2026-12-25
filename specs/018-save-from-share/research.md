@@ -31,7 +31,8 @@ A session would work too, but it opens everything. The key only saves places: 32
 ## R4. Handing out the shortcut
 
 An iPhone only takes shortcuts signed by Apple's service. `scripts/build-shortcut.mjs` builds the file, `shortcuts sign --mode anyone` on a Mac
-signs it, and the app offers it as a download.
+signs it, and the app serves it. On 2026-12-25 this worked on macOS 27.3 without an Apple account. The signed file holds the same actions as
+the built one; its certificate ends on 18 January 2028.
 
 - Another project tried the ways on a real iPhone ([issue](https://github.com/loukas-hackathon/michael-hachathon/issues/525),
   [fix](https://github.com/loukas-hackathon/michael-hachathon/pull/526)): the file has to be served inline as

@@ -154,8 +154,9 @@ use `pnpm build && pnpm start`, not `pnpm dev`.
 
 iPhones do not offer web apps in the share sheet, so an Apple shortcut sends what was shared to `POST /api/share`.
 Each partner makes a key for it under "Dán link" → "Lưu thẳng từ nút Chia sẻ"; it can only add places, and only
-its SHA-256 is stored. `public/luu-quan.shortcut` holds the app's address and no key. It only has to be built
-again when the address changes, on a Mac, because iPhones take signed shortcuts only (Apple receives a copy):
+its SHA-256 is stored. `public/luu-quan.shortcut` holds the app's address and no key. iPhones take signed
+shortcuts only, so it is built and signed on a Mac (Apple receives a copy). That is needed again when the
+address changes, and before 18 January 2028, when the certificate of the signature ends:
 
 ```bash
 node scripts/build-shortcut.mjs https://<app> luu-quan.unsigned.shortcut

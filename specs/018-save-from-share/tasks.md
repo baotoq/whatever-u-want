@@ -20,10 +20,10 @@ description: "Task list for 018-save-from-share"
 
 - [X] T006 [US2] Endpoints for the key in internal/api/share.go
 - [X] T007 [US2] app/(app)/share/page.tsx, lib/share-key.ts, the line in components/quick-add/paste-button.tsx
-- [ ] T008 [US2] Sign the shortcut and offer it as public/luu-quan.shortcut
+- [X] T008 [US2] Sign the shortcut and offer it as public/luu-quan.shortcut
 
 ## Checks
 
 - [X] T009 e2e/share.spec.ts
-- [ ] T010 README and all checks
+- [X] T010 README and all checks
 - [ ] T011 After deploy, quickstart.md step 4 by hand

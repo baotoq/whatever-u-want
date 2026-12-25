@@ -31,6 +31,7 @@ test("a link shared from another app is saved without opening the app", async ({
   await expect(page.getByText("chưa dùng lần nào")).toBeVisible();
   const key = await page.evaluate(() => navigator.clipboard.readText());
   const phone = await playwright.request.newContext({ baseURL });
+  const shortcut = await phone.get((await page.getByRole("link", { name: "Mở phím tắt" }).getAttribute("href")) ?? "");
   const shareSheet = (text: string) => phone.post("/api/share", { data: { key, text } });
 
   // Act: the shortcut has a key but no session
@@ -39,6 +40,11 @@ test("a link shared from another app is saved without opening the app", async ({
   const other = await shareSheet("trời đẹp ghê");
 
   // Assert
+  expect(shortcut.headers()).toMatchObject({
+    "content-type": "application/x-apple-shortcut",
+    "content-disposition": expect.stringMatching(/^inline;/),
+  });
+  expect((await shortcut.body()).subarray(0, 4).toString()).toBe("AEA1");
   expect(await first.text()).toMatch(new RegExp(`^Đã lưu ${name}, quận 1\\.$`, "i"));
   expect(await again.text()).toBe(`${name} có trong danh sách rồi.`);
   expect(await other.text()).toBe("Không thấy link TikTok hay Google Maps nào.");
