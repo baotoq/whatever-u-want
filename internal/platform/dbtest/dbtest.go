@@ -4,11 +4,11 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math/rand/v2"
 	"net/url"
 	"os"
 	"path/filepath"
 	"testing"
-	"time"
 
 	"github.com/baotoq/whatever-u-want/ent"
 	"github.com/baotoq/whatever-u-want/internal/platform/db"
@@ -33,7 +33,7 @@ func New(t *testing.T) *ent.Client {
 		t.Fatalf("connect to test postgres (is `podman compose up -d` running?): %v", err)
 	}
 
-	name := fmt.Sprintf("test_%d", time.Now().UnixNano())
+	name := fmt.Sprintf("test_%016x", rand.Uint64())
 	if _, err := admin.Exec(ctx, "CREATE DATABASE "+name); err != nil {
 		t.Fatalf("create test database: %v", err)
 	}
