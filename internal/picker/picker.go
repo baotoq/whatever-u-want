@@ -44,6 +44,9 @@ func Suggest(ctx context.Context, client *ent.Client, in SuggestInput, r *rand.R
 	if err != nil {
 		return SuggestResult{}, err
 	}
+	if len(in.Filter.TagKeys) == 0 {
+		cands = toEatAt(cands)
+	}
 	id, _ := Choose(cands, r)
 	result.Place, err = places.Get(ctx, client, id.String(), now)
 	if err != nil {
@@ -93,6 +96,7 @@ func readCandidates(ctx context.Context, client *ent.Client, eligible []places.E
 		c.LongUnpicked = places.LongUnpicked(e.Status, lastPick, e.CreatedAt, now) != nil
 		c.SameAsLast, c.SameAsBefore = eaten.sharedWith(food[e.ID])
 		c.SuitsMeal = suits(food[e.ID], meal)
+		c.Treat = food[e.ID].Treat
 		cands = append(cands, c)
 	}
 	return cands, nil

@@ -17,12 +17,19 @@ var (
 		"bánh canh", "bánh cuốn", "bánh mì", "bánh ướt", "bò né", "bún", "cháo", "cơm", "hủ tiếu", "miến", "mì", "phở", "xôi",
 	}
 	dinnerFood = []string{"beefsteak", "bít tết", "hải sản", "lẩu", "nướng", "ốc", "steak"}
+
+	treats = []string{
+		"bánh flan", "bánh ngọt", "bingsu", "cà phê", "chè", "kem", "kem bơ", "matcha", "sinh tố", "sữa chua", "sữa đậu nành", "trà sữa",
+	}
+	dessert = newPhrase("tráng miệng")
 )
 
 type Food struct {
 	Kinds  []string
 	Lunch  bool
 	Dinner bool
+	// Treat is set when there are only drinks or sweets and nothing to eat a meal of.
+	Treat bool
 }
 
 func FoodOf(parts ...string) Food {
@@ -35,9 +42,12 @@ func FoodOf(parts ...string) Food {
 		f.Lunch = f.Lunch || slices.Contains(lunchFood, kind)
 		f.Dinner = f.Dinner || slices.Contains(dinnerFood, kind)
 	}
+	sweet, meal := false, false
 	for _, part := range parts {
 		t := newText(webAddress.ReplaceAllString(part, "\n"))
 		dishes := findDishes(t)
+		sweet = sweet || len(t.find(dessert)) > 0
+		meal = meal || len(findTags(t, dishes, []string{"việt"})) > 0
 		for _, kind := range findTags(t, dishes, kindTags) {
 			add(kind)
 		}
@@ -50,6 +60,14 @@ func FoodOf(parts ...string) Food {
 			}
 		}
 	}
+	for _, kind := range f.Kinds {
+		if slices.Contains(treats, kind) {
+			sweet = true
+		} else {
+			meal = true
+		}
+	}
+	f.Treat = sweet && !meal
 	return f
 }
 

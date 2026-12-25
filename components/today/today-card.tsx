@@ -4,7 +4,7 @@ import { CalendarDays, Check, ChevronDown, MapPin, Shuffle, Utensils } from "luc
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { PlacePicture } from "@/components/places/place-picture";
-import { Backups } from "@/components/today/backups";
+import { Backups, Stop } from "@/components/today/close-by";
 import { DateSheet } from "@/components/today/date-sheet";
 import { LastMealLine } from "@/components/today/last-meal-line";
 import { useTodayAction } from "@/components/today/use-today-action";
@@ -173,6 +173,7 @@ function TodaysMeal({ state, pick, today, disabled, act, children }: CardProps &
         disabled={disabled}
         onChoose={(placeId) => act({ do: "switch", pickId: pick.id, placeId })}
       />
+      {state.stop && <Stop stop={state.stop} />}
     </section>
   );
 }

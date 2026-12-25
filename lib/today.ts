@@ -3,7 +3,14 @@ import type { Meal, Pick, Place, Rating, RatingValue } from "@/lib/places";
 
 export type Plan = { day: string | null; meal: Meal; lockedBy: Partner | null; lockedAt: string | null };
 
-export type Backup = { placeId: string; name: string; area: string; metres: number | null; exact: boolean };
+export type CloseBy = {
+  placeId: string;
+  name: string;
+  area: string;
+  mapsUrl: string;
+  metres: number | null;
+  exact: boolean;
+};
 
 export type LastMeal = {
   pickId: string;
@@ -18,7 +25,8 @@ export type LastMeal = {
 export type Today = {
   day: string;
   pick: Pick | null;
-  backups?: Backup[];
+  backups?: CloseBy[];
+  stop?: CloseBy | null;
   suggestion: Place | null;
   plan: Plan;
   turnedDown: { name: string; by: Partner } | null;

@@ -5,6 +5,34 @@ import (
 	"testing"
 )
 
+func TestOnlyDrinksOrSweets(t *testing.T) {
+	tests := []struct {
+		name  string
+		parts []string
+		want  bool
+	}{
+		{"a café by its name", []string{"The Coffee House", ""}, true},
+		{"a café by its tag", []string{"Cộng", "", "cà phê", "hẹn hò", "view đẹp"}, true},
+		{"sweets", []string{"Chè Hiển Khánh", "chè, sữa chua"}, true},
+		{"named by the word for dessert", []string{"Tiệm Nhà Mây", "tráng miệng"}, true},
+		{"a café with lunch", []string{"Cà phê Cơm Nhà", "cơm tấm, cà phê muối"}, false},
+		{"a café with Vietnamese food", []string{"Cà phê Vườn", "", "cà phê", "việt"}, false},
+		{"hotpot with dessert", []string{"Lẩu Cô Ba", "lẩu bò, tráng miệng"}, false},
+		{"nothing known", []string{"Cô Ba", ""}, false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Act
+			got := FoodOf(tt.parts...).Treat
+
+			// Assert
+			if got != tt.want {
+				t.Errorf("FoodOf(%q).Treat = %v", tt.parts, got)
+			}
+		})
+	}
+}
+
 func TestFoodOf(t *testing.T) {
 	tests := []struct {
 		name          string

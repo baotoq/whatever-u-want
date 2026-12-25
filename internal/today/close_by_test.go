@@ -39,7 +39,7 @@ func rate(client *ent.Client, id uuid.UUID, values ...rating.Value) {
 	}
 }
 
-func namesOf(backups []Backup) []string {
+func namesOf(backups []CloseBy) []string {
 	names := []string{}
 	for _, b := range backups {
 		names = append(names, b.Name)
@@ -154,5 +154,77 @@ func TestSwitchingToABackupLeavesTheClosedPlaceUntouched(t *testing.T) {
 	}
 	if _, eaten := meals[closed]; eaten || left.LastPick != nil || left.Status != string(place.StatusWantToTry) {
 		t.Errorf("the closed place counts as eaten: %v, last lock-in %+v, %s", eaten, left.LastPick, left.Status)
+	}
+}
+
+func TestAfterAMealACafeIsNamedAndNeverOneAsItsBackup(t *testing.T) {
+	const area = "Quận 1"
+	tests := []struct {
+		name, meal string
+		backups    []string
+		stop       string
+	}{
+		{"a restaurant", "Lẩu Cô Ba", []string{"Phở Thìn"}, "Cộng Cà Phê"},
+		{"a café", "Cà Phê Vợt", []string{"Cộng Cà Phê", "Kem Bạch Đằng"}, ""},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			// Arrange
+			client := setup(t)
+			addPlaceNear(client, "Phở Thìn", 100, area)
+			addPlaceNear(client, "Cộng Cà Phê", 400, area)
+			addPlaceNear(client, "Kem Bạch Đằng", 2000, area)
+			rate(client, addPlaceNear(client, "Trà Sữa Dở", 50, area), rating.ValueGood, rating.ValueBad)
+			addPick(client, addPlaceNear(client, tc.meal, 0, area), noon)
+
+			// Act
+			got := opened(t, client, noon.Add(time.Minute))
+
+			// Assert
+			stop := ""
+			if got.Stop != nil {
+				stop = got.Stop.Name
+			}
+			if backups := namesOf(got.Backups); !slices.Equal(backups, tc.backups) || stop != tc.stop {
+				t.Errorf("backups %q and stop %q, want %q and %q", backups, stop, tc.backups, tc.stop)
+			}
+		})
+	}
+}
+
+func TestCafesWithinAWalkTakeTurnsByWeek(t *testing.T) {
+	away := func(name string, metres int) CloseBy { return CloseBy{Name: name, Metres: &metres} }
+	inArea := func(name string) CloseBy { return CloseBy{Name: name} }
+	tests := []struct {
+		name string
+		all  around
+		want []string
+	}{
+		{"within a walk", around{near: []CloseBy{away("2 km", 2000), away("900 m", 900), away("200 m", 200)}, others: []CloseBy{inArea("cùng khu")}},
+			[]string{"200 m", "900 m"}},
+		{"none within a walk", around{near: []CloseBy{away("2 km", 2000), away("1,5 km", 1500)}, others: []CloseBy{inArea("cùng khu")}},
+			[]string{"1,5 km"}},
+		{"only the area is known", around{loved: []CloseBy{inArea("mê")}, others: []CloseBy{inArea("a"), inArea("b")}},
+			[]string{"a", "b", "mê"}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			// Act
+			var named []string
+			for week := range len(tc.want) {
+				monday := at(21, 0).AddDate(0, 0, 7*week)
+				first, last := tc.all.inTurn(monday), tc.all.inTurn(monday.AddDate(0, 0, 7).Add(-time.Minute))
+				if first.Name != last.Name {
+					t.Errorf("week %d starts with %q and ends with %q", week, first.Name, last.Name)
+				}
+				named = append(named, first.Name)
+			}
+
+			// Assert
+			slices.Sort(named)
+			if !slices.Equal(named, tc.want) {
+				t.Errorf("named %q, want each of %q once", named, tc.want)
+			}
+		})
 	}
 }

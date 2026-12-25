@@ -3,6 +3,7 @@ package picker
 import (
 	"math"
 	"math/rand/v2"
+	"slices"
 
 	"github.com/baotoq/whatever-u-want/internal/places"
 	"github.com/google/uuid"
@@ -29,6 +30,16 @@ type Candidate struct {
 	SameAsLast   bool
 	SameAsBefore bool
 	SuitsMeal    int
+
+	Treat bool
+}
+
+func toEatAt(cands []Candidate) []Candidate {
+	meals := slices.DeleteFunc(slices.Clone(cands), func(c Candidate) bool { return c.Treat })
+	if len(meals) == 0 {
+		return cands
+	}
+	return meals
 }
 
 func Choose(cands []Candidate, r *rand.Rand) (uuid.UUID, bool) {

@@ -40,7 +40,7 @@ func readEatenKinds(ctx context.Context, client *ent.Client, now time.Time) (eat
 	}
 	var e eatenKinds
 	for i, m := range meals {
-		kinds := foodOf(m.Edges.Place).Kinds
+		kinds := FoodOf(m.Edges.Place).Kinds
 		if i == 0 {
 			e.last = kinds
 		} else {
@@ -59,12 +59,12 @@ func readFood(ctx context.Context, client *ent.Client, ids []uuid.UUID) (map[uui
 	}
 	food := make(map[uuid.UUID]tiktoklink.Food, len(rows))
 	for _, p := range rows {
-		food[p.ID] = foodOf(p)
+		food[p.ID] = FoodOf(p)
 	}
 	return food, nil
 }
 
-func foodOf(p *ent.Place) tiktoklink.Food {
+func FoodOf(p *ent.Place) tiktoklink.Food {
 	parts := []string{p.Name, p.Dishes}
 	for _, t := range p.Edges.Tags {
 		parts = append(parts, t.Name)

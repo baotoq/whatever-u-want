@@ -508,3 +508,51 @@ func TestCandidatesKnowTheFoodOfTheLastMealsAndOfTheMealAhead(t *testing.T) {
 		}
 	}
 }
+
+func TestCafesAreDrawnOnlyWhenAskedForOrNothingElseIsLeft(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	create := func(name string, tagNames ...string) uuid.UUID {
+		p, err := places.Create(ctx, client, 1, places.CreateInput{Name: name, Tags: tagNames}, t0)
+		if err != nil {
+			t.Fatalf("create %q: %v", name, err)
+		}
+		return p.ID
+	}
+	hotpot := create("Lẩu Cô Ba")
+	coffeeAndRice := create("Cà phê Cơm Nhà", "cà phê")
+	cafe := create("Cộng", "cà phê")
+	create("Chè Hiển Khánh")
+	r := rand.New(rand.NewPCG(3, 4))
+	draw := func(in SuggestInput) map[string]bool {
+		seen := map[string]bool{}
+		for range 30 {
+			res, err := Suggest(ctx, client, in, r, t0)
+			if err != nil || res.Place == nil {
+				t.Fatalf("Suggest: %+v, %v", res, err)
+			}
+			seen[res.Place.Name] = true
+		}
+		return seen
+	}
+
+	// Act
+	usual := draw(SuggestInput{})
+	asked := draw(SuggestInput{Filter: places.Filter{TagKeys: []string{"ca phe"}}})
+	left := draw(SuggestInput{Exclude: []uuid.UUID{hotpot, coffeeAndRice, cafe}})
+
+	// Assert
+	for name, tc := range map[string]struct {
+		got  map[string]bool
+		want []string
+	}{
+		"without a wish":      {usual, []string{"Lẩu Cô Ba", "Cà phê Cơm Nhà"}},
+		"filtered by a tag":   {asked, []string{"Cộng", "Cà phê Cơm Nhà"}},
+		"with nothing to eat": {left, []string{"Chè Hiển Khánh"}},
+	} {
+		if len(tc.got) != len(tc.want) || !tc.got[tc.want[0]] || !tc.got[tc.want[len(tc.want)-1]] {
+			t.Errorf("%s: drew %v, want %q", name, tc.got, tc.want)
+		}
+	}
+}
