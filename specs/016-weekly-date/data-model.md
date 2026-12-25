@@ -28,7 +28,7 @@ when the Sunday after `day` is over.
 
 ## `daily_suggestions`
 
-No longer used. The table stays for one release and is dropped by a later migration.
+No longer used. The table stayed for one release and was dropped with feature 018.
 
 ## Worked out, not stored
 

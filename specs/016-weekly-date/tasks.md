@@ -43,4 +43,4 @@ description: "Task list for 016-weekly-date"
 - [X] T016 e2e/week.spec.ts for every story; today, tidy, missed, rating and offline specs follow the new behaviour
 - [X] T017 README and all checks
 - [ ] T018 After deploy, quickstart.md step 6 by hand
-- [ ] T019 In the next release: migration that drops `daily_suggestions`
+- [X] T019 In the next release: migration that drops `daily_suggestions`
