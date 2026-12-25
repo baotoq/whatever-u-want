@@ -9,12 +9,17 @@ import { PlaceCard } from "@/components/places/place-card";
 import { PasteButton } from "@/components/quick-add/paste-button";
 import { TodayCard } from "@/components/today/today-card";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
 import { useOnline } from "@/lib/connectivity";
 import { emptyFilters, filtersFromParams, filtersToParams, hasAnyFilter, type PlaceFilters } from "@/lib/filters";
 import { usePlaces } from "@/lib/offline-data";
 import { refreshSnapshot } from "@/lib/snapshot";
+
+const pages = [
+  { href: "/tags", name: "Tag" },
+  { href: "/history", name: "Lịch sử" },
+  { href: "/missed", name: "Nhớ quán cũ" },
+  { href: "/removed", name: "Mới xoá" },
+];
 
 export default function PlacesPage() {
   const online = useOnline();
@@ -76,39 +81,18 @@ function PlaceList() {
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   };
 
-  const clearFilters = () => {
-    setFilters({ ...emptyFilters, includeBlacklisted: filters.includeBlacklisted });
-  };
-
   const filtered = hasAnyFilter(filters);
 
   return (
     <>
       <Filters value={filters} onChange={setFilters} />
-      <div className="flex items-center gap-2">
-        <Checkbox
-          id="include-blacklisted"
-          checked={filters.includeBlacklisted}
-          onCheckedChange={(checked) => setFilters({ ...filters, includeBlacklisted: checked === true })}
-        />
-        <Label htmlFor="include-blacklisted" className="text-sm font-normal text-muted-foreground">
-          Hiện cả quán đã chê
-        </Label>
-        <nav className="ml-auto flex gap-3 text-sm text-muted-foreground">
-          <Link href="/tags" className="underline-offset-4 hover:underline">
-            Tag
+      <nav className="flex justify-between text-sm whitespace-nowrap text-muted-foreground">
+        {pages.map(({ href, name }) => (
+          <Link key={href} href={href} className="py-2 underline-offset-4 hover:underline">
+            {name}
           </Link>
-          <Link href="/history" className="underline-offset-4 hover:underline">
-            Lịch sử
-          </Link>
-          <Link href="/missed" className="underline-offset-4 hover:underline">
-            Nhớ quán cũ
-          </Link>
-          <Link href="/removed" className="underline-offset-4 hover:underline">
-            Mới xoá
-          </Link>
-        </nav>
-      </div>
+        ))}
+      </nav>
 
       {places.isPending ? (
         <p className="text-muted-foreground">Đang tải...</p>
@@ -128,7 +112,7 @@ function PlaceList() {
         <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
           <p className="text-4xl">🤷</p>
           <p className="font-medium">Không có quán nào khớp</p>
-          <Button variant="outline" onClick={clearFilters}>
+          <Button variant="outline" onClick={() => setFilters(emptyFilters)}>
             Bỏ lọc
           </Button>
         </div>

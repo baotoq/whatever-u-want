@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 import { AreaInput } from "@/components/places/area-input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { api } from "@/lib/api";
@@ -18,10 +19,11 @@ type FilterSheetProps = {
   value: PlaceFilters;
   onChange: (filters: PlaceFilters) => void;
   showDistance?: boolean;
+  showBlacklisted?: boolean;
   children: ReactNode;
 };
 
-export function FilterSheet({ value, onChange, showDistance = false, children }: FilterSheetProps) {
+export function FilterSheet({ value, onChange, showDistance = false, showBlacklisted = false, children }: FilterSheetProps) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(value);
   const tags = useQuery({
@@ -64,6 +66,17 @@ export function FilterSheet({ value, onChange, showDistance = false, children }:
               </Chip>
             ))}
           </Section>
+
+          {showBlacklisted && (
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="filter-blacklisted"
+                checked={draft.includeBlacklisted}
+                onCheckedChange={(checked) => setDraft((d) => ({ ...d, includeBlacklisted: checked === true }))}
+              />
+              <Label htmlFor="filter-blacklisted">Hiện cả quán đã chê</Label>
+            </div>
+          )}
 
           {showDistance && (
             <Section title="Cách chỗ đang đứng">
@@ -111,11 +124,7 @@ export function FilterSheet({ value, onChange, showDistance = false, children }:
           </div>
         </div>
         <SheetFooter className="flex-row gap-2">
-          <Button
-            variant="outline"
-            className="h-11 flex-1"
-            onClick={() => setDraft({ ...emptyFilters, includeBlacklisted: draft.includeBlacklisted })}
-          >
+          <Button variant="outline" className="h-11 flex-1" onClick={() => setDraft(emptyFilters)}>
             Bỏ lọc
           </Button>
           <Button className="h-11 flex-1" onClick={apply}>

@@ -32,7 +32,7 @@ export function Filters({ value, onChange }: FiltersProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [debouncedSearch]);
 
-  const count = sheetFilterCount(value);
+  const count = sheetFilterCount(value) + (value.includeBlacklisted ? 1 : 0);
 
   return (
     <div className="flex gap-2">
@@ -47,7 +47,7 @@ export function Filters({ value, onChange }: FiltersProps) {
           onChange={(e) => setSearch(e.target.value)}
         />
       </div>
-      <FilterSheet value={value} onChange={onChange}>
+      <FilterSheet value={value} onChange={onChange} showBlacklisted>
         <Button variant="outline" className="h-11 gap-1.5" aria-label="Bộ lọc">
           <SlidersHorizontal />
           Lọc

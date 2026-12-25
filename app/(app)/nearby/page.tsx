@@ -7,8 +7,6 @@ import { FindOldPlaces } from "@/components/nearby/find-old-places";
 import { Filters } from "@/components/places/filters";
 import { PlaceCard } from "@/components/places/place-card";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Label } from "@/components/ui/label";
 import { emptyFilters, type PlaceFilters } from "@/lib/filters";
 import { locate, locationMessage, type Location } from "@/lib/location";
 import { distanceLabel, sortByDistance } from "@/lib/nearby";
@@ -76,16 +74,6 @@ export default function NearbyPage() {
       ) : (
         <>
           <Filters value={filters} onChange={setFilters} />
-          <div className="flex items-center gap-2">
-            <Checkbox
-              id="nearby-blacklisted"
-              checked={filters.includeBlacklisted}
-              onCheckedChange={(checked) => setFilters({ ...filters, includeBlacklisted: checked === true })}
-            />
-            <Label htmlFor="nearby-blacklisted" className="text-sm font-normal text-muted-foreground">
-              Hiện cả quán đã chê
-            </Label>
-          </div>
           <div className="flex items-center justify-between gap-2 text-sm text-muted-foreground">
             <p>
               Vị trí lúc {timeFormat.format(new Date(here.location.at))}

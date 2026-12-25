@@ -38,6 +38,8 @@ test("sign in, add a place, then blacklist it", async ({ page }) => {
 
   await page.goto("/");
   await expect(page.getByRole("link", { name: new RegExp(name) })).toHaveCount(0);
+  await page.getByRole("button", { name: "Bộ lọc" }).click();
   await page.getByLabel("Hiện cả quán đã chê").click();
+  await page.getByRole("button", { name: "Xem kết quả" }).click();
   await expect(page.getByRole("link", { name: new RegExp(name) })).toBeVisible();
 });
