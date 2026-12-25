@@ -1,10 +1,13 @@
 package places
 
 import (
+	"context"
 	"testing"
 	"time"
 
+	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
+	"github.com/google/uuid"
 )
 
 func TestLongUnpickedCountsCalendarDaysInVietnam(t *testing.T) {
@@ -40,5 +43,34 @@ func TestLongUnpickedCountsCalendarDaysInVietnam(t *testing.T) {
 				t.Errorf("LongUnpicked = %+v, want %+v", got, c.want)
 			}
 		})
+	}
+}
+
+func TestALockInCountsUnlessAnotherReplacedItThatDay(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	evening := time.Date(2026, 12, 20, 23, 0, 0, 0, Vietnam)
+	lockIn := func(name string, at time.Time, outcome pick.Outcome) uuid.UUID {
+		p, err := Create(ctx, client, 1, CreateInput{Name: name}, evening)
+		if err != nil {
+			t.Fatalf("Create: %v", err)
+		}
+		client.Pick.Create().SetPlaceID(p.ID).SetPickedBy(1).SetPickedAt(at).SetOutcome(outcome).ExecX(ctx)
+		return p.ID
+	}
+	replaced := lockIn("đóng cửa", evening.Add(-time.Hour), pick.OutcomeSkipped)
+	eaten := lockIn("dự phòng", evening, pick.OutcomeKept)
+	dayBefore := lockIn("trước feature 011", evening.AddDate(0, 0, -1), pick.OutcomeSkipped)
+
+	// Act
+	last, err := LastMeals(ctx, client, []uuid.UUID{replaced, eaten, dayBefore})
+
+	// Assert
+	if err != nil {
+		t.Fatalf("LastMeals: %v", err)
+	}
+	if _, counts := last[replaced]; counts || !last[eaten].Equal(evening) || !last[dayBefore].Equal(evening.AddDate(0, 0, -1)) {
+		t.Errorf("last meals = %v, want none for the replaced one", last)
 	}
 }

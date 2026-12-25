@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"github.com/baotoq/whatever-u-want/ent"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
@@ -14,8 +15,6 @@ import (
 const LongUnpickedDays = 60
 
 var Vietnam = time.FixedZone("ICT", 7*60*60)
-
-var notReplaced = pick.OutcomeNEQ(pick.OutcomeSkipped)
 
 type Gap struct {
 	Days        int  `json:"days"`
@@ -49,6 +48,16 @@ func LongUnpicked(status place.Status, lastPick *time.Time, createdAt, now time.
 
 func LastMeals(ctx context.Context, client *ent.Client, ids []uuid.UUID) (map[uuid.UUID]time.Time, error) {
 	return lastPicks(ctx, client, ids, notReplaced)
+}
+
+// Lock-ins from before "Đã đi" marked itself are all skipped, also the last ones of their day.
+func notReplaced(s *sql.Selector) {
+	at := s.C(pick.FieldPickedAt)
+	s.Where(sql.Not(sql.And(
+		sql.EQ(s.C(pick.FieldOutcome), pick.OutcomeSkipped),
+		sql.ExprP(`EXISTS (SELECT 1 FROM picks later WHERE later.picked_at > `+at+`
+			AND (later.picked_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date = (`+at+` AT TIME ZONE 'Asia/Ho_Chi_Minh')::date)`),
+	)))
 }
 
 func lastPicks(ctx context.Context, client *ent.Client, ids []uuid.UUID, only ...predicate.Pick) (map[uuid.UUID]time.Time, error) {

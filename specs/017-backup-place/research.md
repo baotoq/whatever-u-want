@@ -31,3 +31,5 @@ Places saved from TikTok have no Maps link, but a couple in front of a closed do
 Since feature 011 a replaced lock-in gets the outcome `skipped` the next day, but "recently eaten" still counted it for 28 days. A closed place
 would then come up half as often although nobody ate there. The last lock-in of a place now leaves those out, in the picker, "Nhớ quán cũ" and
 the detail view. The history still lists them.
+
+Lock-ins from before feature 011 all have that outcome, so it only counts together with a later lock-in on the same day.
