@@ -310,13 +310,13 @@ function Picker() {
       <SkipList skips={round.history} />
 
       <div className="grid grid-cols-2 gap-2">
-        <Button variant="ghost" className="h-11" asChild>
+        <Button variant="outline" className="h-11" asChild>
           <Link href="/missed">
             <History />
             Nhớ quán cũ
           </Link>
         </Button>
-        <Button variant="ghost" className="h-11" asChild>
+        <Button variant="outline" className="h-11" asChild>
           <Link href="/history">
             <CalendarDays />
             Lịch sử
