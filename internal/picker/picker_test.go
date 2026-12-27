@@ -556,3 +556,43 @@ func TestCafesAreDrawnOnlyWhenAskedForOrNothingElseIsLeft(t *testing.T) {
 		}
 	}
 }
+
+func TestSuggestAnswersACraving(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	pho := addPlace(t, client, "Phở Thìn", place.StatusBeenThere)
+	addPlace(t, client, "Cơm tấm Ba Ghiền", place.StatusWantToTry)
+	addPlace(t, client, "Bún bò chê", place.StatusBlacklisted)
+	dessert := addPlace(t, client, "Chè Hiển Khánh", place.StatusWantToTry)
+	r := rand.New(rand.NewPCG(1, 2))
+
+	for name, tc := range map[string]struct {
+		in    SuggestInput
+		want  uuid.UUID
+		pool  int
+		left  int
+		found bool
+	}{
+		"one place fits":              {SuggestInput{Craving: "soup"}, pho, 1, 1, true},
+		"the only one was skipped":    {SuggestInput{Craving: "soup", Exclude: []uuid.UUID{pho}}, uuid.Nil, 1, 0, false},
+		"sweets are drawn when asked": {SuggestInput{Craving: "sweet"}, dessert, 1, 1, true},
+		"nothing fits":                {SuggestInput{Craving: "spicy"}, uuid.Nil, 0, 0, false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			// Act
+			res, err := Suggest(ctx, client, tc.in, r, t0)
+
+			// Assert
+			if err != nil {
+				t.Fatalf("Suggest: %v", err)
+			}
+			if res.PoolSize != tc.pool || res.Remaining != tc.left || (res.Place != nil) != tc.found {
+				t.Fatalf("got %+v", res)
+			}
+			if tc.found && res.Place.ID != tc.want {
+				t.Errorf("suggested %q", res.Place.Name)
+			}
+		})
+	}
+}

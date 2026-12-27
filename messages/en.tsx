@@ -231,6 +231,13 @@ export const en: Messages = {
       unreachable: "Could not read this link right now.",
     },
   },
+  cravings: {
+    title: "What are you craving?",
+    names: { soup: "🍜 Soupy", rice: "🍚 Rice", light: "🥟 Light bite", hearty: "🍖 Big meal", spicy: "🌶️ Spicy", sweet: "🍨 Sweets" },
+    none: "No saved place fits this craving",
+    noneHint: "The app goes by the name, dishes and tags of a place.",
+    anything: "Anything is fine",
+  },
   picker: {
     choosing: "Choosing...",
     backToList: "Back to the list",

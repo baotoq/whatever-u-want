@@ -8,6 +8,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
+	"github.com/baotoq/whatever-u-want/internal/places"
 	"github.com/baotoq/whatever-u-want/internal/tiktoklink"
 	"github.com/google/uuid"
 )
@@ -50,10 +51,14 @@ func readEatenKinds(ctx context.Context, client *ent.Client, now time.Time) (eat
 	return e, nil
 }
 
-func readFood(ctx context.Context, client *ent.Client, ids []uuid.UUID) (map[uuid.UUID]tiktoklink.Food, error) {
+func readNamed(ctx context.Context, client *ent.Client, ids []uuid.UUID) ([]*ent.Place, error) {
 	q := client.Place.Query().Where(place.IDIn(ids...)).WithTags()
 	q.Select(place.FieldID, place.FieldName, place.FieldDishes)
-	rows, err := q.All(ctx)
+	return q.All(ctx)
+}
+
+func readFood(ctx context.Context, client *ent.Client, ids []uuid.UUID) (map[uuid.UUID]tiktoklink.Food, error) {
+	rows, err := readNamed(ctx, client, ids)
 	if err != nil {
 		return nil, err
 	}
@@ -64,12 +69,33 @@ func readFood(ctx context.Context, client *ent.Client, ids []uuid.UUID) (map[uui
 	return food, nil
 }
 
+func onlyCraved(ctx context.Context, client *ent.Client, craving string, pool, remaining []places.Eligible) (craved, left []places.Eligible, err error) {
+	ids := make([]uuid.UUID, 0, len(pool))
+	for _, e := range pool {
+		ids = append(ids, e.ID)
+	}
+	rows, err := readNamed(ctx, client, ids)
+	if err != nil {
+		return nil, nil, err
+	}
+	satisfies := map[uuid.UUID]bool{}
+	for _, p := range rows {
+		satisfies[p.ID] = tiktoklink.Satisfies(craving, foodText(p)...)
+	}
+	other := func(e places.Eligible) bool { return !satisfies[e.ID] }
+	return slices.DeleteFunc(pool, other), slices.DeleteFunc(remaining, other), nil
+}
+
 func FoodOf(p *ent.Place) tiktoklink.Food {
+	return tiktoklink.FoodOf(foodText(p)...)
+}
+
+func foodText(p *ent.Place) []string {
 	parts := []string{p.Name, p.Dishes}
 	for _, t := range p.Edges.Tags {
 		parts = append(parts, t.Name)
 	}
-	return tiktoklink.FoodOf(parts...)
+	return parts
 }
 
 func suits(f tiktoklink.Food, meal pick.Meal) int {

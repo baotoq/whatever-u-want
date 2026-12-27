@@ -1,0 +1,44 @@
+package tiktoklink
+
+import (
+	"slices"
+	"testing"
+)
+
+func TestSatisfies(t *testing.T) {
+	tests := []struct {
+		name  string
+		parts []string
+		want  []string
+	}{
+		{"a noodle soup by the name", []string{"Phở Thìn", ""}, []string{"soup"}},
+		{"noodles without broth", []string{"Cô Ba", "bún đậu mắm tôm, hủ tiếu khô, mì xào"}, nil},
+		{"grilled pork noodles are dry", []string{"Bún chả Hương Liên", "bún thịt nướng"}, nil},
+		{"fish cake noodles are a soup though they start like a dry dish", []string{"Bún chả cá Nha Trang", ""}, []string{"soup"}},
+		{"bread is not noodles", []string{"Bánh mì Huynh Hoa", ""}, []string{"light"}},
+		{"hotpot by its tag", []string{"Cô Ba", "", "lẩu"}, []string{"hearty", "soup"}},
+		{"rice with grilled ribs", []string{"Cơm tấm Ba Ghiền", "sườn nướng"}, []string{"hearty", "rice"}},
+		{"grilled rice paper is a snack", []string{"Cô Ba", "bánh tráng nướng"}, []string{"light"}},
+		{"spicy by its tag", []string{"Cô Ba", "", "cay"}, []string{"spicy"}},
+		{"not spicy", []string{"Cô Ba", "gà không cay"}, nil},
+		{"sweets", []string{"Chè Hiển Khánh", ""}, []string{"sweet"}},
+		{"nothing known", []string{"Cô Ba", ""}, nil},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			// Act
+			var got []string
+			for craving := range loadCravings() {
+				if Satisfies(craving, tt.parts...) {
+					got = append(got, craving)
+				}
+			}
+
+			// Assert
+			slices.Sort(got)
+			if !slices.Equal(got, tt.want) {
+				t.Errorf("got %q, want %q", got, tt.want)
+			}
+		})
+	}
+}

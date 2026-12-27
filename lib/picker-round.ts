@@ -1,4 +1,5 @@
 import type { Partner } from "@/lib/api";
+import type { Craving } from "@/lib/cravings";
 import { emptyFilters, filtersFromParams, filtersToParams, type PlaceFilters } from "@/lib/filters";
 
 const storageKey = "wuw.picker.round";
@@ -51,6 +52,10 @@ export function pickerFilters(filters: PlaceFilters): PlaceFilters {
 
 export function filtersKeyOf(filters: PlaceFilters): string {
   return filtersToParams(pickerFilters(filters)).toString();
+}
+
+export function roundKeyOf(filters: PlaceFilters, craving: Craving | null): string {
+  return craving ? `${craving}?${filtersKeyOf(filters)}` : filtersKeyOf(filters);
 }
 
 export function showPlace(round: Round, placeId: string): Round {

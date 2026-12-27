@@ -1,0 +1,47 @@
+[
+  {
+    "craving": "soup",
+    "words": ["lẩu", "hotpot", "hot pot", "malatang", "phở", "bún", "bún chả cá", "miến", "mì", "hủ tiếu", "bánh canh", "cháo", "súp", "soup", "bò kho", "ramen", "udon", "hoành thánh", "tom yum"],
+    "not": [
+      "phở cuốn", "phở khô", "phở trộn", "phở xào", "phở chiên", "phở áp chảo",
+      "bún chả", "bún đậu", "bún thịt nướng", "bún trộn", "bún xào", "bún khô", "bún nem", "bún bò nam bộ",
+      "miến trộn", "miến xào", "hủ tiếu khô", "hủ tiếu xào",
+      "bánh mì", "mì ý", "mì trộn", "mì xào", "mì khô", "mì lạnh", "hoành thánh chiên"
+    ]
+  },
+  {
+    "craving": "rice",
+    "words": ["cơm", "rice", "bibimbap", "kimbap", "donburi", "gyudon", "risotto"],
+    "not": ["cơm rượu"]
+  },
+  {
+    "craving": "light",
+    "words": [
+      "ăn nhẹ", "ăn vặt", "snack", "bánh mì", "xôi", "cháo", "súp cua", "salad", "gỏi",
+      "bánh cuốn", "bánh ướt", "bánh bèo", "bánh bột lọc", "bánh tráng", "bánh bao", "bánh khọt", "bánh căn",
+      "bò bía", "phở cuốn", "nem chua rán", "chả giò", "nem rán", "há cảo", "sủi cảo", "dimsum", "dim sum",
+      "takoyaki", "tokbokki", "tteokbokki", "kimbap", "phá lấu", "chân gà", "xiên nướng", "xiên que", "trứng vịt lộn", "hột vịt lộn"
+    ],
+    "not": ["bánh mì chảo"]
+  },
+  {
+    "craving": "hearty",
+    "words": [
+      "lẩu", "hotpot", "hot pot", "malatang", "nướng", "bbq", "barbecue", "grill", "yakiniku", "samgyeopsal", "buffet",
+      "hải sản", "steak", "beefsteak", "bít tết", "bò né", "gà rán", "vịt quay", "heo quay", "pizza", "burger", "hamburger"
+    ],
+    "not": ["lò nướng", "bánh tráng nướng", "bún thịt nướng", "xiên nướng"]
+  },
+  {
+    "craving": "spicy",
+    "words": ["cay", "spicy", "mala", "malatang", "ớt hiểm", "sả ớt", "sa tế", "tứ xuyên", "kimchi", "kim chi", "tokbokki", "tteokbokki", "tom yum", "lẩu thái", "bún bò huế"],
+    "not": ["không cay", "ko cay", "khong cay", "not spicy"]
+  },
+  {
+    "craving": "sweet",
+    "words": [
+      "đồ ngọt", "tráng miệng", "dessert", "chè", "kem", "bánh flan", "bánh ngọt", "bánh kem", "cheesecake", "tiramisu", "bingsu",
+      "trà sữa", "sữa chua", "sinh tố", "matcha", "tào phớ", "tàu hủ"
+    ]
+  }
+]
