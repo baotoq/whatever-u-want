@@ -97,19 +97,19 @@ export function TagPicker({ id, value, onChange, onBlur }: TagPickerProps) {
           {value.map((name) => (
             <span
               key={name}
-              className="inline-flex h-9 max-w-full items-center rounded-full bg-primary pl-3 text-sm font-medium text-primary-foreground"
+              className="inline-flex h-9 max-w-full items-center rounded-full bg-secondary pl-3 text-sm font-medium text-secondary-foreground"
             >
               <span className="truncate">{name}</span>
               <button
                 type="button"
                 aria-label={t.form.removeTag(name)}
-                className="group/remove flex size-9 shrink-0 items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/60"
+                className="group/remove flex size-9 shrink-0 items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
                 onClick={(e) => {
                   remove(name);
                   keepFocus(e);
                 }}
               >
-                <span className="flex size-6 items-center justify-center rounded-full transition-colors group-hover/remove:bg-primary-foreground/25">
+                <span className="flex size-6 items-center justify-center rounded-full transition-colors group-hover/remove:bg-foreground/10">
                   <X aria-hidden className="size-3.5" />
                 </span>
               </button>
