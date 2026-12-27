@@ -76,6 +76,7 @@ type PlaceFormProps = {
 
 export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLabel, save, onSaved }: PlaceFormProps) {
   const t = useT();
+  const formElement = useRef<HTMLFormElement>(null);
   const saved = useRef<Place | null>(null);
   const mapsPlaceId = useRef<string | undefined>(undefined);
   const mapsPosition = useRef<Point | null>(null);
@@ -113,6 +114,9 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
           return t.common.somethingWrong;
         }
       },
+    },
+    onSubmitInvalid: () => {
+      requestAnimationFrame(() => formElement.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
     },
     onSubmit: () => {
       if (saved.current) {
@@ -218,6 +222,7 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
 
   return (
     <form
+      ref={formElement}
       className="space-y-5"
       noValidate
       onSubmit={(e) => {
@@ -238,7 +243,7 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
             <FieldLabel htmlFor={field.name} fromLink={isFromLink("name", field.state.value)}>{t.form.name} *</FieldLabel>
             <Input
               id={field.name}
-              autoFocus
+              autoFocus={placeId === undefined}
               autoComplete="off"
               className="h-11 text-base"
               value={field.state.value}
@@ -310,7 +315,7 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
                 value={field.state.value === "" ? noPrice : field.state.value}
                 onValueChange={(v) => field.handleChange(v === noPrice ? "" : (v as PlaceInput["priceBand"]))}
               >
-                <SelectTrigger id={field.name} className="h-11! w-full text-base" aria-invalid={!field.state.meta.isValid}>
+                <SelectTrigger id={field.name} className="h-11! w-full text-base md:text-sm" aria-invalid={!field.state.meta.isValid}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

@@ -1,0 +1,22 @@
+INSERT INTO "tags" ("id", "name", "name_key", "created_at") VALUES
+  (gen_random_uuid(), 'thái', 'thai', now()),
+  (gen_random_uuid(), 'trung hoa', 'trung hoa', now()),
+  (gen_random_uuid(), 'món âu', 'mon au', now()),
+  (gen_random_uuid(), 'hải sản', 'hai san', now()),
+  (gen_random_uuid(), 'buffet', 'buffet', now()),
+  (gen_random_uuid(), 'ăn vặt', 'an vat', now()),
+  (gen_random_uuid(), 'đồ ngọt', 'do ngot', now()),
+  (gen_random_uuid(), 'trà sữa', 'tra sua', now()),
+  (gen_random_uuid(), 'nhậu', 'nhau', now()),
+  (gen_random_uuid(), 'ăn sáng', 'an sang', now()),
+  (gen_random_uuid(), 'ăn khuya', 'an khuya', now()),
+  (gen_random_uuid(), 'view đẹp', 'view dep', now()),
+  (gen_random_uuid(), 'yên tĩnh', 'yen tinh', now()),
+  (gen_random_uuid(), 'máy lạnh', 'may lanh', now()),
+  (gen_random_uuid(), 'ngoài trời', 'ngoai troi', now()),
+  (gen_random_uuid(), 'vỉa hè', 'via he', now()),
+  (gen_random_uuid(), 'sang trọng', 'sang trong', now()),
+  (gen_random_uuid(), 'gia đình', 'gia dinh', now()),
+  (gen_random_uuid(), 'nhóm đông', 'nhom dong', now()),
+  (gen_random_uuid(), 'dễ đậu xe', 'de dau xe', now())
+ON CONFLICT ("name_key") DO NOTHING;
