@@ -1,10 +1,10 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Copy, Download } from "lucide-react";
-import Link from "next/link";
+import { Copy, Download } from "lucide-react";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { toast } from "sonner";
+import { BackButton } from "@/components/back-button";
 import { RequiresConnection } from "@/components/requires-connection";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,11 +24,7 @@ export default function SharePage() {
     <RequiresConnection title={t.share.title}>
       <div className="space-y-5">
         <div className="flex items-center gap-2">
-          <Button variant="ghost" size="icon" asChild>
-            <Link href="/" aria-label={t.common.back}>
-              <ArrowLeft />
-            </Link>
-          </Button>
+          <BackButton />
           <h1 className="text-xl font-semibold">{t.share.title}</h1>
         </div>
         {apple ? <Setup /> : <p>{t.share.appleOnly}</p>}

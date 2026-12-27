@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowLeft, MapPin, Play, Pencil, RotateCcw, Star, Trash2 } from "lucide-react";
+import { MapPin, Play, Pencil, RotateCcw, Star, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
 import { toast } from "sonner";
+import { BackButton } from "@/components/back-button";
 import { PlacePhotos } from "@/components/history/place-photos";
 import { RatingFaces } from "@/components/ratings/faces";
 import { PositionControls } from "@/components/nearby/position-controls";
@@ -51,11 +52,7 @@ function PlaceDetailView() {
 
   return (
     <div className="space-y-4">
-      <Button variant="ghost" size="icon" asChild>
-        <Link href="/" aria-label={t.common.back}>
-          <ArrowLeft />
-        </Link>
-      </Button>
+      <BackButton />
       {place.data ? (
         <PlaceDetail place={place.data} />
       ) : place.missingOffline ? (
