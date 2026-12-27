@@ -6,8 +6,8 @@ A private PWA for a couple to keep the places they want to eat at, the ones they
 the ones one of them has rejected, with who rejected it and why. A button on a place marks it as a regular
 ("Quán quen"), which shows on its card; the list and the picker can be limited to regulars. When neither wants to decide,
 "Hôm nay ăn gì?" picks a random place (never a rejected one), lets either partner skip it, and
-locks in today's pick. "Đang thèm gì?" on the home screen goes straight to a place for a craving (soup, rice, a light
-bite, a big meal, spicy, sweets), told from its name, dishes and tags by word lists.
+locks in today's pick. "Đang thèm gì?" on the home screen goes straight to a place for one of twelve cravings (soup, rice,
+a light bite, seafood, Japanese, coffee and so on), told from its name, dishes and tags by word lists.
 Places picked in the last 28 days come up half as often, and places they
 have been to but not picked for over 60 days come up twice as often and are listed under
 "Nhớ quán cũ". "Lịch sử ăn uống" lists every lock-in by day with a small monthly summary, and

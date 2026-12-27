@@ -4,7 +4,7 @@
 
 ## Summary
 
-Six buttons on the home screen open `/pick?craving=<id>`. `POST /api/picker/suggest` takes an optional `craving` and draws only from places
+Twelve buttons on the home screen open `/pick?craving=<id>`. `POST /api/picker/suggest` takes an optional `craving` and draws only from places
 whose name, dishes or tags match its word list in `internal/tiktoklink/cravings.json`.
 
 ## Decisions
