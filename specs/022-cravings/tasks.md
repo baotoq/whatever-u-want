@@ -1,3 +1,8 @@
+---
+
+description: "Task list for 022-cravings"
+---
+
 # Tasks: What Are You Craving?
 
 - [X] T001 internal/tiktoklink/cravings.json and craving.go with tests

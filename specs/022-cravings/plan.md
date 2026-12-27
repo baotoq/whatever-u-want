@@ -7,12 +7,21 @@
 Twelve buttons on the home screen open `/pick?craving=<id>`. `POST /api/picker/suggest` takes an optional `craving` and draws only from places
 whose name, dishes or tags match its word list in `internal/tiktoklink/cravings.json`.
 
-## Decisions
+## Technical Context
 
-- **Word lists, not a new field**: they use the matcher that already reads food from TikTok captions, so every saved place works at once.
-- **Matched on the server**, next to the other word lists. Suggesting needs a connection already.
-- **The craving and its filters live in the address**, not in the saved picker filters: a craving lasts one meal, and leftover filters would leave
-  a tap without an answer.
+**Stack**: unchanged; no new dependency
+
+**Storage**: no change
+
+**External services**: none
+
+**Testing**: word lists and the draw in Go; e2e in `e2e/craving.spec.ts` (constitution V)
+
+**Constraints**: $0/month; no AI
+
+**Scale/Scope**: 12 cravings, a few hundred places
+
+Design decisions: [research.md](./research.md).
 
 ## Constitution Check
 
@@ -24,3 +33,22 @@ whose name, dishes or tags match its word list in `internal/tiktoklink/cravings.
 | IV. Zero Cost | Nothing paid, no AI. | Pass |
 | V. Meaningful Tests Only | Word lists and the draw in Go tests; the main flow in `e2e/craving.spec.ts`. | Pass |
 | VI. Private by Default | Same signed-in endpoint. | Pass |
+
+**After design**: pass, no violations.
+
+## Project Structure
+
+```text
+internal/
+├── tiktoklink/{cravings.json,craving.go}
+├── picker/{picker,variety}.go    # only places that fit
+└── api/picker.go
+lib/cravings.ts
+components/picker/craving-buttons.tsx
+app/(app)/page.tsx, app/(app)/pick/page.tsx
+e2e/craving.spec.ts
+```
+
+## Complexity Tracking
+
+No violations against constitution v1.2.0.

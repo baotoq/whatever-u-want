@@ -7,14 +7,21 @@
 `app/(app)/map/page.tsx` splits the places already loaded for the list into those with and without a position (feature 010).
 `components/map/places-map.tsx` draws the first with MapLibre GL JS on OpenFreeMap tiles; `lib/map.ts` groups pins and decides which names fit.
 
-## Decisions
+## Technical Context
 
-- **OpenFreeMap** (style Positron): free without limits, key or registration, and grey, so the pins stand out. It has no SLA, so a failure
-  leaves a message and the rest of the page working.
-- **MapLibre GL JS**: the client OpenFreeMap supports; it adds the required credits itself. It is loaded only on the map page.
-- **Pins are HTML buttons**, not a map layer: a couple has at most a few hundred places, and buttons work with screen readers and tests.
-- **Grouping is done here**, not by a MapLibre source, because only HTML pins need it: at each zoom, pins closer than 32 px become one.
-- **No API change**: positions were already part of each place.
+**Stack**: one new dependency, `maplibre-gl`
+
+**Storage**: no change
+
+**External services**: OpenFreeMap, from the browser, on this page only
+
+**Testing**: e2e in `e2e/map.spec.ts` with the map service stubbed (constitution V)
+
+**Constraints**: $0/month; no key; no data of the couple to the map service
+
+**Scale/Scope**: 2 users, a few hundred places
+
+Design decisions: [research.md](./research.md).
 
 ## Constitution Check
 
@@ -26,3 +33,19 @@
 | IV. Zero Cost | OpenFreeMap is free, without a key or a card. | Pass |
 | V. Meaningful Tests Only | `e2e/map.spec.ts`, with the map service stubbed. | Pass |
 | VI. Private by Default | The map service sees the viewed area, no names or notes. | Pass |
+
+**After design**: pass, no violations.
+
+## Project Structure
+
+```text
+app/(app)/map/page.tsx
+components/map/places-map.tsx     # map and pins
+components/nearby/places-without-position.tsx   # shared with "Gần đây"
+lib/map.ts                        # with and without a position, grouping, names
+e2e/map.spec.ts
+```
+
+## Complexity Tracking
+
+No violations against constitution v1.2.0.

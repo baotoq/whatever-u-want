@@ -1,3 +1,8 @@
+---
+
+description: "Task list for 020-new-places-corner"
+---
+
 # Tasks: New Places This Week
 
 - [X] T001 ent/schema/reviewer.go; generate ent code and the migration

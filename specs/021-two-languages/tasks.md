@@ -1,3 +1,8 @@
+---
+
+description: "Task list for 021-two-languages"
+---
+
 # Tasks: Two Languages
 
 - [X] T001 messages/vi.tsx, messages/en.tsx, lib/messages.ts, lib/i18n.ts
