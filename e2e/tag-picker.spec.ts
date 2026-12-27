@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { partners } from "./env";
 
-test("the tags of a place are buttons that add and remove with one tap", async ({ page }) => {
+test("the tags of a place are buttons that come off with the x and go back on with one tap", async ({ page }) => {
   // Arrange
   await page.goto("/signin");
   await page.getByLabel("Passcode").fill(partners.anh.passcode);
@@ -30,6 +30,40 @@ test("the tags of a place are buttons that add and remove with one tap", async (
   // Assert
   await expect(chosen).toBeVisible();
   await expect(page.getByLabel("Tag", { exact: true })).toBeFocused();
+});
+
+test("a tag tapped by accident stays, and one taken off comes back", async ({ page }) => {
+  // Arrange
+  await page.goto("/signin");
+  await page.getByLabel("Passcode").fill(partners.anh.passcode);
+  await page.getByRole("button", { name: "Vào" }).click();
+  await expect(page.getByRole("banner").getByText(partners.anh.name)).toBeVisible();
+  await page.goto("/places/new");
+  const own = `riêng${Date.now()}`;
+  const field = page.getByLabel("Tag", { exact: true });
+  const chosen = page.getByRole("button", { name: `Bỏ tag ${own}` });
+  await field.fill(own);
+  await field.press("Enter");
+
+  // Act
+  await page.getByText(own, { exact: true }).click();
+
+  // Assert
+  await expect(chosen).toBeVisible();
+
+  // Act
+  await chosen.click();
+  await page.getByRole("button", { name: "Hoàn tác" }).click();
+
+  // Assert
+  await expect(chosen).toBeVisible();
+
+  // Act
+  await chosen.click();
+  await page.getByRole("button", { name: own, exact: true }).click();
+
+  // Assert
+  await expect(chosen).toBeVisible();
 });
 
 test("saving a place without a name goes to the name", async ({ page }) => {

@@ -183,6 +183,7 @@ export const en: Messages = {
     alreadyListed: "This place is already on the list",
     videoSaved: "This video is already saved with another place",
     removeTag: (name) => `Remove tag ${name}`,
+    tagRemoved: (name) => `Removed tag "${name}"`,
     tagPlaceholder: "Type to find or create a tag",
     createTag: (name) => `Create “${name}”`,
   },
