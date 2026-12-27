@@ -2,8 +2,8 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { Plus, X } from "lucide-react";
-import { useState, type KeyboardEvent } from "react";
-import { Badge } from "@/components/ui/badge";
+import { useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
+import { Chip } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
 import { useT } from "@/lib/i18n";
@@ -21,6 +21,7 @@ type TagPickerProps = {
 export function TagPicker({ id, value, onChange, onBlur }: TagPickerProps) {
   const t = useT();
   const [draft, setDraft] = useState("");
+  const input = useRef<HTMLInputElement>(null);
   const tags = useQuery({
     queryKey: queryKeys.tags,
     queryFn: () => api<{ items: TagWithCount[] }>("/api/tags"),
@@ -47,6 +48,11 @@ export function TagPicker({ id, value, onChange, onBlur }: TagPickerProps) {
 
   const remove = (name: string) => onChange(value.filter((v) => v !== name));
 
+  // The tapped chip leaves its row. With a keyboard (detail 0) the focus would be lost with it.
+  const keepFocus = (e: MouseEvent) => {
+    if (e.detail === 0) input.current?.focus();
+  };
+
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.nativeEvent.isComposing) return;
     if (e.key === "Enter" || e.key === ",") {
@@ -62,21 +68,23 @@ export function TagPicker({ id, value, onChange, onBlur }: TagPickerProps) {
       {value.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {value.map((name) => (
-            <Badge key={name} className="h-7 gap-1 pr-1 text-sm">
-              {name}
-              <button
-                type="button"
-                aria-label={t.form.removeTag(name)}
-                className="rounded-full p-0.5 hover:bg-primary-foreground/20"
-                onClick={() => remove(name)}
-              >
-                <X />
-              </button>
-            </Badge>
+            <Chip
+              key={name}
+              selected
+              aria-label={t.form.removeTag(name)}
+              onClick={(e) => {
+                remove(name);
+                keepFocus(e);
+              }}
+            >
+              <span className="truncate">{name}</span>
+              <X aria-hidden />
+            </Chip>
           ))}
         </div>
       )}
       <Input
+        ref={input}
         id={id}
         value={draft}
         maxLength={limits.tag}
@@ -88,19 +96,27 @@ export function TagPicker({ id, value, onChange, onBlur }: TagPickerProps) {
       />
       <div className="flex flex-wrap gap-1.5">
         {draftKey !== "" && !exactMatch && (
-          <button type="button" onClick={() => add(draft)}>
-            <Badge variant="outline" className="h-7 gap-1 text-sm">
-              <Plus />
-              {t.form.createTag(collapseSpaces(draft))}
-            </Badge>
-          </button>
+          <Chip
+            className="border-dashed"
+            onClick={(e) => {
+              add(draft);
+              keepFocus(e);
+            }}
+          >
+            <Plus aria-hidden />
+            <span className="truncate">{t.form.createTag(collapseSpaces(draft))}</span>
+          </Chip>
         )}
         {suggestions.map((t) => (
-          <button key={t.id} type="button" onClick={() => add(t.name)}>
-            <Badge variant="secondary" className="h-7 text-sm">
-              {t.name}
-            </Badge>
-          </button>
+          <Chip
+            key={t.id}
+            onClick={(e) => {
+              add(t.name);
+              keepFocus(e);
+            }}
+          >
+            <span className="truncate">{t.name}</span>
+          </Chip>
         ))}
       </div>
     </div>

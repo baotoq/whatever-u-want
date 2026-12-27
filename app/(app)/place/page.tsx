@@ -159,8 +159,8 @@ function PlaceDetail({ place }: { place: Place }) {
               aria-pressed={place.status === s}
               disabled={action.isPending || write.disabled}
               className={cn(
-                "h-10 rounded-full text-sm font-medium transition-colors",
-                place.status === s ? "bg-background shadow-sm" : "text-muted-foreground",
+                "h-10 rounded-full text-sm font-medium transition-colors disabled:opacity-60",
+                place.status === s ? "bg-background shadow-sm" : "text-foreground/70 enabled:hover:text-foreground",
               )}
               onClick={() => {
                 if (place.status !== s) {

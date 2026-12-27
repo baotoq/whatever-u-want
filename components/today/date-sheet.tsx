@@ -113,8 +113,8 @@ function Choice({ selected, disabled, onClick, children }: ChoiceProps) {
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "h-11 rounded-full border text-sm transition-colors disabled:opacity-60",
-        selected ? "border-primary bg-primary/10 font-medium" : "text-muted-foreground",
+        "h-11 rounded-full border text-sm transition-colors enabled:hover:bg-muted disabled:opacity-60",
+        selected ? "border-primary bg-primary/10 font-medium enabled:hover:bg-primary/15" : "text-muted-foreground",
       )}
     >
       {children}

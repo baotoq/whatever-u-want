@@ -1,12 +1,11 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { X } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { AreaInput } from "@/components/places/area-input";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Chip } from "@/components/ui/chip";
 import { Label } from "@/components/ui/label";
 import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { api } from "@/lib/api";
@@ -62,16 +61,16 @@ export function FilterSheet({ value, onChange, showDistance = false, showBlackli
         </SheetHeader>
         <div className="space-y-5 overflow-y-auto px-6">
           <Section title={t.filters.regular}>
-            <Chip selected={draft.regular} onClick={() => setDraft((d) => ({ ...d, regular: !d.regular }))}>
+            <FilterChip selected={draft.regular} onClick={() => setDraft((d) => ({ ...d, regular: !d.regular }))}>
               {t.filters.onlyRegular}
-            </Chip>
+            </FilterChip>
           </Section>
 
           <Section title={t.filters.status}>
             {statusFilters.map((s) => (
-              <Chip key={s} selected={draft.status.includes(s)} onClick={() => setDraft((d) => ({ ...d, status: toggle(d.status, s) }))}>
+              <FilterChip key={s} selected={draft.status.includes(s)} onClick={() => setDraft((d) => ({ ...d, status: toggle(d.status, s) }))}>
                 {t.status[s]}
-              </Chip>
+              </FilterChip>
             ))}
           </Section>
 
@@ -89,30 +88,30 @@ export function FilterSheet({ value, onChange, showDistance = false, showBlackli
           {showDistance && (
             <Section title={t.filters.distance}>
               {distanceLimits.map((km) => (
-                <Chip
+                <FilterChip
                   key={km}
                   selected={draft.withinKm === km}
                   onClick={() => setDraft((d) => ({ ...d, withinKm: d.withinKm === km ? null : km }))}
                 >
                   {t.filters.withinKm(km)}
-                </Chip>
+                </FilterChip>
               ))}
             </Section>
           )}
 
           <Section title={t.filters.tags}>
             {(tags.data ?? []).map((tag) => (
-              <Chip key={tag.id} selected={selectedTagKeys.has(fold(tag.name))} onClick={() => toggleTag(tag.name)}>
+              <FilterChip key={tag.id} selected={selectedTagKeys.has(fold(tag.name))} onClick={() => toggleTag(tag.name)}>
                 {tag.name}
-              </Chip>
+              </FilterChip>
             ))}
           </Section>
 
           <Section title={t.place.price}>
             {priceBands.map((band) => (
-              <Chip key={band} selected={draft.price.includes(band)} onClick={() => setDraft((d) => ({ ...d, price: toggle(d.price, band) }))}>
+              <FilterChip key={band} selected={draft.price.includes(band)} onClick={() => setDraft((d) => ({ ...d, price: toggle(d.price, band) }))}>
                 {t.price[band]}
-              </Chip>
+              </FilterChip>
             ))}
           </Section>
 
@@ -153,13 +152,6 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Chip({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: ReactNode }) {
-  return (
-    <button type="button" aria-pressed={selected} onClick={onClick}>
-      <Badge variant={selected ? "default" : "secondary"} className="h-8 gap-1 px-3 text-sm">
-        {children}
-        {selected && <X />}
-      </Badge>
-    </button>
-  );
+function FilterChip({ selected, ...props }: ComponentProps<typeof Chip>) {
+  return <Chip selected={selected} aria-pressed={selected} {...props} />;
 }
