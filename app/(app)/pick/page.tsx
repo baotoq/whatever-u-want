@@ -76,7 +76,7 @@ function Picker() {
       return api<SuggestResult>("/api/picker/suggest", {
         method: "POST",
         body: {
-          filters: { status: f.status, tags: f.tag, area: f.area.trim(), price: f.price },
+          filters: { status: f.status, tags: f.tag, area: f.area.trim(), price: f.price, regular: f.regular },
           exclude,
           ...(reach ? { within: reach.ids } : {}),
           ...(meal ? { meal } : {}),

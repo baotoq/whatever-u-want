@@ -22,6 +22,7 @@ export function filterSnapshot(places: Place[], f: PlaceFilters): Place[] {
     } else if (!f.includeBlacklisted && p.status === "blacklisted") {
       return false;
     }
+    if (f.regular && (!p.regular || p.status === "blacklisted")) return false;
     const placeTags = p.tags.map((t) => fold(t.name));
     if (!tagKeys.every((k) => placeTags.includes(k))) return false;
     if (areaKey && fold(p.area) !== areaKey) return false;

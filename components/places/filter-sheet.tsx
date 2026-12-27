@@ -59,6 +59,12 @@ export function FilterSheet({ value, onChange, showDistance = false, showBlackli
           <SheetTitle>Lọc quán</SheetTitle>
         </SheetHeader>
         <div className="space-y-5 overflow-y-auto px-6">
+          <Section title="Quán quen">
+            <Chip selected={draft.regular} onClick={() => setDraft((d) => ({ ...d, regular: !d.regular }))}>
+              ⭐ Chỉ quán quen
+            </Chip>
+          </Section>
+
           <Section title="Trạng thái">
             {statusFilters.map((s) => (
               <Chip key={s} selected={draft.status.includes(s)} onClick={() => setDraft((d) => ({ ...d, status: toggle(d.status, s) }))}>

@@ -55,7 +55,7 @@ rejected. Timestamps are RFC 3339 UTC.
 
 | Method & path | Body / query | Success | Errors |
 |---|---|---|---|
-| `GET /api/places` | `status` (repeatable), `tag` (repeatable, all must match), `area`, `price` (repeatable), `q`, `includeBlacklisted` (`true`/`false`, default `false`) | `200 {"items":[<place>]}` newest first | `422` bad filter value |
+| `GET /api/places` | `status` (repeatable), `tag` (repeatable, all must match), `area`, `price` (repeatable), `q`, `regular` (`true`/`false`, default `false`; `true` keeps only regulars that are not blacklisted), `includeBlacklisted` (`true`/`false`, default `false`) | `200 {"items":[<place>]}` newest first | `422` bad filter value |
 | `POST /api/places` | `{"name", "dishes"?, "area"?, "priceBand"?, "mapsUrl"?, "note"?, "tags"?: ["cay"]}` | `201 <place>` with `status` `want_to_try` | `422` |
 | `GET /api/places/check-name?name=` | | `200 {"duplicates":[{"id","name","status","removedAt"}]}` | |
 | `GET /api/places/removed` | | `200 {"items":[<place>]}` removed in the last 30 days, newest removal first | |

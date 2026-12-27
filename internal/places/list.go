@@ -26,6 +26,7 @@ type Filter struct {
 	PriceBands         []place.PriceBand
 	QueryKey           string
 	IncludeBlacklisted bool
+	RegularOnly        bool
 	Within             []uuid.UUID
 }
 
@@ -73,6 +74,13 @@ func ParseFilter(q url.Values) (Filter, error) {
 		f.IncludeBlacklisted = true
 	default:
 		errs["includeBlacklisted"] = "invalid"
+	}
+	switch q.Get("regular") {
+	case "", "false":
+	case "true":
+		f.RegularOnly = true
+	default:
+		errs["regular"] = "invalid"
 	}
 
 	if len(errs) > 0 {
@@ -125,6 +133,9 @@ func filterPredicates(f Filter) []predicate.Place {
 		preds = append(preds, place.StatusIn(f.Statuses...))
 	case !f.IncludeBlacklisted:
 		preds = append(preds, place.StatusNEQ(place.StatusBlacklisted))
+	}
+	if f.RegularOnly {
+		preds = append(preds, place.Regular(true), place.StatusNEQ(place.StatusBlacklisted))
 	}
 	for _, key := range f.TagKeys {
 		preds = append(preds, place.HasTagsWith(tag.NameKey(key)))
