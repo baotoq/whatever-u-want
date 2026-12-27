@@ -22,9 +22,11 @@ test("a place is saved without scrolling down, also with the keyboard open", asy
   const save = page.getByRole("button", { name: "Lưu thay đổi" });
 
   // Assert
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight))
+    .toBeGreaterThan(100);
   await expect(save).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => window.scrollY)).toBe(0);
-  expect(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight)).toBeGreaterThan(100);
 
   // Act
   await showKeyboard(300);

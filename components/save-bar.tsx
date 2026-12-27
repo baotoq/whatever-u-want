@@ -25,10 +25,14 @@ export function SaveBar({ children }: { children: ReactNode }) {
     };
 
     place();
+    // The form grows when its tags have loaded.
+    const form = new ResizeObserver(place);
+    if (element.parentElement) form.observe(element.parentElement);
     view.addEventListener("resize", place);
     view.addEventListener("scroll", place);
     window.addEventListener("scroll", place, { passive: true });
     return () => {
+      form.disconnect();
       view.removeEventListener("resize", place);
       view.removeEventListener("scroll", place);
       window.removeEventListener("scroll", place);
