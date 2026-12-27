@@ -17,12 +17,12 @@ export function filterSnapshot(places: Place[], f: PlaceFilters): Place[] {
   const areaKey = fold(f.area);
   const queryKey = fold(f.q);
   return places.filter((p) => {
-    if (f.status.length > 0) {
-      if (!f.status.includes(p.status)) return false;
+    const regular = f.regular && p.regular && p.status !== "blacklisted";
+    if (f.status.length > 0 || f.regular) {
+      if (!f.status.includes(p.status) && !regular) return false;
     } else if (!f.includeBlacklisted && p.status === "blacklisted") {
       return false;
     }
-    if (f.regular && (!p.regular || p.status === "blacklisted")) return false;
     const placeTags = p.tags.map((t) => fold(t.name));
     if (!tagKeys.every((k) => placeTags.includes(k))) return false;
     if (areaKey && fold(p.area) !== areaKey) return false;

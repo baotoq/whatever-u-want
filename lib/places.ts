@@ -36,6 +36,13 @@ export type Place = {
   regular?: boolean;
 };
 
+export const levels = ["want_to_try", "been_there", "regular"] as const;
+export type Level = (typeof levels)[number];
+
+export function levelOf(place: { status: PlaceStatus; regular?: boolean }): Level | "blacklisted" {
+  return place.regular && place.status !== "blacklisted" ? "regular" : place.status;
+}
+
 export type Point = { lat: number; lng: number };
 
 export type Position = Point & { exact: boolean; by: Partner | null };
