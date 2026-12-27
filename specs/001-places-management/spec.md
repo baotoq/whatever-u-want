@@ -164,7 +164,9 @@ the new name; delete it and confirm it is removed from every place.
 3. **Given** a tag in use, **When** a partner deletes it, **Then** they are told how many places use
    it, and after confirming it is removed from those places.
 4. **Given** a new installation, **When** the list is first opened, **Then** a starter set of tags
-   is available: cay, lẩu, nướng, nhật, hàn, việt, chay, cà phê, rẻ, hẹn hò.
+   is available: cay, lẩu, nướng, nhật, hàn, việt, chay, cà phê, rẻ, hẹn hò;
+   and, since 2026-12-27, thái, trung hoa, món âu, hải sản, buffet, ăn vặt, đồ ngọt, trà sữa, nhậu, ăn sáng, ăn khuya,
+   view đẹp, yên tĩnh, máy lạnh, ngoài trời, vỉa hè, sang trọng, gia đình, nhóm đông, dễ đậu xe.
 
 ### Edge Cases
 
