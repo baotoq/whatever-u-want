@@ -305,6 +305,20 @@ func (_u *PlaceUpdate) SetNillableStatus(v *place.Status) *PlaceUpdate {
 	return _u
 }
 
+// SetRegular sets the "regular" field.
+func (_u *PlaceUpdate) SetRegular(v bool) *PlaceUpdate {
+	_u.mutation.SetRegular(v)
+	return _u
+}
+
+// SetNillableRegular sets the "regular" field if the given value is not nil.
+func (_u *PlaceUpdate) SetNillableRegular(v *bool) *PlaceUpdate {
+	if v != nil {
+		_u.SetRegular(*v)
+	}
+	return _u
+}
+
 // SetUpdatedBy sets the "updated_by" field.
 func (_u *PlaceUpdate) SetUpdatedBy(v int) *PlaceUpdate {
 	_u.mutation.SetUpdatedBy(v)
@@ -865,6 +879,9 @@ func (_u *PlaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	}
 	if value, ok := _u.mutation.Status(); ok {
 		_spec.SetField(place.FieldStatus, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.Regular(); ok {
+		_spec.SetField(place.FieldRegular, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(place.FieldUpdatedAt, field.TypeTime, value)
@@ -1515,6 +1532,20 @@ func (_u *PlaceUpdateOne) SetNillableStatus(v *place.Status) *PlaceUpdateOne {
 	return _u
 }
 
+// SetRegular sets the "regular" field.
+func (_u *PlaceUpdateOne) SetRegular(v bool) *PlaceUpdateOne {
+	_u.mutation.SetRegular(v)
+	return _u
+}
+
+// SetNillableRegular sets the "regular" field if the given value is not nil.
+func (_u *PlaceUpdateOne) SetNillableRegular(v *bool) *PlaceUpdateOne {
+	if v != nil {
+		_u.SetRegular(*v)
+	}
+	return _u
+}
+
 // SetUpdatedBy sets the "updated_by" field.
 func (_u *PlaceUpdateOne) SetUpdatedBy(v int) *PlaceUpdateOne {
 	_u.mutation.SetUpdatedBy(v)
@@ -2105,6 +2136,9 @@ func (_u *PlaceUpdateOne) sqlSave(ctx context.Context) (_node *Place, err error)
 	}
 	if value, ok := _u.mutation.Status(); ok {
 		_spec.SetField(place.FieldStatus, field.TypeEnum, value)
+	}
+	if value, ok := _u.mutation.Regular(); ok {
+		_spec.SetField(place.FieldRegular, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.UpdatedAt(); ok {
 		_spec.SetField(place.FieldUpdatedAt, field.TypeTime, value)

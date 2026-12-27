@@ -63,6 +63,7 @@ type Place struct {
 	MapsURL      string         `json:"mapsUrl"`
 	Note         string         `json:"note"`
 	Status       string         `json:"status"`
+	Regular      bool           `json:"regular"`
 	Tags         []tags.Tag     `json:"tags"`
 	Blacklist    *BlacklistInfo `json:"blacklist"`
 	CreatedBy    auth.Partner   `json:"createdBy"`
@@ -340,6 +341,7 @@ func toPlace(p *ent.Place) Place {
 		MapsURL:   p.MapsURL,
 		Note:      p.Note,
 		Status:    string(p.Status),
+		Regular:   p.Regular,
 		Tags:      make([]tags.Tag, 0, len(p.Edges.Tags)),
 		CreatedBy: partnerRef(p.Edges.Creator),
 		CreatedAt: p.CreatedAt.UTC(),

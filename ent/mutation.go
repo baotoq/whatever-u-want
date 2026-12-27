@@ -5315,6 +5315,7 @@ type PlaceMutation struct {
 	position_rejected        *string
 	note                     *string
 	status                   *place.Status
+	regular                  *bool
 	created_at               *time.Time
 	updated_at               *time.Time
 	tags_fill                *place.TagsFill
@@ -6137,6 +6138,42 @@ func (m *PlaceMutation) OldStatus(ctx context.Context) (v place.Status, err erro
 // ResetStatus resets all changes to the "status" field.
 func (m *PlaceMutation) ResetStatus() {
 	m.status = nil
+}
+
+// SetRegular sets the "regular" field.
+func (m *PlaceMutation) SetRegular(b bool) {
+	m.regular = &b
+}
+
+// Regular returns the value of the "regular" field in the mutation.
+func (m *PlaceMutation) Regular() (r bool, exists bool) {
+	v := m.regular
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRegular returns the old "regular" field's value of the Place entity.
+// If the Place object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlaceMutation) OldRegular(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRegular is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRegular requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRegular: %w", err)
+	}
+	return oldValue.Regular, nil
+}
+
+// ResetRegular resets all changes to the "regular" field.
+func (m *PlaceMutation) ResetRegular() {
+	m.regular = nil
 }
 
 // SetCreatedBy sets the "created_by" field.
@@ -6992,7 +7029,7 @@ func (m *PlaceMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *PlaceMutation) Fields() []string {
-	fields := make([]string, 0, 25)
+	fields := make([]string, 0, 26)
 	if m.name != nil {
 		fields = append(fields, place.FieldName)
 	}
@@ -7040,6 +7077,9 @@ func (m *PlaceMutation) Fields() []string {
 	}
 	if m.status != nil {
 		fields = append(fields, place.FieldStatus)
+	}
+	if m.regular != nil {
+		fields = append(fields, place.FieldRegular)
 	}
 	if m.creator != nil {
 		fields = append(fields, place.FieldCreatedBy)
@@ -7108,6 +7148,8 @@ func (m *PlaceMutation) Field(name string) (ent.Value, bool) {
 		return m.Note()
 	case place.FieldStatus:
 		return m.Status()
+	case place.FieldRegular:
+		return m.Regular()
 	case place.FieldCreatedBy:
 		return m.CreatedBy()
 	case place.FieldCreatedAt:
@@ -7167,6 +7209,8 @@ func (m *PlaceMutation) OldField(ctx context.Context, name string) (ent.Value, e
 		return m.OldNote(ctx)
 	case place.FieldStatus:
 		return m.OldStatus(ctx)
+	case place.FieldRegular:
+		return m.OldRegular(ctx)
 	case place.FieldCreatedBy:
 		return m.OldCreatedBy(ctx)
 	case place.FieldCreatedAt:
@@ -7305,6 +7349,13 @@ func (m *PlaceMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetStatus(v)
+		return nil
+	case place.FieldRegular:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRegular(v)
 		return nil
 	case place.FieldCreatedBy:
 		v, ok := value.(int)
@@ -7537,6 +7588,9 @@ func (m *PlaceMutation) ResetField(name string) error {
 		return nil
 	case place.FieldStatus:
 		m.ResetStatus()
+		return nil
+	case place.FieldRegular:
+		m.ResetRegular()
 		return nil
 	case place.FieldCreatedBy:
 		m.ResetCreatedBy()

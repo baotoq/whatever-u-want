@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, MapPin, Play, Pencil, RotateCcw, Trash2 } from "lucide-react";
+import { ArrowLeft, MapPin, Play, Pencil, RotateCcw, Star, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -164,6 +164,19 @@ function PlaceDetail({ place }: { place: Place }) {
             </button>
           ))}
         </div>
+      )}
+
+      {!place.removedAt && !place.blacklist && (
+        <Button
+          variant={place.regular ? "default" : "outline"}
+          className="h-11 w-full"
+          aria-pressed={!!place.regular}
+          disabled={action.isPending || write.disabled}
+          onClick={() => action.mutate(() => api<Place>(`${path}/regular`, { method: place.regular ? "DELETE" : "PUT" }))}
+        >
+          <Star className={cn(place.regular && "fill-current")} />
+          {place.regular ? "Quán quen" : "Đánh dấu quán quen"}
+        </Button>
       )}
 
       {!place.removedAt && !place.blacklist && <RatingFaces placeId={place.id} given={place.ratings ?? []} />}

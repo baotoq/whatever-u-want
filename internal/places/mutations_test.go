@@ -207,3 +207,29 @@ func TestCreateRejectsAnInvalidMapsPlaceID(t *testing.T) {
 		t.Errorf("err = %v, want mapsPlaceId invalid", err)
 	}
 }
+
+func TestRegularMarkSurvivesBlacklistingButCannotChangeMeanwhile(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	id := createPlace(t, client, CreateInput{Name: "Phở"}).ID.String()
+
+	// Act
+	marked, err1 := SetRegular(ctx, client, 2, id, true, t0)
+	_, err2 := Blacklist(ctx, client, 1, id, BlacklistInput{}, t0)
+	_, refused := SetRegular(ctx, client, 1, id, false, t0)
+	restored, err3 := RestoreFromBlacklist(ctx, client, 1, id, t0)
+	unmarked, err4 := SetRegular(ctx, client, 1, id, false, t0)
+
+	// Assert
+	if err := errors.Join(err1, err2, err3, err4); err != nil {
+		t.Fatal(err)
+	}
+	var conflict httpx.ConflictError
+	if !errors.As(refused, &conflict) {
+		t.Errorf("changing a blacklisted place = %v, want a conflict", refused)
+	}
+	if !marked.Regular || !restored.Regular || unmarked.Regular {
+		t.Errorf("regular = %v, %v after restoring, %v after unmarking", marked.Regular, restored.Regular, unmarked.Regular)
+	}
+}

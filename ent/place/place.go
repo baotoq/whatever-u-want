@@ -48,6 +48,8 @@ const (
 	FieldNote = "note"
 	// FieldStatus holds the string denoting the status field in the database.
 	FieldStatus = "status"
+	// FieldRegular holds the string denoting the regular field in the database.
+	FieldRegular = "regular"
 	// FieldCreatedBy holds the string denoting the created_by field in the database.
 	FieldCreatedBy = "created_by"
 	// FieldCreatedAt holds the string denoting the created_at field in the database.
@@ -177,6 +179,7 @@ var Columns = []string{
 	FieldPositionRejected,
 	FieldNote,
 	FieldStatus,
+	FieldRegular,
 	FieldCreatedBy,
 	FieldCreatedAt,
 	FieldUpdatedBy,
@@ -233,6 +236,8 @@ var (
 	DefaultNote string
 	// NoteValidator is a validator for the "note" field. It is called by the builders before save.
 	NoteValidator func(string) error
+	// DefaultRegular holds the default value on creation for the "regular" field.
+	DefaultRegular bool
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
 	DefaultCreatedAt func() time.Time
 	// DefaultUpdatedAt holds the default value on creation for the "updated_at" field.
@@ -459,6 +464,11 @@ func ByNote(opts ...sql.OrderTermOption) OrderOption {
 // ByStatus orders the results by the status field.
 func ByStatus(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldStatus, opts...).ToFunc()
+}
+
+// ByRegular orders the results by the regular field.
+func ByRegular(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRegular, opts...).ToFunc()
 }
 
 // ByCreatedBy orders the results by the created_by field.

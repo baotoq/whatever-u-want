@@ -239,6 +239,20 @@ func (_c *PlaceCreate) SetNillableStatus(v *place.Status) *PlaceCreate {
 	return _c
 }
 
+// SetRegular sets the "regular" field.
+func (_c *PlaceCreate) SetRegular(v bool) *PlaceCreate {
+	_c.mutation.SetRegular(v)
+	return _c
+}
+
+// SetNillableRegular sets the "regular" field if the given value is not nil.
+func (_c *PlaceCreate) SetNillableRegular(v *bool) *PlaceCreate {
+	if v != nil {
+		_c.SetRegular(*v)
+	}
+	return _c
+}
+
 // SetCreatedBy sets the "created_by" field.
 func (_c *PlaceCreate) SetCreatedBy(v int) *PlaceCreate {
 	_c.mutation.SetCreatedBy(v)
@@ -588,6 +602,10 @@ func (_c *PlaceCreate) defaults() {
 		v := place.DefaultStatus
 		_c.mutation.SetStatus(v)
 	}
+	if _, ok := _c.mutation.Regular(); !ok {
+		v := place.DefaultRegular
+		_c.mutation.SetRegular(v)
+	}
 	if _, ok := _c.mutation.CreatedAt(); !ok {
 		v := place.DefaultCreatedAt()
 		_c.mutation.SetCreatedAt(v)
@@ -693,6 +711,9 @@ func (_c *PlaceCreate) check() error {
 		if err := place.StatusValidator(v); err != nil {
 			return &ValidationError{Name: "status", err: fmt.Errorf(`ent: validator failed for field "Place.status": %w`, err)}
 		}
+	}
+	if _, ok := _c.mutation.Regular(); !ok {
+		return &ValidationError{Name: "regular", err: errors.New(`ent: missing required field "Place.regular"`)}
 	}
 	if _, ok := _c.mutation.CreatedBy(); !ok {
 		return &ValidationError{Name: "created_by", err: errors.New(`ent: missing required field "Place.created_by"`)}
@@ -826,6 +847,10 @@ func (_c *PlaceCreate) createSpec() (*Place, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Status(); ok {
 		_spec.SetField(place.FieldStatus, field.TypeEnum, value)
 		_node.Status = value
+	}
+	if value, ok := _c.mutation.Regular(); ok {
+		_spec.SetField(place.FieldRegular, field.TypeBool, value)
+		_node.Regular = value
 	}
 	if value, ok := _c.mutation.CreatedAt(); ok {
 		_spec.SetField(place.FieldCreatedAt, field.TypeTime, value)
@@ -1301,6 +1326,18 @@ func (u *PlaceUpsert) UpdateStatus() *PlaceUpsert {
 	return u
 }
 
+// SetRegular sets the "regular" field.
+func (u *PlaceUpsert) SetRegular(v bool) *PlaceUpsert {
+	u.Set(place.FieldRegular, v)
+	return u
+}
+
+// UpdateRegular sets the "regular" field to the value that was provided on create.
+func (u *PlaceUpsert) UpdateRegular() *PlaceUpsert {
+	u.SetExcluded(place.FieldRegular)
+	return u
+}
+
 // SetUpdatedBy sets the "updated_by" field.
 func (u *PlaceUpsert) SetUpdatedBy(v int) *PlaceUpsert {
 	u.Set(place.FieldUpdatedBy, v)
@@ -1721,6 +1758,20 @@ func (u *PlaceUpsertOne) SetStatus(v place.Status) *PlaceUpsertOne {
 func (u *PlaceUpsertOne) UpdateStatus() *PlaceUpsertOne {
 	return u.Update(func(s *PlaceUpsert) {
 		s.UpdateStatus()
+	})
+}
+
+// SetRegular sets the "regular" field.
+func (u *PlaceUpsertOne) SetRegular(v bool) *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.SetRegular(v)
+	})
+}
+
+// UpdateRegular sets the "regular" field to the value that was provided on create.
+func (u *PlaceUpsertOne) UpdateRegular() *PlaceUpsertOne {
+	return u.Update(func(s *PlaceUpsert) {
+		s.UpdateRegular()
 	})
 }
 
@@ -2327,6 +2378,20 @@ func (u *PlaceUpsertBulk) SetStatus(v place.Status) *PlaceUpsertBulk {
 func (u *PlaceUpsertBulk) UpdateStatus() *PlaceUpsertBulk {
 	return u.Update(func(s *PlaceUpsert) {
 		s.UpdateStatus()
+	})
+}
+
+// SetRegular sets the "regular" field.
+func (u *PlaceUpsertBulk) SetRegular(v bool) *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.SetRegular(v)
+	})
+}
+
+// UpdateRegular sets the "regular" field to the value that was provided on create.
+func (u *PlaceUpsertBulk) UpdateRegular() *PlaceUpsertBulk {
+	return u.Update(func(s *PlaceUpsert) {
+		s.UpdateRegular()
 	})
 }
 

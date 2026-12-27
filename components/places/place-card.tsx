@@ -6,6 +6,8 @@ import { lovedByBoth, placeHref, priceBandLabels, statusLabels, type Place } fro
 export function PlaceCard({ place, distance }: { place: Place; distance?: string }) {
   const meta = [distance, place.area, place.priceBand && priceBandLabels[place.priceBand]].filter(Boolean).join(" · ");
 
+  const regular = place.regular && place.status !== "blacklisted";
+
   return (
     <Link
       href={placeHref(place.id)}
@@ -20,8 +22,9 @@ export function PlaceCard({ place, distance }: { place: Place; distance?: string
           </div>
           <Badge variant={place.status === "blacklisted" ? "destructive" : place.status === "been_there" ? "secondary" : "outline"}>{statusLabels[place.status]}</Badge>
         </div>
-        {(place.tags.length > 0 || lovedByBoth(place)) && (
+        {(place.tags.length > 0 || regular || lovedByBoth(place)) && (
           <div className="mt-2 flex flex-wrap gap-1">
+            {regular && <Badge>⭐ Quán quen</Badge>}
             {lovedByBoth(place) && <Badge>😋 Cả hai mê</Badge>}
             {place.tags.map((t) => (
               <Badge key={t.id} variant="secondary">

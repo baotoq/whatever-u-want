@@ -46,6 +46,7 @@ export type Place = {
   picture: string | null;
   autoFilled?: ("tags" | "area")[];
   turnedDownOften?: number | null;
+  regular?: boolean;
 };
 
 export type Point = { lat: number; lng: number };

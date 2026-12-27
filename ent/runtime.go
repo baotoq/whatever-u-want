@@ -197,16 +197,20 @@ func init() {
 	place.DefaultNote = placeDescNote.Default.(string)
 	// place.NoteValidator is a validator for the "note" field. It is called by the builders before save.
 	place.NoteValidator = placeDescNote.Validators[0].(func(string) error)
+	// placeDescRegular is the schema descriptor for regular field.
+	placeDescRegular := placeFields[17].Descriptor()
+	// place.DefaultRegular holds the default value on creation for the regular field.
+	place.DefaultRegular = placeDescRegular.Default.(bool)
 	// placeDescCreatedAt is the schema descriptor for created_at field.
-	placeDescCreatedAt := placeFields[18].Descriptor()
+	placeDescCreatedAt := placeFields[19].Descriptor()
 	// place.DefaultCreatedAt holds the default value on creation for the created_at field.
 	place.DefaultCreatedAt = placeDescCreatedAt.Default.(func() time.Time)
 	// placeDescUpdatedAt is the schema descriptor for updated_at field.
-	placeDescUpdatedAt := placeFields[20].Descriptor()
+	placeDescUpdatedAt := placeFields[21].Descriptor()
 	// place.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	place.DefaultUpdatedAt = placeDescUpdatedAt.Default.(func() time.Time)
 	// placeDescFillChecked is the schema descriptor for fill_checked field.
-	placeDescFillChecked := placeFields[23].Descriptor()
+	placeDescFillChecked := placeFields[24].Descriptor()
 	// place.DefaultFillChecked holds the default value on creation for the fill_checked field.
 	place.DefaultFillChecked = placeDescFillChecked.Default.(bool)
 	// placeDescID is the schema descriptor for id field.
