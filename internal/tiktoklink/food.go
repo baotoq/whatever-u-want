@@ -21,7 +21,8 @@ var (
 	treats = []string{
 		"bánh flan", "bánh ngọt", "bingsu", "cà phê", "chè", "kem", "kem bơ", "matcha", "sinh tố", "sữa chua", "sữa đậu nành", "trà sữa",
 	}
-	dessert = newPhrase("tráng miệng")
+	sweets   = phrases("tráng miệng", "đồ ngọt")
+	cuisines = []string{"việt", "thái", "trung hoa", "món âu"}
 )
 
 type Food struct {
@@ -46,8 +47,8 @@ func FoodOf(parts ...string) Food {
 	for _, part := range parts {
 		t := newText(webAddress.ReplaceAllString(part, "\n"))
 		dishes := findDishes(t)
-		sweet = sweet || len(t.find(dessert)) > 0
-		meal = meal || len(findTags(t, dishes, []string{"việt"})) > 0
+		sweet = sweet || t.mentions(sweets, nil)
+		meal = meal || len(findTags(t, dishes, cuisines)) > 0
 		for _, kind := range findTags(t, dishes, kindTags) {
 			add(kind)
 		}

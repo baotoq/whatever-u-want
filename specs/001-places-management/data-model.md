@@ -129,6 +129,8 @@ any other place has none.
 | created_at | timestamptz | |
 
 Seeded by migration: cay, lẩu, nướng, nhật, hàn, việt, chay, cà phê, rẻ, hẹn hò (FR-017).
+A second migration adds 20 more: thái, trung hoa, món âu, hải sản, buffet, ăn vặt, đồ ngọt, trà sữa, nhậu, ăn sáng, ăn khuya,
+view đẹp, yên tĩnh, máy lạnh, ngoài trời, vỉa hè, sang trọng, gia đình, nhóm đông, dễ đậu xe.
 
 **Rename and merge** (FR-016): renaming to a name whose `name_key` belongs to another tag is a
 merge. Without explicit confirmation the API answers `409` with the target tag; with it, every

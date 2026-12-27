@@ -41,6 +41,34 @@ func TestTagsNeedTheRightAccents(t *testing.T) {
 	}
 }
 
+func TestMoreTagsFromCaptions(t *testing.T) {
+	more := []string{"thái", "trung hoa", "món âu", "hải sản", "buffet", "ăn vặt", "đồ ngọt", "trà sữa", "nhậu", "ăn sáng", "ăn khuya", "view đẹp", "yên tĩnh", "máy lạnh", "ngoài trời", "vỉa hè", "sang trọng", "gia đình", "nhóm đông", "dễ đậu xe"}
+	tests := []struct {
+		caption string
+		want    []string
+	}{
+		{"Quán ở Phạm Hồng Thái, chè Thái siêu ngon", []string{"đồ ngọt"}},
+		{"Món Thái chuẩn vị, tom yum chua cay", []string{"thái"}},
+		{"Dimsum nóng hổi, quán có máy lạnh", []string{"trung hoa", "máy lạnh"}},
+		{"Quán không có máy lạnh, không có chỗ đậu xe", nil},
+		{"Video này triệu view rồi", nil},
+		{"Rooftop view sông, hợp tụ tập", []string{"view đẹp", "nhóm đông"}},
+		{"bo bia ngot", []string{"ăn vặt"}},
+		{"Quán nhậu vỉa hè, ốc tươi, mở tới khuya", []string{"hải sản", "nhậu", "ăn khuya", "vỉa hè"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.caption, func(t *testing.T) {
+			// Act
+			got := classify(content{Lines: []string{tt.caption}}, more).Tags
+
+			// Assert
+			if !slices.Equal(got, tt.want) && len(got)+len(tt.want) > 0 {
+				t.Errorf("tags = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestOnlyExistingTagsAreSelected(t *testing.T) {
 	// Arrange
 	c := content{Lines: []string{"Lẩu cay ăn vỉa hè #reviewanngon"}}
