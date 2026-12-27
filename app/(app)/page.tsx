@@ -7,6 +7,7 @@ import { Suspense, useEffect } from "react";
 import { Filters } from "@/components/places/filters";
 import { PlaceCard } from "@/components/places/place-card";
 import { PasteButton } from "@/components/quick-add/paste-button";
+import { NewPlacesLink } from "@/components/reviewers/new-places-link";
 import { TodayCard } from "@/components/today/today-card";
 import { Button } from "@/components/ui/button";
 import { useOnline } from "@/lib/connectivity";
@@ -40,6 +41,7 @@ export default function PlacesPage() {
           </Link>
         </Button>
       </div>
+      <NewPlacesLink />
       <Suspense fallback={<p className="text-muted-foreground">Đang tải...</p>}>
         <PlaceList />
       </Suspense>

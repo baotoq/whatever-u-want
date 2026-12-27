@@ -56,9 +56,11 @@ type PartnerEdges struct {
 	TurnDowns []*TurnDown `json:"turn_downs,omitempty"`
 	// AddedPhotos holds the value of the added_photos edge.
 	AddedPhotos []*MealPhoto `json:"added_photos,omitempty"`
+	// AddedReviewers holds the value of the added_reviewers edge.
+	AddedReviewers []*Reviewer `json:"added_reviewers,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [12]bool
+	loadedTypes [13]bool
 }
 
 // SessionsOrErr returns the Sessions value or an error if the edge
@@ -169,6 +171,15 @@ func (e PartnerEdges) AddedPhotosOrErr() ([]*MealPhoto, error) {
 		return e.AddedPhotos, nil
 	}
 	return nil, &NotLoadedError{edge: "added_photos"}
+}
+
+// AddedReviewersOrErr returns the AddedReviewers value or an error if the edge
+// was not loaded in eager-loading.
+func (e PartnerEdges) AddedReviewersOrErr() ([]*Reviewer, error) {
+	if e.loadedTypes[12] {
+		return e.AddedReviewers, nil
+	}
+	return nil, &NotLoadedError{edge: "added_reviewers"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -292,6 +303,11 @@ func (_m *Partner) QueryTurnDowns() *TurnDownQuery {
 // QueryAddedPhotos queries the "added_photos" edge of the Partner entity.
 func (_m *Partner) QueryAddedPhotos() *MealPhotoQuery {
 	return NewPartnerClient(_m.config).QueryAddedPhotos(_m)
+}
+
+// QueryAddedReviewers queries the "added_reviewers" edge of the Partner entity.
+func (_m *Partner) QueryAddedReviewers() *ReviewerQuery {
+	return NewPartnerClient(_m.config).QueryAddedReviewers(_m)
 }
 
 // Update returns a builder for updating this Partner.

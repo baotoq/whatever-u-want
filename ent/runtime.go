@@ -14,6 +14,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/placepicture"
 	"github.com/baotoq/whatever-u-want/ent/rating"
+	"github.com/baotoq/whatever-u-want/ent/reviewer"
 	"github.com/baotoq/whatever-u-want/ent/schema"
 	"github.com/baotoq/whatever-u-want/ent/session"
 	"github.com/baotoq/whatever-u-want/ent/sharekey"
@@ -245,6 +246,40 @@ func init() {
 	ratingDescID := ratingFields[0].Descriptor()
 	// rating.DefaultID holds the default value on creation for the id field.
 	rating.DefaultID = ratingDescID.Default.(func() uuid.UUID)
+	reviewerFields := schema.Reviewer{}.Fields()
+	_ = reviewerFields
+	// reviewerDescHandle is the schema descriptor for handle field.
+	reviewerDescHandle := reviewerFields[1].Descriptor()
+	// reviewer.HandleValidator is a validator for the "handle" field. It is called by the builders before save.
+	reviewer.HandleValidator = func() func(string) error {
+		validators := reviewerDescHandle.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(handle string) error {
+			for _, fn := range fns {
+				if err := fn(handle); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// reviewerDescShownWeek is the schema descriptor for shown_week field.
+	reviewerDescShownWeek := reviewerFields[2].Descriptor()
+	// reviewer.DefaultShownWeek holds the default value on creation for the shown_week field.
+	reviewer.DefaultShownWeek = reviewerDescShownWeek.Default.(string)
+	// reviewer.ShownWeekValidator is a validator for the "shown_week" field. It is called by the builders before save.
+	reviewer.ShownWeekValidator = reviewerDescShownWeek.Validators[0].(func(string) error)
+	// reviewerDescAddedAt is the schema descriptor for added_at field.
+	reviewerDescAddedAt := reviewerFields[4].Descriptor()
+	// reviewer.DefaultAddedAt holds the default value on creation for the added_at field.
+	reviewer.DefaultAddedAt = reviewerDescAddedAt.Default.(func() time.Time)
+	// reviewerDescID is the schema descriptor for id field.
+	reviewerDescID := reviewerFields[0].Descriptor()
+	// reviewer.DefaultID holds the default value on creation for the id field.
+	reviewer.DefaultID = reviewerDescID.Default.(func() uuid.UUID)
 	sessionFields := schema.Session{}.Fields()
 	_ = sessionFields
 	// sessionDescTokenHash is the schema descriptor for token_hash field.

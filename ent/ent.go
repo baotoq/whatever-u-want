@@ -21,6 +21,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/placepicture"
 	"github.com/baotoq/whatever-u-want/ent/rating"
+	"github.com/baotoq/whatever-u-want/ent/reviewer"
 	"github.com/baotoq/whatever-u-want/ent/session"
 	"github.com/baotoq/whatever-u-want/ent/sharekey"
 	"github.com/baotoq/whatever-u-want/ent/signinlock"
@@ -95,6 +96,7 @@ func checkColumn(t, c string) error {
 			place.Table:          place.ValidColumn,
 			placepicture.Table:   placepicture.ValidColumn,
 			rating.Table:         rating.ValidColumn,
+			reviewer.Table:       reviewer.ValidColumn,
 			session.Table:        session.ValidColumn,
 			sharekey.Table:       sharekey.ValidColumn,
 			signinlock.Table:     signinlock.ValidColumn,

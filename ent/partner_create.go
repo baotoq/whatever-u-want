@@ -17,6 +17,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/rating"
+	"github.com/baotoq/whatever-u-want/ent/reviewer"
 	"github.com/baotoq/whatever-u-want/ent/session"
 	"github.com/baotoq/whatever-u-want/ent/sharekey"
 	"github.com/baotoq/whatever-u-want/ent/turndown"
@@ -245,6 +246,21 @@ func (_c *PartnerCreate) AddAddedPhotos(v ...*MealPhoto) *PartnerCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddAddedPhotoIDs(ids...)
+}
+
+// AddAddedReviewerIDs adds the "added_reviewers" edge to the Reviewer entity by IDs.
+func (_c *PartnerCreate) AddAddedReviewerIDs(ids ...uuid.UUID) *PartnerCreate {
+	_c.mutation.AddAddedReviewerIDs(ids...)
+	return _c
+}
+
+// AddAddedReviewers adds the "added_reviewers" edges to the Reviewer entity.
+func (_c *PartnerCreate) AddAddedReviewers(v ...*Reviewer) *PartnerCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddAddedReviewerIDs(ids...)
 }
 
 // Mutation returns the PartnerMutation object of the builder.
@@ -544,6 +560,22 @@ func (_c *PartnerCreate) createSpec() (*Partner, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.AddedReviewersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.AddedReviewersTable,
+			Columns: []string{partner.AddedReviewersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(reviewer.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

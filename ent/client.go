@@ -25,6 +25,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/placepicture"
 	"github.com/baotoq/whatever-u-want/ent/rating"
+	"github.com/baotoq/whatever-u-want/ent/reviewer"
 	"github.com/baotoq/whatever-u-want/ent/session"
 	"github.com/baotoq/whatever-u-want/ent/sharekey"
 	"github.com/baotoq/whatever-u-want/ent/signinlock"
@@ -57,6 +58,8 @@ type Client struct {
 	PlacePicture *PlacePictureClient
 	// Rating is the client for interacting with the Rating builders.
 	Rating *RatingClient
+	// Reviewer is the client for interacting with the Reviewer builders.
+	Reviewer *ReviewerClient
 	// Session is the client for interacting with the Session builders.
 	Session *SessionClient
 	// ShareKey is the client for interacting with the ShareKey builders.
@@ -87,6 +90,7 @@ func (c *Client) init() {
 	c.Place = NewPlaceClient(c.config)
 	c.PlacePicture = NewPlacePictureClient(c.config)
 	c.Rating = NewRatingClient(c.config)
+	c.Reviewer = NewReviewerClient(c.config)
 	c.Session = NewSessionClient(c.config)
 	c.ShareKey = NewShareKeyClient(c.config)
 	c.SigninLock = NewSigninLockClient(c.config)
@@ -193,6 +197,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		Place:          NewPlaceClient(cfg),
 		PlacePicture:   NewPlacePictureClient(cfg),
 		Rating:         NewRatingClient(cfg),
+		Reviewer:       NewReviewerClient(cfg),
 		Session:        NewSessionClient(cfg),
 		ShareKey:       NewShareKeyClient(cfg),
 		SigninLock:     NewSigninLockClient(cfg),
@@ -226,6 +231,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		Place:          NewPlaceClient(cfg),
 		PlacePicture:   NewPlacePictureClient(cfg),
 		Rating:         NewRatingClient(cfg),
+		Reviewer:       NewReviewerClient(cfg),
 		Session:        NewSessionClient(cfg),
 		ShareKey:       NewShareKeyClient(cfg),
 		SigninLock:     NewSigninLockClient(cfg),
@@ -261,8 +267,8 @@ func (c *Client) Close() error {
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
 		c.BlacklistEntry, c.DatePlan, c.LookupQuota, c.MealPhoto, c.Partner, c.Pick,
-		c.Place, c.PlacePicture, c.Rating, c.Session, c.ShareKey, c.SigninLock, c.Tag,
-		c.TurnDown,
+		c.Place, c.PlacePicture, c.Rating, c.Reviewer, c.Session, c.ShareKey,
+		c.SigninLock, c.Tag, c.TurnDown,
 	} {
 		n.Use(hooks...)
 	}
@@ -273,8 +279,8 @@ func (c *Client) Use(hooks ...Hook) {
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
 		c.BlacklistEntry, c.DatePlan, c.LookupQuota, c.MealPhoto, c.Partner, c.Pick,
-		c.Place, c.PlacePicture, c.Rating, c.Session, c.ShareKey, c.SigninLock, c.Tag,
-		c.TurnDown,
+		c.Place, c.PlacePicture, c.Rating, c.Reviewer, c.Session, c.ShareKey,
+		c.SigninLock, c.Tag, c.TurnDown,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -301,6 +307,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.PlacePicture.mutate(ctx, m)
 	case *RatingMutation:
 		return c.Rating.mutate(ctx, m)
+	case *ReviewerMutation:
+		return c.Reviewer.mutate(ctx, m)
 	case *SessionMutation:
 		return c.Session.mutate(ctx, m)
 	case *ShareKeyMutation:
@@ -1260,6 +1268,22 @@ func (c *PartnerClient) QueryAddedPhotos(_m *Partner) *MealPhotoQuery {
 	return query
 }
 
+// QueryAddedReviewers queries the added_reviewers edge of a Partner.
+func (c *PartnerClient) QueryAddedReviewers(_m *Partner) *ReviewerQuery {
+	query := (&ReviewerClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(partner.Table, partner.FieldID, id),
+			sqlgraph.To(reviewer.Table, reviewer.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, partner.AddedReviewersTable, partner.AddedReviewersColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // Hooks returns the client hooks.
 func (c *PartnerClient) Hooks() []Hook {
 	return c.hooks.Partner
@@ -2105,6 +2129,155 @@ func (c *RatingClient) mutate(ctx context.Context, m *RatingMutation) (Value, er
 	}
 }
 
+// ReviewerClient is a client for the Reviewer schema.
+type ReviewerClient struct {
+	config
+}
+
+// NewReviewerClient returns a client for the Reviewer from the given config.
+func NewReviewerClient(c config) *ReviewerClient {
+	return &ReviewerClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `reviewer.Hooks(f(g(h())))`.
+func (c *ReviewerClient) Use(hooks ...Hook) {
+	c.hooks.Reviewer = append(c.hooks.Reviewer, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `reviewer.Intercept(f(g(h())))`.
+func (c *ReviewerClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Reviewer = append(c.inters.Reviewer, interceptors...)
+}
+
+// Create returns a builder for creating a Reviewer entity.
+func (c *ReviewerClient) Create() *ReviewerCreate {
+	mutation := newReviewerMutation(c.config, OpCreate)
+	return &ReviewerCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Reviewer entities.
+func (c *ReviewerClient) CreateBulk(builders ...*ReviewerCreate) *ReviewerCreateBulk {
+	return &ReviewerCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *ReviewerClient) MapCreateBulk(slice any, setFunc func(*ReviewerCreate, int)) *ReviewerCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &ReviewerCreateBulk{err: fmt.Errorf("calling to ReviewerClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*ReviewerCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &ReviewerCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Reviewer.
+func (c *ReviewerClient) Update() *ReviewerUpdate {
+	mutation := newReviewerMutation(c.config, OpUpdate)
+	return &ReviewerUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *ReviewerClient) UpdateOne(_m *Reviewer) *ReviewerUpdateOne {
+	mutation := newReviewerMutation(c.config, OpUpdateOne, withReviewer(_m))
+	return &ReviewerUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *ReviewerClient) UpdateOneID(id uuid.UUID) *ReviewerUpdateOne {
+	mutation := newReviewerMutation(c.config, OpUpdateOne, withReviewerID(id))
+	return &ReviewerUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Reviewer.
+func (c *ReviewerClient) Delete() *ReviewerDelete {
+	mutation := newReviewerMutation(c.config, OpDelete)
+	return &ReviewerDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *ReviewerClient) DeleteOne(_m *Reviewer) *ReviewerDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *ReviewerClient) DeleteOneID(id uuid.UUID) *ReviewerDeleteOne {
+	builder := c.Delete().Where(reviewer.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &ReviewerDeleteOne{builder}
+}
+
+// Query returns a query builder for Reviewer.
+func (c *ReviewerClient) Query() *ReviewerQuery {
+	return &ReviewerQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeReviewer},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Reviewer entity by its id.
+func (c *ReviewerClient) Get(ctx context.Context, id uuid.UUID) (*Reviewer, error) {
+	return c.Query().Where(reviewer.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *ReviewerClient) GetX(ctx context.Context, id uuid.UUID) *Reviewer {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryAdder queries the adder edge of a Reviewer.
+func (c *ReviewerClient) QueryAdder(_m *Reviewer) *PartnerQuery {
+	query := (&PartnerClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(reviewer.Table, reviewer.FieldID, id),
+			sqlgraph.To(partner.Table, partner.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, reviewer.AdderTable, reviewer.AdderColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *ReviewerClient) Hooks() []Hook {
+	return c.hooks.Reviewer
+}
+
+// Interceptors returns the client interceptors.
+func (c *ReviewerClient) Interceptors() []Interceptor {
+	return c.inters.Reviewer
+}
+
+func (c *ReviewerClient) mutate(ctx context.Context, m *ReviewerMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&ReviewerCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&ReviewerUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&ReviewerUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&ReviewerDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Reviewer mutation op: %q", m.Op())
+	}
+}
+
 // SessionClient is a client for the Session schema.
 type SessionClient struct {
 	config
@@ -2854,11 +3027,12 @@ func (c *TurnDownClient) mutate(ctx context.Context, m *TurnDownMutation) (Value
 type (
 	hooks struct {
 		BlacklistEntry, DatePlan, LookupQuota, MealPhoto, Partner, Pick, Place,
-		PlacePicture, Rating, Session, ShareKey, SigninLock, Tag, TurnDown []ent.Hook
+		PlacePicture, Rating, Reviewer, Session, ShareKey, SigninLock, Tag,
+		TurnDown []ent.Hook
 	}
 	inters struct {
 		BlacklistEntry, DatePlan, LookupQuota, MealPhoto, Partner, Pick, Place,
-		PlacePicture, Rating, Session, ShareKey, SigninLock, Tag,
+		PlacePicture, Rating, Reviewer, Session, ShareKey, SigninLock, Tag,
 		TurnDown []ent.Interceptor
 	}
 )

@@ -85,6 +85,10 @@ func Handler() http.Handler {
 
 		mux.HandleFunc("GET /api/offline/snapshot", offlineSnapshot)
 
+		mux.HandleFunc("GET /api/reviewers", authed(listReviewers))
+		mux.HandleFunc("POST /api/reviewers", authed(addReviewer))
+		mux.HandleFunc("DELETE /api/reviewers/{id}", authed(removeReviewer))
+
 		mux.HandleFunc("GET /api/tags", authed(listTags))
 		mux.HandleFunc("POST /api/tags", authed(createTag))
 		mux.HandleFunc("GET /api/tags/taste", authed(listTaste))
