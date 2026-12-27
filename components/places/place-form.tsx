@@ -8,6 +8,7 @@ import { AreaInput } from "@/components/places/area-input";
 import { PlaceMatchWarning } from "@/components/places/place-match-warning";
 import { TagPicker } from "@/components/places/tag-picker";
 import { useTikTokLookup, type TikTokState } from "@/components/places/use-tiktok-lookup";
+import { SaveBar } from "@/components/save-bar";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -223,7 +224,7 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
   return (
     <form
       ref={formElement}
-      className="space-y-5"
+      className="space-y-5 [&_:is(input,textarea,button)]:scroll-mb-24"
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
@@ -426,24 +427,25 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
         )}
       </form.Field>
 
-      <form.Subscribe selector={(s) => s.errorMap.onSubmit}>
-        {(error) =>
-          typeof error === "string" ? (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          ) : null
-        }
-      </form.Subscribe>
-
-      <form.Subscribe selector={(s) => s.isSubmitting}>
-        {(isSubmitting) => (
-          <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={isSubmitting || write.disabled}>
-            {isSubmitting ? t.form.saving : submitLabel}
-          </Button>
-        )}
-      </form.Subscribe>
-      {write.reason && <p className="text-center text-sm text-muted-foreground">{write.reason}</p>}
+      <SaveBar>
+        <form.Subscribe selector={(s) => s.errorMap.onSubmit}>
+          {(error) =>
+            typeof error === "string" ? (
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+            ) : null
+          }
+        </form.Subscribe>
+        <form.Subscribe selector={(s) => s.isSubmitting}>
+          {(isSubmitting) => (
+            <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={isSubmitting || write.disabled}>
+              {isSubmitting ? t.form.saving : submitLabel}
+            </Button>
+          )}
+        </form.Subscribe>
+        {write.reason && <p className="text-center text-sm text-muted-foreground">{write.reason}</p>}
+      </SaveBar>
     </form>
   );
 }
