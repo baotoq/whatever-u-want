@@ -1,9 +1,10 @@
 "use client";
 
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { ArrowLeft, Shuffle } from "lucide-react";
+import { Shuffle } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { BackButton } from "@/components/back-button";
 import { HistoryEntry } from "@/components/history/history-entry";
 import { MonthSummary } from "@/components/history/month-summary";
 import { RequiresConnection } from "@/components/requires-connection";
@@ -52,11 +53,7 @@ function HistoryPageViewOnline() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" asChild>
-          <Link href="/" aria-label={t.common.back}>
-            <ArrowLeft />
-          </Link>
-        </Button>
+        <BackButton />
         <h1 className="text-xl font-semibold">{t.history.title}</h1>
       </div>
 

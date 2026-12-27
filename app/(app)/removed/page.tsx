@@ -1,9 +1,9 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, RotateCcw } from "lucide-react";
-import Link from "next/link";
+import { RotateCcw } from "lucide-react";
 import { toast } from "sonner";
+import { BackButton } from "@/components/back-button";
 import { RequiresConnection } from "@/components/requires-connection";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
@@ -44,11 +44,7 @@ function RemovedPlacesPageOnline() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" asChild>
-          <Link href="/" aria-label={t.common.back}>
-            <ArrowLeft />
-          </Link>
-        </Button>
+        <BackButton />
         <h1 className="text-xl font-semibold">{t.removed.title}</h1>
       </div>
       <p className="text-sm text-muted-foreground">{t.removed.hint}</p>

@@ -1,11 +1,12 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, CalendarDays, Check, History, Plus, RotateCcw, Shuffle, SlidersHorizontal, Undo2, Utensils } from "lucide-react";
+import { CalendarDays, Check, History, Plus, RotateCcw, Shuffle, SlidersHorizontal, Undo2, Utensils } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { toast } from "sonner";
+import { BackButton } from "@/components/back-button";
 import { CravingButtons } from "@/components/picker/craving-buttons";
 import { SkipList } from "@/components/picker/skip-list";
 import { SuggestionCard } from "@/components/picker/suggestion-card";
@@ -197,11 +198,7 @@ function Picker({ craving, saved }: { craving: Craving | null; saved: PlaceFilte
   return (
     <div className="flex flex-1 flex-col gap-4">
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" asChild>
-          <Link href="/" aria-label={t.picker.backToList}>
-            <ArrowLeft />
-          </Link>
-        </Button>
+        <BackButton label={t.picker.backToList} />
         <h1 className="text-lg font-semibold">{craving ? `${cravingEmoji[craving]} ${t.cravings.names[craving]}` : t.home.pick}</h1>
         <FilterSheet value={filters} onChange={changeFilters} showDistance>
           <Button variant="outline" className="ml-auto h-10 gap-1.5" aria-label={t.filters.label}>

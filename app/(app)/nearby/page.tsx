@@ -1,8 +1,9 @@
 "use client";
 
-import { ArrowLeft, LocateFixed } from "lucide-react";
+import { LocateFixed } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { BackButton } from "@/components/back-button";
 import { PlacesWithoutPosition } from "@/components/nearby/places-without-position";
 import { Filters } from "@/components/places/filters";
 import { PlaceCard } from "@/components/places/place-card";
@@ -51,11 +52,7 @@ export default function NearbyPage() {
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" asChild>
-          <Link href="/" aria-label={t.common.back}>
-            <ArrowLeft />
-          </Link>
-        </Button>
+        <BackButton />
         <h1 className="text-xl font-semibold">{t.nearby.title}</h1>
       </div>
 

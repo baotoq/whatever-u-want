@@ -1,13 +1,12 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { toast } from "sonner";
+import { BackButton } from "@/components/back-button";
 import { PlaceForm } from "@/components/places/place-form";
-import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/api";
+import { useGoBack } from "@/lib/go-back";
 import { useT } from "@/lib/i18n";
 import { placeHref, type Place, type PlaceInput } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
@@ -27,7 +26,7 @@ function toInput(place: Place): PlaceInput {
 export default function EditPlacePage() {
   const t = useT();
   const { id } = useParams<{ id: string }>();
-  const router = useRouter();
+  const goBack = useGoBack();
   const queryClient = useQueryClient();
   const place = useQuery({
     queryKey: queryKeys.place(id),
@@ -37,11 +36,7 @@ export default function EditPlacePage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" asChild>
-          <Link href={placeHref(id)} aria-label={t.common.back}>
-            <ArrowLeft />
-          </Link>
-        </Button>
+        <BackButton href={placeHref(id)} />
         <h1 className="text-xl font-semibold">{t.form.editTitle}</h1>
       </div>
       {place.isPending ? (
@@ -71,7 +66,7 @@ export default function EditPlacePage() {
             await queryClient.invalidateQueries({ queryKey: ["places"] });
             await queryClient.invalidateQueries({ queryKey: queryKeys.tags });
             toast.success(t.common.saved);
-            router.replace(placeHref(saved.id));
+            goBack(placeHref(saved.id));
           }}
         />
       )}

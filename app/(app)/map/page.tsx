@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowLeft, X } from "lucide-react";
+import { X } from "lucide-react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useMemo, useState } from "react";
+import { BackButton } from "@/components/back-button";
 import { PlacesWithoutPosition } from "@/components/nearby/places-without-position";
 import { Filters } from "@/components/places/filters";
 import { PlaceCard } from "@/components/places/place-card";
@@ -34,11 +34,7 @@ function SavedPlaces() {
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" asChild>
-          <Link href="/" aria-label={t.common.back}>
-            <ArrowLeft />
-          </Link>
-        </Button>
+        <BackButton />
         <h1 className="text-xl font-semibold">{t.map.title}</h1>
       </div>
       <Filters value={filters} onChange={setFilters} />

@@ -1,10 +1,10 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Play, Plus, Trash2 } from "lucide-react";
-import Link from "next/link";
+import { Play, Plus, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { BackButton } from "@/components/back-button";
 import { PasteButton } from "@/components/quick-add/paste-button";
 import { RequiresConnection } from "@/components/requires-connection";
 import { CreatorEmbed } from "@/components/reviewers/creator-embed";
@@ -37,11 +37,7 @@ function NewPlaces() {
   return (
     <div className="space-y-4 pb-20">
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" asChild>
-          <Link href="/" aria-label={t.common.back}>
-            <ArrowLeft />
-          </Link>
-        </Button>
+        <BackButton />
         <h1 className="text-xl font-semibold">{t.reviewers.title}</h1>
       </div>
 

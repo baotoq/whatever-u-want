@@ -1,10 +1,10 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Pencil, Plus, Trash2 } from "lucide-react";
-import Link from "next/link";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { BackButton } from "@/components/back-button";
 import { RequiresConnection } from "@/components/requires-connection";
 import { TagTasteLine, type TagTaste } from "@/components/tags/tag-taste";
 import { Button } from "@/components/ui/button";
@@ -71,11 +71,7 @@ function TagsPageOnline() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon" asChild>
-          <Link href="/" aria-label={t.common.back}>
-            <ArrowLeft />
-          </Link>
-        </Button>
+        <BackButton />
         <h1 className="text-xl font-semibold">{t.common.tag}</h1>
       </div>
       <CreateTagForm />
