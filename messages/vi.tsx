@@ -180,6 +180,7 @@ export const vi = {
     alreadyListed: "Quán này có trong danh sách rồi",
     videoSaved: "Video này lưu ở quán khác rồi",
     removeTag: (name: string) => `Bỏ tag ${name}`,
+    tagRemoved: (name: string) => `Đã bỏ tag "${name}"`,
     tagPlaceholder: "Gõ để tìm hoặc tạo tag mới",
     createTag: (name: string) => `Tạo “${name}”`,
   },
