@@ -35,7 +35,7 @@ test("switch to English, keep it after a reload, and switch back", async ({ page
   await page.reload();
 
   // Assert
-  await expect(page.getByRole("button", { name: "Mark as a regular" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Regular", exact: true })).toBeVisible();
 
   // Act: switch while a form is being filled in
   await page.goto("/places/new");

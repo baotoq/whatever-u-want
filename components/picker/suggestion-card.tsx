@@ -1,6 +1,7 @@
 import { MapPin } from "lucide-react";
 import Link from "next/link";
 import { longUnpickedLabel } from "@/components/places/long-unpicked";
+import { StatusBadge } from "@/components/places/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n";
@@ -14,7 +15,7 @@ export function SuggestionCard({ place }: { place: Place }) {
     <div className="space-y-4 rounded-4xl bg-card shadow-md ring-1 ring-foreground/5 p-6">
       <div className="space-y-1">
         <div className="flex flex-wrap gap-1">
-          <Badge variant={place.status === "been_there" ? "secondary" : "outline"}>{t.status[place.status]}</Badge>
+          <StatusBadge place={place} />
           {place.longUnpicked && <Badge>{longUnpickedLabel(t, place.longUnpicked)}</Badge>}
         </div>
         <h2 className="text-2xl font-semibold">

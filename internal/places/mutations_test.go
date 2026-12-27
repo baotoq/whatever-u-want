@@ -233,3 +233,37 @@ func TestRegularMarkSurvivesBlacklistingButCannotChangeMeanwhile(t *testing.T) {
 		t.Errorf("regular = %v, %v after restoring, %v after unmarking", marked.Regular, restored.Regular, unmarked.Regular)
 	}
 }
+
+func TestARegularIsAPlaceTheyHaveBeenTo(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	id := createPlace(t, client, CreateInput{Name: "Phở"}).ID.String()
+
+	// Act
+	marked, err1 := SetRegular(ctx, client, 1, id, true, t0)
+	again, err2 := SetStatus(ctx, client, 1, id, StatusInput{Status: "been_there"}, t0)
+	unmarked, err3 := SetRegular(ctx, client, 1, id, false, t0)
+	_, err4 := SetRegular(ctx, client, 1, id, true, t0)
+	wanted, err5 := SetStatus(ctx, client, 1, id, StatusInput{Status: "want_to_try"}, t0)
+
+	// Assert
+	if err := errors.Join(err1, err2, err3, err4, err5); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		step    string
+		got     *Place
+		status  place.Status
+		regular bool
+	}{
+		{"marked as a regular", marked, place.StatusBeenThere, true},
+		{"marked as been there", again, place.StatusBeenThere, true},
+		{"no longer a regular", unmarked, place.StatusBeenThere, false},
+		{"back to want to try", wanted, place.StatusWantToTry, false},
+	} {
+		if string(c.got.Status) != string(c.status) || c.got.Regular != c.regular {
+			t.Errorf("%s: status %s, regular %v; want %s, %v", c.step, c.got.Status, c.got.Regular, c.status, c.regular)
+		}
+	}
+}

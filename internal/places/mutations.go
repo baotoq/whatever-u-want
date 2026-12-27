@@ -140,18 +140,25 @@ func SetStatus(ctx context.Context, client *ent.Client, partnerID int, rawID str
 		}
 		return tx.Place.UpdateOneID(cur.ID).
 			SetStatus(next).
+			SetRegular(cur.Regular && next == place.StatusBeenThere).
 			SetUpdatedBy(partnerID).
 			SetUpdatedAt(now).
 			Exec(ctx)
 	})
 }
 
+// SetRegular also marks the place as visited: a regular is a place they have been to.
 func SetRegular(ctx context.Context, client *ent.Client, partnerID int, rawID string, regular bool, now time.Time) (*Place, error) {
 	return mutate(ctx, client, rawID, now, func(tx *ent.Tx, cur *ent.Place) error {
 		if cur.Status == place.StatusBlacklisted {
 			return statusError(ErrIsBlacklisted)
 		}
+		next := cur.Status
+		if regular {
+			next = place.StatusBeenThere
+		}
 		return tx.Place.UpdateOneID(cur.ID).
+			SetStatus(next).
 			SetRegular(regular).
 			SetUpdatedBy(partnerID).
 			SetUpdatedAt(now).

@@ -11,6 +11,7 @@ import { RatingFaces } from "@/components/ratings/faces";
 import { PositionControls } from "@/components/nearby/position-controls";
 import { BlacklistDialog, usePlaceAction } from "@/components/places/place-actions";
 import { AutoFilledLine, TurnedDownNote } from "@/components/places/self-tidy";
+import { StatusBadge } from "@/components/places/status-badge";
 import { PlacePicture } from "@/components/places/place-picture";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,7 +30,7 @@ import { shortDate } from "@/lib/history";
 import { useT } from "@/lib/i18n";
 import { formatDate } from "@/lib/messages";
 import { usePlace } from "@/lib/offline-data";
-import { type Place } from "@/lib/places";
+import { levelOf, levels, type Place } from "@/lib/places";
 import { findTikTokLink } from "@/lib/tiktok-lookup";
 import { dayOf } from "@/lib/today";
 import { cn } from "@/lib/utils";
@@ -77,6 +78,7 @@ function PlaceDetail({ place }: { place: Place }) {
   const action = usePlaceAction(place);
   const write = useCanWrite();
   const path = `/api/places/${place.id}`;
+  const level = levelOf(place);
   const video = findTikTokLink(place.note) ?? findTikTokLink(place.mapsUrl);
   const cover = place.picture?.startsWith("/api/pictures/") ? place.picture : null;
   const rows: [string, string][] = [
@@ -92,9 +94,7 @@ function PlaceDetail({ place }: { place: Place }) {
       <div className="space-y-2">
         <div className="flex items-start justify-between gap-3">
           <h1 className="text-2xl font-semibold">{place.name}</h1>
-          <Badge variant={place.status === "blacklisted" ? "destructive" : place.status === "been_there" ? "secondary" : "outline"}>
-            {t.status[place.status]}
-          </Badge>
+          <StatusBadge place={place} />
         </div>
         {place.tags.length > 0 && (
           <div className="flex flex-wrap gap-1">
@@ -139,7 +139,7 @@ function PlaceDetail({ place }: { place: Place }) {
             disabled={action.isPending || write.disabled}
             onClick={() =>
               action.mutate(() => api<Place>(`${path}/blacklist`, { method: "DELETE" }), {
-                onSuccess: (p) => toast.success(t.place.unblacklisted(p ? t.status[p.status] : "")),
+                onSuccess: (p) => toast.success(t.place.unblacklisted(p ? t.status[levelOf(p)] : "")),
               })
             }
           >
@@ -148,40 +148,33 @@ function PlaceDetail({ place }: { place: Place }) {
           </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-1 rounded-full bg-muted p-1" role="group" aria-label={t.filters.status}>
-          {(["want_to_try", "been_there"] as const).map((s) => (
+        <div className="grid grid-cols-3 gap-1 rounded-full bg-muted p-1" role="group" aria-label={t.filters.status}>
+          {levels.map((s) => (
             <button
               key={s}
               type="button"
-              aria-pressed={place.status === s}
+              aria-pressed={level === s}
               disabled={action.isPending || write.disabled}
               className={cn(
-                "h-10 rounded-full text-sm font-medium transition-colors disabled:opacity-60",
-                place.status === s ? "bg-background shadow-sm" : "text-foreground/70 enabled:hover:text-foreground",
+                "flex h-10 items-center justify-center gap-1.5 rounded-full text-sm font-medium transition-colors disabled:opacity-60",
+                level === s ? "bg-background shadow-sm" : "text-foreground/70 enabled:hover:text-foreground",
               )}
               onClick={() => {
-                if (place.status !== s) {
-                  action.mutate(() => api<Place>(`${path}/status`, { method: "PUT", body: { status: s } }));
-                }
+                if (level === s) return;
+                action.mutate(() =>
+                  s === "regular"
+                    ? api<Place>(`${path}/regular`, { method: "PUT" })
+                    : level === "regular" && s === "been_there"
+                      ? api<Place>(`${path}/regular`, { method: "DELETE" })
+                      : api<Place>(`${path}/status`, { method: "PUT", body: { status: s } }),
+                );
               }}
             >
+              {s === "regular" && <Star aria-hidden className={cn("size-4", level === s && "fill-current")} />}
               {t.status[s]}
             </button>
           ))}
         </div>
-      )}
-
-      {!place.removedAt && !place.blacklist && (
-        <Button
-          variant={place.regular ? "default" : "outline"}
-          className="h-11 w-full"
-          aria-pressed={!!place.regular}
-          disabled={action.isPending || write.disabled}
-          onClick={() => action.mutate(() => api<Place>(`${path}/regular`, { method: place.regular ? "DELETE" : "PUT" }))}
-        >
-          <Star className={cn(place.regular && "fill-current")} />
-          {place.regular ? t.place.regular : t.place.markRegular}
-        </Button>
       )}
 
       {!place.removedAt && !place.blacklist && <RatingFaces placeId={place.id} given={place.ratings ?? []} />}

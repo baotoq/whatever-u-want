@@ -82,6 +82,7 @@ test("filters give the same places offline as online", async ({ page, context })
     `tag=${run}&q=pho`,
     `tag=${run}&includeBlacklisted=true`,
     `tag=${run}&status=been_there`,
+    `tag=${run}&regular=true&status=want_to_try`,
     `tag=${run}&regular=true`,
   ];
 

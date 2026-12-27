@@ -60,18 +60,15 @@ export function FilterSheet({ value, onChange, showDistance = false, showBlackli
           <SheetTitle>{t.filters.title}</SheetTitle>
         </SheetHeader>
         <div className="space-y-5 overflow-y-auto px-6">
-          <Section title={t.filters.regular}>
-            <FilterChip selected={draft.regular} onClick={() => setDraft((d) => ({ ...d, regular: !d.regular }))}>
-              {t.filters.onlyRegular}
-            </FilterChip>
-          </Section>
-
           <Section title={t.filters.status}>
             {statusFilters.map((s) => (
               <FilterChip key={s} selected={draft.status.includes(s)} onClick={() => setDraft((d) => ({ ...d, status: toggle(d.status, s) }))}>
                 {t.status[s]}
               </FilterChip>
             ))}
+            <FilterChip selected={draft.regular} onClick={() => setDraft((d) => ({ ...d, regular: !d.regular }))}>
+              ⭐ {t.status.regular}
+            </FilterChip>
           </Section>
 
           {showBlacklisted && (

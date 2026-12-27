@@ -3,8 +3,8 @@
 *(trừ mấy chỗ đã chê)*
 
 A private PWA for a couple to keep the places they want to eat at, the ones they have been to, and
-the ones one of them has rejected, with who rejected it and why. A button on a place marks it as a regular
-("Quán quen"), which shows on its card; the list and the picker can be limited to regulars. When neither wants to decide,
+the ones one of them has rejected, with who rejected it and why. A place goes from "Muốn thử" to "Đã đi"
+to "Quán quen" (a regular) with one tap, and the list and the picker can be limited to any of these. When neither wants to decide,
 "Hôm nay ăn gì?" picks a random place (never a rejected one), lets either partner skip it, and
 locks in today's pick. "Đang thèm gì?" on the home screen goes straight to a place for one of twelve cravings (soup, rice,
 a light bite, seafood, Japanese, coffee and so on), told from its name, dishes and tags by word lists.

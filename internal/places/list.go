@@ -26,7 +26,7 @@ type Filter struct {
 	PriceBands         []place.PriceBand
 	QueryKey           string
 	IncludeBlacklisted bool
-	RegularOnly        bool
+	Regulars           bool
 	Within             []uuid.UUID
 }
 
@@ -78,7 +78,7 @@ func ParseFilter(q url.Values) (Filter, error) {
 	switch q.Get("regular") {
 	case "", "false":
 	case "true":
-		f.RegularOnly = true
+		f.Regulars = true
 	default:
 		errs["regular"] = "invalid"
 	}
@@ -129,13 +129,14 @@ func EligiblePlaces(ctx context.Context, client *ent.Client, f Filter, exclude [
 func filterPredicates(f Filter) []predicate.Place {
 	preds := []predicate.Place{place.RemovedAtIsNil()}
 	switch {
+	case len(f.Statuses) > 0 && f.Regulars:
+		preds = append(preds, place.Or(place.StatusIn(f.Statuses...), regulars()))
 	case len(f.Statuses) > 0:
 		preds = append(preds, place.StatusIn(f.Statuses...))
+	case f.Regulars:
+		preds = append(preds, regulars())
 	case !f.IncludeBlacklisted:
 		preds = append(preds, place.StatusNEQ(place.StatusBlacklisted))
-	}
-	if f.RegularOnly {
-		preds = append(preds, place.Regular(true), place.StatusNEQ(place.StatusBlacklisted))
 	}
 	for _, key := range f.TagKeys {
 		preds = append(preds, place.HasTagsWith(tag.NameKey(key)))
@@ -153,4 +154,8 @@ func filterPredicates(f Filter) []predicate.Place {
 		preds = append(preds, place.Or(place.NameKeyContains(f.QueryKey), place.DishesKeyContains(f.QueryKey)))
 	}
 	return preds
+}
+
+func regulars() predicate.Place {
+	return place.And(place.Regular(true), place.StatusNEQ(place.StatusBlacklisted))
 }

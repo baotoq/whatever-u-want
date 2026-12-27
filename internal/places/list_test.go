@@ -33,7 +33,7 @@ func seedForList(t *testing.T) *ent.Client {
 		}
 		client.Place.UpdateOneID(p.ID).SetStatus(s.status).ExecX(ctx)
 	}
-	client.Place.Update().Where(place.NameIn("Lẩu Thái", "Bún bò", "Quán chê", "Phở đã xoá")).SetRegular(true).ExecX(ctx)
+	client.Place.Update().Where(place.NameIn("Lẩu Thái", "Quán chê", "Phở đã xoá")).SetRegular(true).ExecX(ctx)
 	client.Place.Update().Where(place.Name("Phở đã xoá")).SetRemovedAt(t0).SetRemovedBy(1).ExecX(ctx)
 	return client
 }
@@ -63,9 +63,10 @@ func TestListFilters(t *testing.T) {
 		{"search name and dishes without diacritics", "q=PHO", []string{"Bún bò", "Phở Thìn"}},
 		{"percent is literal", "q=100%25", []string{"100% Ốc"}},
 		{"underscore is literal", "q=ph_", nil},
-		{"regulars", "regular=true", []string{"Bún bò", "Lẩu Thái"}},
-		{"regulars with another filter", "regular=true&status=been_there", []string{"Lẩu Thái"}},
-		{"a blacklisted place is no regular", "regular=true&includeBlacklisted=true", []string{"Bún bò", "Lẩu Thái"}},
+		{"regulars", "regular=true", []string{"Lẩu Thái"}},
+		{"regulars or another status", "regular=true&status=want_to_try", []string{"100% Ốc", "Bún bò", "Lẩu Thái", "Phở Thìn"}},
+		{"regulars with another filter", "regular=true&area=quan+4", nil},
+		{"a blacklisted place is no regular", "regular=true&includeBlacklisted=true", []string{"Lẩu Thái"}},
 		{"blacklisted on request", "includeBlacklisted=true&area=quan+1", []string{"Quán chê", "Lẩu Thái", "Phở Thìn"}},
 	}
 	for _, tc := range cases {

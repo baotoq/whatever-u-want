@@ -124,6 +124,7 @@ func NotGone(ctx context.Context, client *ent.Client, rawPickID string, now time
 			Where(
 				place.ID(row.PlaceID),
 				place.StatusEQ(place.StatusBeenThere),
+				place.Regular(false),
 				place.Not(place.HasPicksWith(pick.OutcomeEQ(pick.OutcomeMarked))),
 			).
 			SetStatus(place.StatusWantToTry).

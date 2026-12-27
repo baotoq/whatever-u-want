@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { PlacePicture } from "@/components/places/place-picture";
+import { StatusBadge } from "@/components/places/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { useT } from "@/lib/i18n";
 import { lovedByBoth, placeHref, type Place } from "@/lib/places";
@@ -7,8 +8,6 @@ import { lovedByBoth, placeHref, type Place } from "@/lib/places";
 export function PlaceCard({ place, distance }: { place: Place; distance?: string }) {
   const t = useT();
   const meta = [distance, place.area, place.priceBand && t.price[place.priceBand]].filter(Boolean).join(" · ");
-
-  const regular = place.regular && place.status !== "blacklisted";
 
   return (
     <Link
@@ -22,11 +21,10 @@ export function PlaceCard({ place, distance }: { place: Place; distance?: string
             <p className="truncate font-medium">{place.name}</p>
             {meta && <p className="text-sm text-muted-foreground">{meta}</p>}
           </div>
-          <Badge variant={place.status === "blacklisted" ? "destructive" : place.status === "been_there" ? "secondary" : "outline"}>{t.status[place.status]}</Badge>
+          <StatusBadge place={place} />
         </div>
-        {(place.tags.length > 0 || regular || lovedByBoth(place)) && (
+        {(place.tags.length > 0 || lovedByBoth(place)) && (
           <div className="mt-2 flex flex-wrap gap-1">
-            {regular && <Badge>⭐ {t.place.regular}</Badge>}
             {lovedByBoth(place) && <Badge>😋 {t.place.lovedByBoth}</Badge>}
             {place.tags.map((t) => (
               <Badge key={t.id} variant="secondary">
