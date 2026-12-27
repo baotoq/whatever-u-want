@@ -1,6 +1,6 @@
 "use client";
 
-import { Dices, LocateFixed, Plus } from "lucide-react";
+import { CalendarDays, Dices, History, LocateFixed, Plus, Tag, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
@@ -15,10 +15,10 @@ import { usePlaces } from "@/lib/offline-data";
 import { refreshSnapshot } from "@/lib/snapshot";
 
 const pages = [
-  { href: "/tags", name: "Tag" },
-  { href: "/history", name: "Lịch sử" },
-  { href: "/missed", name: "Nhớ quán cũ" },
-  { href: "/removed", name: "Mới xoá" },
+  { href: "/tags", name: "Tag", icon: Tag },
+  { href: "/history", name: "Lịch sử", icon: CalendarDays },
+  { href: "/missed", name: "Nhớ quán cũ", icon: History },
+  { href: "/removed", name: "Mới xoá", icon: Trash2 },
 ];
 
 export default function PlacesPage() {
@@ -86,11 +86,14 @@ function PlaceList() {
   return (
     <>
       <Filters value={filters} onChange={setFilters} />
-      <nav className="flex justify-between text-sm whitespace-nowrap text-muted-foreground">
-        {pages.map(({ href, name }) => (
-          <Link key={href} href={href} className="py-2 underline-offset-4 hover:underline">
-            {name}
-          </Link>
+      <nav className="flex gap-1.5">
+        {pages.map(({ href, name, icon: Icon }) => (
+          <Button key={href} asChild variant="outline" className="h-14 flex-auto flex-col gap-1 px-1.5 text-xs">
+            <Link href={href}>
+              <Icon />
+              {name}
+            </Link>
+          </Button>
         ))}
       </nav>
 
