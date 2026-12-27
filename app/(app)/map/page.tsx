@@ -90,7 +90,7 @@ function MapPanel({ places }: { places: PlacedPlace[] }) {
               variant="secondary"
               size="icon"
               className="absolute -top-11 right-0 shadow-md"
-              aria-label={t.map.close}
+              aria-label={t.common.close}
               onClick={() => setSelected([])}
             >
               <X />
