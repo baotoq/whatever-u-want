@@ -4,6 +4,8 @@
 
 **Created**: 2026-12-27
 
+**Updated**: 2026-12-27, from six cravings to twelve
+
 **Status**: Draft
 
 **Input**: User description: "Nút \"Đang thèm gì?\": chạm \"món nước\" hay \"ăn nhẹ\" là ra quán."
@@ -12,8 +14,8 @@
 
 ### User Story 1 - One tap from a craving to a place (Priority: P1)
 
-A partner knows roughly what they feel like eating. On the home screen they tap "Món nước", "Cơm", "Ăn nhẹ", "Ăn cho đã",
-"Đồ cay" or "Đồ ngọt", and a place that fits is on the screen, ready to be locked in or swapped for another one.
+A partner knows roughly what they feel like eating. On the home screen they tap one of twelve cravings, such as "Món nước",
+"Ăn nhẹ", "Hải sản" or "Đồ Nhật", and a place that fits is on the screen, ready to be locked in or swapped for another one.
 
 **Independent Test**: With a noodle soup place and a place of unknown food saved, "Món nước" shows the first and never the second.
 

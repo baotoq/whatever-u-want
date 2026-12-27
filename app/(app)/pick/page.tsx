@@ -15,7 +15,7 @@ import { LockButtons } from "@/components/today/lock-buttons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { api, ApiError, type Partner } from "@/lib/api";
-import { cravingFromParams, cravingHref, type Craving } from "@/lib/cravings";
+import { cravingEmoji, cravingFromParams, cravingHref, type Craving } from "@/lib/cravings";
 import { emptyFilters, filtersFromParams, sheetFilterCount, type PlaceFilters } from "@/lib/filters";
 import { useT } from "@/lib/i18n";
 import {
@@ -202,7 +202,7 @@ function Picker({ craving, saved }: { craving: Craving | null; saved: PlaceFilte
             <ArrowLeft />
           </Link>
         </Button>
-        <h1 className="text-lg font-semibold">{craving ? t.cravings.names[craving] : t.home.pick}</h1>
+        <h1 className="text-lg font-semibold">{craving ? `${cravingEmoji[craving]} ${t.cravings.names[craving]}` : t.home.pick}</h1>
         <FilterSheet value={filters} onChange={changeFilters} showDistance>
           <Button variant="outline" className="ml-auto h-10 gap-1.5" aria-label={t.filters.label}>
             <SlidersHorizontal />

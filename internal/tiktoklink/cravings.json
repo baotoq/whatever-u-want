@@ -43,5 +43,34 @@
       "đồ ngọt", "tráng miệng", "dessert", "chè", "kem", "bánh flan", "bánh ngọt", "bánh kem", "cheesecake", "tiramisu", "bingsu",
       "trà sữa", "sữa chua", "sinh tố", "matcha", "tào phớ", "tàu hủ"
     ]
+  },
+  {
+    "craving": "grill",
+    "words": ["nướng", "bbq", "barbecue", "grill", "grilled", "yakiniku", "samgyeopsal"],
+    "not": ["lò nướng", "bánh tráng nướng", "bún thịt nướng", "bánh mì nướng"]
+  },
+  {
+    "craving": "seafood",
+    "words": ["hải sản", "seafood", "ốc", "hàu", "sò", "nghêu", "tôm", "cua", "ghẹ", "mực", "bạch tuộc"],
+    "not": ["mắm tôm", "riêu cua", "cua đồng", "súp cua"]
+  },
+  {
+    "craving": "japanese",
+    "words": ["nhật", "japanese", "sushi", "sashimi", "ramen", "udon", "omakase", "izakaya", "takoyaki", "tonkatsu", "yakiniku", "okonomiyaki", "donburi", "gyudon"],
+    "not": ["sinh nhật", "chủ nhật", "cập nhật", "thứ nhật"]
+  },
+  {
+    "craving": "korean",
+    "words": ["hàn", "korean", "kimchi", "kim chi", "kimbap", "tokbokki", "tteokbokki", "bibimbap", "samgyeopsal", "mì lạnh"],
+    "not": ["hàn mặc tử", "hàn thuyên", "hàn the"]
+  },
+  {
+    "craving": "vegetarian",
+    "words": ["chay", "vegetarian", "vegan"],
+    "not": ["ban chay", "chay xe", "chay bo"]
+  },
+  {
+    "craving": "coffee",
+    "words": ["cà phê", "cafe", "café", "coffee", "cà fe", "caphe", "bạc xỉu", "espresso", "latte", "cappuccino"]
   }
 ]
