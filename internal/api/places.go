@@ -110,6 +110,16 @@ func setStatus(w http.ResponseWriter, r *http.Request, client *ent.Client, partn
 	respond(w, r, http.StatusOK, p, err)
 }
 
+func markRegular(w http.ResponseWriter, r *http.Request, client *ent.Client, partner auth.Partner) {
+	p, err := places.SetRegular(r.Context(), client, partner.ID, r.PathValue("id"), true, time.Now())
+	respond(w, r, http.StatusOK, p, err)
+}
+
+func unmarkRegular(w http.ResponseWriter, r *http.Request, client *ent.Client, partner auth.Partner) {
+	p, err := places.SetRegular(r.Context(), client, partner.ID, r.PathValue("id"), false, time.Now())
+	respond(w, r, http.StatusOK, p, err)
+}
+
 func blacklist(w http.ResponseWriter, r *http.Request, client *ent.Client, partner auth.Partner) {
 	var in places.BlacklistInput
 	if !httpx.DecodeJSON(w, r, &in) {

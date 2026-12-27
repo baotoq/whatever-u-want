@@ -146,6 +146,19 @@ func SetStatus(ctx context.Context, client *ent.Client, partnerID int, rawID str
 	})
 }
 
+func SetRegular(ctx context.Context, client *ent.Client, partnerID int, rawID string, regular bool, now time.Time) (*Place, error) {
+	return mutate(ctx, client, rawID, now, func(tx *ent.Tx, cur *ent.Place) error {
+		if cur.Status == place.StatusBlacklisted {
+			return statusError(ErrIsBlacklisted)
+		}
+		return tx.Place.UpdateOneID(cur.ID).
+			SetRegular(regular).
+			SetUpdatedBy(partnerID).
+			SetUpdatedAt(now).
+			Exec(ctx)
+	})
+}
+
 func Blacklist(ctx context.Context, client *ent.Client, partnerID int, rawID string, in BlacklistInput, now time.Time) (*Place, error) {
 	reason := trimmed(in.Reason)
 	if utf8.RuneCountInString(reason) > maxReasonLen {

@@ -36,6 +36,7 @@ func (Place) Fields() []ent.Field {
 		field.String("position_rejected").Default(""),
 		field.String("note").MaxRuneLen(1000).Default(""),
 		field.Enum("status").Values("want_to_try", "been_there", "blacklisted").Default("want_to_try"),
+		field.Bool("regular").Default(false),
 		field.Int("created_by").Immutable(),
 		field.Time("created_at").Default(time.Now).Immutable(),
 		field.Int("updated_by"),

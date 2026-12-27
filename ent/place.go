@@ -52,6 +52,8 @@ type Place struct {
 	Note string `json:"note,omitempty"`
 	// Status holds the value of the "status" field.
 	Status place.Status `json:"status,omitempty"`
+	// Regular holds the value of the "regular" field.
+	Regular bool `json:"regular,omitempty"`
 	// CreatedBy holds the value of the "created_by" field.
 	CreatedBy int `json:"created_by,omitempty"`
 	// CreatedAt holds the value of the "created_at" field.
@@ -208,7 +210,7 @@ func (*Place) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case place.FieldFillChecked:
+		case place.FieldRegular, place.FieldFillChecked:
 			values[i] = new(sql.NullBool)
 		case place.FieldLat, place.FieldLng:
 			values[i] = new(sql.NullFloat64)
@@ -341,6 +343,12 @@ func (_m *Place) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field status", values[i])
 			} else if value.Valid {
 				_m.Status = place.Status(value.String)
+			}
+		case place.FieldRegular:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field regular", values[i])
+			} else if value.Valid {
+				_m.Regular = value.Bool
 			}
 		case place.FieldCreatedBy:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -541,6 +549,9 @@ func (_m *Place) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("status=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Status))
+	builder.WriteString(", ")
+	builder.WriteString("regular=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Regular))
 	builder.WriteString(", ")
 	builder.WriteString("created_by=")
 	builder.WriteString(fmt.Sprintf("%v", _m.CreatedBy))

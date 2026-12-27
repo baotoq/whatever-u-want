@@ -196,6 +196,7 @@ var (
 		{Name: "position_rejected", Type: field.TypeString, Default: ""},
 		{Name: "note", Type: field.TypeString, Size: 1000, Default: ""},
 		{Name: "status", Type: field.TypeEnum, Enums: []string{"want_to_try", "been_there", "blacklisted"}, Default: "want_to_try"},
+		{Name: "regular", Type: field.TypeBool, Default: false},
 		{Name: "created_at", Type: field.TypeTime},
 		{Name: "updated_at", Type: field.TypeTime},
 		{Name: "tags_fill", Type: field.TypeEnum, Enums: []string{"open", "filled", "closed"}, Default: "open"},
@@ -215,25 +216,25 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "places_partners_created_places",
-				Columns:    []*schema.Column{PlacesColumns[22]},
-				RefColumns: []*schema.Column{PartnersColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-			{
-				Symbol:     "places_partners_updated_places",
 				Columns:    []*schema.Column{PlacesColumns[23]},
 				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
-				Symbol:     "places_partners_removed_places",
+				Symbol:     "places_partners_updated_places",
 				Columns:    []*schema.Column{PlacesColumns[24]},
+				RefColumns: []*schema.Column{PartnersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "places_partners_removed_places",
+				Columns:    []*schema.Column{PlacesColumns[25]},
 				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "places_partners_positioned_places",
-				Columns:    []*schema.Column{PlacesColumns[25]},
+				Columns:    []*schema.Column{PlacesColumns[26]},
 				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},

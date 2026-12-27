@@ -121,6 +121,11 @@ func Note(v string) predicate.Place {
 	return predicate.Place(sql.FieldEQ(FieldNote, v))
 }
 
+// Regular applies equality check predicate on the "regular" field. It's identical to RegularEQ.
+func Regular(v bool) predicate.Place {
+	return predicate.Place(sql.FieldEQ(FieldRegular, v))
+}
+
 // CreatedBy applies equality check predicate on the "created_by" field. It's identical to CreatedByEQ.
 func CreatedBy(v int) predicate.Place {
 	return predicate.Place(sql.FieldEQ(FieldCreatedBy, v))
@@ -1014,6 +1019,16 @@ func StatusIn(vs ...Status) predicate.Place {
 // StatusNotIn applies the NotIn predicate on the "status" field.
 func StatusNotIn(vs ...Status) predicate.Place {
 	return predicate.Place(sql.FieldNotIn(FieldStatus, vs...))
+}
+
+// RegularEQ applies the EQ predicate on the "regular" field.
+func RegularEQ(v bool) predicate.Place {
+	return predicate.Place(sql.FieldEQ(FieldRegular, v))
+}
+
+// RegularNEQ applies the NEQ predicate on the "regular" field.
+func RegularNEQ(v bool) predicate.Place {
+	return predicate.Place(sql.FieldNEQ(FieldRegular, v))
 }
 
 // CreatedByEQ applies the EQ predicate on the "created_by" field.

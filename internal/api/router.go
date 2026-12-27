@@ -37,6 +37,8 @@ func Handler() http.Handler {
 		mux.HandleFunc("DELETE /api/places/{id}", authed(removePlace))
 		mux.HandleFunc("POST /api/places/{id}/restore", authed(restoreRemoved))
 		mux.HandleFunc("PUT /api/places/{id}/status", authed(setStatus))
+		mux.HandleFunc("PUT /api/places/{id}/regular", authed(markRegular))
+		mux.HandleFunc("DELETE /api/places/{id}/regular", authed(unmarkRegular))
 		mux.HandleFunc("POST /api/places/{id}/blacklist", authed(blacklist))
 		mux.HandleFunc("DELETE /api/places/{id}/blacklist", authed(restoreFromBlacklist))
 
