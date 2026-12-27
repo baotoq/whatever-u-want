@@ -30,6 +30,8 @@ func TestSatisfies(t *testing.T) {
 		{"Korean rice", []string{"Cô Ba", "bibimbap"}, []string{"korean", "rice"}},
 		{"vegetarian by its tag", []string{"Cô Ba", "", "chay"}, []string{"vegetarian"}},
 		{"a café", []string{"The Coffee House", ""}, []string{"coffee"}},
+		{"ready-made food tags", []string{"Cô Ba", "", "hải sản", "ăn vặt", "trà sữa"}, []string{"hearty", "light", "seafood", "sweet"}},
+		{"ready-made tags about the place", []string{"Cô Ba", "", "nhậu", "ăn sáng", "ăn khuya", "view đẹp", "yên tĩnh", "máy lạnh", "ngoài trời", "vỉa hè", "sang trọng", "gia đình", "nhóm đông", "dễ đậu xe"}, nil},
 		{"nothing known", []string{"Cô Ba", ""}, nil},
 	}
 	for _, tt := range tests {
