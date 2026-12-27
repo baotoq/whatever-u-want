@@ -11,21 +11,23 @@ import { CreatorEmbed } from "@/components/reviewers/creator-embed";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { api, ApiError } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import { queryKeys } from "@/lib/query-keys";
 import { addProblem, suggestedReviewers, useReviewers, type Reviewer, type Reviewers } from "@/lib/reviewers";
 
-const title = "Quán mới tuần này";
 const panel = "rounded-4xl bg-card shadow-md ring-1 ring-foreground/5";
 
 export default function NewPlacesPage() {
+  const t = useT();
   return (
-    <RequiresConnection title={title}>
+    <RequiresConnection title={t.reviewers.title}>
       <NewPlaces />
     </RequiresConnection>
   );
 }
 
 function NewPlaces() {
+  const t = useT();
   const reviewers = useReviewers();
   const [chosen, setChosen] = useState<string | null>(null);
   const items = reviewers.data?.items ?? [];
@@ -36,25 +38,25 @@ function NewPlaces() {
     <div className="space-y-4 pb-20">
       <div className="flex items-center gap-2">
         <Button variant="ghost" size="icon" asChild>
-          <Link href="/" aria-label="Quay lại">
+          <Link href="/" aria-label={t.common.back}>
             <ArrowLeft />
           </Link>
         </Button>
-        <h1 className="text-xl font-semibold">{title}</h1>
+        <h1 className="text-xl font-semibold">{t.reviewers.title}</h1>
       </div>
 
       {reviewers.isPending ? (
-        <p className="text-muted-foreground">Đang tải...</p>
+        <p className="text-muted-foreground">{t.common.loading}</p>
       ) : reviewers.data === undefined ? (
-        <p>Không tải được, thử lại sau.</p>
+        <p>{t.common.loadFailed}</p>
       ) : (
         <>
           {current && (
-            <section aria-label="Video mới" className={`${panel} space-y-3 p-5`}>
+            <section aria-label={t.reviewers.newVideos} className={`${panel} space-y-3 p-5`}>
               <div className="space-y-1">
                 <h2 className="truncate text-lg font-semibold">@{current.handle}</h2>
                 <p className="text-sm text-muted-foreground">
-                  Thấy quán nào hay thì chép link video, rồi bấm Dán link để lưu.
+                  {t.reviewers.saveHint}
                 </p>
               </div>
               <CreatorEmbed key={current.handle} handle={current.handle} />
@@ -81,6 +83,7 @@ type ListProps = {
 };
 
 function ReviewerList({ items, thisWeek, current, onChoose }: ListProps) {
+  const t = useT();
   const [text, setText] = useState("");
   const queryClient = useQueryClient();
 
@@ -91,7 +94,7 @@ function ReviewerList({ items, thisWeek, current, onChoose }: ListProps) {
       queryClient.setQueryData(queryKeys.reviewers, data);
     },
     onError: (e) => {
-      toast.error(addProblem(e));
+      toast.error(addProblem(t, e));
       void queryClient.invalidateQueries({ queryKey: queryKeys.reviewers });
     },
   });
@@ -99,18 +102,18 @@ function ReviewerList({ items, thisWeek, current, onChoose }: ListProps) {
   const remove = useMutation({
     mutationFn: (r: Reviewer) => api<void>(`/api/reviewers/${r.id}`, { method: "DELETE" }),
     onSuccess: (_, r) => {
-      toast.success(`Đã bỏ @${r.handle}`, {
-        action: { label: "Hoàn tác", onClick: () => add.mutate(`@${r.handle}`) },
+      toast.success(t.reviewers.removed(r.handle), {
+        action: { label: t.common.undo, onClick: () => add.mutate(`@${r.handle}`) },
       });
     },
     onError: (e) => {
-      if (!(e instanceof ApiError && e.status === 404)) toast.error("Không bỏ được, thử lại sau.");
+      if (!(e instanceof ApiError && e.status === 404)) toast.error(t.reviewers.removeFailed);
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: queryKeys.reviewers }),
   });
 
   const busy = add.isPending || remove.isPending;
-  const suggestions = suggestedReviewers.filter((s) => !items.some((r) => r.handle === s.handle));
+  const suggestions = suggestedReviewers.filter((handle) => !items.some((r) => r.handle === handle));
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -121,36 +124,36 @@ function ReviewerList({ items, thisWeek, current, onChoose }: ListProps) {
     <section aria-labelledby="reviewers-title" className="space-y-3">
       <div>
         <h2 id="reviewers-title" className="font-semibold">
-          Reviewer đang theo dõi
+          {t.reviewers.following}
         </h2>
-        <p className="text-sm text-muted-foreground">Mỗi tuần tới lượt một người, hai máy thấy giống nhau.</p>
+        <p className="text-sm text-muted-foreground">{t.reviewers.followingHint}</p>
       </div>
       {items.length > 0 && (
-        <ul aria-label="Reviewer" className={`${panel} divide-y overflow-hidden`}>
+        <ul aria-label={t.reviewers.list} className={`${panel} divide-y overflow-hidden`}>
           {items.map((r) => (
             <li key={r.id} className="flex items-center gap-2 py-2 pr-2 pl-4">
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">@{r.handle}</p>
                 <p className="text-xs text-muted-foreground">
-                  {r.id === thisWeek ? "Tuần này · " : ""}
-                  {r.addedBy} thêm
+                  {r.id === thisWeek ? `${t.reviewers.thisWeek} · ` : ""}
+                  {t.common.addedBy(r.addedBy)}
                 </p>
               </div>
               {r.id !== current?.id && (
                 <Button
                   variant="outline"
                   className="h-10"
-                  aria-label={`Xem @${r.handle}`}
+                  aria-label={t.reviewers.showHandle(r.handle)}
                   onClick={() => {
                     onChoose(r.id);
                     window.scrollTo({ top: 0, behavior: "smooth" });
                   }}
                 >
                   <Play />
-                  Xem
+                  {t.reviewers.show}
                 </Button>
               )}
-              <Button variant="ghost" size="icon" aria-label={`Bỏ @${r.handle}`} disabled={busy} onClick={() => remove.mutate(r)}>
+              <Button variant="ghost" size="icon" aria-label={t.reviewers.removeHandle(r.handle)} disabled={busy} onClick={() => remove.mutate(r)}>
                 <Trash2 />
               </Button>
             </li>
@@ -160,8 +163,8 @@ function ReviewerList({ items, thisWeek, current, onChoose }: ListProps) {
       <form className="flex gap-2" onSubmit={submit}>
         <Input
           value={text}
-          placeholder="@tenkenh hoặc link TikTok"
-          aria-label="Reviewer mới"
+          placeholder={t.reviewers.placeholder}
+          aria-label={t.reviewers.input}
           autoCapitalize="none"
           autoCorrect="off"
           className="h-11 text-base"
@@ -169,28 +172,28 @@ function ReviewerList({ items, thisWeek, current, onChoose }: ListProps) {
         />
         <Button type="submit" className="h-11" disabled={busy || text.trim() === ""}>
           <Plus />
-          Thêm
+          {t.common.add}
         </Button>
       </form>
       {suggestions.length > 0 && (
         <div className="space-y-2">
-          <p className="text-sm text-muted-foreground">Chưa biết theo ai? Thử mấy người này:</p>
-          <ul aria-label="Gợi ý reviewer" className={`${panel} divide-y overflow-hidden`}>
-            {suggestions.map((s) => (
-              <li key={s.handle} className="flex items-center gap-2 py-2 pr-2 pl-4">
+          <p className="text-sm text-muted-foreground">{t.reviewers.suggestionsHint}</p>
+          <ul aria-label={t.reviewers.suggestions} className={`${panel} divide-y overflow-hidden`}>
+            {suggestions.map((handle) => (
+              <li key={handle} className="flex items-center gap-2 py-2 pr-2 pl-4">
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium">@{s.handle}</p>
-                  <p className="text-xs text-muted-foreground">{s.about}</p>
+                  <p className="truncate font-medium">@{handle}</p>
+                  <p className="text-xs text-muted-foreground">{t.reviewers.about[handle]}</p>
                 </div>
                 <Button
                   variant="outline"
                   className="h-10"
-                  aria-label={`Thêm @${s.handle}`}
+                  aria-label={t.reviewers.addHandle(handle)}
                   disabled={busy}
-                  onClick={() => add.mutate(`@${s.handle}`)}
+                  onClick={() => add.mutate(`@${handle}`)}
                 >
                   <Plus />
-                  Thêm
+                  {t.common.add}
                 </Button>
               </li>
             ))}

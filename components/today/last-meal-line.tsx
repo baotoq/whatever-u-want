@@ -15,10 +15,12 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { api, ApiError } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import { refreshSnapshot } from "@/lib/snapshot";
 import { pastDayName, type LastMeal, type NotGoneUndo } from "@/lib/today";
 
 export function LastMealLine({ meal, today, disabled }: { meal: LastMeal; today: string; disabled: boolean }) {
+  const t = useT();
   const [asking, setAsking] = useState(false);
   const queryClient = useQueryClient();
 
@@ -30,9 +32,9 @@ export function LastMealLine({ meal, today, disabled }: { meal: LastMeal; today:
   const undo = async (body: NotGoneUndo) => {
     try {
       await api<void>("/api/picks/undo-not-gone", { method: "POST", body });
-      toast.success("Đã lấy lại bữa đó");
+      toast.success(t.today.mealBack);
     } catch {
-      toast.error("Không lấy lại được.");
+      toast.error(t.today.mealBackFailed);
     }
     await refresh();
   };
@@ -40,24 +42,24 @@ export function LastMealLine({ meal, today, disabled }: { meal: LastMeal; today:
   const notGone = useMutation({
     mutationFn: () => api<NotGoneUndo>(`/api/picks/${meal.pickId}/not-gone`, { method: "POST" }),
     onSuccess: (body) => {
-      toast.success("Đã bỏ bữa đó", {
+      toast.success(t.today.notGoneDone, {
         duration: 8000,
-        action: { label: "Hoàn tác", onClick: () => void undo(body) },
+        action: { label: t.common.undo, onClick: () => void undo(body) },
       });
       return refresh();
     },
     onError: (e) => {
-      if (!(e instanceof ApiError && e.status === 404)) toast.error("Không bỏ được, thử lại sau.");
+      if (!(e instanceof ApiError && e.status === 404)) toast.error(t.today.notGoneFailed);
       return refresh();
     },
     onSettled: () => setAsking(false),
   });
 
   return (
-    <section aria-label="Bữa gần nhất" className="space-y-1 text-sm text-muted-foreground">
+    <section aria-label={t.today.lastMeal} className="space-y-1 text-sm text-muted-foreground">
       <div className="flex items-center gap-2">
         <p className="min-w-0 truncate">
-          {pastDayName(meal.day, today)} ăn {meal.placeName}
+          {t.today.eatingAt(pastDayName(t, meal.day, today), meal.placeName)}
         </p>
         <Button
           variant="ghost"
@@ -66,7 +68,7 @@ export function LastMealLine({ meal, today, disabled }: { meal: LastMeal; today:
           disabled={disabled || notGone.isPending}
           onClick={() => (meal.hasPhoto ? setAsking(true) : notGone.mutate())}
         >
-          Không đi
+          {t.today.notGone}
         </Button>
       </div>
       {meal.canRate && (
@@ -75,17 +77,17 @@ export function LastMealLine({ meal, today, disabled }: { meal: LastMeal; today:
       <Dialog open={asking} onOpenChange={setAsking}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Bỏ bữa này?</DialogTitle>
-            <DialogDescription>Ảnh của lần này cũng bị xoá, không lấy lại được.</DialogDescription>
+            <DialogTitle>{t.today.notGoneTitle}</DialogTitle>
+            <DialogDescription>{t.today.notGoneHint}</DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <DialogClose asChild>
               <Button variant="outline" className="h-11">
-                Thôi
+                {t.common.cancel}
               </Button>
             </DialogClose>
             <Button variant="destructive" className="h-11" disabled={notGone.isPending} onClick={() => notGone.mutate()}>
-              Bỏ luôn
+              {t.today.notGoneConfirm}
             </Button>
           </DialogFooter>
         </DialogContent>

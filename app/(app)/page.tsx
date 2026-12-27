@@ -12,17 +12,19 @@ import { TodayCard } from "@/components/today/today-card";
 import { Button } from "@/components/ui/button";
 import { useOnline } from "@/lib/connectivity";
 import { emptyFilters, filtersFromParams, filtersToParams, hasAnyFilter, type PlaceFilters } from "@/lib/filters";
+import { useT } from "@/lib/i18n";
 import { usePlaces } from "@/lib/offline-data";
 import { refreshSnapshot } from "@/lib/snapshot";
 
 const pages = [
-  { href: "/tags", name: "Tag", icon: Tag },
-  { href: "/history", name: "Lịch sử", icon: CalendarDays },
-  { href: "/missed", name: "Nhớ quán cũ", icon: History },
-  { href: "/removed", name: "Mới xoá", icon: Trash2 },
-];
+  { href: "/tags", name: "tags", icon: Tag },
+  { href: "/history", name: "history", icon: CalendarDays },
+  { href: "/missed", name: "missed", icon: History },
+  { href: "/removed", name: "removed", icon: Trash2 },
+] as const;
 
 export default function PlacesPage() {
+  const t = useT();
   const online = useOnline();
   return (
     <div className="flex flex-1 flex-col gap-3 pb-20">
@@ -31,18 +33,18 @@ export default function PlacesPage() {
         <Button asChild size="lg" variant="outline" className="h-12 flex-1 text-base">
           <Link href="/pick">
             <Dices />
-            Hôm nay ăn gì?
+            {t.home.pick}
           </Link>
         </Button>
         <Button asChild size="lg" variant="outline" className="h-12 text-base">
           <Link href="/nearby">
             <LocateFixed />
-            Gần đây
+            {t.home.nearby}
           </Link>
         </Button>
       </div>
       <NewPlacesLink />
-      <Suspense fallback={<p className="text-muted-foreground">Đang tải...</p>}>
+      <Suspense fallback={<p className="text-muted-foreground">{t.common.loading}</p>}>
         <PlaceList />
       </Suspense>
 
@@ -52,13 +54,13 @@ export default function PlacesPage() {
           <Button asChild size="lg" className="h-12 rounded-full px-5 text-base shadow-lg">
             <Link href="/places/new">
               <Plus />
-              Thêm quán
+              {t.home.addPlace}
             </Link>
           </Button>
         ) : (
           <Button size="lg" disabled className="h-12 rounded-full px-5 text-base shadow-lg">
             <Plus />
-            Thêm quán
+            {t.home.addPlace}
           </Button>
         )}
       </div>
@@ -67,6 +69,7 @@ export default function PlacesPage() {
 }
 
 function PlaceList() {
+  const t = useT();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -93,42 +96,42 @@ function PlaceList() {
           <Button key={href} asChild variant="outline" className="h-14 flex-auto flex-col rounded-3xl gap-1 px-1.5 text-xs">
             <Link href={href}>
               <Icon />
-              {name}
+              {t.home[name]}
             </Link>
           </Button>
         ))}
       </nav>
 
       {places.isPending ? (
-        <p className="text-muted-foreground">Đang tải...</p>
+        <p className="text-muted-foreground">{t.common.loading}</p>
       ) : places.data === undefined && places.unreachable ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
           <p className="text-4xl">📵</p>
-          <p className="font-medium">Chưa có dữ liệu trên máy này, mở lại khi có mạng nhé</p>
+          <p className="font-medium">{t.offline.noData}</p>
         </div>
       ) : places.isError || places.data === undefined ? (
         <div className="flex flex-col items-start gap-2">
-          <p>Không tải được danh sách.</p>
+          <p>{t.home.listFailed}</p>
           <Button variant="outline" onClick={() => places.refetch()}>
-            Thử lại
+            {t.common.retry}
           </Button>
         </div>
       ) : places.data.length === 0 && filtered ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
           <p className="text-4xl">🤷</p>
-          <p className="font-medium">Không có quán nào khớp</p>
+          <p className="font-medium">{t.home.noMatch}</p>
           <Button variant="outline" onClick={() => setFilters(emptyFilters)}>
-            Bỏ lọc
+            {t.filters.clear}
           </Button>
         </div>
       ) : places.data.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
           <p className="text-4xl">🍽️</p>
-          <p className="font-medium">Chưa có quán nào</p>
-          <p className="text-sm text-muted-foreground">Lưu quán đầu tiên để bắt đầu.</p>
+          <p className="font-medium">{t.home.empty}</p>
+          <p className="text-sm text-muted-foreground">{t.home.emptyHint}</p>
         </div>
       ) : (
-        <ul aria-label="Danh sách quán" className="flex flex-col gap-3">
+        <ul aria-label={t.home.list} className="flex flex-col gap-3">
           {places.data.map((place) => (
             <li key={place.id}>
               <PlaceCard place={place} />

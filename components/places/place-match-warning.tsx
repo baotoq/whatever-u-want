@@ -6,10 +6,12 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import type { LinkMatch } from "@/lib/maps-lookup";
-import { placeHref, statusLabels, type Place } from "@/lib/places";
+import { placeHref, type Place } from "@/lib/places";
 
 export function PlaceMatchWarning({ title, matches }: { title: string; matches: LinkMatch[] }) {
+  const t = useT();
   return (
     <div role="status" className="space-y-2 rounded-3xl bg-amber-50 p-4 text-sm text-amber-900">
       <p className="font-medium">{title}</p>
@@ -18,41 +20,42 @@ export function PlaceMatchWarning({ title, matches }: { title: string; matches: 
           <MatchRow key={m.id} match={m} />
         ))}
       </ul>
-      <p className="text-xs">Vẫn lưu được nếu muốn thêm lần nữa.</p>
+      <p className="text-xs">{t.link.canSaveAgain}</p>
     </div>
   );
 }
 
 function MatchRow({ match }: { match: LinkMatch }) {
+  const t = useT();
   const router = useRouter();
   const queryClient = useQueryClient();
   const restore = useMutation({
     mutationFn: () => api<Place>(`/api/places/${match.id}/restore`, { method: "POST" }),
     onSuccess: async (place) => {
       await queryClient.invalidateQueries({ queryKey: ["places"] });
-      toast.success(`Đã khôi phục ${place.name}`);
+      toast.success(t.place.restoredName(place.name));
       router.push(placeHref(place.id));
     },
-    onError: () => toast.error("Không khôi phục được, thử lại sau."),
+    onError: () => toast.error(t.common.restoreFailed),
   });
 
   return (
     <li>
       <span className="font-medium">{match.name}</span>{" "}
-      ({match.removedAt ? "vừa xoá" : statusLabels[match.status]})
+      ({match.removedAt ? t.link.justRemoved : t.status[match.status]})
       {match.blacklist && (
         <p className="text-xs">
-          {match.blacklist.by.displayName} chê{match.blacklist.reason ? `: ${match.blacklist.reason}` : ""}
+          {t.link.blacklistedBy(match.blacklist.by.displayName, match.blacklist.reason)}
         </p>
       )}
       <div className="mt-1">
         {match.removedAt ? (
           <Button type="button" size="sm" variant="outline" disabled={restore.isPending} onClick={() => restore.mutate()}>
-            Khôi phục
+            {t.common.restore}
           </Button>
         ) : (
           <Button type="button" size="sm" variant="outline" asChild>
-            <Link href={placeHref(match.id)}>Mở quán này</Link>
+            <Link href={placeHref(match.id)}>{t.link.openPlace}</Link>
           </Button>
         )}
       </div>

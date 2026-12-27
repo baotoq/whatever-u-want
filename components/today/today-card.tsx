@@ -10,15 +10,16 @@ import { LastMealLine } from "@/components/today/last-meal-line";
 import { useTodayAction } from "@/components/today/use-today-action";
 import { Button } from "@/components/ui/button";
 import { useCanWrite } from "@/lib/connectivity";
+import { useT } from "@/lib/i18n";
 import { mapsHref } from "@/lib/maps-lookup";
 import { useToday } from "@/lib/offline-data";
-import { placeHref, priceBandLabels, type Meal, type Pick, type Place } from "@/lib/places";
+import { placeHref, type Meal, type Pick, type Place } from "@/lib/places";
 import { isNextWeek, lockedWhen, whenLabel, whenName, type Today } from "@/lib/today";
 
 const frame = "flex min-h-62 flex-col justify-between gap-3 rounded-4xl bg-card shadow-md ring-1 ring-foreground/5 p-5";
-const label = "Kèo tuần này";
 
 export function TodayCard() {
+  const t = useT();
   const { state, today, isPending } = useToday();
   const act = useTodayAction();
   const write = useCanWrite();
@@ -32,17 +33,20 @@ export function TodayCard() {
         <TodaysMeal state={state} pick={state.pick} today={today} disabled={disabled} act={act.mutate}>
           {state.suggestion && state.plan.lockedBy && state.plan.day && (
             <p className="text-sm">
-              {whenName(state.plan.day, state.plan.meal, today)} ăn <PlaceLink place={state.suggestion} />
+              {t.today.eatingAt(
+                whenName(t, state.plan.day, state.plan.meal, today),
+                <PlaceLink place={state.suggestion} />,
+              )}
             </p>
           )}
         </TodaysMeal>
       ) : state.suggestion ? (
         <NextDate state={state} place={state.suggestion} today={today} disabled={disabled} act={act.mutate} />
       ) : state.exhausted ? (
-        <section aria-label={label} className={`${frame} items-center justify-center text-center`}>
-          <p className="font-medium">Đổi hết quán rồi 🙃</p>
+        <section aria-label={t.today.label} className={`${frame} items-center justify-center text-center`}>
+          <p className="font-medium">{t.today.exhausted}</p>
           <Button variant="outline" className="h-11" disabled={disabled} onClick={() => act.mutate({ do: "restart" })}>
-            Xem lại từ đầu
+            {t.today.restart}
           </Button>
         </section>
       ) : null}
@@ -59,10 +63,11 @@ type CardProps = {
 };
 
 function NextDate({ state, place, today, disabled, act }: CardProps & { place: Place }) {
+  const t = useT();
   const [sheet, setSheet] = useState({ open: false, locking: false });
   const { plan, turnedDown } = state;
-  const week = plan.day && isNextWeek(plan.day, today) ? "Kèo tuần sau" : "Kèo tuần này";
-  const meta = [place.area, place.priceBand && priceBandLabels[place.priceBand]].filter(Boolean).join(" · ");
+  const week = plan.day && isNextWeek(plan.day, today) ? t.today.nextWeek : t.today.label;
+  const meta = [place.area, place.priceBand && t.price[place.priceBand]].filter(Boolean).join(" · ");
 
   const closeSheet = () => setSheet((s) => ({ ...s, open: false }));
 
@@ -81,17 +86,17 @@ function NextDate({ state, place, today, disabled, act }: CardProps & { place: P
   };
 
   return (
-    <section aria-label={label} className={`${frame}`}>
+    <section aria-label={t.today.label} className={`${frame}`}>
       <div className="flex gap-3">
         <div className="min-w-0 flex-1 space-y-1">
           {plan.lockedBy && plan.lockedAt ? (
             <LockedLine>
-              {week} · {plan.lockedBy.displayName} chốt {lockedWhen(plan.lockedAt, today)}
+              {week} · {t.today.lockedBy(plan.lockedBy.displayName, lockedWhen(t, plan.lockedAt, today))}
             </LockedLine>
           ) : (
             <p className="text-sm text-muted-foreground">
-              {week} đi quán này nhé?
-              {turnedDown && ` (${turnedDown.by.displayName} đổi ${turnedDown.name})`}
+              {t.today.ask(week)}
+              {turnedDown && ` ${t.today.turnedDown(turnedDown.by.displayName, turnedDown.name)}`}
             </p>
           )}
           <h2 className="truncate text-xl font-semibold">
@@ -109,7 +114,7 @@ function NextDate({ state, place, today, disabled, act }: CardProps & { place: P
         onClick={() => setSheet({ open: true, locking: false })}
       >
         <CalendarDays />
-        {plan.day ? whenLabel(plan.day, plan.meal, today) : "Đi hôm nào?"}
+        {plan.day ? whenLabel(t, plan.day, plan.meal, today) : t.today.whichDay}
         <ChevronDown className="text-muted-foreground" />
       </Button>
       <div className="flex gap-2">
@@ -122,7 +127,7 @@ function NextDate({ state, place, today, disabled, act }: CardProps & { place: P
             onClick={() => (plan.day ? act({ do: "lock", placeId: place.id }) : setSheet({ open: true, locking: true }))}
           >
             <Check />
-            Chốt
+            {t.today.lock}
           </Button>
         )}
         <Button
@@ -132,7 +137,7 @@ function NextDate({ state, place, today, disabled, act }: CardProps & { place: P
           onClick={() => act({ do: "change", placeId: place.id })}
         >
           <Shuffle />
-          Đổi
+          {t.today.change}
         </Button>
       </div>
       <DateSheet
@@ -150,14 +155,15 @@ function NextDate({ state, place, today, disabled, act }: CardProps & { place: P
 }
 
 function TodaysMeal({ state, pick, today, disabled, act, children }: CardProps & { pick: Pick; children: ReactNode }) {
+  const t = useT();
   return (
-    <section aria-label={label} className={`${frame}`}>
+    <section aria-label={t.today.label} className={`${frame}`}>
       <div className="min-w-0 space-y-1">
         <LockedLine>
-          {pick.by.displayName} chốt {lockedWhen(pick.agreedAt ?? pick.at, today)}
+          {t.today.lockedBy(pick.by.displayName, lockedWhen(t, pick.agreedAt ?? pick.at, today))}
         </LockedLine>
         <h2 className="truncate text-xl font-semibold">
-          Hôm nay ăn <PlaceLink place={pick.place} />
+          {t.today.eatingAt(t.days.today, <PlaceLink place={pick.place} />)}
         </h2>
         {pick.place.area && <p className="text-sm text-muted-foreground">{pick.place.area}</p>}
       </div>
@@ -165,7 +171,7 @@ function TodaysMeal({ state, pick, today, disabled, act, children }: CardProps &
       <div className="flex gap-2">
         <MapsButton href={mapsHref(pick.place)} />
         <Button variant="outline" className="h-12 text-base" asChild>
-          <Link href="/pick">Chọn bữa khác</Link>
+          <Link href="/pick">{t.today.otherMeal}</Link>
         </Button>
       </div>
       <Backups
@@ -196,11 +202,12 @@ function PlaceLink({ place }: { place: Place }) {
 }
 
 function MapsButton({ href }: { href: string }) {
+  const t = useT();
   return (
     <Button className="h-12 flex-1 text-base" asChild>
       <a href={href} target="_blank" rel="noopener noreferrer">
         <MapPin />
-        Mở Google Maps
+        {t.common.openMaps}
       </a>
     </Button>
   );

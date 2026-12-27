@@ -5,10 +5,12 @@ import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { useEffect, useState, type ReactNode } from "react";
 import { ApiError } from "@/lib/api";
 import { onReconnect } from "@/lib/connectivity";
+import { useLocale } from "@/lib/i18n";
 import { refreshSnapshot, sendPendingSignOut } from "@/lib/snapshot";
 import { Toaster } from "@/components/ui/sonner";
 
 export function Providers({ children }: { children: ReactNode }) {
+  const locale = useLocale();
   const [client] = useState(
     () =>
       new QueryClient({
@@ -22,6 +24,10 @@ export function Providers({ children }: { children: ReactNode }) {
         },
       }),
   );
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   useEffect(() => {
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {

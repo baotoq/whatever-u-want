@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { useT } from "@/lib/i18n";
 
 const pingEveryMs = 5_000;
 
@@ -74,9 +75,8 @@ export function useOnline() {
   );
 }
 
-export const needsConnection = "Cần có mạng để lưu thay đổi";
-
 export function useCanWrite() {
   const online = useOnline();
-  return { disabled: !online, reason: online ? undefined : needsConnection };
+  const t = useT();
+  return { disabled: !online, reason: online ? undefined : t.offline.needsConnection };
 }

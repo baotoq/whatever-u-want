@@ -3,11 +3,10 @@ import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { appleCalendarLink, googleCalendarLink } from "@/lib/calendar";
+import { useLocale, useT } from "@/lib/i18n";
 import type { Meal } from "@/lib/places";
-import { mealNames, shortDayName, upcomingDays, type Plan } from "@/lib/today";
+import { meals, shortDayName, upcomingDays, type Plan } from "@/lib/today";
 import { cn } from "@/lib/utils";
-
-const meals = Object.keys(mealNames) as Meal[];
 
 type DateSheetProps = {
   open: boolean;
@@ -21,13 +20,14 @@ type DateSheetProps = {
 };
 
 export function DateSheet({ open, onClose, ...props }: DateSheetProps) {
+  const t = useT();
   return (
     <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
       <SheetContent side="bottom" className="max-h-[85dvh] rounded-t-4xl">
         <DateChoice {...props} />
         <SheetFooter>
           <Button variant="outline" className="h-11" onClick={onClose}>
-            {props.locking ? "Thôi" : "Xong"}
+            {props.locking ? t.common.cancel : t.common.done}
           </Button>
         </SheetFooter>
       </SheetContent>
@@ -36,6 +36,7 @@ export function DateSheet({ open, onClose, ...props }: DateSheetProps) {
 }
 
 function DateChoice({ plan, today, locking, disabled, onChoose, onReopen }: Omit<DateSheetProps, "open" | "onClose">) {
+  const t = useT();
   const [meal, setMeal] = useState(plan.meal);
 
   const chooseMeal = (next: Meal) => {
@@ -46,28 +47,28 @@ function DateChoice({ plan, today, locking, disabled, onChoose, onReopen }: Omit
   return (
     <>
       <SheetHeader className="pr-12">
-        <SheetTitle>{locking ? `Chốt ${locking}, đi hôm nào?` : "Hẹn hôm nào?"}</SheetTitle>
-        <SheetDescription>Lần sau app tự đoán theo ngày hai đứa hay đi.</SheetDescription>
+        <SheetTitle>{locking ? t.today.dateTitleLocking(locking) : t.today.dateTitle}</SheetTitle>
+        <SheetDescription>{t.today.dateHint}</SheetDescription>
       </SheetHeader>
       <div className="space-y-5 overflow-y-auto px-6">
-        <div role="group" aria-label="Buổi" className="grid grid-cols-2 gap-2">
+        <div role="group" aria-label={t.today.meal} className="grid grid-cols-2 gap-2">
           {meals.map((m) => (
             <Choice key={m} selected={meal === m} disabled={disabled} onClick={() => chooseMeal(m)}>
-              {mealNames[m]}
+              {t.days.meals[m]}
             </Choice>
           ))}
         </div>
-        <div role="group" aria-label="Ngày" className="grid grid-cols-2 gap-2">
+        <div role="group" aria-label={t.today.day} className="grid grid-cols-2 gap-2">
           {upcomingDays(today).map((day) => (
             <Choice key={day} selected={!locking && plan.day === day} disabled={disabled} onClick={() => onChoose(day, meal)}>
-              {shortDayName(day, today)}
+              {shortDayName(t, day, today)}
             </Choice>
           ))}
         </div>
         {!locking && plan.day && <Reminder day={plan.day} meal={plan.meal} />}
         {!locking && plan.lockedBy && (
           <Button variant="ghost" className="h-11 w-full" disabled={disabled} onClick={onReopen}>
-            Bỏ chốt
+            {t.today.unlock}
           </Button>
         )}
       </div>
@@ -76,21 +77,23 @@ function DateChoice({ plan, today, locking, disabled, onChoose, onReopen }: Omit
 }
 
 function Reminder({ day, meal }: { day: string; meal: Meal }) {
+  const t = useT();
+  const locale = useLocale();
   const isApple = /iPhone|iPad|Macintosh/.test(navigator.userAgent);
   return (
     <div className="space-y-2">
-      <p className="text-sm text-muted-foreground">Thêm lịch nhắc mỗi tuần</p>
+      <p className="text-sm text-muted-foreground">{t.today.weeklyReminder}</p>
       <div className="flex gap-2">
         {isApple && (
           <Button variant="outline" className="h-11 flex-1" asChild>
-            <a href={appleCalendarLink(day, meal, window.location.host)}>
+            <a href={appleCalendarLink(day, meal, window.location.host, locale)}>
               <CalendarPlus />
-              Lịch Apple
+              {t.today.appleCalendar}
             </a>
           </Button>
         )}
         <Button variant="outline" className="h-11 flex-1" asChild>
-          <a href={googleCalendarLink(day, meal, `${window.location.origin}/`)} target="_blank" rel="noopener noreferrer">
+          <a href={googleCalendarLink(day, meal, `${window.location.origin}/`, locale)} target="_blank" rel="noopener noreferrer">
             <CalendarPlus />
             Google Calendar
           </a>

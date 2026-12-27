@@ -1,11 +1,13 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import type { Place, RatingValue } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
 import { refreshSnapshot } from "@/lib/snapshot";
 
 export function useRating(placeId: string, pickId?: string) {
+  const t = useT();
   const queryClient = useQueryClient();
   const path = `/api/places/${placeId}`;
 
@@ -18,10 +20,10 @@ export function useRating(placeId: string, pickId?: string) {
 
   const blacklist = async (name: string) => {
     try {
-      await refresh(await api<Place>(`${path}/blacklist`, { method: "POST", body: { reason: "Cả hai đều thấy dở" } }));
-      toast.success(`Đã chê ${name}`);
+      await refresh(await api<Place>(`${path}/blacklist`, { method: "POST", body: { reason: t.rating.bothBadReason } }));
+      toast.success(t.place.blacklisted(name));
     } catch {
-      toast.error("Không chê được, thử lại sau.");
+      toast.error(t.place.blacklistFailed);
     }
   };
 
@@ -32,9 +34,9 @@ export function useRating(placeId: string, pickId?: string) {
         : api<Place>(`${path}/rating`, { method: "DELETE" }),
     onSuccess: (place, value) => {
       if (value === "bad" && place.ratings.filter((r) => r.value === "bad").length === 2) {
-        toast(`Cả hai đều thấy ${place.name} dở. Chê luôn?`, {
+        toast(t.rating.bothBad(place.name), {
           duration: 8000,
-          action: { label: "Chê luôn", onClick: () => void blacklist(place.name) },
+          action: { label: t.place.blacklistConfirm, onClick: () => void blacklist(place.name) },
         });
       }
       return refresh(place);
@@ -42,8 +44,8 @@ export function useRating(placeId: string, pickId?: string) {
     onError: (e) => {
       toast.error(
         e instanceof ApiError && (e.status === 404 || e.status === 409)
-          ? "Quán này vừa bị chê hoặc xoá."
-          : "Không chấm được, thử lại sau.",
+          ? t.rating.gone
+          : t.rating.failed,
       );
       return refresh();
     },

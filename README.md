@@ -30,7 +30,8 @@ online, the list and every place can be viewed with no connection, marked as off
 video's cover as its picture; the couple's own latest meal photo replaces it. On an iPhone, the shortcut
 "Lưu quán" does the same from the share sheet of TikTok or Google Maps, without opening the app.
 "Quán mới tuần này" shows the newest videos of one TikTok reviewer the couple follows, another one each week and the
-same for both, in TikTok's own creator embed; either partner adds and removes reviewers.
+same for both, in TikTok's own creator embed; either partner adds and removes reviewers. The app is in Vietnamese
+or English, switched with the button in the header and remembered per phone.
 
 - **Stack**: Next.js 16.5 with a Go Route Handler (`app/api/[...path]/route.go`, routing in
   `internal/api`), ent on Postgres (pgx),
@@ -54,8 +55,9 @@ same for both, in TikTok's own creator embed; either partner adds and removes re
   [016 the place for this week's date](specs/016-weekly-date/spec.md),
   [017 a backup place near the date](specs/017-backup-place/spec.md),
   [018 save a place from the share button](specs/018-save-from-share/spec.md),
-  [019 where to go after the meal](specs/019-after-the-meal/spec.md) and
-  [020 new places this week](specs/020-new-places-corner/spec.md), built with Spec Kit.
+  [019 where to go after the meal](specs/019-after-the-meal/spec.md),
+  [020 new places this week](specs/020-new-places-corner/spec.md) and
+  [021 two languages](specs/021-two-languages/spec.md), built with Spec Kit.
   Project rules live in the [constitution](.specify/memory/constitution.md).
 
 ## Local setup
@@ -155,6 +157,12 @@ for offline use is one snapshot from `GET /api/offline/snapshot`, kept in `local
 removed on sign-out or when the session has expired. Place details live at `/place?id=` so one
 cached page serves every place; `/places/{id}` forwards there. To check offline behaviour locally
 use `pnpm build && pnpm start`, not `pnpm dev`.
+
+## Languages
+
+All texts are in `messages/vi.tsx` and `messages/en.tsx`. Add a text to both; `tsc` and `pnpm build` fail when one is missing.
+Components read them with `useT()` (`lib/i18n.ts`). The pages are cached for offline use, so the choice lives in
+`localStorage`, not in the address. The shortcut below and the server's answers to it are in Vietnamese only.
 
 ## Shortcut "Lưu quán"
 

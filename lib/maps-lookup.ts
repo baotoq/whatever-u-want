@@ -1,4 +1,5 @@
 import { api, ApiError, type Partner } from "@/lib/api";
+import { formatDate, type Messages } from "@/lib/messages";
 import type { Place, PlaceStatus, Point } from "@/lib/places";
 import { findTikTokLink } from "@/lib/tiktok-lookup";
 
@@ -59,11 +60,11 @@ export function applyLookup(values: Fillable, filled: Filled, result: MapsLookup
   return { values: nextValues, filled: nextFilled };
 }
 
-export function lookupFailure(e: unknown): string {
+export function lookupFailure(t: Messages, e: unknown): string {
   if (e instanceof ApiError && e.status === 429) {
     const retryAt = (e.body as { retryAt?: string } | undefined)?.retryAt;
-    const time = retryAt ? new Date(retryAt).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : "";
-    return time ? `Tra nhiều quá, thử lại sau ${time}` : "Tra nhiều quá, thử lại sau";
+    const time = retryAt ? formatDate(t, retryAt, { hour: "2-digit", minute: "2-digit" }) : "";
+    return t.link.tooMany(time);
   }
-  return "Không đọc được link lúc này";
+  return t.link.failed;
 }

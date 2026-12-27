@@ -2,6 +2,7 @@ import { MapPin } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n";
 import { mapsHref } from "@/lib/maps-lookup";
 import { distanceLabel } from "@/lib/nearby";
 import { placeHref } from "@/lib/places";
@@ -10,19 +11,20 @@ import type { CloseBy } from "@/lib/today";
 type BackupsProps = { backups: CloseBy[]; disabled: boolean; onChoose: (placeId: string) => void };
 
 export function Backups({ backups, disabled, onChoose }: BackupsProps) {
+  const t = useT();
   if (backups.length === 0) return null;
   return (
-    <CloseByList title="Lỡ đóng cửa hay hết chỗ, gần đó có:" label="Quán dự phòng">
+    <CloseByList title={t.today.backupsTitle} label={t.today.backups}>
       {backups.map((b) => (
         <CloseByPlace key={b.placeId} place={b}>
           <Button
             variant="outline"
             className="h-10 shrink-0"
-            aria-label={`Qua ${b.name}`}
+            aria-label={t.today.goTo(b.name)}
             disabled={disabled}
             onClick={() => onChoose(b.placeId)}
           >
-            Qua đây
+            {t.today.goHere}
           </Button>
         </CloseByPlace>
       ))}
@@ -31,13 +33,14 @@ export function Backups({ backups, disabled, onChoose }: BackupsProps) {
 }
 
 export function Stop({ stop }: { stop: CloseBy }) {
+  const t = useT();
   return (
-    <CloseByList title="Ăn xong ghé:" label="Ăn xong ghé">
+    <CloseByList title={t.today.stopTitle} label={t.today.stop}>
       <CloseByPlace place={stop}>
         <Button variant="outline" className="h-10 shrink-0" asChild>
-          <a href={mapsHref(stop)} target="_blank" rel="noopener noreferrer" aria-label={`Chỉ đường tới ${stop.name}`}>
+          <a href={mapsHref(stop)} target="_blank" rel="noopener noreferrer" aria-label={t.today.directionsTo(stop.name)}>
             <MapPin />
-            Chỉ đường
+            {t.today.directions}
           </a>
         </Button>
       </CloseByPlace>
@@ -57,6 +60,7 @@ function CloseByList({ title, label, children }: { title: string; label: string;
 }
 
 function CloseByPlace({ place, children }: { place: CloseBy; children: ReactNode }) {
+  const t = useT();
   return (
     <li className="flex items-center gap-3">
       <div className="min-w-0 flex-1">
@@ -66,7 +70,7 @@ function CloseByPlace({ place, children }: { place: CloseBy; children: ReactNode
           </Link>
         </p>
         <p className="text-xs text-muted-foreground">
-          {place.metres === null ? `cùng ${place.area}` : `cách ${distanceLabel(place.metres, place.exact)}`}
+          {place.metres === null ? t.today.sameArea(place.area) : t.today.away(distanceLabel(t, place.metres, place.exact))}
         </p>
       </div>
       {children}

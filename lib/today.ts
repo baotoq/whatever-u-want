@@ -1,4 +1,5 @@
 import type { Partner } from "@/lib/api";
+import { formatDate, type Messages } from "@/lib/messages";
 import type { Meal, Pick, Place, Rating, RatingValue } from "@/lib/places";
 
 export type Plan = { day: string | null; meal: Meal; lockedBy: Partner | null; lockedAt: string | null };
@@ -48,12 +49,14 @@ export const daysAhead = 7;
 
 const dayMs = 86_400_000;
 const vietnamDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" });
-const vietnamTime = new Intl.DateTimeFormat("vi-VN", { timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
-const weekdays = ["Chủ nhật", "thứ Hai", "thứ Ba", "thứ Tư", "thứ Năm", "thứ Sáu", "thứ Bảy"];
-export const mealNames: Record<Meal, string> = { lunch: "Trưa", dinner: "Tối" };
+export const meals = ["lunch", "dinner"] as const satisfies readonly Meal[];
 
 const midnight = (day: string) => Date.parse(`${day}T00:00:00Z`);
 const shift = (day: string, days: number) => new Date(midnight(day) + days * dayMs).toISOString().slice(0, 10);
+
+export function timeInVietnam(t: Messages, moment: string) {
+  return formatDate(t, moment, { timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
+}
 
 export function dayOf(moment: Date | string) {
   return vietnamDay.format(new Date(moment));
@@ -84,28 +87,33 @@ function capitalize(text: string) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-export function shortDayName(day: string, today: string) {
-  return ["Hôm nay", "Mai"][daysBetween(today, day)] ?? `${capitalize(weekdays[weekdayIndex(day)])} ${dayAndMonth(day)}`;
+export function shortDayName(t: Messages, day: string, today: string) {
+  return [t.days.today, t.days.tomorrow][daysBetween(today, day)] ?? `${capitalize(t.days.weekdays[weekdayIndex(day)])} ${dayAndMonth(day)}`;
 }
 
-export function whenName(day: string, meal: Meal, today: string) {
-  return `${mealNames[meal]} ${["nay", "mai"][daysBetween(today, day)] ?? weekdays[weekdayIndex(day)]}`;
+export function whenName(t: Messages, day: string, meal: Meal, today: string) {
+  const name = t.days.meals[meal];
+  const ahead = daysBetween(today, day);
+  if (ahead === 0) return t.days.mealToday(name);
+  if (ahead === 1) return t.days.mealTomorrow(name);
+  return t.days.mealOn(name, t.days.weekdays[weekdayIndex(day)]);
 }
 
-export function whenInText(day: string, meal: Meal, today: string) {
-  const name = whenName(day, meal, today);
+export function whenInText(t: Messages, day: string, meal: Meal, today: string) {
+  const name = whenName(t, day, meal, today);
   return name.charAt(0).toLowerCase() + name.slice(1);
 }
 
-export function whenLabel(day: string, meal: Meal, today: string) {
-  const name = whenName(day, meal, today);
+export function whenLabel(t: Messages, day: string, meal: Meal, today: string) {
+  const name = whenName(t, day, meal, today);
   return daysBetween(today, day) < 2 ? name : `${name}, ${dayAndMonth(day)}`;
 }
 
-export function pastDayName(day: string, today: string) {
+export function pastDayName(t: Messages, day: string, today: string) {
   const ago = daysBetween(day, today);
-  if (ago <= 1) return "Hôm qua";
-  return capitalize(weekdays[weekdayIndex(day)]) + (ago >= 7 ? " tuần trước" : "");
+  if (ago <= 1) return t.days.yesterday;
+  const weekday = capitalize(t.days.weekdays[weekdayIndex(day)]);
+  return ago >= 7 ? t.days.lastWeek(weekday) : weekday;
 }
 
 export function isNextWeek(day: string, today: string) {
@@ -113,10 +121,10 @@ export function isNextWeek(day: string, today: string) {
   return daysBetween(today, day) > daysLeft;
 }
 
-export function lockedWhen(moment: string, today: string) {
+export function lockedWhen(t: Messages, moment: string, today: string) {
   const ago = daysBetween(dayOf(moment), today);
-  if (ago <= 0) return `lúc ${vietnamTime.format(new Date(moment))}`;
-  return ago === 1 ? "từ hôm qua" : `từ ${weekdays[weekdayIndex(dayOf(moment))]}`;
+  if (ago <= 0) return t.days.atTime(timeInVietnam(t, moment));
+  return ago === 1 ? t.days.sinceYesterday : t.days.since(t.days.weekdays[weekdayIndex(dayOf(moment))]);
 }
 
 export function current(states: (Today | undefined)[], today: string): Today | undefined {

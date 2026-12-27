@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { api, ApiError } from "@/lib/api";
+import { useT } from "@/lib/i18n";
+import type { Messages } from "@/lib/messages";
 import type { Meal } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
 import { refreshSnapshot } from "@/lib/snapshot";
@@ -24,13 +26,14 @@ const requests = {
   reopen: ["DELETE", "/api/today/lock"],
 } as const;
 
-function announce({ pick, suggestion, plan }: Today, placeId: string) {
-  if (pick?.place.id === placeId) toast.success(`Chốt ${pick.place.name}!`);
+function announce(t: Messages, { pick, suggestion, plan }: Today, placeId: string) {
+  if (pick?.place.id === placeId) toast.success(t.picker.lockedIn(pick.place.name));
   else if (plan.lockedBy && plan.day && suggestion?.id === placeId)
-    toast.success(`Chốt ${suggestion.name}, ${whenInText(plan.day, plan.meal, currentDay())}!`);
+    toast.success(t.today.lockedInFor(suggestion.name, whenInText(t, plan.day, plan.meal, currentDay())));
 }
 
 export function useTodayAction() {
+  const t = useT();
   const queryClient = useQueryClient();
 
   const refresh = async () => {
@@ -42,7 +45,7 @@ export function useTodayAction() {
     try {
       await api<void>(`/api/picks/${pickId}`, { method: "DELETE" });
     } catch (e) {
-      if (!(e instanceof ApiError && e.status === 404)) toast.error("Không đổi lại được, thử lại sau.");
+      if (!(e instanceof ApiError && e.status === 404)) toast.error(t.today.switchBackFailed);
     }
     await refresh();
   };
@@ -55,12 +58,12 @@ export function useTodayAction() {
     },
     onSuccess: (state, action) => {
       queryClient.setQueryData(queryKeys.today, state);
-      if (action.do === "lock" || action.do === "choose") announce(state, action.placeId);
+      if (action.do === "lock" || action.do === "choose") announce(t, state, action.placeId);
       if (action.do === "switch" && state.pick?.place.id === action.placeId) {
         const { id, place } = state.pick;
-        toast.success(`Qua ${place.name}!`, {
+        toast.success(t.today.switched(place.name), {
           duration: 8000,
-          action: { label: "Hoàn tác", onClick: () => void switchBack(id) },
+          action: { label: t.common.undo, onClick: () => void switchBack(id) },
         });
       }
       if (state.pick) void refresh();
@@ -69,8 +72,8 @@ export function useTodayAction() {
     onError: (e) => {
       toast.error(
         e instanceof ApiError && (e.status === 404 || e.status === 409)
-          ? "Quán này vừa bị chê hoặc xoá, xem quán khác nhé."
-          : "Không được rồi, thử lại sau.",
+          ? t.today.gone
+          : t.today.failed,
       );
       void queryClient.invalidateQueries({ queryKey: queryKeys.today });
     },

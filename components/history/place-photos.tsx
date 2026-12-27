@@ -7,12 +7,14 @@ import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { useOnline } from "@/lib/connectivity";
 import { shortDate } from "@/lib/history";
+import { useT } from "@/lib/i18n";
 import type { MealPhoto } from "@/lib/photos";
 import { queryKeys } from "@/lib/query-keys";
 
 const firstPhotos = 12;
 
 export function PlacePhotos({ placeId, placeName }: { placeId: string; placeName: string }) {
+  const t = useT();
   const online = useOnline();
   const [all, setAll] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -27,10 +29,10 @@ export function PlacePhotos({ placeId, placeName }: { placeId: string; placeName
 
   return (
     <section className="space-y-2">
-      <h2 className="text-sm text-muted-foreground">Ảnh các lần ăn</h2>
+      <h2 className="text-sm text-muted-foreground">{t.photos.ofPlace}</h2>
       <ul className="flex flex-wrap gap-2">
         {(all ? items : items.slice(0, firstPhotos)).map((photo) => {
-          const label = photoLabel(photo, placeName);
+          const label = photoLabel(t, photo, placeName);
           return (
             <li key={photo.id} className="space-y-1 text-center text-xs text-muted-foreground">
               <PhotoThumbnail photo={photo} label={label} onOpen={() => setOpenId(photo.id)} />
@@ -47,7 +49,7 @@ export function PlacePhotos({ placeId, placeName }: { placeId: string; placeName
       </ul>
       {!all && items.length > firstPhotos && (
         <Button variant="outline" size="sm" onClick={() => setAll(true)}>
-          Xem hết {items.length} ảnh
+          {t.photos.showAll(items.length)}
         </Button>
       )}
     </section>

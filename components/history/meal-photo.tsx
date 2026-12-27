@@ -10,6 +10,8 @@ import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/api";
 import { useCanWrite } from "@/lib/connectivity";
 import type { HistoryEntry } from "@/lib/history";
+import { useT } from "@/lib/i18n";
+import type { Messages } from "@/lib/messages";
 import {
   dropUnsentPhoto,
   keepUnsentPhoto,
@@ -19,14 +21,15 @@ import {
   type ShrunkPhoto,
 } from "@/lib/photos";
 
-const finalFailures: Record<number, string> = {
-  404: "Lần chốt này đã bị xoá rồi",
-  413: "Ảnh này nặng quá, chọn ảnh khác nhé",
-  422: "Máy này không đọc được ảnh đó, chọn ảnh khác nhé",
-  507: "Hết chỗ chứa ảnh rồi, xoá bớt ảnh cũ nhé",
-};
+const finalFailures = (t: Messages): Record<number, string> => ({
+  404: t.history.alreadyRemoved,
+  413: t.photos.tooBig,
+  422: t.photos.unreadable,
+  507: t.photos.full,
+});
 
 export function MealPhoto({ entry }: { entry: HistoryEntry }) {
+  const t = useT();
   const { id: pickId, photo, place } = entry;
   const input = useRef<HTMLInputElement>(null);
   const [unsent, setUnsent] = useState<ShrunkPhoto | undefined>(() => unsentPhoto(pickId));
@@ -52,7 +55,7 @@ export function MealPhoto({ entry }: { entry: HistoryEntry }) {
       forget();
     },
     onError: (e) => {
-      const message = e instanceof ApiError ? finalFailures[e.status] : undefined;
+      const message = e instanceof ApiError ? finalFailures(t)[e.status] : undefined;
       if (!message) return;
       toast.error(message);
       forget();
@@ -63,9 +66,9 @@ export function MealPhoto({ entry }: { entry: HistoryEntry }) {
   const remove = useMutation({
     mutationKey,
     mutationFn: () => api<void>(`/api/picks/${pickId}/photo`, { method: "DELETE" }),
-    onSuccess: () => toast.success("Đã xoá ảnh"),
+    onSuccess: () => toast.success(t.photos.removed),
     onError: (e) => {
-      if (!(e instanceof ApiError && e.status === 404)) toast.error("Không xoá được, thử lại sau.");
+      if (!(e instanceof ApiError && e.status === 404)) toast.error(t.common.removeFailed);
     },
     onSettled: () => {
       show(false);
@@ -88,13 +91,13 @@ export function MealPhoto({ entry }: { entry: HistoryEntry }) {
       setUnsent(chosen);
       send.mutate(chosen);
     } catch {
-      toast.error(finalFailures[422]);
+      toast.error(t.photos.unreadable);
     } finally {
       setPreparing(false);
     }
   }
 
-  const label = photo ? photoLabel(photo, place.name) : "";
+  const label = photo ? photoLabel(t, photo, place.name) : "";
 
   return (
     <div className="pt-1">
@@ -103,7 +106,7 @@ export function MealPhoto({ entry }: { entry: HistoryEntry }) {
         type="file"
         accept="image/*"
         className="hidden"
-        aria-label={`Chọn ảnh cho ${place.name}`}
+        aria-label={t.photos.choose(place.name)}
         onChange={(e) => {
           const file = e.target.files?.[0];
           e.target.value = "";
@@ -112,22 +115,22 @@ export function MealPhoto({ entry }: { entry: HistoryEntry }) {
       />
       {unsent ? (
         <div className="flex items-center gap-3">
-          <Image unoptimized src={unsent.preview} alt="Ảnh vừa chọn" width={96} height={96} className="size-24 rounded-2xl object-cover opacity-60" />
+          <Image unoptimized src={unsent.preview} alt={t.photos.chosen} width={96} height={96} className="size-24 rounded-2xl object-cover opacity-60" />
           {busy ? (
             <p role="status" className="text-sm text-muted-foreground">
-              Đang gửi ảnh…
+              {t.photos.sending}
             </p>
           ) : (
             <div className="space-y-2">
               <p role="alert" className="text-sm text-destructive">
-                Gửi không được.
+                {t.photos.sendFailed}
               </p>
               <div className="flex gap-2">
                 <Button size="sm" variant="outline" disabled={write.disabled} onClick={() => send.mutate(unsent)}>
-                  Thử lại
+                  {t.common.retry}
                 </Button>
                 <Button size="sm" variant="ghost" onClick={forget}>
-                  Bỏ
+                  {t.photos.discard}
                 </Button>
               </div>
             </div>
@@ -139,23 +142,23 @@ export function MealPhoto({ entry }: { entry: HistoryEntry }) {
           <PhotoDialog photo={photo} label={label} open={open} onOpenChange={show}>
             {confirming ? (
               <div className="space-y-2">
-                <p>Xoá ảnh này? Xoá rồi không lấy lại được.</p>
+                <p>{t.photos.removeTitle}</p>
                 <div className="grid grid-cols-2 gap-2">
                   <Button variant="outline" className="h-11" onClick={() => setConfirming(false)}>
-                    Thôi
+                    {t.common.cancel}
                   </Button>
                   <Button variant="destructive" className="h-11" disabled={busy || write.disabled} onClick={() => remove.mutate()}>
-                    Xoá luôn
+                    {t.photos.removeConfirm}
                   </Button>
                 </div>
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-2">
                 <Button variant="outline" className="h-11" disabled={write.disabled} onClick={() => input.current?.click()}>
-                  Đổi ảnh
+                  {t.photos.replace}
                 </Button>
                 <Button variant="outline" className="h-11" disabled={write.disabled} onClick={() => setConfirming(true)}>
-                  Xoá ảnh
+                  {t.photos.remove}
                 </Button>
               </div>
             )}
@@ -170,7 +173,7 @@ export function MealPhoto({ entry }: { entry: HistoryEntry }) {
           onClick={() => input.current?.click()}
         >
           <Camera />
-          {preparing ? "Đang chuẩn bị ảnh…" : "Thêm ảnh"}
+          {preparing ? t.photos.preparing : t.photos.add}
         </Button>
       )}
     </div>

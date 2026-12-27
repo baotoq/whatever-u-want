@@ -16,6 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { api, ApiError } from "@/lib/api";
 import { useCanWrite } from "@/lib/connectivity";
+import { useT } from "@/lib/i18n";
 import {
   applyLookup,
   looksLikeMapsLink,
@@ -24,20 +25,19 @@ import {
   type Filled,
   type MapsLookup,
 } from "@/lib/maps-lookup";
+import type { Messages } from "@/lib/messages";
 import {
   isWebUrl,
   placeHref,
   limits,
-  priceBandLabels,
   priceBands,
-  statusLabels,
   type Duplicate,
   type Place,
   type PlaceInput,
   type Point,
 } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
-import { findTikTokLink, type LinkField, type TikTokReason } from "@/lib/tiktok-lookup";
+import { findTikTokLink, type LinkField } from "@/lib/tiktok-lookup";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 
 const emptyInput: PlaceInput = {
@@ -60,27 +60,9 @@ type LookupState =
   | { kind: "done"; result: MapsLookup }
   | { kind: "failed"; message: string };
 
-const reasonMessages: Record<string, string> = {
-  not_a_place: "Link này không trỏ tới một quán",
-  unreachable: "Không đọc được link lúc này",
-};
-
-const tiktokMessages: Partial<Record<TikTokReason, string>> = {
-  not_a_post: "Link này không trỏ tới một video",
-  unreachable: "Không đọc được video này, vẫn lưu link được",
-  no_caption: "Video này không có caption để đọc",
-  nothing_found: "Không thấy tag, món hay khu vực trong caption",
-};
-
-const serverMessages: Record<string, string> = {
-  required: "Không được để trống",
-  too_long: "Dài quá rồi",
-  invalid: "Không hợp lệ",
-};
-
-function maxLength(limit: number) {
+function maxLength(t: Messages, limit: number) {
   return ({ value }: { value: string }) =>
-    value.trim().length > limit ? `Tối đa ${limit} ký tự` : undefined;
+    value.trim().length > limit ? t.common.maxCharacters(limit) : undefined;
 }
 
 type PlaceFormProps = {
@@ -93,6 +75,7 @@ type PlaceFormProps = {
 };
 
 export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLabel, save, onSaved }: PlaceFormProps) {
+  const t = useT();
   const saved = useRef<Place | null>(null);
   const mapsPlaceId = useRef<string | undefined>(undefined);
   const mapsPosition = useRef<Point | null>(null);
@@ -123,11 +106,11 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
         } catch (e) {
           if (e instanceof ApiError && e.code === "validation_failed") {
             const fields = Object.fromEntries(
-              Object.entries(e.fields).map(([field, code]) => [field, serverMessages[code] ?? code]),
+              Object.entries(e.fields).map(([field, code]) => [field, t.form.problems[code] ?? code]),
             );
-            return { form: "Kiểm tra lại mấy ô bị đánh dấu.", fields };
+            return { form: t.form.checkFields, fields };
           }
-          return "Có lỗi xảy ra, thử lại sau.";
+          return t.common.somethingWrong;
         }
       },
     },
@@ -162,12 +145,12 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
       <>
         {placeId && findTikTokLink(value) && !loading && (
           <Button type="button" variant="outline" size="sm" onClick={() => void tiktok.run(field)}>
-            Lấy từ link
+            {t.form.fillFromLink}
           </Button>
         )}
         {active && <TikTokStatus state={state} />}
         {active && state.kind === "done" && state.result.matches.length > 0 && (
-          <PlaceMatchWarning title="Video này lưu ở quán khác rồi" matches={state.result.matches} />
+          <PlaceMatchWarning title={t.form.videoSaved} matches={state.result.matches} />
         )}
       </>
     );
@@ -207,7 +190,7 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
       setLookup({ kind: "done", result });
     } catch (e) {
       if (lookupFor.current !== text) return;
-      setLookup({ kind: "failed", message: lookupFailure(e) });
+      setLookup({ kind: "failed", message: lookupFailure(t, e) });
     }
   }
 
@@ -246,13 +229,13 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
       <form.Field
         name="name"
         validators={{
-          onBlur: maxLength(limits.name),
-          onSubmit: ({ value }) => (value.trim() === "" ? "Nhập tên quán" : undefined),
+          onBlur: maxLength(t, limits.name),
+          onSubmit: ({ value }) => (value.trim() === "" ? t.form.nameRequired : undefined),
         }}
       >
         {(field) => (
           <div className="space-y-2">
-            <FieldLabel htmlFor={field.name} fromLink={isFromLink("name", field.state.value)}>Tên quán *</FieldLabel>
+            <FieldLabel htmlFor={field.name} fromLink={isFromLink("name", field.state.value)}>{t.form.name} *</FieldLabel>
             <Input
               id={field.name}
               autoFocus
@@ -266,31 +249,31 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
             <FieldError errors={field.state.meta.errors} />
             {duplicates.data && duplicates.data.length > 0 && (
               <div role="status" className="rounded-3xl bg-amber-50 p-4 text-sm text-amber-900">
-                <p>Hình như lưu rồi nè:</p>
+                <p>{t.form.maybeSaved}</p>
                 <ul className="mt-1 list-disc pl-5">
                   {duplicates.data.map((d) => (
                     <li key={d.id}>
                       <Link href={placeHref(d.id)} className="underline" target="_blank">
                         {d.name}
                       </Link>{" "}
-                      ({d.removedAt ? "đã xoá" : statusLabels[d.status]})
+                      ({d.removedAt ? t.form.alreadyRemoved : t.status[d.status]})
                     </li>
                   ))}
                 </ul>
-                <p className="mt-1 text-xs">Vẫn lưu được nếu là quán khác.</p>
+                <p className="mt-1 text-xs">{t.form.canStillSave}</p>
               </div>
             )}
           </div>
         )}
       </form.Field>
 
-      <form.Field name="dishes" validators={{ onBlur: maxLength(limits.dishes) }}>
+      <form.Field name="dishes" validators={{ onBlur: maxLength(t, limits.dishes) }}>
         {(field) => (
           <div className="space-y-2">
-            <FieldLabel htmlFor={field.name} fromLink={isFromLink("dishes", field.state.value)}>Món</FieldLabel>
+            <FieldLabel htmlFor={field.name} fromLink={isFromLink("dishes", field.state.value)}>{t.place.dishes}</FieldLabel>
             <Input
               id={field.name}
-              placeholder="vd: phở tái lăn"
+              placeholder={t.form.dishesExample}
               className="h-11 text-base"
               value={field.state.value}
               onBlur={field.handleBlur}
@@ -303,10 +286,10 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
       </form.Field>
 
       <div className="grid grid-cols-2 gap-3">
-        <form.Field name="area" validators={{ onBlur: maxLength(limits.area) }}>
+        <form.Field name="area" validators={{ onBlur: maxLength(t, limits.area) }}>
           {(field) => (
             <div className="space-y-2">
-              <FieldLabel htmlFor={field.name} fromLink={isFromLink("area", field.state.value)}>Khu vực</FieldLabel>
+              <FieldLabel htmlFor={field.name} fromLink={isFromLink("area", field.state.value)}>{t.place.area}</FieldLabel>
               <AreaInput
                 id={field.name}
                 value={field.state.value}
@@ -322,7 +305,7 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
         <form.Field name="priceBand">
           {(field) => (
             <div className="space-y-2">
-              <Label htmlFor={field.name}>Giá / người</Label>
+              <Label htmlFor={field.name}>{t.place.price}</Label>
               <Select
                 value={field.state.value === "" ? noPrice : field.state.value}
                 onValueChange={(v) => field.handleChange(v === noPrice ? "" : (v as PlaceInput["priceBand"]))}
@@ -331,10 +314,10 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value={noPrice}>Chưa biết</SelectItem>
+                  <SelectItem value={noPrice}>{t.form.noPrice}</SelectItem>
                   {priceBands.map((band) => (
                     <SelectItem key={band} value={band}>
-                      {priceBandLabels[band]}
+                      {t.price[band]}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -349,7 +332,7 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
         {(field) => (
           <div className="space-y-2">
             <FieldLabel htmlFor={field.name} fromLink={tiktok.filled.tags.length > 0} detail={tiktok.filled.tags.join(", ")}>
-              Tag
+              {t.common.tag}
             </FieldLabel>
             <TagPicker id={field.name} value={field.state.value} onChange={(tags) => {
                 tiktok.onTagsChange(tags);
@@ -366,14 +349,14 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
           onBlur: ({ value }) => {
             const v = value.trim();
             if (v === "") return undefined;
-            if (v.length > limits.mapsUrl) return `Tối đa ${limits.mapsUrl} ký tự`;
-            return isWebUrl(v) ? undefined : "Link phải bắt đầu bằng http:// hoặc https://";
+            if (v.length > limits.mapsUrl) return t.common.maxCharacters(limits.mapsUrl);
+            return isWebUrl(v) ? undefined : t.form.linkInvalid;
           },
         }}
       >
         {(field) => (
           <div className="space-y-2">
-            <Label htmlFor={field.name}>Link Google Maps</Label>
+            <Label htmlFor={field.name}>{t.form.mapsLink}</Label>
             <Input
               id={field.name}
               type="url"
@@ -392,7 +375,7 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
             <FieldError errors={field.state.meta.errors} />
             {placeId && looksLikeMapsLink(field.state.value) && lookup.kind !== "loading" && (
               <Button type="button" variant="outline" size="sm" onClick={() => void runLookup(field.state.value.trim())}>
-                Lấy từ link
+                {t.form.fillFromLink}
               </Button>
             )}
             {positionBy && field.state.value.trim() !== initial.mapsUrl && (
@@ -403,23 +386,23 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
                   onCheckedChange={(checked) => setKeepPosition(checked === true)}
                 />
                 <Label htmlFor="keep-position" className="font-normal">
-                  Giữ vị trí {positionBy} đã đặt
+                  {t.form.keepPosition(positionBy)}
                 </Label>
               </div>
             )}
             <LookupStatus state={lookup} />
             {lookup.kind === "done" && lookup.result.matches.length > 0 && (
-              <PlaceMatchWarning title="Quán này có trong danh sách rồi" matches={lookup.result.matches} />
+              <PlaceMatchWarning title={t.form.alreadyListed} matches={lookup.result.matches} />
             )}
             {tiktokSection("mapsUrl", field.state.value)}
           </div>
         )}
       </form.Field>
 
-      <form.Field name="note" validators={{ onBlur: maxLength(limits.note) }}>
+      <form.Field name="note" validators={{ onBlur: maxLength(t, limits.note) }}>
         {(field) => (
           <div className="space-y-2">
-            <FieldLabel htmlFor={field.name} fromLink={isFromLink("note", field.state.value)}>Ghi chú</FieldLabel>
+            <FieldLabel htmlFor={field.name} fromLink={isFromLink("note", field.state.value)}>{t.place.note}</FieldLabel>
             <Textarea
               id={field.name}
               rows={3}
@@ -451,7 +434,7 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
       <form.Subscribe selector={(s) => s.isSubmitting}>
         {(isSubmitting) => (
           <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={isSubmitting || write.disabled}>
-            {isSubmitting ? "Đang lưu..." : submitLabel}
+            {isSubmitting ? t.form.saving : submitLabel}
           </Button>
         )}
       </form.Subscribe>
@@ -467,27 +450,29 @@ function isPaste(event: Event) {
 type FieldLabelProps = { htmlFor: string; fromLink: boolean; detail?: string; children: ReactNode };
 
 function FieldLabel({ htmlFor, fromLink, detail, children }: FieldLabelProps) {
+  const t = useT();
   return (
     <div className="flex items-baseline justify-between gap-2">
       <Label htmlFor={htmlFor}>{children}</Label>
       {fromLink && (
-        <span className="truncate text-xs leading-none text-muted-foreground">{detail ? `từ link: ${detail}` : "từ link"}</span>
+        <span className="truncate text-xs leading-none text-muted-foreground">{t.form.fromLink(detail)}</span>
       )}
     </div>
   );
 }
 
 function TikTokStatus({ state }: { state: TikTokState }) {
+  const t = useT();
   const messages: string[] = [];
-  if (state.kind === "loading") messages.push("Đang đọc link TikTok…");
+  if (state.kind === "loading") messages.push(t.link.readingTikTok);
   if (state.kind === "failed") messages.push(state.message);
   if (state.kind === "done") {
-    const reason = state.result.reason && tiktokMessages[state.result.reason];
+    const reason = state.result.reason && t.link.tiktok[state.result.reason];
     if (reason) messages.push(reason);
     if (state.result.areasFound.length > 0) {
-      messages.push(`Caption nhắc nhiều khu vực: ${state.result.areasFound.join(", ")}`);
+      messages.push(t.link.manyAreas(state.result.areasFound.join(", ")));
     }
-    if (state.shortened) messages.push("Caption dài quá nên đã rút gọn");
+    if (state.shortened) messages.push(t.link.shortened);
   }
   if (messages.length === 0) return null;
   return (
@@ -498,10 +483,11 @@ function TikTokStatus({ state }: { state: TikTokState }) {
 }
 
 function LookupStatus({ state }: { state: LookupState }) {
+  const t = useT();
   let message: string | undefined;
-  if (state.kind === "loading") message = "Đang đọc link…";
+  if (state.kind === "loading") message = t.link.reading;
   if (state.kind === "failed") message = state.message;
-  if (state.kind === "done" && state.result.reason) message = reasonMessages[state.result.reason];
+  if (state.kind === "done" && state.result.reason) message = t.link.maps[state.result.reason];
   if (!message) return null;
   return (
     <p role="status" className="text-sm text-muted-foreground">

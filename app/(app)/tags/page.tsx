@@ -19,22 +19,20 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { api, ApiError } from "@/lib/api";
+import { useT } from "@/lib/i18n";
+import type { Messages } from "@/lib/messages";
 import { limits, type TagWithCount } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
 
-const nameErrors: Record<string, string> = {
-  required: "Nhập tên tag",
-  too_long: `Tối đa ${limits.tag} ký tự`,
-};
-
-function errorMessage(e: unknown): string {
+function errorMessage(t: Messages, e: unknown): string {
   if (e instanceof ApiError && e.code === "validation_failed") {
-    return nameErrors[e.fields.name] ?? "Tên tag không hợp lệ";
+    if (e.fields.name === "required") return t.tags.nameRequired;
+    return e.fields.name === "too_long" ? t.common.maxCharacters(limits.tag) : t.tags.nameInvalid;
   }
   if (e instanceof ApiError && e.status === 404) {
-    return "Tag này không còn nữa.";
+    return t.tags.gone;
   }
-  return "Có lỗi xảy ra, thử lại sau.";
+  return t.common.somethingWrong;
 }
 
 function useInvalidateTags() {
@@ -48,14 +46,16 @@ function useInvalidateTags() {
 }
 
 export default function TagsPage() {
+  const t = useT();
   return (
-    <RequiresConnection title="Tag">
+    <RequiresConnection title={t.common.tag}>
       <TagsPageOnline />
     </RequiresConnection>
   );
 }
 
 function TagsPageOnline() {
+  const t = useT();
   const tags = useQuery({
     queryKey: queryKeys.tags,
     queryFn: () => api<{ items: TagWithCount[] }>("/api/tags"),
@@ -64,7 +64,7 @@ function TagsPageOnline() {
   const taste = useQuery({
     queryKey: queryKeys.tagTaste,
     queryFn: () => api<{ items: TagTaste[] }>("/api/tags/taste"),
-    select: (data) => new Map(data.items.map((t) => [t.tagId, t])),
+    select: (data) => new Map(data.items.map((item) => [item.tagId, item])),
     staleTime: 0,
   });
 
@@ -72,28 +72,28 @@ function TagsPageOnline() {
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         <Button variant="ghost" size="icon" asChild>
-          <Link href="/" aria-label="Quay lại">
+          <Link href="/" aria-label={t.common.back}>
             <ArrowLeft />
           </Link>
         </Button>
-        <h1 className="text-xl font-semibold">Tag</h1>
+        <h1 className="text-xl font-semibold">{t.common.tag}</h1>
       </div>
       <CreateTagForm />
       {tags.isPending ? (
-        <p className="text-muted-foreground">Đang tải...</p>
+        <p className="text-muted-foreground">{t.common.loading}</p>
       ) : tags.isError ? (
-        <p>Không tải được, thử lại sau.</p>
+        <p>{t.common.loadFailed}</p>
       ) : (
         <ul className="divide-y overflow-hidden rounded-4xl bg-card shadow-md ring-1 ring-foreground/5">
-          {tags.data.map((t) => (
-            <li key={t.id} className="flex items-center gap-2 py-2 pr-2 pl-4">
+          {tags.data.map((tag) => (
+            <li key={tag.id} className="flex items-center gap-2 py-2 pr-2 pl-4">
               <div className="min-w-0 flex-1">
-                <p className="truncate font-medium">{t.name}</p>
-                <p className="text-xs text-muted-foreground">{t.placeCount} quán</p>
-                <TagTasteLine name={t.name} taste={taste.data?.get(t.id)} />
+                <p className="truncate font-medium">{tag.name}</p>
+                <p className="text-xs text-muted-foreground">{t.tags.placeCount(tag.placeCount)}</p>
+                <TagTasteLine name={tag.name} taste={taste.data?.get(tag.id)} />
               </div>
-              <RenameDialog tag={t} />
-              <DeleteDialog tag={t} />
+              <RenameDialog tag={tag} />
+              <DeleteDialog tag={tag} />
             </li>
           ))}
         </ul>
@@ -103,16 +103,17 @@ function TagsPageOnline() {
 }
 
 function CreateTagForm() {
+  const t = useT();
   const [name, setName] = useState("");
   const invalidate = useInvalidateTags();
   const create = useMutation({
     mutationFn: (value: string) => api<TagWithCount>("/api/tags", { method: "POST", body: { name: value } }),
     onSuccess: async (tag) => {
       setName("");
-      toast.success(`Đã có tag "${tag.name}"`);
+      toast.success(t.tags.created(tag.name));
       await invalidate();
     },
-    onError: (e) => toast.error(errorMessage(e)),
+    onError: (e) => toast.error(errorMessage(t, e)),
   });
 
   const submit = (e: FormEvent) => {
@@ -125,20 +126,21 @@ function CreateTagForm() {
       <Input
         value={name}
         maxLength={limits.tag}
-        placeholder="Tag mới"
-        aria-label="Tên tag mới"
+        placeholder={t.tags.newTag}
+        aria-label={t.tags.newName}
         className="h-11 text-base"
         onChange={(e) => setName(e.target.value)}
       />
       <Button type="submit" className="h-11" disabled={create.isPending || name.trim() === ""}>
         <Plus />
-        Thêm
+        {t.common.add}
       </Button>
     </form>
   );
 }
 
 function RenameDialog({ tag }: { tag: TagWithCount }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(tag.name);
   const [error, setError] = useState<string | null>(null);
@@ -150,7 +152,7 @@ function RenameDialog({ tag }: { tag: TagWithCount }) {
       api<TagWithCount>(`/api/tags/${tag.id}`, { method: "PATCH", body: { name, merge } }),
     onSuccess: async (result) => {
       setOpen(false);
-      toast.success(result.id === tag.id ? `Đã đổi thành "${result.name}"` : `Đã gộp vào "${result.name}"`);
+      toast.success(result.id === tag.id ? t.tags.renamed(result.name) : t.tags.merged(result.name));
       await invalidate();
     },
     onError: (e) => {
@@ -158,7 +160,7 @@ function RenameDialog({ tag }: { tag: TagWithCount }) {
         setMergeTarget((e.body as { target: TagWithCount }).target);
         return;
       }
-      setError(errorMessage(e));
+      setError(errorMessage(t, e));
     },
   });
 
@@ -174,20 +176,19 @@ function RenameDialog({ tag }: { tag: TagWithCount }) {
         setOpen(next);
       }}
     >
-      <Button variant="ghost" size="icon" aria-label={`Đổi tên ${tag.name}`} onClick={() => setOpen(true)}>
+      <Button variant="ghost" size="icon" aria-label={t.tags.rename(tag.name)} onClick={() => setOpen(true)}>
         <Pencil />
       </Button>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Đổi tên tag</DialogTitle>
+          <DialogTitle>{t.tags.renameTitle}</DialogTitle>
           <DialogDescription>
-            {tag.placeCount} quán đang dùng &ldquo;{tag.name}&rdquo; sẽ đổi theo.
+            {t.tags.renameHint(tag.placeCount, tag.name)}
           </DialogDescription>
         </DialogHeader>
         {mergeTarget ? (
           <p className="rounded-3xl bg-amber-50 p-4 text-sm text-amber-900">
-            Đã có tag &ldquo;{mergeTarget.name}&rdquo; ({mergeTarget.placeCount} quán). Gộp &ldquo;{tag.name}&rdquo; vào
-            đó? Quán nào đang gắn &ldquo;{tag.name}&rdquo; sẽ chuyển sang &ldquo;{mergeTarget.name}&rdquo;.
+            {t.tags.mergeHint(tag.name, mergeTarget.name, mergeTarget.placeCount)}
           </p>
         ) : (
           <form
@@ -202,7 +203,7 @@ function RenameDialog({ tag }: { tag: TagWithCount }) {
               autoFocus
               onFocus={(e) => e.target.select()}
               maxLength={limits.tag}
-              aria-label="Tên mới"
+              aria-label={t.tags.renameInput}
               className="h-11 text-base"
               onChange={(e) => {
                 setName(e.target.value);
@@ -219,16 +220,16 @@ function RenameDialog({ tag }: { tag: TagWithCount }) {
         <DialogFooter>
           <DialogClose asChild>
             <Button variant="outline" className="h-11">
-              Thôi
+              {t.common.cancel}
             </Button>
           </DialogClose>
           {mergeTarget ? (
             <Button className="h-11" disabled={rename.isPending} onClick={() => rename.mutate(true)}>
-              Gộp
+              {t.tags.merge}
             </Button>
           ) : (
             <Button className="h-11" disabled={rename.isPending || name.trim() === ""} onClick={() => rename.mutate(false)}>
-              Lưu
+              {t.common.save}
             </Button>
           )}
         </DialogFooter>
@@ -238,40 +239,39 @@ function RenameDialog({ tag }: { tag: TagWithCount }) {
 }
 
 function DeleteDialog({ tag }: { tag: TagWithCount }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const invalidate = useInvalidateTags();
   const remove = useMutation({
     mutationFn: () => api(`/api/tags/${tag.id}`, { method: "DELETE" }),
     onSuccess: async () => {
       setOpen(false);
-      toast.success(`Đã xoá tag "${tag.name}"`);
+      toast.success(t.tags.removed(tag.name));
       await invalidate();
     },
-    onError: (e) => toast.error(errorMessage(e)),
+    onError: (e) => toast.error(errorMessage(t, e)),
   });
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <Button variant="ghost" size="icon" aria-label={`Xoá ${tag.name}`} onClick={() => setOpen(true)}>
+      <Button variant="ghost" size="icon" aria-label={t.tags.remove(tag.name)} onClick={() => setOpen(true)}>
         <Trash2 />
       </Button>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Xoá tag &ldquo;{tag.name}&rdquo;?</DialogTitle>
+          <DialogTitle>{t.tags.removeTitle(tag.name)}</DialogTitle>
           <DialogDescription>
-            {tag.placeCount > 0
-              ? `Tag này đang gắn với ${tag.placeCount} quán, xoá thì mấy quán đó mất tag này. Không hoàn tác được.`
-              : "Chưa quán nào dùng tag này."}
+            {t.tags.removeHint(tag.placeCount)}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <DialogClose asChild>
             <Button variant="outline" className="h-11">
-              Thôi
+              {t.common.cancel}
             </Button>
           </DialogClose>
           <Button variant="destructive" className="h-11" disabled={remove.isPending} onClick={() => remove.mutate()}>
-            Xoá
+            {t.common.remove}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -5,12 +5,14 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/api";
 import { useCanWrite } from "@/lib/connectivity";
+import { useT } from "@/lib/i18n";
 import { lookupFailure, looksLikeMapsLink } from "@/lib/maps-lookup";
 import type { Place } from "@/lib/places";
 
 type Progress = { done: number; total: number; missing: string[]; running: boolean; stopped?: string };
 
 export function FindOldPlaces({ places }: { places: Place[] }) {
+  const t = useT();
   const [progress, setProgress] = useState<Progress | null>(null);
   const mounted = useRef(true);
   const queryClient = useQueryClient();
@@ -36,7 +38,7 @@ export function FindOldPlaces({ places }: { places: Place[] }) {
         if (!res.found) missing.push(place.name);
       } catch (e) {
         if (!(e instanceof ApiError && e.status === 404)) {
-          stopped = lookupFailure(e);
+          stopped = lookupFailure(t, e);
           break;
         }
       }
@@ -54,17 +56,17 @@ export function FindOldPlaces({ places }: { places: Place[] }) {
       {progress && (
         <p role="status">
           {progress.running
-            ? `Đang tìm ${progress.done}/${progress.total}…`
-            : `Tìm được ${progress.done - progress.missing.length}/${progress.total} quán.`}
+            ? t.nearby.finding(progress.done, progress.total)
+            : t.nearby.found(progress.done - progress.missing.length, progress.total)}
         </p>
       )}
       {progress && !progress.running && progress.missing.length > 0 && (
-        <p className="text-muted-foreground">Không tìm được: {progress.missing.join(", ")}</p>
+        <p className="text-muted-foreground">{t.nearby.notFoundPlaces(progress.missing.join(", "))}</p>
       )}
       {progress?.stopped && <p className="text-muted-foreground">{progress.stopped}</p>}
       {waiting.length > 0 && !progress?.running && (
         <Button variant="outline" className="h-10" disabled={write.disabled} onClick={() => void start()}>
-          Tìm vị trí cho quán cũ
+          {t.nearby.findOld}
         </Button>
       )}
     </div>

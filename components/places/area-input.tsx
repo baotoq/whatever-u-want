@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useState, type KeyboardEvent } from "react";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import { limits } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
 import { fold } from "@/lib/text";
@@ -19,6 +20,7 @@ type AreaInputProps = {
 };
 
 export function AreaInput({ id, value, onChange, onBlur, onKeyDown, invalid }: AreaInputProps) {
+  const t = useT();
   const [focused, setFocused] = useState(false);
   const prefix = useDebouncedValue(fold(value), 250);
   const areas = useQuery({
@@ -36,7 +38,7 @@ export function AreaInput({ id, value, onChange, onBlur, onKeyDown, invalid }: A
         value={value}
         maxLength={limits.area}
         autoComplete="off"
-        placeholder="vd: Quận 1"
+        placeholder={t.form.areaExample}
         className="h-11 text-base"
         aria-invalid={invalid}
         onFocus={() => setFocused(true)}

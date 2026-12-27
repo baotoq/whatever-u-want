@@ -18,12 +18,14 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { api, ApiError } from "@/lib/api";
 import { useCanWrite } from "@/lib/connectivity";
+import { useT } from "@/lib/i18n";
 import type { Place } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
 
 const maxReasonLength = 500;
 
 export function usePlaceAction(place: Place) {
+  const t = useT();
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (fn: () => Promise<Place | undefined>) => fn(),
@@ -38,10 +40,10 @@ export function usePlaceAction(place: Place) {
     onError: (e) => {
       const message =
         e instanceof ApiError && e.status === 409
-          ? "Quán vừa được đổi ở chỗ khác, tải lại rồi thử nhé."
+          ? t.place.changedElsewhere
           : e instanceof ApiError && e.status === 404
-            ? "Quán này không còn nữa."
-            : "Có lỗi xảy ra, thử lại sau.";
+            ? t.place.gone
+            : t.common.somethingWrong;
       toast.error(message);
       return queryClient.invalidateQueries({ queryKey: queryKeys.place(place.id) });
     },
@@ -49,6 +51,7 @@ export function usePlaceAction(place: Place) {
 }
 
 export function BlacklistDialog({ place, onBlacklisted }: { place: Place; onBlacklisted?: (place: Place) => void }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const action = usePlaceAction(place);
@@ -64,21 +67,21 @@ export function BlacklistDialog({ place, onBlacklisted }: { place: Place; onBlac
     >
       <Button variant="destructive" className="h-11" disabled={write.disabled} onClick={() => setOpen(true)}>
         <Ban />
-        Chê
+        {t.place.blacklist}
       </Button>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Chê {place.name}?</DialogTitle>
-          <DialogDescription>Quán sẽ bị ẩn khỏi danh sách. Bỏ chê lúc nào cũng được.</DialogDescription>
+          <DialogTitle>{t.place.blacklistTitle(place.name)}</DialogTitle>
+          <DialogDescription>{t.place.blacklistHint}</DialogDescription>
         </DialogHeader>
         <div className="space-y-2">
-          <Label htmlFor="blacklist-reason">Lý do (không bắt buộc)</Label>
+          <Label htmlFor="blacklist-reason">{t.place.blacklistReason}</Label>
           <Textarea
             id="blacklist-reason"
             rows={3}
             maxLength={maxReasonLength}
             className="text-base"
-            placeholder="vd: nước dùng nhạt"
+            placeholder={t.place.blacklistExample}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
           />
@@ -89,7 +92,7 @@ export function BlacklistDialog({ place, onBlacklisted }: { place: Place; onBlac
         <DialogFooter>
           <DialogClose asChild>
             <Button variant="outline" className="h-11">
-              Thôi
+              {t.common.cancel}
             </Button>
           </DialogClose>
           <Button
@@ -108,7 +111,7 @@ export function BlacklistDialog({ place, onBlacklisted }: { place: Place; onBlac
               )
             }
           >
-            Chê luôn
+            {t.place.blacklistConfirm}
           </Button>
         </DialogFooter>
       </DialogContent>

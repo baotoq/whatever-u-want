@@ -3,6 +3,7 @@
 import { ExternalLink } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n";
 import { profileHref } from "@/lib/reviewers";
 
 const embedOrigin = "https://www.tiktok.com";
@@ -10,6 +11,7 @@ const giveUpMs = 12_000;
 const giveUpAfterLoadMs = 4_000;
 
 export function CreatorEmbed({ handle }: { handle: string }) {
+  const t = useT();
   const frame = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(0);
   const [gaveUp, setGaveUp] = useState(false);
@@ -37,14 +39,14 @@ export function CreatorEmbed({ handle }: { handle: string }) {
 
   return (
     <div className="relative space-y-3">
-      {!shown && !gaveUp && <p className="text-sm text-muted-foreground">Đang mở TikTok...</p>}
-      {!shown && gaveUp && <p className="text-sm">TikTok chưa hiện được ở đây, bấm nút dưới để xem trên TikTok nhé.</p>}
+      {!shown && !gaveUp && <p className="text-sm text-muted-foreground">{t.reviewers.openingTikTok}</p>}
+      {!shown && gaveUp && <p className="text-sm">{t.reviewers.tiktokFailed}</p>}
       <iframe
         ref={frame}
         // TikTok's page sends messages only to a frame with this name prefix.
         name={`__tt_embed__${handle}`}
-        title={`Video của @${handle} trên TikTok`}
-        src={`${embedOrigin}/embed/@${handle}?lang=vi-VN`}
+        title={t.reviewers.videosOf(handle)}
+        src={`${embedOrigin}/embed/@${handle}?lang=${t.tiktokLanguage}`}
         sandbox="allow-popups allow-popups-to-escape-sandbox allow-scripts allow-same-origin"
         className={shown ? "block w-full rounded-2xl" : "invisible absolute w-full"}
         style={{ height }}
@@ -53,7 +55,7 @@ export function CreatorEmbed({ handle }: { handle: string }) {
       <Button asChild variant="outline" className="h-11 w-full">
         <a href={profileHref(handle)} target="_blank" rel="noopener noreferrer">
           <ExternalLink />
-          Mở @{handle} trên TikTok
+          {t.reviewers.openOnTikTok(handle)}
         </a>
       </Button>
     </div>

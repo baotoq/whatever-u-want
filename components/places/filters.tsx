@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { sheetFilterCount, type PlaceFilters } from "@/lib/filters";
+import { useT } from "@/lib/i18n";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 
 type FiltersProps = {
@@ -15,6 +16,7 @@ type FiltersProps = {
 };
 
 export function Filters({ value, onChange }: FiltersProps) {
+  const t = useT();
   const [search, setSearch] = useState(value.q);
   const [syncedQ, setSyncedQ] = useState(value.q);
   if (value.q !== syncedQ) {
@@ -41,16 +43,16 @@ export function Filters({ value, onChange }: FiltersProps) {
         <Input
           type="search"
           value={search}
-          placeholder="Tìm tên quán hoặc món"
-          aria-label="Tìm quán"
+          placeholder={t.filters.searchPlaceholder}
+          aria-label={t.filters.search}
           className="h-11 pl-10 text-base"
           onChange={(e) => setSearch(e.target.value)}
         />
       </div>
       <FilterSheet value={value} onChange={onChange} showBlacklisted>
-        <Button variant="outline" className="h-11 gap-1.5" aria-label="Bộ lọc">
+        <Button variant="outline" className="h-11 gap-1.5" aria-label={t.filters.label}>
           <SlidersHorizontal />
-          Lọc
+          {t.filters.button}
           {count > 0 && <Badge className="ml-0.5 h-5 min-w-5 px-1">{count}</Badge>}
         </Button>
       </FilterSheet>

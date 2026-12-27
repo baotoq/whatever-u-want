@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/lib/i18n";
 import { lookupFailure } from "@/lib/maps-lookup";
 import type { PlaceInput } from "@/lib/places";
 import {
@@ -26,6 +27,7 @@ type Options = {
 };
 
 export function useTikTokLookup({ placeId, initial, read, write }: Options) {
+  const t = useT();
   const [state, setState] = useState<TikTokState>({ kind: "idle" });
   const [filled, setFilled] = useState<TikTokFilled>({ tags: [] });
   const latestFilled = useRef(filled);
@@ -69,7 +71,7 @@ export function useTikTokLookup({ placeId, initial, read, write }: Options) {
       write(applied.values);
       setState({ kind: "done", field, result, shortened: applied.shortened });
     } catch (e) {
-      if (running.current === id) setState({ kind: "failed", field, message: lookupFailure(e) });
+      if (running.current === id) setState({ kind: "failed", field, message: lookupFailure(t, e) });
     }
   }
 

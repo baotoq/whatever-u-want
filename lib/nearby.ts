@@ -1,5 +1,6 @@
 import { api } from "@/lib/api";
 import { distanceLimits, filtersToParams, type DistanceLimit, type PlaceFilters } from "@/lib/filters";
+import type { Messages } from "@/lib/messages";
 import { locate } from "@/lib/location";
 import type { Place, Point } from "@/lib/places";
 
@@ -13,12 +14,11 @@ export function distanceBetween(a: Point, b: Point) {
   return 2 * earthRadius * Math.asin(Math.sqrt(h));
 }
 
-const kilometres = new Intl.NumberFormat("vi-VN", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-
-export function distanceLabel(metres: number, exact: boolean) {
+export function distanceLabel(t: Messages, metres: number, exact: boolean) {
   const rounded = Math.round(metres / 50) * 50;
+  const kilometres = new Intl.NumberFormat(t.intl, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   const text = rounded < 1000 ? `${rounded} m` : `${kilometres.format(metres / 1000)} km`;
-  return exact ? text : `khoảng ${text}`;
+  return exact ? text : t.nearby.about(text);
 }
 
 export type NearPlace = { place: Place; metres: number };

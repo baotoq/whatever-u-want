@@ -1,4 +1,5 @@
 import type { Partner } from "@/lib/api";
+import { formatDate, type Messages } from "@/lib/messages";
 import type { MealPhoto } from "@/lib/photos";
 import type { Meal, PlaceStatus } from "@/lib/places";
 
@@ -38,14 +39,6 @@ export type MonthSummary = {
 
 export type HistoryDay = { day: string; label: string; entries: HistoryEntry[]; lastPickId: string | null };
 
-const weekdayFormat = new Intl.DateTimeFormat("vi-VN", {
-  weekday: "long",
-  day: "numeric",
-  month: "numeric",
-  year: "numeric",
-  timeZone: "UTC",
-});
-
 function previousDay(day: string) {
   const d = new Date(`${day}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() - 1);
@@ -57,19 +50,25 @@ export function shortDate(day: string) {
   return `${date}/${month}/${year}`;
 }
 
-function dayLabel(day: string, today: string) {
-  if (day === today) return "Hôm nay";
-  if (day === previousDay(today)) return "Hôm qua";
-  const label = weekdayFormat.format(new Date(`${day}T00:00:00Z`));
+function dayLabel(t: Messages, day: string, today: string) {
+  if (day === today) return t.days.today;
+  if (day === previousDay(today)) return t.days.yesterday;
+  const label = formatDate(t, `${day}T00:00:00Z`, {
+    weekday: "long",
+    day: "numeric",
+    month: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
-export function groupByDay(entries: HistoryEntry[], today: string): HistoryDay[] {
+export function groupByDay(t: Messages, entries: HistoryEntry[], today: string): HistoryDay[] {
   const days: HistoryDay[] = [];
   for (const entry of entries) {
     let group = days.at(-1);
     if (group?.day !== entry.day) {
-      group = { day: entry.day, label: dayLabel(entry.day, today), entries: [], lastPickId: null };
+      group = { day: entry.day, label: dayLabel(t, entry.day, today), entries: [], lastPickId: null };
       days.push(group);
     }
     group.entries.push(entry);
@@ -86,7 +85,7 @@ export function shiftMonth(month: string, by: number) {
   return d.toISOString().slice(0, 7);
 }
 
-export function monthLabel(month: string) {
+export function monthLabel(t: Messages, month: string) {
   const [year, m] = month.split("-").map(Number);
-  return `Tháng ${m}/${year}`;
+  return t.days.month(m, year);
 }
