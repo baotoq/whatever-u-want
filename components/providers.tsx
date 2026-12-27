@@ -2,7 +2,8 @@
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import { useEffect, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ApiError } from "@/lib/api";
 import { onReconnect } from "@/lib/connectivity";
 import { useLocale } from "@/lib/i18n";
@@ -29,10 +30,9 @@ export function Providers({ children }: { children: ReactNode }) {
     document.documentElement.lang = locale;
   }, [locale]);
 
+  useFreshVersion();
+
   useEffect(() => {
-    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
-      void navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => undefined);
-    }
     void sendPendingSignOut();
     return onReconnect(() => {
       void sendPendingSignOut().then(() => {
@@ -49,4 +49,35 @@ export function Providers({ children }: { children: ReactNode }) {
       {process.env.NODE_ENV === "development" && <ReactQueryDevtools buttonPosition="bottom-left" />}
     </QueryClientProvider>
   );
+}
+
+// An installed app can stay open for days, so it looks for a new version each time it comes back.
+// The new version starts on the next change of page, never in the middle of a form.
+function useFreshVersion() {
+  const pathname = usePathname();
+  const outdated = useRef(false);
+
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
+    const worker = navigator.serviceWorker;
+    const hadVersion = worker.controller !== null;
+    const registered = worker.register("/sw.js", { scope: "/" }).catch(() => undefined);
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      void registered.then((r) => r?.update()).catch(() => undefined);
+    };
+    const onNewVersion = () => {
+      if (hadVersion) outdated.current = true;
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    worker.addEventListener("controllerchange", onNewVersion);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      worker.removeEventListener("controllerchange", onNewVersion);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (outdated.current && navigator.onLine) window.location.reload();
+  }, [pathname]);
 }

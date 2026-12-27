@@ -46,6 +46,14 @@ test("a tag tapped by accident stays, and one taken off comes back", async ({ pa
   await field.press("Enter");
 
   // Act
+  await field.fill("a");
+  await field.press("Backspace");
+  await field.press("Backspace");
+
+  // Assert
+  await expect(chosen).toBeVisible();
+
+  // Act
   await page.getByText(own, { exact: true }).click();
 
   // Assert
