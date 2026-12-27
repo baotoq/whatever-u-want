@@ -50,7 +50,7 @@ export function FindOldPlaces({ places }: { places: Place[] }) {
 
   if (waiting.length === 0 && !progress) return null;
   return (
-    <div className="space-y-2 rounded-lg border p-3 text-sm">
+    <div className="space-y-2 rounded-3xl bg-card shadow-md ring-1 ring-foreground/5 p-4 text-sm">
       {progress && (
         <p role="status">
           {progress.running

@@ -30,7 +30,7 @@ export function HistoryEntry({ entry, isLastPick }: { entry: Entry; isLastPick: 
   const href = !place.removed ? placeHref(place.id) : place.restorable ? "/removed" : null;
 
   return (
-    <li className="flex items-start gap-3 rounded-xl border p-3">
+    <li className="flex items-start gap-3 rounded-3xl bg-card shadow-md ring-1 ring-foreground/5 p-4">
       <p className="w-12 shrink-0 pt-0.5 text-sm tabular-nums text-muted-foreground">
         {entry.agreedAt ? mealNames[entry.meal ?? "dinner"] : timeFormat.format(new Date(entry.at))}
       </p>

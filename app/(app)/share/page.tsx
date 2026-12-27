@@ -79,7 +79,7 @@ function Setup() {
         Đang xem TikTok hay Google Maps thì bấm Chia sẻ, chọn <b>Lưu quán</b> là xong. Khỏi copy link, khỏi mở app.
       </p>
       {key.data && (
-        <div className="flex items-center gap-3 rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm">
+        <div className="flex items-center gap-3 rounded-3xl bg-muted p-4 text-sm">
           <p className="flex-1">{status(key.data)}</p>
           <Button variant="outline" className="h-10" disabled={turnOff.isPending} onClick={() => turnOff.mutate()}>
             Tắt

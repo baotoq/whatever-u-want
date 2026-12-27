@@ -54,11 +54,11 @@ export function FilterSheet({ value, onChange, showDistance = false, showBlackli
       }}
     >
       <SheetTrigger asChild>{children}</SheetTrigger>
-      <SheetContent side="bottom" className="max-h-[85dvh] rounded-t-2xl">
+      <SheetContent side="bottom" className="max-h-[85dvh] rounded-t-4xl">
         <SheetHeader>
           <SheetTitle>Lọc quán</SheetTitle>
         </SheetHeader>
-        <div className="space-y-5 overflow-y-auto px-4">
+        <div className="space-y-5 overflow-y-auto px-6">
           <Section title="Trạng thái">
             {statusFilters.map((s) => (
               <Chip key={s} selected={draft.status.includes(s)} onClick={() => setDraft((d) => ({ ...d, status: toggle(d.status, s) }))}>

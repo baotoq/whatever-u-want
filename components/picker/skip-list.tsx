@@ -7,7 +7,7 @@ export function SkipList({ skips }: { skips: Skip[] }) {
   return (
     <section className="space-y-2">
       <h2 className="text-sm text-muted-foreground">Đã bỏ qua ({skips.length})</h2>
-      <ul className="divide-y rounded-lg border text-sm">
+      <ul className="divide-y overflow-hidden rounded-3xl bg-card shadow-md ring-1 ring-foreground/5 text-sm">
         {skips.map((s) => (
           <li key={s.placeId} className="flex items-center justify-between gap-3 px-3 py-2">
             <span className="truncate">{s.placeName}</span>

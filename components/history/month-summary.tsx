@@ -17,7 +17,7 @@ export function MonthSummary({ month, onMonthChange }: { month: string; onMonthC
   const shown = data?.month ?? month;
 
   return (
-    <section className="space-y-3 rounded-2xl border bg-card p-4">
+    <section className="space-y-3 rounded-4xl bg-card shadow-md ring-1 ring-foreground/5 p-5">
       <div className="flex items-center justify-between gap-2">
         <Button
           variant="ghost"

@@ -84,7 +84,7 @@ function MissedPlace({ place, locking, onLock }: { place: Place; locking: boolea
   const meta = [place.area, place.priceBand && priceBandLabels[place.priceBand]].filter(Boolean).join(" · ");
 
   return (
-    <li className="space-y-3 rounded-xl border p-4">
+    <li className="space-y-3 rounded-4xl bg-card shadow-md ring-1 ring-foreground/5 p-5">
       <div className="space-y-1">
         {place.longUnpicked && <Badge variant="secondary">{longUnpickedLabel(place.longUnpicked)}</Badge>}
         <p className="font-medium">

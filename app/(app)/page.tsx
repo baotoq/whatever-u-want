@@ -88,7 +88,7 @@ function PlaceList() {
       <Filters value={filters} onChange={setFilters} />
       <nav className="flex gap-1.5">
         {pages.map(({ href, name, icon: Icon }) => (
-          <Button key={href} asChild variant="outline" className="h-14 flex-auto flex-col gap-1 px-1.5 text-xs">
+          <Button key={href} asChild variant="outline" className="h-14 flex-auto flex-col rounded-3xl gap-1 px-1.5 text-xs">
             <Link href={href}>
               <Icon />
               {name}

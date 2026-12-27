@@ -48,12 +48,12 @@ export function AreaInput({ id, value, onChange, onBlur, onKeyDown, invalid }: A
         onKeyDown={onKeyDown}
       />
       {suggestions.length > 0 && (
-        <ul className="absolute z-10 mt-1 max-h-48 w-full overflow-auto rounded-md border bg-popover p-1 shadow-md">
+        <ul className="absolute z-10 mt-1 max-h-48 w-full overflow-auto rounded-3xl bg-popover p-1.5 shadow-lg ring-1 ring-foreground/5">
           {suggestions.map((area) => (
             <li key={area}>
               <button
                 type="button"
-                className="w-full rounded-sm px-3 py-2.5 text-left text-base hover:bg-muted"
+                className="w-full rounded-2xl px-3 py-2.5 text-left text-base hover:bg-muted"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={() => {
                   onChange(area);

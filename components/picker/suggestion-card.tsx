@@ -9,7 +9,7 @@ export function SuggestionCard({ place }: { place: Place }) {
   const meta = [place.area, place.priceBand && priceBandLabels[place.priceBand]].filter(Boolean).join(" · ");
 
   return (
-    <div className="space-y-4 rounded-2xl border bg-card p-5 shadow-sm">
+    <div className="space-y-4 rounded-4xl bg-card shadow-md ring-1 ring-foreground/5 p-6">
       <div className="space-y-1">
         <div className="flex flex-wrap gap-1">
           <Badge variant={place.status === "been_there" ? "secondary" : "outline"}>{statusLabels[place.status]}</Badge>

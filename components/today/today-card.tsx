@@ -15,7 +15,7 @@ import { useToday } from "@/lib/offline-data";
 import { placeHref, priceBandLabels, type Meal, type Pick, type Place } from "@/lib/places";
 import { isNextWeek, lockedWhen, whenLabel, whenName, type Today } from "@/lib/today";
 
-const frame = "flex min-h-62 flex-col justify-between gap-3 rounded-2xl border p-4";
+const frame = "flex min-h-62 flex-col justify-between gap-3 rounded-4xl bg-card shadow-md ring-1 ring-foreground/5 p-5";
 const label = "Kèo tuần này";
 
 export function TodayCard() {
@@ -24,7 +24,7 @@ export function TodayCard() {
   const write = useCanWrite();
   const disabled = write.disabled || act.isPending || isPending;
 
-  if (!state) return isPending ? <div aria-hidden className={`${frame} animate-pulse bg-muted/50`} /> : null;
+  if (!state) return isPending ? <div aria-hidden className={`${frame} animate-pulse`} /> : null;
 
   return (
     <>
@@ -81,7 +81,7 @@ function NextDate({ state, place, today, disabled, act }: CardProps & { place: P
   };
 
   return (
-    <section aria-label={label} className={`${frame} border-primary/30 bg-primary/5`}>
+    <section aria-label={label} className={`${frame}`}>
       <div className="flex gap-3">
         <div className="min-w-0 flex-1 space-y-1">
           {plan.lockedBy && plan.lockedAt ? (
@@ -151,7 +151,7 @@ function NextDate({ state, place, today, disabled, act }: CardProps & { place: P
 
 function TodaysMeal({ state, pick, today, disabled, act, children }: CardProps & { pick: Pick; children: ReactNode }) {
   return (
-    <section aria-label={label} className={`${frame} border-primary/30 bg-primary/5`}>
+    <section aria-label={label} className={`${frame}`}>
       <div className="min-w-0 space-y-1">
         <LockedLine>
           {pick.by.displayName} chốt {lockedWhen(pick.agreedAt ?? pick.at, today)}

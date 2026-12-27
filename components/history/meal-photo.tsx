@@ -112,7 +112,7 @@ export function MealPhoto({ entry }: { entry: HistoryEntry }) {
       />
       {unsent ? (
         <div className="flex items-center gap-3">
-          <Image unoptimized src={unsent.preview} alt="Ảnh vừa chọn" width={96} height={96} className="size-24 rounded-lg object-cover opacity-60" />
+          <Image unoptimized src={unsent.preview} alt="Ảnh vừa chọn" width={96} height={96} className="size-24 rounded-2xl object-cover opacity-60" />
           {busy ? (
             <p role="status" className="text-sm text-muted-foreground">
               Đang gửi ảnh…

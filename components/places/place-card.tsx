@@ -11,7 +11,7 @@ export function PlaceCard({ place, distance }: { place: Place; distance?: string
   return (
     <Link
       href={placeHref(place.id)}
-      className="flex gap-3 rounded-xl border bg-card p-4 transition-colors hover:bg-muted/50 active:bg-muted"
+      className="flex gap-3 rounded-4xl bg-card shadow-md ring-1 ring-foreground/5 p-4 transition-colors hover:bg-muted/50 active:bg-muted"
     >
       <PlacePicture key={place.picture} picture={place.picture} />
       <div className="min-w-0 flex-1">

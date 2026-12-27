@@ -84,7 +84,7 @@ function TagsPageOnline() {
       ) : tags.isError ? (
         <p>Không tải được, thử lại sau.</p>
       ) : (
-        <ul className="divide-y rounded-xl border">
+        <ul className="divide-y overflow-hidden rounded-4xl bg-card shadow-md ring-1 ring-foreground/5">
           {tags.data.map((t) => (
             <li key={t.id} className="flex items-center gap-2 py-2 pr-2 pl-4">
               <div className="min-w-0 flex-1">
@@ -185,7 +185,7 @@ function RenameDialog({ tag }: { tag: TagWithCount }) {
           </DialogDescription>
         </DialogHeader>
         {mergeTarget ? (
-          <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+          <p className="rounded-3xl bg-amber-50 p-4 text-sm text-amber-900">
             Đã có tag &ldquo;{mergeTarget.name}&rdquo; ({mergeTarget.placeCount} quán). Gộp &ldquo;{tag.name}&rdquo; vào
             đó? Quán nào đang gắn &ldquo;{tag.name}&rdquo; sẽ chuyển sang &ldquo;{mergeTarget.name}&rdquo;.
           </p>
