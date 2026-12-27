@@ -105,7 +105,7 @@ function PlaceDetail({ place }: { place: Place }) {
       </div>
 
       {place.removedAt ? (
-        <div className="space-y-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+        <div className="space-y-3 rounded-lg bg-tertiary-container p-3 text-sm text-on-tertiary-container">
           <p>Quán này đã bị xoá lúc {dateFormat.format(new Date(place.removedAt))}. Khôi phục được trong 30 ngày.</p>
           <Button
             variant="outline"
@@ -122,7 +122,7 @@ function PlaceDetail({ place }: { place: Place }) {
           </Button>
         </div>
       ) : place.blacklist ? (
-        <div className="space-y-3 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm">
+        <div className="space-y-3 rounded-lg bg-error-container text-on-error-container p-3 text-sm">
           <p>
             <span className="font-medium">{place.blacklist.by.displayName}</span> chê lúc{" "}
             {dateFormat.format(new Date(place.blacklist.at))}
@@ -143,7 +143,7 @@ function PlaceDetail({ place }: { place: Place }) {
           </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-1 rounded-lg bg-muted p-1" role="group" aria-label="Trạng thái">
+        <div className="grid grid-cols-2 divide-x divide-input overflow-hidden rounded-full border border-input" role="group" aria-label="Trạng thái">
           {(["want_to_try", "been_there"] as const).map((s) => (
             <button
               key={s}
@@ -151,8 +151,8 @@ function PlaceDetail({ place }: { place: Place }) {
               aria-pressed={place.status === s}
               disabled={action.isPending || write.disabled}
               className={cn(
-                "h-10 rounded-md text-sm font-medium transition-colors",
-                place.status === s ? "bg-background shadow-sm" : "text-muted-foreground",
+                "h-11 text-sm font-medium transition-colors",
+                place.status === s ? "bg-secondary text-secondary-foreground" : "hover:bg-foreground/8",
               )}
               onClick={() => {
                 if (place.status !== s) {

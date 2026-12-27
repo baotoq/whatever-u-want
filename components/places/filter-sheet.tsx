@@ -54,7 +54,7 @@ export function FilterSheet({ value, onChange, showDistance = false, showBlackli
       }}
     >
       <SheetTrigger asChild>{children}</SheetTrigger>
-      <SheetContent side="bottom" className="max-h-[85dvh] rounded-t-2xl">
+      <SheetContent side="bottom" className="max-h-[85dvh] rounded-t-3xl">
         <SheetHeader>
           <SheetTitle>Lọc quán</SheetTitle>
         </SheetHeader>
@@ -148,7 +148,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 function Chip({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: ReactNode }) {
   return (
     <button type="button" aria-pressed={selected} onClick={onClick}>
-      <Badge variant={selected ? "default" : "secondary"} className="h-8 gap-1 px-3 text-sm">
+      <Badge variant={selected ? "selected" : "outline"} className="h-8 gap-1 px-3 text-sm">
         {children}
         {selected && <X />}
       </Badge>

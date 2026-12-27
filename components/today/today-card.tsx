@@ -15,7 +15,7 @@ import { useToday } from "@/lib/offline-data";
 import { placeHref, priceBandLabels, type Meal, type Pick, type Place } from "@/lib/places";
 import { isNextWeek, lockedWhen, whenLabel, whenName, type Today } from "@/lib/today";
 
-const frame = "flex min-h-62 flex-col justify-between gap-3 rounded-2xl border p-4";
+const frame = "flex min-h-62 flex-col justify-between gap-3 rounded-3xl p-5";
 const label = "Kèo tuần này";
 
 export function TodayCard() {
@@ -39,7 +39,7 @@ export function TodayCard() {
       ) : state.suggestion ? (
         <NextDate state={state} place={state.suggestion} today={today} disabled={disabled} act={act.mutate} />
       ) : state.exhausted ? (
-        <section aria-label={label} className={`${frame} items-center justify-center text-center`}>
+        <section aria-label={label} className={`${frame} bg-card items-center justify-center text-center`}>
           <p className="font-medium">Đổi hết quán rồi 🙃</p>
           <Button variant="outline" className="h-11" disabled={disabled} onClick={() => act.mutate({ do: "restart" })}>
             Xem lại từ đầu
@@ -81,7 +81,7 @@ function NextDate({ state, place, today, disabled, act }: CardProps & { place: P
   };
 
   return (
-    <section aria-label={label} className={`${frame} border-primary/30 bg-primary/5`}>
+    <section aria-label={label} className={`${frame} bg-primary-container text-on-primary-container`}>
       <div className="flex gap-3">
         <div className="min-w-0 flex-1 space-y-1">
           {plan.lockedBy && plan.lockedAt ? (
@@ -94,7 +94,7 @@ function NextDate({ state, place, today, disabled, act }: CardProps & { place: P
               {turnedDown && ` (${turnedDown.by.displayName} đổi ${turnedDown.name})`}
             </p>
           )}
-          <h2 className="truncate text-xl font-semibold">
+          <h2 className="truncate text-2xl font-medium">
             <PlaceLink place={place} />
           </h2>
           {meta && <p className="text-sm text-muted-foreground">{meta}</p>}
@@ -151,12 +151,12 @@ function NextDate({ state, place, today, disabled, act }: CardProps & { place: P
 
 function TodaysMeal({ state, pick, today, disabled, act, children }: CardProps & { pick: Pick; children: ReactNode }) {
   return (
-    <section aria-label={label} className={`${frame} border-primary/30 bg-primary/5`}>
+    <section aria-label={label} className={`${frame} bg-primary-container text-on-primary-container`}>
       <div className="min-w-0 space-y-1">
         <LockedLine>
           {pick.by.displayName} chốt {lockedWhen(pick.agreedAt ?? pick.at, today)}
         </LockedLine>
-        <h2 className="truncate text-xl font-semibold">
+        <h2 className="truncate text-2xl font-medium">
           Hôm nay ăn <PlaceLink place={pick.place} />
         </h2>
         {pick.place.area && <p className="text-sm text-muted-foreground">{pick.place.area}</p>}

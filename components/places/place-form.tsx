@@ -265,7 +265,7 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
             />
             <FieldError errors={field.state.meta.errors} />
             {duplicates.data && duplicates.data.length > 0 && (
-              <div role="status" className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+              <div role="status" className="rounded-md bg-tertiary-container p-3 text-sm text-on-tertiary-container">
                 <p>Hình như lưu rồi nè:</p>
                 <ul className="mt-1 list-disc pl-5">
                   {duplicates.data.map((d) => (

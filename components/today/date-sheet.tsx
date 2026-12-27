@@ -23,7 +23,7 @@ type DateSheetProps = {
 export function DateSheet({ open, onClose, ...props }: DateSheetProps) {
   return (
     <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
-      <SheetContent side="bottom" className="max-h-[85dvh] rounded-t-2xl">
+      <SheetContent side="bottom" className="max-h-[85dvh] rounded-t-3xl">
         <DateChoice {...props} />
         <SheetFooter>
           <Button variant="outline" className="h-11" onClick={onClose}>
@@ -110,8 +110,8 @@ function Choice({ selected, disabled, onClick, children }: ChoiceProps) {
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "h-11 rounded-lg border text-sm transition-colors disabled:opacity-60",
-        selected ? "border-primary bg-primary/10 font-medium" : "text-muted-foreground",
+        "h-11 rounded-md border text-sm transition-colors disabled:opacity-60",
+        selected ? "border-transparent bg-secondary font-medium text-secondary-foreground" : "text-muted-foreground",
       )}
     >
       {children}

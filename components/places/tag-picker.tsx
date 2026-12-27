@@ -60,12 +60,12 @@ export function TagPicker({ id, value, onChange, onBlur }: TagPickerProps) {
       {value.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {value.map((name) => (
-            <Badge key={name} className="h-7 gap-1 pr-1 text-sm">
+            <Badge key={name} variant="selected" className="h-7 gap-1 pr-1 text-sm">
               {name}
               <button
                 type="button"
                 aria-label={`Bỏ tag ${name}`}
-                className="rounded-full p-0.5 hover:bg-primary-foreground/20"
+                className="rounded-full p-0.5 hover:bg-secondary-foreground/12"
                 onClick={() => remove(name)}
               >
                 <X />
@@ -95,7 +95,7 @@ export function TagPicker({ id, value, onChange, onBlur }: TagPickerProps) {
         )}
         {suggestions.map((t) => (
           <button key={t.id} type="button" onClick={() => add(t.name)}>
-            <Badge variant="secondary" className="h-7 text-sm">
+            <Badge variant="outline" className="h-7 text-sm">
               {t.name}
             </Badge>
           </button>

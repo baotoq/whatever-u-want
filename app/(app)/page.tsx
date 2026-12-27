@@ -24,16 +24,16 @@ const pages = [
 export default function PlacesPage() {
   const online = useOnline();
   return (
-    <div className="flex flex-1 flex-col gap-3 pb-20">
+    <div className="flex flex-1 flex-col gap-3 pb-24">
       <TodayCard />
       <div className="flex gap-2">
-        <Button asChild size="lg" variant="outline" className="h-12 flex-1 text-base">
+        <Button asChild size="lg" variant="secondary" className="h-12 flex-1 text-base">
           <Link href="/pick">
             <Dices />
             Hôm nay ăn gì?
           </Link>
         </Button>
-        <Button asChild size="lg" variant="outline" className="h-12 text-base">
+        <Button asChild size="lg" variant="secondary" className="h-12 px-5 text-base">
           <Link href="/nearby">
             <LocateFixed />
             Gần đây
@@ -47,14 +47,14 @@ export default function PlacesPage() {
       <div className="fixed bottom-6 left-1/2 flex -translate-x-1/2 gap-2">
         <PasteButton />
         {online ? (
-          <Button asChild size="lg" className="h-12 rounded-full px-5 text-base shadow-lg">
+          <Button asChild size="lg" className="h-14 rounded-xl px-5 text-base shadow-lg">
             <Link href="/places/new">
               <Plus />
               Thêm quán
             </Link>
           </Button>
         ) : (
-          <Button size="lg" disabled className="h-12 rounded-full px-5 text-base shadow-lg">
+          <Button size="lg" disabled className="h-14 rounded-xl px-5 text-base shadow-lg">
             <Plus />
             Thêm quán
           </Button>
@@ -88,7 +88,7 @@ function PlaceList() {
       <Filters value={filters} onChange={setFilters} />
       <nav className="flex gap-1.5">
         {pages.map(({ href, name, icon: Icon }) => (
-          <Button key={href} asChild variant="outline" className="h-14 flex-auto flex-col gap-1 px-1.5 text-xs">
+          <Button key={href} asChild variant="secondary" className="h-16 flex-auto flex-col gap-1 rounded-xl px-1.5 text-xs [&_svg:not([class*='size-'])]:size-5">
             <Link href={href}>
               <Icon />
               {name}
