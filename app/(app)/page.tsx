@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarDays, Dices, History, LocateFixed, Plus, Tag, Trash2 } from "lucide-react";
+import { CalendarDays, Dices, History, LocateFixed, Map, Plus, Tag, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
@@ -17,6 +17,7 @@ import { usePlaces } from "@/lib/offline-data";
 import { refreshSnapshot } from "@/lib/snapshot";
 
 const pages = [
+  { href: "/map", name: "map", icon: Map },
   { href: "/tags", name: "tags", icon: Tag },
   { href: "/history", name: "history", icon: CalendarDays },
   { href: "/missed", name: "missed", icon: History },

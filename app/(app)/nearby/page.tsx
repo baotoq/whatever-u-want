@@ -3,7 +3,7 @@
 import { ArrowLeft, LocateFixed } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { FindOldPlaces } from "@/components/nearby/find-old-places";
+import { PlacesWithoutPosition } from "@/components/nearby/places-without-position";
 import { Filters } from "@/components/places/filters";
 import { PlaceCard } from "@/components/places/place-card";
 import { Button } from "@/components/ui/button";
@@ -100,22 +100,7 @@ export default function NearbyPage() {
                   </li>
                 ))}
               </ul>
-              <FindOldPlaces places={sorted.unknown} />
-              {sorted.unknown.length > 0 && (
-                <section className="space-y-3 pt-2">
-                  <h2 className="font-medium">{t.nearby.noPosition}</h2>
-                  <p className="text-sm text-muted-foreground">
-                    {t.nearby.noPositionHint}
-                  </p>
-                  <ul aria-label={t.nearby.noPositionList} className="space-y-3">
-                    {sorted.unknown.map((place) => (
-                      <li key={place.id}>
-                        <PlaceCard place={place} />
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
+              <PlacesWithoutPosition places={sorted.unknown} title={t.nearby.noPosition} />
             </>
           )}
         </>

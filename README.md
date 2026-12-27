@@ -20,7 +20,8 @@ for after the meal, and those are no longer drawn as the meal itself. Kinds of f
 fits lunch or dinner. A weekly event can be added to the phone's calendar. Each partner can rate the
 last date with one tap; places both like come up twice as often, places one dislikes half as often. "Gần đây" lists places by distance from the phone, whose location is
 not sent to the server, and the picker can be limited to 1, 3 or 5 km; a place's position comes from
-its Maps link, as an estimate from the place ID in it, or from a partner standing there. Pasting a Google
+its Maps link, as an estimate from the place ID in it, or from a partner standing there. "Bản đồ" shows every place with a
+position on a map and lists the ones without. Pasting a Google
 Maps link fills in the place's name and, for Ho Chi Minh City and Đà Lạt, its district as it was
 before the 2025 reform, and warns when the place is already on the list. A TikTok link
 fills in tags, dishes, area and note from the public caption and the location tagged on the video,
@@ -56,8 +57,9 @@ or English, switched with the button in the header and remembered per phone.
   [017 a backup place near the date](specs/017-backup-place/spec.md),
   [018 save a place from the share button](specs/018-save-from-share/spec.md),
   [019 where to go after the meal](specs/019-after-the-meal/spec.md),
-  [020 new places this week](specs/020-new-places-corner/spec.md) and
-  [021 two languages](specs/021-two-languages/spec.md), built with Spec Kit.
+  [020 new places this week](specs/020-new-places-corner/spec.md),
+  [021 two languages](specs/021-two-languages/spec.md) and
+  [023 map of saved places](specs/023-places-map/spec.md), built with Spec Kit.
   Project rules live in the [constitution](.specify/memory/constitution.md).
 
 ## Local setup
@@ -207,3 +209,4 @@ shortcuts sign --mode anyone --input luu-quan.unsigned.shortcut --output public/
 - Addresses without a district are located with [Nominatim](https://nominatim.org) on
   OpenStreetMap data, © OpenStreetMap contributors, under its
   [usage policy](https://operations.osmfoundation.org/policies/nominatim/).
+- Map tiles come from [OpenFreeMap](https://openfreemap.org), © OpenMapTiles, on OpenStreetMap data.

@@ -12,6 +12,7 @@ const SHELL_ROUTES = [
   "/removed",
   "/tags",
   "/nearby",
+  "/map",
   "/share",
   "/new-places",
 ];
