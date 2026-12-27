@@ -22,7 +22,7 @@ errors as `{"error", "fields"?}`. All endpoints are served by the existing catch
 
 | Method & path | Body | Success | Errors |
 |---|---|---|---|
-| `POST /api/picker/suggest` | `{"filters"?: {"status"?: ["want_to_try"\|"been_there"], "tags"?: ["cay"], "area"?: "quận 1", "price"?: ["under_100k"]}, "exclude"?: ["<place id>"]}` | `200 {"place": <place> \| null, "poolSize": n, "remaining": m}` | `422` bad filter value, `blacklisted` status, more than 500 `exclude` IDs or an ID that is not a UUID |
+| `POST /api/picker/suggest` | `{"filters"?: {"status"?: ["want_to_try"\|"been_there"], "tags"?: ["cay"], "area"?: "quận 1", "price"?: ["under_100k"], "regular"?: true}, "exclude"?: ["<place id>"]}` | `200 {"place": <place> \| null, "poolSize": n, "remaining": m}` | `422` bad filter value, `blacklisted` status, more than 500 `exclude` IDs or an ID that is not a UUID |
 
 - `poolSize`: eligible places matching the filters, ignoring `exclude`.
 - `remaining`: eligible places not in `exclude`, counting the returned place.

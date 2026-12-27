@@ -11,6 +11,7 @@ export type PlaceFilters = {
   tag: string[];
   area: string;
   price: PriceBand[];
+  regular: boolean;
   includeBlacklisted: boolean;
   withinKm: DistanceLimit | null;
 };
@@ -21,6 +22,7 @@ export const emptyFilters: PlaceFilters = {
   tag: [],
   area: "",
   price: [],
+  regular: false,
   includeBlacklisted: false,
   withinKm: null,
 };
@@ -32,6 +34,7 @@ export function filtersFromParams(params: URLSearchParams): PlaceFilters {
     tag: params.getAll("tag"),
     area: params.get("area") ?? "",
     price: params.getAll("price").filter((p): p is PriceBand => (priceBands as readonly string[]).includes(p)),
+    regular: params.get("regular") === "true",
     includeBlacklisted: params.get("includeBlacklisted") === "true",
     withinKm: distanceLimits.find((km) => String(km) === params.get("withinKm")) ?? null,
   };
@@ -44,13 +47,14 @@ export function filtersToParams(f: PlaceFilters): URLSearchParams {
   f.tag.forEach((t) => params.append("tag", t));
   if (f.area.trim()) params.set("area", f.area.trim());
   f.price.forEach((p) => params.append("price", p));
+  if (f.regular) params.set("regular", "true");
   if (f.withinKm) params.set("withinKm", String(f.withinKm));
   if (f.includeBlacklisted) params.set("includeBlacklisted", "true");
   return params;
 }
 
 export function sheetFilterCount(f: PlaceFilters): number {
-  return f.status.length + f.tag.length + f.price.length + (f.area.trim() ? 1 : 0) + (f.withinKm ? 1 : 0);
+  return f.status.length + f.tag.length + f.price.length + (f.area.trim() ? 1 : 0) + (f.withinKm ? 1 : 0) + (f.regular ? 1 : 0);
 }
 
 export function hasAnyFilter(f: PlaceFilters): boolean {

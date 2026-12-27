@@ -4,6 +4,7 @@ import (
 	"math/rand/v2"
 	"net/http"
 	"net/url"
+	"strconv"
 	"time"
 
 	"github.com/baotoq/whatever-u-want/ent"
@@ -20,10 +21,11 @@ const maxIDs = 500
 
 type suggestBody struct {
 	Filters struct {
-		Status []string `json:"status"`
-		Tags   []string `json:"tags"`
-		Area   string   `json:"area"`
-		Price  []string `json:"price"`
+		Status  []string `json:"status"`
+		Tags    []string `json:"tags"`
+		Area    string   `json:"area"`
+		Price   []string `json:"price"`
+		Regular bool     `json:"regular"`
 	} `json:"filters"`
 	Exclude []string  `json:"exclude"`
 	Within  *[]string `json:"within"`
@@ -65,10 +67,11 @@ func parseSuggest(body suggestBody) (picker.SuggestInput, error) {
 	}
 
 	filter, err := places.ParseFilter(url.Values{
-		"status": body.Filters.Status,
-		"tag":    body.Filters.Tags,
-		"area":   {body.Filters.Area},
-		"price":  body.Filters.Price,
+		"status":  body.Filters.Status,
+		"tag":     body.Filters.Tags,
+		"area":    {body.Filters.Area},
+		"price":   body.Filters.Price,
+		"regular": {strconv.FormatBool(body.Filters.Regular)},
 	})
 	if err != nil {
 		return picker.SuggestInput{}, err

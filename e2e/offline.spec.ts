@@ -81,11 +81,14 @@ test("filters give the same places offline as online", async ({ page, context })
     `tag=${run}&q=pho`,
     `tag=${run}&includeBlacklisted=true`,
     `tag=${run}&status=been_there`,
+    `tag=${run}&regular=true`,
   ];
 
   // Arrange
   await signIn(page);
   await addPlaces(page, run);
+  const { items } = (await (await page.request.get(`/api/places?tag=${run}&q=pho`)).json()) as { items: { id: string }[] };
+  await page.request.put(`/api/places/${items[0].id}/regular`);
   const online: string[][] = [];
   for (const combo of combos) {
     await page.goto(`/?${combo}`);
@@ -107,6 +110,7 @@ test("filters give the same places offline as online", async ({ page, context })
   // Assert
   expect(offline).toEqual(online);
   expect(online[0]).toHaveLength(3);
+  expect(online.at(-1)).toHaveLength(1);
 });
 
 test("signing out offline leaves no place on the device", async ({ page, context }) => {
