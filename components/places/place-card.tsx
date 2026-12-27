@@ -11,7 +11,7 @@ export function PlaceCard({ place, distance }: { place: Place; distance?: string
   return (
     <Link
       href={placeHref(place.id)}
-      className="flex gap-3 rounded-xl bg-card p-4 transition-colors hover:bg-accent/60 active:bg-accent"
+      className="flex gap-3 rounded-4xl bg-card shadow-md ring-1 ring-foreground/5 p-4 transition-colors hover:bg-muted/50 active:bg-muted"
     >
       <PlacePicture key={place.picture} picture={place.picture} />
       <div className="min-w-0 flex-1">
@@ -24,8 +24,8 @@ export function PlaceCard({ place, distance }: { place: Place; distance?: string
         </div>
         {(place.tags.length > 0 || regular || lovedByBoth(place)) && (
           <div className="mt-2 flex flex-wrap gap-1">
-            {regular && <Badge variant="tertiary">⭐ Quán quen</Badge>}
-            {lovedByBoth(place) && <Badge variant="tertiary">😋 Cả hai mê</Badge>}
+            {regular && <Badge>⭐ Quán quen</Badge>}
+            {lovedByBoth(place) && <Badge>😋 Cả hai mê</Badge>}
             {place.tags.map((t) => (
               <Badge key={t.id} variant="secondary">
                 {t.name}

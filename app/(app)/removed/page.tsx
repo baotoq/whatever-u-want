@@ -58,7 +58,7 @@ function RemovedPlacesPageOnline() {
       ) : (
         <ul className="space-y-2">
           {removed.data.map((place) => (
-            <li key={place.id} className="flex items-center justify-between gap-3 rounded-xl bg-card p-4">
+            <li key={place.id} className="flex items-center justify-between gap-3 rounded-4xl bg-card shadow-md ring-1 ring-foreground/5 p-5">
               <div className="min-w-0">
                 <p className="truncate font-medium">{place.name}</p>
                 {place.removedAt && (

@@ -31,8 +31,8 @@ export function RatingFaces({ placeId, pickId, given, disabled = false }: Rating
             aria-pressed={mine === value}
             disabled={disabled || write.disabled || rate.isPending || !partner}
             className={cn(
-              "flex h-11 items-center gap-1 rounded-md border px-3 text-sm transition-colors disabled:opacity-60",
-              mine === value ? "border-transparent bg-secondary font-medium text-secondary-foreground" : "text-muted-foreground",
+              "flex h-11 items-center gap-1 rounded-full border px-3 text-sm transition-colors disabled:opacity-60",
+              mine === value ? "border-primary bg-primary/10 font-medium text-foreground" : "text-muted-foreground",
             )}
             onClick={() => rate.mutate(mine === value ? null : value)}
           >

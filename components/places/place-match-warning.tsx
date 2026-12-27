@@ -11,7 +11,7 @@ import { placeHref, statusLabels, type Place } from "@/lib/places";
 
 export function PlaceMatchWarning({ title, matches }: { title: string; matches: LinkMatch[] }) {
   return (
-    <div role="status" className="space-y-2 rounded-md bg-tertiary-container p-3 text-sm text-on-tertiary-container">
+    <div role="status" className="space-y-2 rounded-3xl bg-amber-50 p-4 text-sm text-amber-900">
       <p className="font-medium">{title}</p>
       <ul className="space-y-2">
         {matches.map((m) => (

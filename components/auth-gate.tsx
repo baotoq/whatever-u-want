@@ -77,8 +77,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   return (
     <div className="mx-auto flex w-full max-w-xl flex-1 flex-col">
-      <header className="sticky top-0 z-10 flex items-center justify-between bg-background/95 px-4 py-3 backdrop-blur">
-        <Link href="/" className="text-xl font-medium">
+      <header className="sticky top-0 z-10 flex items-center justify-between border-b bg-background/95 px-4 py-3 backdrop-blur">
+        <Link href="/" className="text-lg font-semibold">
           Ăn gì cũng được 🙃
         </Link>
         <div className="flex items-center gap-2">

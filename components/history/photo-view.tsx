@@ -14,7 +14,7 @@ export function photoLabel(photo: MealPhoto, placeName: string) {
 export function PhotoThumbnail({ photo, label, onOpen }: { photo: MealPhoto; label: string; onOpen: () => void }) {
   const [broken, setBroken] = useState(false);
   return (
-    <button type="button" className="block size-24 overflow-hidden rounded-lg bg-muted" onClick={onOpen}>
+    <button type="button" className="block size-24 overflow-hidden rounded-2xl bg-muted" onClick={onOpen}>
       {broken ? (
         <span className="flex size-full items-center justify-center text-muted-foreground">
           <ImageOff aria-hidden />

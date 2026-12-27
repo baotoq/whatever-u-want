@@ -14,7 +14,7 @@ export function PlacePicture({ picture, className }: { picture: string | null | 
       alt=""
       width={80}
       height={80}
-      className={cn("size-20 shrink-0 rounded-lg bg-muted object-cover", className)}
+      className={cn("size-20 shrink-0 rounded-2xl bg-muted object-cover", className)}
       onError={() => setBroken(true)}
     />
   );

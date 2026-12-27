@@ -23,7 +23,7 @@ type DateSheetProps = {
 export function DateSheet({ open, onClose, ...props }: DateSheetProps) {
   return (
     <Sheet open={open} onOpenChange={(next) => !next && onClose()}>
-      <SheetContent side="bottom" className="max-h-[85dvh] rounded-t-3xl">
+      <SheetContent side="bottom" className="max-h-[85dvh] rounded-t-4xl">
         <DateChoice {...props} />
         <SheetFooter>
           <Button variant="outline" className="h-11" onClick={onClose}>
@@ -49,7 +49,7 @@ function DateChoice({ plan, today, locking, disabled, onChoose, onReopen }: Omit
         <SheetTitle>{locking ? `Chốt ${locking}, đi hôm nào?` : "Hẹn hôm nào?"}</SheetTitle>
         <SheetDescription>Lần sau app tự đoán theo ngày hai đứa hay đi.</SheetDescription>
       </SheetHeader>
-      <div className="space-y-5 overflow-y-auto px-4">
+      <div className="space-y-5 overflow-y-auto px-6">
         <div role="group" aria-label="Buổi" className="grid grid-cols-2 gap-2">
           {meals.map((m) => (
             <Choice key={m} selected={meal === m} disabled={disabled} onClick={() => chooseMeal(m)}>
@@ -110,8 +110,8 @@ function Choice({ selected, disabled, onClick, children }: ChoiceProps) {
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        "h-11 rounded-md border text-sm transition-colors disabled:opacity-60",
-        selected ? "border-transparent bg-secondary font-medium text-secondary-foreground" : "text-muted-foreground",
+        "h-11 rounded-full border text-sm transition-colors disabled:opacity-60",
+        selected ? "border-primary bg-primary/10 font-medium" : "text-muted-foreground",
       )}
     >
       {children}

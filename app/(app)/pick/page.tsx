@@ -370,7 +370,7 @@ function PlaceForTheDate({ state, today }: ReturnType<typeof useToday>) {
 
 function Banner({ when, place, note, children }: { when: string; place: Place; note: string; children?: ReactNode }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl bg-primary-container text-on-primary-container p-3 text-sm">
+    <div className="flex items-center gap-3 rounded-3xl bg-muted p-4 text-sm">
       <Utensils className="size-5 shrink-0 text-primary" />
       <div className="min-w-0 flex-1">
         <p className="truncate">

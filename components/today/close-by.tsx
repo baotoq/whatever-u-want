@@ -47,7 +47,7 @@ export function Stop({ stop }: { stop: CloseBy }) {
 
 function CloseByList({ title, label, children }: { title: string; label: string; children: ReactNode }) {
   return (
-    <div className="space-y-2 border-t border-on-primary-container/20 pt-3">
+    <div className="space-y-2 border-t pt-3">
       <p className="text-sm text-muted-foreground">{title}</p>
       <ul aria-label={label} className="space-y-2">
         {children}

@@ -74,8 +74,8 @@ export function PasteButton() {
     <>
       <Button
         size="lg"
-        variant="secondary"
-        className="h-14 rounded-xl px-5 text-base shadow-lg"
+        variant="outline"
+        className="h-12 rounded-full bg-background px-5 text-base shadow-lg"
         disabled={write.disabled || add.isPending}
         onClick={() => void paste()}
       >
