@@ -1,3 +1,4 @@
+import { readFileSync, writeFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { partners } from "./env";
 import { card, forgetMeals, moveDate, startPlan } from "./plan";
@@ -253,4 +254,42 @@ test("English stays on with no connection", async ({ page, context }) => {
   // Assert
   await expect(page.getByRole("status").getByText("Offline")).toBeVisible();
   await expect(page.getByRole("link", { name: "Nearby" })).toBeVisible();
+});
+
+test("an app left open moves to a new version on the next change of page, not while a form is open", async ({ page }) => {
+  const run = `new${Date.now().toString(36)}`;
+  const worker = "public/sw.js";
+  const before = readFileSync(worker, "utf8");
+  const isSameLoad = () => page.evaluate(() => "sameLoad" in window);
+
+  // Arrange
+  await signIn(page);
+  await addPlaces(page, run);
+  await readyOffline(page, run);
+  await page.getByRole("link", { name: "Thêm quán" }).click();
+  await page.getByLabel("Tên quán *").fill(run);
+  await page.evaluate(() => {
+    Object.assign(window, { sameLoad: true });
+    navigator.serviceWorker.addEventListener("controllerchange", () => Object.assign(window, { newVersion: true }));
+  });
+
+  try {
+    // Act
+    writeFileSync(worker, before.replace(/const BUILD = "[^"]*"/, `const BUILD = "${run}"`));
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+
+    // Assert
+    await expect.poll(() => page.evaluate(() => "newVersion" in window)).toBe(true);
+    await expect(page.getByLabel("Tên quán *")).toHaveValue(run);
+    expect(await isSameLoad()).toBe(true);
+
+    // Act
+    await page.getByRole("link", { name: "Quay lại" }).click();
+
+    // Assert
+    await expect.poll(() => isSameLoad().catch(() => true)).toBe(false);
+    await expect(page.getByRole("list", { name: "Danh sách quán" })).toBeVisible();
+  } finally {
+    writeFileSync(worker, before);
+  }
 });

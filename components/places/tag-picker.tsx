@@ -85,8 +85,6 @@ export function TagPicker({ id, value, onChange, onBlur }: TagPickerProps) {
     if (e.key === "Enter" || e.key === ",") {
       e.preventDefault();
       add(draft);
-    } else if (e.key === "Backspace" && draft === "" && !e.repeat && value.length > 0) {
-      remove(value[value.length - 1]);
     }
   };
 
