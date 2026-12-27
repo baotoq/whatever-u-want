@@ -228,6 +228,13 @@ export const vi = {
       unreachable: "Không đọc được link này lúc này.",
     },
   },
+  cravings: {
+    title: "Đang thèm gì?",
+    names: { soup: "🍜 Món nước", rice: "🍚 Cơm", light: "🥟 Ăn nhẹ", hearty: "🍖 Ăn cho đã", spicy: "🌶️ Đồ cay", sweet: "🍨 Đồ ngọt" },
+    none: "Chưa lưu quán nào hợp món này",
+    noneHint: "App nhìn tên quán, món và tag để đoán.",
+    anything: "Món gì cũng được",
+  },
   picker: {
     choosing: "Đang chọn...",
     backToList: "Về danh sách",

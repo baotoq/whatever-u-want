@@ -3,8 +3,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, CalendarDays, Check, History, Plus, RotateCcw, Shuffle, SlidersHorizontal, Undo2, Utensils } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { toast } from "sonner";
+import { CravingButtons } from "@/components/picker/craving-buttons";
 import { SkipList } from "@/components/picker/skip-list";
 import { SuggestionCard } from "@/components/picker/suggestion-card";
 import { FilterSheet } from "@/components/places/filter-sheet";
@@ -13,15 +15,16 @@ import { LockButtons } from "@/components/today/lock-buttons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { api, ApiError, type Partner } from "@/lib/api";
-import { emptyFilters, sheetFilterCount, type PlaceFilters } from "@/lib/filters";
+import { cravingFromParams, cravingHref, type Craving } from "@/lib/cravings";
+import { emptyFilters, filtersFromParams, sheetFilterCount, type PlaceFilters } from "@/lib/filters";
 import { useT } from "@/lib/i18n";
 import {
   excludedIds,
-  filtersKeyOf,
   loadPickerFilters,
   loadRound,
   newRound,
   pickerFilters,
+  roundKeyOf,
   savePickerFilters,
   saveRound,
   showPlace,
@@ -50,14 +53,28 @@ export default function PickPage() {
     () => true,
     () => false,
   );
-  return onClient ? <Picker /> : <p className="text-muted-foreground">{t.picker.choosing}</p>;
+  const choosing = <p className="text-muted-foreground">{t.picker.choosing}</p>;
+  return onClient ? (
+    <Suspense fallback={choosing}>
+      <PickerFromAddress />
+    </Suspense>
+  ) : (
+    choosing
+  );
 }
 
-function Picker() {
+function PickerFromAddress() {
+  const params = useSearchParams();
+  const craving = cravingFromParams(params);
+  return <Picker key={craving} craving={craving} saved={craving ? pickerFilters(filtersFromParams(params)) : null} />;
+}
+
+function Picker({ craving, saved }: { craving: Craving | null; saved: PlaceFilters | null }) {
   const t = useT();
+  const router = useRouter();
   const queryClient = useQueryClient();
-  const [filters, setFilters] = useState<PlaceFilters>(() => loadPickerFilters());
-  const [round, setRound] = useState<Round>(() => loadRound(filtersKeyOf(filters)));
+  const [filters, setFilters] = useState<PlaceFilters>(() => saved ?? loadPickerFilters());
+  const [round, setRound] = useState<Round>(() => loadRound(roundKeyOf(filters, craving)));
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   const [unknown, setUnknown] = useState(0);
 
@@ -83,6 +100,7 @@ function Picker() {
           exclude,
           ...(reach ? { within: reach.ids } : {}),
           ...(meal ? { meal } : {}),
+          ...(craving ? { craving } : {}),
         },
       });
     },
@@ -149,15 +167,16 @@ function Picker() {
   };
 
   const startOver = () => {
-    setRound(newRound(filtersKeyOf(filters)));
+    setRound(newRound(roundKeyOf(filters, craving)));
     setOutcome(null);
   };
 
   const changeFilters = (next: PlaceFilters) => {
     const f = pickerFilters(next);
-    savePickerFilters(f);
+    if (craving) router.replace(cravingHref(craving, f), { scroll: false });
+    else savePickerFilters(f);
     setFilters(f);
-    setRound(newRound(filtersKeyOf(f)));
+    setRound(newRound(roundKeyOf(f, craving)));
     setOutcome(null);
   };
 
@@ -183,7 +202,7 @@ function Picker() {
             <ArrowLeft />
           </Link>
         </Button>
-        <h1 className="text-lg font-semibold">{t.home.pick}</h1>
+        <h1 className="text-lg font-semibold">{craving ? t.cravings.names[craving] : t.home.pick}</h1>
         <FilterSheet value={filters} onChange={changeFilters} showDistance>
           <Button variant="outline" className="ml-auto h-10 gap-1.5" aria-label={t.filters.label}>
             <SlidersHorizontal />
@@ -230,7 +249,7 @@ function Picker() {
       ) : outcome?.kind === "empty" && filters.withinKm ? (
         <div className="flex flex-col items-center gap-3 py-8 text-center">
           <p className="text-4xl">🚶</p>
-          <p className="font-medium">{t.picker.noneWithin(filters.withinKm)}</p>
+          <p className="font-medium">{craving ? t.home.noMatch : t.picker.noneWithin(filters.withinKm)}</p>
           <Button onClick={() => limitTo(wider)}>{wider ? t.picker.searchWithin(wider) : t.picker.dropDistance}</Button>
         </div>
       ) : outcome?.kind === "empty" && filterCount > 0 ? (
@@ -238,6 +257,16 @@ function Picker() {
           <p className="text-4xl">🤷</p>
           <p className="font-medium">{t.home.noMatch}</p>
           {clearFiltersButton}
+        </div>
+      ) : outcome?.kind === "empty" && craving ? (
+        <div className="flex flex-col items-center gap-3 py-8 text-center">
+          <p className="text-4xl">🤷</p>
+          <p className="font-medium">{t.cravings.none}</p>
+          <p className="text-sm text-muted-foreground">{t.cravings.noneHint}</p>
+          <CravingButtons except={craving} />
+          <Button asChild>
+            <Link href="/pick">{t.cravings.anything}</Link>
+          </Button>
         </div>
       ) : outcome?.kind === "empty" ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">

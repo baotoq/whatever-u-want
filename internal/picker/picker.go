@@ -22,6 +22,7 @@ type SuggestInput struct {
 	Filter  places.Filter
 	Exclude []uuid.UUID
 	Meal    pick.Meal
+	Craving string
 }
 
 type SuggestResult struct {
@@ -35,6 +36,11 @@ func Suggest(ctx context.Context, client *ent.Client, in SuggestInput, r *rand.R
 	if err != nil {
 		return SuggestResult{}, err
 	}
+	if in.Craving != "" {
+		if pool, remaining, err = onlyCraved(ctx, client, in.Craving, pool, remaining); err != nil {
+			return SuggestResult{}, err
+		}
+	}
 	result := SuggestResult{PoolSize: len(pool), Remaining: len(remaining)}
 	if len(remaining) == 0 {
 		return result, nil
@@ -44,7 +50,7 @@ func Suggest(ctx context.Context, client *ent.Client, in SuggestInput, r *rand.R
 	if err != nil {
 		return SuggestResult{}, err
 	}
-	if len(in.Filter.TagKeys) == 0 {
+	if len(in.Filter.TagKeys) == 0 && in.Craving == "" {
 		cands = toEatAt(cands)
 	}
 	id, _ := Choose(cands, r)
