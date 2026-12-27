@@ -1,3 +1,4 @@
+import type { Messages } from "@/lib/messages";
 import type { Point } from "@/lib/places";
 
 export type Location = Point & { accuracy: number; at: number };
@@ -26,8 +27,6 @@ export function locate(fresh = false): Promise<Location> {
   });
 }
 
-export function locationMessage(error: unknown) {
-  return error instanceof LocationError && error.refused
-    ? "App chưa được xem vị trí. Bật trong cài đặt của trình duyệt, hoặc lọc theo khu vực nhé."
-    : "Chưa tìm được bạn đang ở đâu.";
+export function locationMessage(t: Messages, error: unknown) {
+  return error instanceof LocationError && error.refused ? t.nearby.refused : t.nearby.notFound;
 }

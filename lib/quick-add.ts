@@ -15,12 +15,6 @@ export type QuickAddResult = {
 const timeoutMs = 15_000;
 const maxText = 4000;
 
-export const quickAddMessages: Record<QuickAddReason, string> = {
-  no_link: "Không thấy link TikTok hay Google Maps nào.",
-  not_one_place: "Link này không trỏ tới một quán hay một video.",
-  unreachable: "Không đọc được link này lúc này.",
-};
-
 export function hasUsableLink(text: string) {
   return looksLikeMapsLink(text) || findTikTokLink(text) !== null;
 }

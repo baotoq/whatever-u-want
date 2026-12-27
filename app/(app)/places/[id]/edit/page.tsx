@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { PlaceForm } from "@/components/places/place-form";
 import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import { placeHref, type Place, type PlaceInput } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
 
@@ -24,6 +25,7 @@ function toInput(place: Place): PlaceInput {
 }
 
 export default function EditPlacePage() {
+  const t = useT();
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -36,28 +38,28 @@ export default function EditPlacePage() {
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         <Button variant="ghost" size="icon" asChild>
-          <Link href={placeHref(id)} aria-label="Quay lại">
+          <Link href={placeHref(id)} aria-label={t.common.back}>
             <ArrowLeft />
           </Link>
         </Button>
-        <h1 className="text-xl font-semibold">Sửa quán</h1>
+        <h1 className="text-xl font-semibold">{t.form.editTitle}</h1>
       </div>
       {place.isPending ? (
-        <p className="text-muted-foreground">Đang tải...</p>
+        <p className="text-muted-foreground">{t.common.loading}</p>
       ) : place.isError || place.data.removedAt ? (
         <p>
           {place.error instanceof ApiError && place.error.status === 404
-            ? "Không tìm thấy quán này."
+            ? t.form.notFound
             : place.data?.removedAt
-              ? "Quán này đã bị xoá, khôi phục trước rồi sửa."
-              : "Không tải được, thử lại sau."}
+              ? t.form.removed
+              : t.common.loadFailed}
         </p>
       ) : (
         <PlaceForm
           placeId={place.data.id}
           initial={toInput(place.data)}
           positionBy={place.data.position?.by?.displayName}
-          submitLabel="Lưu thay đổi"
+          submitLabel={t.form.editSubmit}
           save={(input) =>
             api<Place>(`/api/places/${place.data.id}`, {
               method: "PATCH",
@@ -68,7 +70,7 @@ export default function EditPlacePage() {
             queryClient.setQueryData(queryKeys.place(saved.id), saved);
             await queryClient.invalidateQueries({ queryKey: ["places"] });
             await queryClient.invalidateQueries({ queryKey: queryKeys.tags });
-            toast.success("Đã lưu");
+            toast.success(t.common.saved);
             router.replace(placeHref(saved.id));
           }}
         />

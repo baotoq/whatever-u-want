@@ -25,62 +25,68 @@ import {
 import { api, ApiError } from "@/lib/api";
 import { useCanWrite } from "@/lib/connectivity";
 import { shortDate } from "@/lib/history";
+import { useT } from "@/lib/i18n";
+import { formatDate } from "@/lib/messages";
 import { usePlace } from "@/lib/offline-data";
-import { priceBandLabels, statusLabels, type Place } from "@/lib/places";
+import { type Place } from "@/lib/places";
 import { findTikTokLink } from "@/lib/tiktok-lookup";
 import { dayOf } from "@/lib/today";
 import { cn } from "@/lib/utils";
 
-const dateFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short" });
+const dateAndTime = { dateStyle: "medium", timeStyle: "short" } as const;
+
 export default function PlaceDetailPage() {
+  const t = useT();
   return (
-    <Suspense fallback={<p className="text-muted-foreground">Đang tải...</p>}>
+    <Suspense fallback={<p className="text-muted-foreground">{t.common.loading}</p>}>
       <PlaceDetailView />
     </Suspense>
   );
 }
 
 function PlaceDetailView() {
+  const t = useT();
   const id = useSearchParams().get("id") ?? "";
   const place = usePlace(id);
 
   return (
     <div className="space-y-4">
       <Button variant="ghost" size="icon" asChild>
-        <Link href="/" aria-label="Quay lại">
+        <Link href="/" aria-label={t.common.back}>
           <ArrowLeft />
         </Link>
       </Button>
       {place.data ? (
         <PlaceDetail place={place.data} />
       ) : place.missingOffline ? (
-        <p>Quán này không có trong dữ liệu trên máy.</p>
+        <p>{t.place.notStored}</p>
       ) : place.error ? (
         <p>
           {place.error instanceof ApiError && place.error.status === 404
-            ? "Quán này không còn trong danh sách."
+            ? t.place.notListed
             : place.error instanceof ApiError && place.error.status === 0
-              ? "Chưa có dữ liệu trên máy này, mở lại khi có mạng nhé."
-              : "Không tải được, thử lại sau."}
+              ? t.offline.noData
+              : t.common.loadFailed}
         </p>
       ) : (
-        <p className="text-muted-foreground">Đang tải...</p>
+        <p className="text-muted-foreground">{t.common.loading}</p>
       )}
     </div>
   );
 }
 
 function PlaceDetail({ place }: { place: Place }) {
+  const t = useT();
   const action = usePlaceAction(place);
   const write = useCanWrite();
   const path = `/api/places/${place.id}`;
   const video = findTikTokLink(place.note) ?? findTikTokLink(place.mapsUrl);
   const cover = place.picture?.startsWith("/api/pictures/") ? place.picture : null;
   const rows: [string, string][] = [
-    ["Món", place.dishes],
-    ["Khu vực", place.area],
-    ["Giá / người", place.priceBand ? priceBandLabels[place.priceBand] : ""],
-    ["Ghi chú", place.note],
+    [t.place.dishes, place.dishes],
+    [t.place.area, place.area],
+    [t.place.price, place.priceBand ? t.price[place.priceBand] : ""],
+    [t.place.note, place.note],
   ];
 
   return (
@@ -90,7 +96,7 @@ function PlaceDetail({ place }: { place: Place }) {
         <div className="flex items-start justify-between gap-3">
           <h1 className="text-2xl font-semibold">{place.name}</h1>
           <Badge variant={place.status === "blacklisted" ? "destructive" : place.status === "been_there" ? "secondary" : "outline"}>
-            {statusLabels[place.status]}
+            {t.status[place.status]}
           </Badge>
         </div>
         {place.tags.length > 0 && (
@@ -106,26 +112,28 @@ function PlaceDetail({ place }: { place: Place }) {
 
       {place.removedAt ? (
         <div className="space-y-3 rounded-3xl bg-amber-50 p-4 text-sm text-amber-900">
-          <p>Quán này đã bị xoá lúc {dateFormat.format(new Date(place.removedAt))}. Khôi phục được trong 30 ngày.</p>
+          <p>{t.place.removedAt(formatDate(t, place.removedAt, dateAndTime))}</p>
           <Button
             variant="outline"
             className="h-10"
             disabled={action.isPending || write.disabled}
             onClick={() =>
               action.mutate(() => api<Place>(`${path}/restore`, { method: "POST" }), {
-                onSuccess: () => toast.success("Đã khôi phục"),
+                onSuccess: () => toast.success(t.place.restored),
               })
             }
           >
             <RotateCcw />
-            Khôi phục
+            {t.common.restore}
           </Button>
         </div>
       ) : place.blacklist ? (
         <div className="space-y-3 rounded-3xl bg-destructive/5 p-4 text-sm">
           <p>
-            <span className="font-medium">{place.blacklist.by.displayName}</span> chê lúc{" "}
-            {dateFormat.format(new Date(place.blacklist.at))}
+            {t.place.blacklistedAt(
+              <span className="font-medium">{place.blacklist.by.displayName}</span>,
+              formatDate(t, place.blacklist.at, dateAndTime),
+            )}
           </p>
           {place.blacklist.reason && <p className="whitespace-pre-wrap">&ldquo;{place.blacklist.reason}&rdquo;</p>}
           <Button
@@ -134,16 +142,16 @@ function PlaceDetail({ place }: { place: Place }) {
             disabled={action.isPending || write.disabled}
             onClick={() =>
               action.mutate(() => api<Place>(`${path}/blacklist`, { method: "DELETE" }), {
-                onSuccess: (p) => toast.success(`Bỏ chê, về lại "${p ? statusLabels[p.status] : ""}"`),
+                onSuccess: (p) => toast.success(t.place.unblacklisted(p ? t.status[p.status] : "")),
               })
             }
           >
             <RotateCcw />
-            Bỏ chê
+            {t.place.unblacklist}
           </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-1 rounded-full bg-muted p-1" role="group" aria-label="Trạng thái">
+        <div className="grid grid-cols-2 gap-1 rounded-full bg-muted p-1" role="group" aria-label={t.filters.status}>
           {(["want_to_try", "been_there"] as const).map((s) => (
             <button
               key={s}
@@ -160,7 +168,7 @@ function PlaceDetail({ place }: { place: Place }) {
                 }
               }}
             >
-              {statusLabels[s]}
+              {t.status[s]}
             </button>
           ))}
         </div>
@@ -175,7 +183,7 @@ function PlaceDetail({ place }: { place: Place }) {
           onClick={() => action.mutate(() => api<Place>(`${path}/regular`, { method: place.regular ? "DELETE" : "PUT" }))}
         >
           <Star className={cn(place.regular && "fill-current")} />
-          {place.regular ? "Quán quen" : "Đánh dấu quán quen"}
+          {place.regular ? t.place.regular : t.place.markRegular}
         </Button>
       )}
 
@@ -202,7 +210,7 @@ function PlaceDetail({ place }: { place: Place }) {
         <Button variant="outline" className="h-11 w-full" asChild>
           <a href={video} target="_blank" rel="noopener noreferrer">
             <Play />
-            Xem TikTok
+            {t.place.watchTikTok}
           </a>
         </Button>
       )}
@@ -211,7 +219,7 @@ function PlaceDetail({ place }: { place: Place }) {
         <Button variant="outline" className="h-11 w-full" asChild>
           <a href={place.mapsUrl} target="_blank" rel="noopener noreferrer">
             <MapPin />
-            Mở Google Maps
+            {t.common.openMaps}
           </a>
         </Button>
       )}
@@ -225,13 +233,13 @@ function PlaceDetail({ place }: { place: Place }) {
           {write.disabled ? (
             <Button variant="outline" className="h-11" disabled>
               <Pencil />
-              Sửa
+              {t.common.edit}
             </Button>
           ) : (
             <Button variant="outline" className="h-11" asChild>
               <Link href={`/places/${place.id}/edit`}>
                 <Pencil />
-                Sửa
+                {t.common.edit}
               </Link>
             </Button>
           )}
@@ -242,16 +250,16 @@ function PlaceDetail({ place }: { place: Place }) {
 
       <div className="space-y-1 border-t pt-3 text-xs text-muted-foreground">
         <p>
-          {place.createdBy.displayName} thêm lúc {dateFormat.format(new Date(place.createdAt))}
+          {t.place.addedAt(place.createdBy.displayName, formatDate(t, place.createdAt, dateAndTime))}
         </p>
         {place.lastPick && (
           <p>
-            Chốt đi ăn lần cuối ngày {shortDate(dayOf(place.lastPick.at))} bởi {place.lastPick.by.displayName}
+            {t.place.lastPick(shortDate(dayOf(place.lastPick.at)), place.lastPick.by.displayName)}
           </p>
         )}
         {place.updatedAt !== place.createdAt && (
           <p>
-            {place.updatedBy.displayName} cập nhật lúc {dateFormat.format(new Date(place.updatedAt))}
+            {t.place.updatedAt(place.updatedBy.displayName, formatDate(t, place.updatedAt, dateAndTime))}
           </p>
         )}
       </div>
@@ -260,6 +268,7 @@ function PlaceDetail({ place }: { place: Place }) {
 }
 
 function RemoveDialog({ place }: { place: Place }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const action = usePlaceAction(place);
@@ -269,17 +278,17 @@ function RemoveDialog({ place }: { place: Place }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <Button variant="outline" className="h-11" disabled={write.disabled} onClick={() => setOpen(true)}>
         <Trash2 />
-        Xoá
+        {t.common.remove}
       </Button>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Xoá {place.name}?</DialogTitle>
-          <DialogDescription>Khôi phục được trong mục &ldquo;Mới xoá&rdquo; trong 30 ngày.</DialogDescription>
+          <DialogTitle>{t.place.removeTitle(place.name)}</DialogTitle>
+          <DialogDescription>{t.place.removeHint}</DialogDescription>
         </DialogHeader>
         <DialogFooter>
           <DialogClose asChild>
             <Button variant="outline" className="h-11">
-              Thôi
+              {t.common.cancel}
             </Button>
           </DialogClose>
           <Button
@@ -294,14 +303,14 @@ function RemoveDialog({ place }: { place: Place }) {
                 },
                 {
                   onSuccess: () => {
-                    toast.success(`Đã xoá ${place.name}`);
+                    toast.success(t.place.removed(place.name));
                     router.replace("/");
                   },
                 },
               )
             }
           >
-            Xoá
+            {t.common.remove}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -236,3 +236,21 @@ test("today's backups show offline, without the tap", async ({ page, context }) 
   expect(await backups.innerText()).toBe(shown);
   await expect(backups.getByRole("button").first()).toBeDisabled();
 });
+
+test("English stays on with no connection", async ({ page, context }) => {
+  const run = `en${Date.now().toString(36)}`;
+
+  // Arrange
+  await signIn(page);
+  await addPlaces(page, run);
+  await readyOffline(page, run);
+  await page.getByRole("button", { name: "Switch to English" }).click();
+
+  // Act
+  await context.setOffline(true);
+  await page.reload();
+
+  // Assert
+  await expect(page.getByRole("status").getByText("Offline")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Nearby" })).toBeVisible();
+});

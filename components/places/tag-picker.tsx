@@ -6,6 +6,7 @@ import { useState, type KeyboardEvent } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import { limits, type TagWithCount } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
 import { collapseSpaces, fold } from "@/lib/text";
@@ -18,6 +19,7 @@ type TagPickerProps = {
 };
 
 export function TagPicker({ id, value, onChange, onBlur }: TagPickerProps) {
+  const t = useT();
   const [draft, setDraft] = useState("");
   const tags = useQuery({
     queryKey: queryKeys.tags,
@@ -64,7 +66,7 @@ export function TagPicker({ id, value, onChange, onBlur }: TagPickerProps) {
               {name}
               <button
                 type="button"
-                aria-label={`Bỏ tag ${name}`}
+                aria-label={t.form.removeTag(name)}
                 className="rounded-full p-0.5 hover:bg-primary-foreground/20"
                 onClick={() => remove(name)}
               >
@@ -78,7 +80,7 @@ export function TagPicker({ id, value, onChange, onBlur }: TagPickerProps) {
         id={id}
         value={draft}
         maxLength={limits.tag}
-        placeholder="Gõ để tìm hoặc tạo tag mới"
+        placeholder={t.form.tagPlaceholder}
         className="h-11 text-base"
         onChange={(e) => setDraft(e.target.value.replace(",", ""))}
         onKeyDown={onKeyDown}
@@ -89,7 +91,7 @@ export function TagPicker({ id, value, onChange, onBlur }: TagPickerProps) {
           <button type="button" onClick={() => add(draft)}>
             <Badge variant="outline" className="h-7 gap-1 text-sm">
               <Plus />
-              Tạo &ldquo;{collapseSpaces(draft)}&rdquo;
+              {t.form.createTag(collapseSpaces(draft))}
             </Badge>
           </button>
         )}

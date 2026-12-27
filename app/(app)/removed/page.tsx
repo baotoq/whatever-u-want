@@ -7,21 +7,24 @@ import { toast } from "sonner";
 import { RequiresConnection } from "@/components/requires-connection";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
+import { useT } from "@/lib/i18n";
+import { formatDate } from "@/lib/messages";
 import type { Place } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
 
-const dateFormat = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium" });
 const restoreWindowMs = 30 * 24 * 60 * 60 * 1000;
 
 export default function RemovedPlacesPage() {
+  const t = useT();
   return (
-    <RequiresConnection title="Mới xoá">
+    <RequiresConnection title={t.removed.title}>
       <RemovedPlacesPageOnline />
     </RequiresConnection>
   );
 }
 
 function RemovedPlacesPageOnline() {
+  const t = useT();
   const queryClient = useQueryClient();
   const removed = useQuery({
     queryKey: queryKeys.removedPlaces,
@@ -32,29 +35,29 @@ function RemovedPlacesPageOnline() {
     mutationFn: (place: Place) => api<Place>(`/api/places/${place.id}/restore`, { method: "POST" }),
     onSuccess: (place) => {
       queryClient.setQueryData(queryKeys.place(place.id), place);
-      toast.success(`Đã khôi phục ${place.name}`);
+      toast.success(t.place.restoredName(place.name));
       return queryClient.invalidateQueries({ queryKey: ["places"] });
     },
-    onError: () => toast.error("Không khôi phục được, thử lại sau."),
+    onError: () => toast.error(t.common.restoreFailed),
   });
 
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         <Button variant="ghost" size="icon" asChild>
-          <Link href="/" aria-label="Quay lại">
+          <Link href="/" aria-label={t.common.back}>
             <ArrowLeft />
           </Link>
         </Button>
-        <h1 className="text-xl font-semibold">Mới xoá</h1>
+        <h1 className="text-xl font-semibold">{t.removed.title}</h1>
       </div>
-      <p className="text-sm text-muted-foreground">Quán đã xoá khôi phục được trong 30 ngày.</p>
+      <p className="text-sm text-muted-foreground">{t.removed.hint}</p>
       {removed.isPending ? (
-        <p className="text-muted-foreground">Đang tải...</p>
+        <p className="text-muted-foreground">{t.common.loading}</p>
       ) : removed.isError ? (
-        <p>Không tải được, thử lại sau.</p>
+        <p>{t.common.loadFailed}</p>
       ) : removed.data.length === 0 ? (
-        <p className="py-8 text-center text-muted-foreground">Không có quán nào mới xoá.</p>
+        <p className="py-8 text-center text-muted-foreground">{t.removed.empty}</p>
       ) : (
         <ul className="space-y-2">
           {removed.data.map((place) => (
@@ -63,8 +66,10 @@ function RemovedPlacesPageOnline() {
                 <p className="truncate font-medium">{place.name}</p>
                 {place.removedAt && (
                   <p className="text-xs text-muted-foreground">
-                    Xoá {dateFormat.format(new Date(place.removedAt))}, còn đến{" "}
-                    {dateFormat.format(new Date(new Date(place.removedAt).getTime() + restoreWindowMs))}
+                    {t.removed.until(
+                      formatDate(t, place.removedAt, { dateStyle: "medium" }),
+                      formatDate(t, Date.parse(place.removedAt) + restoreWindowMs, { dateStyle: "medium" }),
+                    )}
                   </p>
                 )}
               </div>
@@ -75,7 +80,7 @@ function RemovedPlacesPageOnline() {
                 onClick={() => restore.mutate(place)}
               >
                 <RotateCcw />
-                Khôi phục
+                {t.common.restore}
               </Button>
             </li>
           ))}

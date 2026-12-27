@@ -3,17 +3,19 @@
 import { useForm } from "@tanstack/react-form";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import { LanguageButton } from "@/components/language-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, ApiError } from "@/lib/api";
 import { useOnline } from "@/lib/connectivity";
+import { useT } from "@/lib/i18n";
+import { formatDate } from "@/lib/messages";
 import { queryKeys } from "@/lib/query-keys";
 import { sendPendingSignOut } from "@/lib/snapshot";
 
-const timeFormat = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit" });
-
 export default function SignInPage() {
+  const t = useT();
   const router = useRouter();
   const queryClient = useQueryClient();
   const online = useOnline();
@@ -29,16 +31,16 @@ export default function SignInPage() {
         } catch (e) {
           if (e instanceof ApiError && e.code === "locked") {
             const retryAfter = (e.body as { retryAfter?: string }).retryAfter;
-            const at = retryAfter ? timeFormat.format(new Date(retryAfter)) : "15 phút nữa";
-            return `Sai quá nhiều lần. Thử lại lúc ${at}.`;
+            const at = retryAfter ? formatDate(t, retryAfter, { hour: "2-digit", minute: "2-digit" }) : null;
+            return t.auth.locked(at);
           }
           if (e instanceof ApiError && e.code === "invalid_credentials") {
-            return "Sai passcode rồi.";
+            return t.auth.wrongPasscode;
           }
           if (e instanceof ApiError && e.status === 0) {
-            return "Cần có mạng để đăng nhập.";
+            return t.auth.needsConnection;
           }
-          return "Có lỗi xảy ra, thử lại sau.";
+          return t.common.somethingWrong;
         }
       },
     },
@@ -52,7 +54,7 @@ export default function SignInPage() {
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-8 px-6 py-12">
       <div className="space-y-2 text-center">
         <h1 className="text-3xl font-semibold">Ăn gì cũng được 🙃</h1>
-        <p className="text-muted-foreground">(trừ mấy chỗ đã chê)</p>
+        <p className="text-muted-foreground">{t.auth.tagline}</p>
       </div>
 
       <form
@@ -65,7 +67,7 @@ export default function SignInPage() {
       >
         <form.Field
           name="passcode"
-          validators={{ onSubmit: ({ value }) => (value.length === 0 ? "Nhập passcode" : undefined) }}
+          validators={{ onSubmit: ({ value }) => (value.length === 0 ? t.auth.enterPasscode : undefined) }}
         >
           {(field) => (
             <div className="space-y-2">
@@ -103,12 +105,13 @@ export default function SignInPage() {
         <form.Subscribe selector={(s) => s.isSubmitting}>
           {(isSubmitting) => (
             <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={isSubmitting || !online}>
-              {isSubmitting ? "Đang vào..." : "Vào"}
+              {isSubmitting ? t.auth.signingIn : t.auth.signIn}
             </Button>
           )}
         </form.Subscribe>
-        {!online && <p className="text-center text-sm text-muted-foreground">Cần có mạng để đăng nhập.</p>}
+        {!online && <p className="text-center text-sm text-muted-foreground">{t.auth.needsConnection}</p>}
       </form>
+      <LanguageButton className="mx-auto h-10" />
     </main>
   );
 }

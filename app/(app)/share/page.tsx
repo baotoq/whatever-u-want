@@ -9,34 +9,36 @@ import { RequiresConnection } from "@/components/requires-connection";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
+import { useT } from "@/lib/i18n";
+import type { Messages } from "@/lib/messages";
 import { queryKeys } from "@/lib/query-keys";
 import { copyWhenReady, isApple, useShareKey, type ShareKey } from "@/lib/share-key";
-import { currentDay, dayAndMonth, dayOf } from "@/lib/today";
+import { currentDay, dayAndMonth, dayOf, timeInVietnam } from "@/lib/today";
 
-const title = "Lưu từ nút Chia sẻ";
 const subscribeNothing = () => () => {};
-const time = new Intl.DateTimeFormat("vi-VN", { timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
 
 export default function SharePage() {
+  const t = useT();
   const apple = useSyncExternalStore(subscribeNothing, isApple, () => true);
   return (
-    <RequiresConnection title={title}>
+    <RequiresConnection title={t.share.title}>
       <div className="space-y-5">
         <div className="flex items-center gap-2">
           <Button variant="ghost" size="icon" asChild>
-            <Link href="/" aria-label="Quay lại">
+            <Link href="/" aria-label={t.common.back}>
               <ArrowLeft />
             </Link>
           </Button>
-          <h1 className="text-xl font-semibold">{title}</h1>
+          <h1 className="text-xl font-semibold">{t.share.title}</h1>
         </div>
-        {apple ? <Setup /> : <p>Cái này chỉ có trên iPhone, iPad và Mac.</p>}
+        {apple ? <Setup /> : <p>{t.share.appleOnly}</p>}
       </div>
     </RequiresConnection>
   );
 }
 
 function Setup() {
+  const t = useT();
   const [secret, setSecret] = useState("");
   const queryClient = useQueryClient();
   const key = useShareKey();
@@ -55,66 +57,65 @@ function Setup() {
     },
     onSuccess: (res) => {
       setSecret(res.secret);
-      if (res.copied) toast.success("Đã chép khoá");
-      else toast.error("Máy không cho chép, chép tay ở ô bên dưới nhé.");
+      if (res.copied) toast.success(t.share.keyCopied);
+      else toast.error(t.share.copyRefused);
       return refresh();
     },
-    onError: () => toast.error("Không lấy được khoá, thử lại sau."),
+    onError: () => toast.error(t.share.keyFailed),
   });
 
   const turnOff = useMutation({
     mutationFn: () => api<void>("/api/share-key", { method: "DELETE" }),
     onSuccess: () => {
       setSecret("");
-      toast.success("Đã tắt, phím tắt trên máy hết dùng được");
+      toast.success(t.share.turnedOff);
       return refresh();
     },
-    onError: () => toast.error("Không tắt được, thử lại sau."),
+    onError: () => toast.error(t.share.turnOffFailed),
   });
 
   const on = key.data && !secret;
   return (
     <>
       <p className="text-muted-foreground">
-        Đang xem TikTok hay Google Maps thì bấm Chia sẻ, chọn <b>Lưu quán</b> là xong. Khỏi copy link, khỏi mở app.
+        {t.share.intro}
       </p>
       {key.data && (
         <div className="flex items-center gap-3 rounded-3xl bg-muted p-4 text-sm">
-          <p className="flex-1">{status(key.data)}</p>
+          <p className="flex-1">{status(t, key.data)}</p>
           <Button variant="outline" className="h-10" disabled={turnOff.isPending} onClick={() => turnOff.mutate()}>
-            Tắt
+            {t.share.turnOff}
           </Button>
         </div>
       )}
       <ol className="space-y-5">
-        <Step number={1} title="Chép khoá">
+        <Step number={1} title={t.share.copyKey}>
           <Button className="h-11 w-full" disabled={copy.isPending || key.isPending} onClick={() => copy.mutate()}>
             <Copy />
-            {on ? "Chép khoá mới" : "Chép khoá"}
+            {on ? t.share.copyNewKey : t.share.copyKey}
           </Button>
           {secret && (
-            <Input readOnly aria-label="Khoá" value={secret} className="h-11" onFocus={(e) => e.target.select()} />
+            <Input readOnly aria-label={t.share.key} value={secret} className="h-11" onFocus={(e) => e.target.select()} />
           )}
           <p>
-            Khoá này của riêng bạn, chỉ dùng để thêm quán.
-            {on && " Lấy khoá mới thì khoá đang dùng hết tác dụng."}
+            {t.share.keyHint}
+            {on && ` ${t.share.newKeyHint}`}
           </p>
         </Step>
-        <Step number={2} title="Cài phím tắt">
+        <Step number={2} title={t.share.install}>
           <Button variant="outline" className="h-11 w-full text-foreground" asChild>
             <a href="/luu-quan.shortcut">
               <Download />
-              Mở phím tắt
+              {t.share.openShortcut}
             </a>
           </Button>
           <p>
-            Bấm nút mở bằng Phím tắt, rồi bấm Thêm phím tắt. Xong mà app này đứng im thì vuốt tắt rồi mở lại.
+            {t.share.installHint}
           </p>
         </Step>
-        <Step number={3} title="Dán khoá vào">
+        <Step number={3} title={t.share.pasteKey}>
           <p>
-            Trong app Phím tắt, bấm ••• ở Lưu quán, dán đè lên dòng <b>DÁN KHOÁ VÀO ĐÂY</b> rồi bấm Xong. Lần đầu dùng,
-            iPhone hỏi thì bấm Luôn cho phép.
+            {t.share.pasteKeyHint}
           </p>
         </Step>
       </ol>
@@ -136,10 +137,11 @@ function Step({ number, title: name, children }: { number: number; title: string
   );
 }
 
-function status({ createdAt, lastUsedAt }: ShareKey) {
-  const since = `Đang bật từ ${dayAndMonth(dayOf(createdAt))}`;
-  if (!lastUsedAt) return `${since}, chưa dùng lần nào.`;
+function status(t: Messages, { createdAt, lastUsedAt }: ShareKey) {
+  const since = dayAndMonth(dayOf(createdAt));
+  if (!lastUsedAt) return t.share.neverUsed(since);
   const day = dayOf(lastUsedAt);
-  const when = day === currentDay() ? `lúc ${time.format(new Date(lastUsedAt))}` : `hôm ${dayAndMonth(day)}`;
-  return `${since}, dùng lần cuối ${when}.`;
+  return day === currentDay()
+    ? t.share.usedToday(since, timeInVietnam(t, lastUsedAt))
+    : t.share.usedOn(since, dayAndMonth(day));
 }

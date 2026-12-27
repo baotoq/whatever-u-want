@@ -3,20 +3,7 @@ import type { Partner } from "@/lib/api";
 export const priceBands = ["under_100k", "from_100k_to_200k", "from_200k_to_500k", "over_500k"] as const;
 export type PriceBand = (typeof priceBands)[number];
 
-export const priceBandLabels: Record<PriceBand, string> = {
-  under_100k: "Dưới 100k",
-  from_100k_to_200k: "100k – 200k",
-  from_200k_to_500k: "200k – 500k",
-  over_500k: "Trên 500k",
-};
-
 export type PlaceStatus = "want_to_try" | "been_there" | "blacklisted";
-
-export const statusLabels: Record<PlaceStatus, string> = {
-  want_to_try: "Muốn thử",
-  been_there: "Đã đi",
-  blacklisted: "Đã chê",
-};
 
 export type Tag = { id: string; name: string };
 export type TagWithCount = Tag & { placeCount: number };
@@ -57,11 +44,7 @@ export const ratings = ["good", "ok", "bad"] as const;
 export type RatingValue = (typeof ratings)[number];
 export type Rating = { by: Partner; value: RatingValue };
 
-export const ratingFaces: Record<RatingValue, { face: string; label: string }> = {
-  good: { face: "😋", label: "Ngon" },
-  ok: { face: "😐", label: "Tạm" },
-  bad: { face: "😖", label: "Dở" },
-};
+export const ratingFaces: Record<RatingValue, string> = { good: "😋", ok: "😐", bad: "😖" };
 
 export function lovedByBoth(place: Place) {
   return (place.ratings ?? []).filter((r) => r.value === "good").length === 2;

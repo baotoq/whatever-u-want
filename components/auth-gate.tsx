@@ -5,15 +5,18 @@ import { LogOut } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
+import { LanguageButton } from "@/components/language-button";
 import { OfflineBanner } from "@/components/offline-banner";
 import { Button } from "@/components/ui/button";
 import { api, ApiError, type Partner } from "@/lib/api";
+import { useT } from "@/lib/i18n";
 import { clearUnsentPhotos } from "@/lib/photos";
 import { clearPickerState } from "@/lib/picker-round";
 import { queryKeys } from "@/lib/query-keys";
 import { clearSnapshot, setSignOutPending, signOutPending, useSnapshot } from "@/lib/snapshot";
 
 export function AuthGate({ children }: { children: ReactNode }) {
+  const t = useT();
   const router = useRouter();
   const queryClient = useQueryClient();
   const pendingSignOut = signOutPending();
@@ -38,15 +41,15 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const partner = me.data?.partner ?? (unreachable || me.isPending ? snapshot?.partner : undefined);
 
   if (unauthenticated || (!partner && me.isPending)) {
-    return <div className="flex flex-1 items-center justify-center text-muted-foreground">Đang tải...</div>;
+    return <div className="flex flex-1 items-center justify-center text-muted-foreground">{t.common.loading}</div>;
   }
   if (!partner && unreachable) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3 px-6 text-center">
         <p className="text-4xl">📵</p>
-        <p>Chưa có dữ liệu trên máy này, mở lại khi có mạng nhé.</p>
+        <p>{t.offline.noData}</p>
         <Button variant="outline" onClick={() => me.refetch()}>
-          Thử lại
+          {t.common.retry}
         </Button>
       </div>
     );
@@ -54,9 +57,9 @@ export function AuthGate({ children }: { children: ReactNode }) {
   if (!partner) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-3">
-        <p>Không kết nối được.</p>
+        <p>{t.offline.cannotConnect}</p>
         <Button variant="outline" onClick={() => me.refetch()}>
-          Thử lại
+          {t.common.retry}
         </Button>
       </div>
     );
@@ -83,7 +86,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
         </Link>
         <div className="flex items-center gap-2">
           <span className="text-sm text-muted-foreground">{partner.displayName}</span>
-          <Button variant="ghost" size="icon" aria-label="Đăng xuất" onClick={signOut}>
+          <LanguageButton />
+          <Button variant="ghost" size="icon" aria-label={t.auth.signOut} onClick={signOut}>
             <LogOut />
           </Button>
         </div>

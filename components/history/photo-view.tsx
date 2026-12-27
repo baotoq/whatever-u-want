@@ -5,10 +5,12 @@ import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { shortDate } from "@/lib/history";
+import { useT } from "@/lib/i18n";
+import type { Messages } from "@/lib/messages";
 import { photoUrl, type MealPhoto } from "@/lib/photos";
 
-export function photoLabel(photo: MealPhoto, placeName: string) {
-  return `Ảnh món ở ${placeName}, ${shortDate(photo.day)}`;
+export function photoLabel(t: Messages, photo: MealPhoto, placeName: string) {
+  return t.photos.label(placeName, shortDate(photo.day));
 }
 
 export function PhotoThumbnail({ photo, label, onOpen }: { photo: MealPhoto; label: string; onOpen: () => void }) {
@@ -44,11 +46,12 @@ type PhotoDialogProps = {
 };
 
 export function PhotoDialog({ photo, label, open, onOpenChange, children }: PhotoDialogProps) {
+  const t = useT();
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex h-dvh max-w-full flex-col rounded-none sm:max-w-full">
         <DialogTitle className="pr-8">{shortDate(photo.day)}</DialogTitle>
-        <DialogDescription>{photo.by.displayName} thêm ảnh</DialogDescription>
+        <DialogDescription>{t.photos.addedBy(photo.by.displayName)}</DialogDescription>
         <div className="relative min-h-0 flex-1">
           <Image unoptimized fill src={photoUrl(photo.id)} alt={label} className="object-contain" />
         </div>

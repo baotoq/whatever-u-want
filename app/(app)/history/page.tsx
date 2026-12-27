@@ -10,17 +10,20 @@ import { RequiresConnection } from "@/components/requires-connection";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { groupByDay, type HistoryPage } from "@/lib/history";
+import { useT } from "@/lib/i18n";
 import { queryKeys } from "@/lib/query-keys";
 
 export default function HistoryPageView() {
+  const t = useT();
   return (
-    <RequiresConnection title="Lịch sử ăn uống">
+    <RequiresConnection title={t.history.title}>
       <HistoryPageViewOnline />
     </RequiresConnection>
   );
 }
 
 function HistoryPageViewOnline() {
+  const t = useT();
   const [month, setMonth] = useState("");
   const sentinel = useRef<HTMLDivElement>(null);
   const timeline = useInfiniteQuery({
@@ -44,32 +47,32 @@ function HistoryPageViewOnline() {
 
   const pages = timeline.data?.pages ?? [];
   const entries = pages.flatMap((p) => p.items);
-  const days = groupByDay(entries, pages[0]?.today ?? "");
+  const days = groupByDay(t, entries, pages[0]?.today ?? "");
 
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
         <Button variant="ghost" size="icon" asChild>
-          <Link href="/" aria-label="Quay lại">
+          <Link href="/" aria-label={t.common.back}>
             <ArrowLeft />
           </Link>
         </Button>
-        <h1 className="text-xl font-semibold">Lịch sử ăn uống</h1>
+        <h1 className="text-xl font-semibold">{t.history.title}</h1>
       </div>
 
       <MonthSummary month={month} onMonthChange={setMonth} />
 
       {timeline.isPending ? (
-        <p className="text-muted-foreground">Đang tải...</p>
+        <p className="text-muted-foreground">{t.common.loading}</p>
       ) : timeline.isError ? (
-        <p>Không tải được, thử lại sau.</p>
+        <p>{t.common.loadFailed}</p>
       ) : entries.length === 0 ? (
         <div className="flex flex-col items-center gap-3 py-8 text-center">
-          <p className="text-muted-foreground">Chưa chốt quán nào.</p>
+          <p className="text-muted-foreground">{t.history.empty}</p>
           <Button asChild>
             <Link href="/pick">
               <Shuffle />
-              Hôm nay ăn gì?
+              {t.home.pick}
             </Link>
           </Button>
         </div>
@@ -86,7 +89,7 @@ function HistoryPageViewOnline() {
             </section>
           ))}
           <div ref={sentinel} />
-          {isFetchingNextPage && <p className="text-center text-sm text-muted-foreground">Đang tải thêm...</p>}
+          {isFetchingNextPage && <p className="text-center text-sm text-muted-foreground">{t.history.loadingMore}</p>}
         </div>
       )}
     </div>

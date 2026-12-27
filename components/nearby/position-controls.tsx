@@ -16,20 +16,23 @@ import {
 } from "@/components/ui/dialog";
 import { api } from "@/lib/api";
 import { useCanWrite } from "@/lib/connectivity";
+import { useT } from "@/lib/i18n";
 import { locate, locationMessage, type Location } from "@/lib/location";
+import type { Messages } from "@/lib/messages";
 import { distanceBetween, distanceLabel } from "@/lib/nearby";
 import type { Place } from "@/lib/places";
 
 const roughLimit = 200;
 const farLimit = 5_000;
 
-function sourceLabel(place: Place) {
-  if (!place.position) return "Chưa có vị trí";
-  if (place.position.by) return `Vị trí do ${place.position.by.displayName} đặt`;
-  return place.position.exact ? "Vị trí từ link Maps" : "Vị trí gần đúng từ link Maps";
+function sourceLabel(t: Messages, place: Place) {
+  if (!place.position) return t.position.none;
+  if (place.position.by) return t.position.setBy(place.position.by.displayName);
+  return place.position.exact ? t.position.fromMaps : t.position.roughFromMaps;
 }
 
 export function PositionControls({ place }: { place: Place }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [locating, setLocating] = useState(false);
   const [far, setFar] = useState<{ here: Location; metres: number } | null>(null);
@@ -44,7 +47,7 @@ export function PositionControls({ place }: { place: Place }) {
 
   function save(here: Location) {
     action.mutate(() => api<Place>(path, { method: "PUT", body: { lat: here.lat, lng: here.lng } }), {
-      onSuccess: () => toast.success("Đã lưu vị trí"),
+      onSuccess: () => toast.success(t.position.saved),
       onSettled: () => show(false),
     });
   }
@@ -58,14 +61,14 @@ export function PositionControls({ place }: { place: Place }) {
     try {
       const here = await locate(true);
       if (here.accuracy > roughLimit) {
-        toast.error(`Vị trí chỉ chính xác khoảng ${Math.round(here.accuracy)} m, ra chỗ thoáng rồi thử lại nhé.`);
+        toast.error(t.position.tooRough(Math.round(here.accuracy)));
         return;
       }
       const metres = place.position?.exact ? distanceBetween(here, place.position) : 0;
       if (metres > farLimit) setFar({ here, metres });
       else save(here);
     } catch (e) {
-      toast.error(locationMessage(e));
+      toast.error(locationMessage(t, e));
     } finally {
       setLocating(false);
     }
@@ -73,7 +76,7 @@ export function PositionControls({ place }: { place: Place }) {
 
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-      <span>{sourceLabel(place)}</span>
+      <span>{sourceLabel(t, place)}</span>
       {place.position && (
         <Button
           variant="ghost"
@@ -81,35 +84,35 @@ export function PositionControls({ place }: { place: Place }) {
           disabled={action.isPending || write.disabled}
           onClick={() =>
             action.mutate(() => api<Place>(path, { method: "DELETE" }), {
-              onSuccess: () => toast.success("Đã bỏ vị trí"),
+              onSuccess: () => toast.success(t.position.dropped),
             })
           }
         >
-          Sai vị trí
+          {t.position.wrong}
         </Button>
       )}
       <Button variant="outline" size="sm" className="ml-auto h-9" disabled={write.disabled} onClick={() => show(true)}>
         <LocateFixed />
-        Đang ở quán này
+        {t.position.here}
       </Button>
       <Dialog open={open} onOpenChange={show}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{far ? "Xa vị trí cũ quá" : "Đang ở quán này?"}</DialogTitle>
+            <DialogTitle>{far ? t.position.farTitle : t.position.hereTitle}</DialogTitle>
             <DialogDescription>
               {far
-                ? `Chỗ bạn đứng cách vị trí đang lưu ${distanceLabel(far.metres, true)}. Vẫn đổi chứ?`
-                : `Lưu chỗ bạn đang đứng làm vị trí của ${place.name}? Cả hai sẽ thấy.`}
+                ? t.position.farHint(distanceLabel(t, far.metres, true))
+                : t.position.hereHint(place.name)}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <DialogClose asChild>
               <Button variant="outline" className="h-11">
-                Thôi
+                {t.common.cancel}
               </Button>
             </DialogClose>
             <Button className="h-11" disabled={locating || action.isPending} onClick={() => void confirm()}>
-              {locating ? "Đang tìm bạn…" : far ? "Vẫn đổi" : "Lưu vị trí"}
+              {locating ? t.position.locating : far ? t.position.changeAnyway : t.position.save}
             </Button>
           </DialogFooter>
         </DialogContent>

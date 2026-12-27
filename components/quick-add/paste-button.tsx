@@ -16,10 +16,11 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api";
 import { useCanWrite } from "@/lib/connectivity";
+import { useT } from "@/lib/i18n";
 import { lookupFailure, type LinkMatch } from "@/lib/maps-lookup";
 import { limits, type Place } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
-import { hasUsableLink, quickAdd, quickAddMessages, readClipboard } from "@/lib/quick-add";
+import { hasUsableLink, quickAdd, readClipboard } from "@/lib/quick-add";
 import { refreshSnapshot } from "@/lib/snapshot";
 
 type Step =
@@ -31,6 +32,7 @@ type Step =
   | { kind: "failed"; message: string; text: string };
 
 export function PasteButton() {
+  const t = useT();
   const [step, setStep] = useState<Step>({ kind: "closed" });
   const [typed, setTyped] = useState("");
   const queryClient = useQueryClient();
@@ -52,10 +54,10 @@ export function PasteButton() {
       } else if (res.matches.length > 0) {
         setStep({ kind: "existing", matches: res.matches, text });
       } else {
-        setStep({ kind: "failed", message: quickAddMessages[res.reason ?? "unreachable"], text });
+        setStep({ kind: "failed", message: t.quickAdd.reasons[res.reason ?? "unreachable"], text });
       }
     },
-    onError: (e, { text }) => setStep({ kind: "failed", message: lookupFailure(e), text }),
+    onError: (e, { text }) => setStep({ kind: "failed", message: lookupFailure(t, e), text }),
   });
 
   async function paste() {
@@ -80,7 +82,7 @@ export function PasteButton() {
         onClick={() => void paste()}
       >
         <ClipboardPaste />
-        Dán link
+        {t.quickAdd.button}
       </Button>
 
       <Dialog open={step.kind !== "closed"} onOpenChange={(open) => !open && step.kind !== "saving" && close()}>
@@ -94,11 +96,11 @@ export function PasteButton() {
               }}
             >
               <DialogHeader>
-                <DialogTitle>Dán link vào đây</DialogTitle>
-                <DialogDescription>Link TikTok hoặc Google Maps đều được.</DialogDescription>
+                <DialogTitle>{t.quickAdd.title}</DialogTitle>
+                <DialogDescription>{t.quickAdd.hint}</DialogDescription>
               </DialogHeader>
               <Textarea
-                aria-label="Link"
+                aria-label={t.quickAdd.input}
                 autoFocus
                 rows={3}
                 className="text-base"
@@ -108,7 +110,7 @@ export function PasteButton() {
               <ShareHint />
               <DialogFooter>
                 <Button type="submit" className="h-11" disabled={!typed.trim()}>
-                  Lưu quán
+                  {t.quickAdd.submit}
                 </Button>
               </DialogFooter>
             </form>
@@ -116,8 +118,8 @@ export function PasteButton() {
 
           {step.kind === "saving" && (
             <DialogHeader>
-              <DialogTitle>Đang đọc link…</DialogTitle>
-              <DialogDescription>Chờ xíu nha, vài giây thôi.</DialogDescription>
+              <DialogTitle>{t.link.reading}</DialogTitle>
+              <DialogDescription>{t.quickAdd.waiting}</DialogDescription>
             </DialogHeader>
           )}
 
@@ -128,16 +130,16 @@ export function PasteButton() {
           {step.kind === "existing" && (
             <>
               <DialogHeader>
-                <DialogTitle>Có rồi nè</DialogTitle>
-                <DialogDescription>Chưa lưu thêm gì hết.</DialogDescription>
+                <DialogTitle>{t.quickAdd.exists}</DialogTitle>
+                <DialogDescription>{t.quickAdd.existsHint}</DialogDescription>
               </DialogHeader>
-              <PlaceMatchWarning title="Link này lưu rồi" matches={step.matches} />
+              <PlaceMatchWarning title={t.quickAdd.linkSaved} matches={step.matches} />
               <DialogFooter>
                 <Button variant="outline" className="h-11" onClick={() => add.mutate({ text: step.text, force: true })}>
-                  Vẫn lưu
+                  {t.quickAdd.saveAnyway}
                 </Button>
                 <Button className="h-11" onClick={close}>
-                  Thôi
+                  {t.common.cancel}
                 </Button>
               </DialogFooter>
             </>
@@ -146,15 +148,15 @@ export function PasteButton() {
           {step.kind === "failed" && (
             <>
               <DialogHeader>
-                <DialogTitle>Chưa lưu được</DialogTitle>
+                <DialogTitle>{t.quickAdd.failed}</DialogTitle>
                 <DialogDescription>{step.message}</DialogDescription>
               </DialogHeader>
               <DialogFooter>
                 <Button variant="outline" className="h-11" asChild>
-                  <Link href="/places/new">Thêm bằng tay</Link>
+                  <Link href="/places/new">{t.quickAdd.addByHand}</Link>
                 </Button>
                 <Button className="h-11" onClick={() => add.mutate({ text: step.text })}>
-                  Thử lại
+                  {t.common.retry}
                 </Button>
               </DialogFooter>
             </>
@@ -168,6 +170,7 @@ export function PasteButton() {
 type SavedProps = { place: Place; guessedName: boolean; onDone: () => void; onChanged: () => Promise<void> };
 
 function Saved({ place, guessedName, onDone, onChanged }: SavedProps) {
+  const t = useT();
   const [name, setName] = useState(place.name);
   const path = `/api/places/${place.id}`;
 
@@ -180,17 +183,17 @@ function Saved({ place, guessedName, onDone, onChanged }: SavedProps) {
       onDone();
       await onChanged();
     },
-    onError: () => toast.error("Chưa đổi được tên, thử lại nhé."),
+    onError: () => toast.error(t.quickAdd.renameFailed),
   });
 
   const undo = useMutation({
     mutationFn: () => api<void>(path, { method: "DELETE" }),
     onSuccess: async () => {
       onDone();
-      toast.success("Đã bỏ quán vừa lưu");
+      toast.success(t.quickAdd.undone);
       await onChanged();
     },
-    onError: () => toast.error("Không bỏ được, thử lại sau."),
+    onError: () => toast.error(t.quickAdd.undoFailed),
   });
 
   const busy = finish.isPending || undo.isPending;
@@ -204,15 +207,15 @@ function Saved({ place, guessedName, onDone, onChanged }: SavedProps) {
       }}
     >
       <DialogHeader>
-        <DialogTitle>Đã lưu ✅</DialogTitle>
+        <DialogTitle>{t.quickAdd.saved}</DialogTitle>
         <DialogDescription>
-          {guessedName ? "Video không nói rõ tên quán, biết thì sửa luôn nhé." : "Đúng rồi thì khỏi làm gì nữa."}
+          {guessedName ? t.quickAdd.guessedName : t.quickAdd.looksRight}
         </DialogDescription>
       </DialogHeader>
       <div className="flex gap-3">
         <PlacePicture picture={place.picture} className="h-28 w-20" />
         <div className="min-w-0 flex-1 space-y-2">
-          <Label htmlFor="quick-name">Tên quán</Label>
+          <Label htmlFor="quick-name">{t.form.name}</Label>
           <Input
             id="quick-name"
             className="h-11 text-base"
@@ -237,10 +240,10 @@ function Saved({ place, guessedName, onDone, onChanged }: SavedProps) {
       <ShareHint />
       <DialogFooter>
         <Button type="button" variant="outline" className="h-11" disabled={busy} onClick={() => undo.mutate()}>
-          Hoàn tác
+          {t.common.undo}
         </Button>
         <Button type="submit" className="h-11" disabled={busy}>
-          Xong
+          {t.common.done}
         </Button>
       </DialogFooter>
     </form>

@@ -5,9 +5,11 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { monthLabel, shiftMonth, type MonthSummary as Summary, type Ranked } from "@/lib/history";
+import { useT } from "@/lib/i18n";
 import { queryKeys } from "@/lib/query-keys";
 
 export function MonthSummary({ month, onMonthChange }: { month: string; onMonthChange: (month: string) => void }) {
+  const t = useT();
   const summary = useQuery({
     queryKey: queryKeys.summary(month),
     queryFn: () => api<Summary>(`/api/picks/summary${month ? `?month=${month}` : ""}`),
@@ -23,18 +25,18 @@ export function MonthSummary({ month, onMonthChange }: { month: string; onMonthC
           variant="ghost"
           size="icon"
           className="size-11"
-          aria-label="Tháng trước"
+          aria-label={t.history.previousMonth}
           disabled={!data || !data.firstMonth || shown <= data.firstMonth}
           onClick={() => onMonthChange(shiftMonth(shown, -1))}
         >
           <ChevronLeft />
         </Button>
-        <h2 className="font-semibold">{shown ? monthLabel(shown) : "Tháng này"}</h2>
+        <h2 className="font-semibold">{shown ? monthLabel(t, shown) : t.history.thisMonth}</h2>
         <Button
           variant="ghost"
           size="icon"
           className="size-11"
-          aria-label="Tháng sau"
+          aria-label={t.history.nextMonth}
           disabled={!data || shown >= data.currentMonth}
           onClick={() => onMonthChange(shiftMonth(shown, 1))}
         >
@@ -42,22 +44,22 @@ export function MonthSummary({ month, onMonthChange }: { month: string; onMonthC
         </Button>
       </div>
       {summary.isPending ? (
-        <p className="text-sm text-muted-foreground">Đang tính...</p>
+        <p className="text-sm text-muted-foreground">{t.history.counting}</p>
       ) : summary.isError || !data ? (
-        <p className="text-sm">Không tải được thống kê.</p>
+        <p className="text-sm">{t.history.summaryFailed}</p>
       ) : data.total === 0 ? (
-        <p className="text-sm text-muted-foreground">Tháng này chưa chốt quán nào.</p>
+        <p className="text-sm text-muted-foreground">{t.history.nothingThisMonth}</p>
       ) : (
         <div className="space-y-3 text-sm">
           <p className="text-base">
-            <span className="font-semibold">{data.total}</span> lần chốt ·{" "}
-            <span className="font-semibold">{data.places}</span> quán
+            <span className="font-semibold">{data.total}</span> {t.history.pickCount(data.total)} ·{" "}
+            <span className="font-semibold">{data.places}</span> {t.history.placeCount(data.places)}
           </p>
-          <TopList title="Quán hay ghé" items={data.topPlaces} />
-          <TopList title="Khu hay đi" items={data.topAreas} />
-          <TopList title="Món hay ăn" items={data.topTags} />
+          <TopList title={t.history.topPlaces} items={data.topPlaces} />
+          <TopList title={t.history.topAreas} items={data.topAreas} />
+          <TopList title={t.history.topTags} items={data.topTags} />
           <p className="text-muted-foreground">
-            {data.partners.map((p) => `${p.displayName} chốt ${p.count} lần`).join(", ")} 🍜
+            {data.partners.map((p) => t.history.partnerCount(p.displayName, p.count)).join(", ")} 🍜
           </p>
         </div>
       )}

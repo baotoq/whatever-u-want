@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { api, ApiError, type Partner } from "@/lib/api";
 import { emptyFilters, sheetFilterCount, type PlaceFilters } from "@/lib/filters";
+import { useT } from "@/lib/i18n";
 import {
   excludedIds,
   filtersKeyOf,
@@ -29,7 +30,7 @@ import {
   type Round,
 } from "@/lib/picker-round";
 import { placeHref, type Pick, type Place, type SuggestResult } from "@/lib/places";
-import { needsConnection, useCanWrite, useOnline } from "@/lib/connectivity";
+import { useCanWrite, useOnline } from "@/lib/connectivity";
 import { LocationError, locationMessage } from "@/lib/location";
 import { nextLimit, placesWithin } from "@/lib/nearby";
 import { usePlace, useToday, useTodayPick } from "@/lib/offline-data";
@@ -43,15 +44,17 @@ type SuggestRequest = { filters: PlaceFilters; exclude: string[] };
 const subscribeNothing = () => () => {};
 
 export default function PickPage() {
+  const t = useT();
   const onClient = useSyncExternalStore(
     subscribeNothing,
     () => true,
     () => false,
   );
-  return onClient ? <Picker /> : <p className="text-muted-foreground">Đang chọn...</p>;
+  return onClient ? <Picker /> : <p className="text-muted-foreground">{t.picker.choosing}</p>;
 }
 
 function Picker() {
+  const t = useT();
   const queryClient = useQueryClient();
   const [filters, setFilters] = useState<PlaceFilters>(() => loadPickerFilters());
   const [round, setRound] = useState<Round>(() => loadRound(filtersKeyOf(filters)));
@@ -102,13 +105,13 @@ function Picker() {
       queryClient.setQueryData(queryKeys.todayPick, { pick });
       void queryClient.invalidateQueries({ queryKey: queryKeys.today });
       queryClient.setQueryData(queryKeys.place(pick.place.id), pick.place);
-      toast.success(`Chốt ${pick.place.name}!`);
+      toast.success(t.picker.lockedIn(pick.place.name));
     },
     onError: (e) => {
       toast.error(
         e instanceof ApiError && (e.status === 404 || e.status === 409)
-          ? "Quán này vừa bị chê hoặc xoá, chọn quán khác nhé."
-          : "Không chốt được, thử lại sau.",
+          ? t.picker.gone
+          : t.picker.lockFailed,
       );
       void queryClient.invalidateQueries({ queryKey: queryKeys.place(round.currentId ?? "") });
     },
@@ -168,7 +171,7 @@ function Picker() {
   const canUndo = round.history.length > 0;
   const clearFiltersButton = filterCount > 0 && (
     <Button variant="outline" onClick={() => changeFilters(emptyFilters)}>
-      Bỏ lọc
+      {t.filters.clear}
     </Button>
   );
 
@@ -176,15 +179,15 @@ function Picker() {
     <div className="flex flex-1 flex-col gap-4">
       <div className="flex items-center gap-2">
         <Button variant="ghost" size="icon" asChild>
-          <Link href="/" aria-label="Về danh sách">
+          <Link href="/" aria-label={t.picker.backToList}>
             <ArrowLeft />
           </Link>
         </Button>
-        <h1 className="text-lg font-semibold">Hôm nay ăn gì?</h1>
+        <h1 className="text-lg font-semibold">{t.home.pick}</h1>
         <FilterSheet value={filters} onChange={changeFilters} showDistance>
-          <Button variant="outline" className="ml-auto h-10 gap-1.5" aria-label="Bộ lọc">
+          <Button variant="outline" className="ml-auto h-10 gap-1.5" aria-label={t.filters.label}>
             <SlidersHorizontal />
-            Lọc
+            {t.filters.button}
             {filterCount > 0 && <Badge className="ml-0.5 h-5 min-w-5 px-1">{filterCount}</Badge>}
           </Button>
         </FilterSheet>
@@ -194,70 +197,74 @@ function Picker() {
 
       {filters.withinKm && unknown > 0 && (
         <p className="text-sm text-muted-foreground">
-          {unknown} quán <Link href="/nearby" className="underline underline-offset-4">chưa có vị trí</Link> nên không tính.
+          {t.picker.noPosition(unknown, (text) => (
+            <Link href="/nearby" className="underline underline-offset-4">
+              {text}
+            </Link>
+          ))}
         </p>
       )}
 
       {!online && !(current.data && !gone) ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-2 text-center">
           <p className="text-4xl">📵</p>
-          <p className="font-medium">Cần có mạng để chọn quán</p>
+          <p className="font-medium">{t.picker.needsConnection}</p>
         </div>
       ) : suggest.error instanceof LocationError ? (
         <div className="flex flex-col items-center gap-3 py-8 text-center">
-          <p role="alert">{locationMessage(suggest.error)}</p>
+          <p role="alert">{locationMessage(t, suggest.error)}</p>
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => suggest.reset()}>
-              Thử lại
+              {t.common.retry}
             </Button>
-            <Button onClick={() => limitTo(null)}>Bỏ giới hạn khoảng cách</Button>
+            <Button onClick={() => limitTo(null)}>{t.picker.dropDistance}</Button>
           </div>
         </div>
       ) : suggest.isError ? (
         <div className="flex flex-col items-start gap-2">
-          <p>Không chọn được, thử lại nhé.</p>
+          <p>{t.picker.failed}</p>
           <Button variant="outline" onClick={() => suggest.reset()}>
-            Thử lại
+            {t.common.retry}
           </Button>
         </div>
       ) : outcome?.kind === "empty" && filters.withinKm ? (
         <div className="flex flex-col items-center gap-3 py-8 text-center">
           <p className="text-4xl">🚶</p>
-          <p className="font-medium">Không có quán nào trong {filters.withinKm} km</p>
-          <Button onClick={() => limitTo(wider)}>{wider ? `Tìm trong ${wider} km` : "Bỏ giới hạn khoảng cách"}</Button>
+          <p className="font-medium">{t.picker.noneWithin(filters.withinKm)}</p>
+          <Button onClick={() => limitTo(wider)}>{wider ? t.picker.searchWithin(wider) : t.picker.dropDistance}</Button>
         </div>
       ) : outcome?.kind === "empty" && filterCount > 0 ? (
         <div className="flex flex-col items-center gap-3 py-8 text-center">
           <p className="text-4xl">🤷</p>
-          <p className="font-medium">Không có quán nào khớp</p>
+          <p className="font-medium">{t.home.noMatch}</p>
           {clearFiltersButton}
         </div>
       ) : outcome?.kind === "empty" ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
           <p className="text-4xl">🍽️</p>
-          <p className="font-medium">Chưa có quán nào để chọn</p>
+          <p className="font-medium">{t.picker.empty}</p>
           <Button asChild>
             <Link href="/places/new">
               <Plus />
-              Thêm quán
+              {t.home.addPlace}
             </Link>
           </Button>
         </div>
       ) : outcome?.kind === "exhausted" ? (
         <div className="flex flex-col items-center gap-3 py-8 text-center">
           <p className="text-4xl">🙃</p>
-          <p className="font-medium">{outcome.poolSize === 1 ? "Không còn quán nào khác" : "Bỏ qua hết rồi"}</p>
+          <p className="font-medium">{outcome.poolSize === 1 ? t.picker.noOther : t.picker.allSkipped}</p>
           <div className="flex flex-wrap justify-center gap-2">
             {canUndo && (
               <Button variant="outline" onClick={undo}>
                 <Undo2 />
-                Quay lại
+                {t.common.back}
               </Button>
             )}
             {clearFiltersButton}
             <Button onClick={startOver}>
               <RotateCcw />
-              Chọn lại từ đầu
+              {t.picker.startOver}
             </Button>
           </div>
         </div>
@@ -267,7 +274,7 @@ function Picker() {
           <div className="flex gap-2">
             <Button variant="outline" size="lg" className="h-12" disabled={!canUndo || !online} onClick={undo}>
               <Undo2 />
-              Quay lại
+              {t.common.back}
             </Button>
             <Button
               variant="secondary"
@@ -277,14 +284,14 @@ function Picker() {
               onClick={() => current.data && skip(current.data)}
             >
               <Shuffle />
-              Đổi quán khác
+              {t.picker.another}
             </Button>
           </div>
           {today.data?.place.id === current.data.id ? (
             <div className="flex gap-2">
               <Button size="lg" className="h-12 flex-1 text-base" disabled>
                 <Check />
-                Đã chốt hôm nay
+                {t.picker.lockedToday}
               </Button>
               <BlacklistDialog place={current.data} onBlacklisted={skip} />
             </div>
@@ -301,10 +308,10 @@ function Picker() {
               <BlacklistDialog place={current.data} onBlacklisted={skip} />
             </LockButtons>
           )}
-          {!online && <p className="text-sm text-muted-foreground">{needsConnection}</p>}
+          {!online && <p className="text-sm text-muted-foreground">{t.offline.needsConnection}</p>}
         </>
       ) : (
-        <p className="text-muted-foreground">Đang chọn...</p>
+        <p className="text-muted-foreground">{t.picker.choosing}</p>
       )}
 
       <SkipList skips={round.history} />
@@ -313,13 +320,13 @@ function Picker() {
         <Button variant="outline" className="h-11" asChild>
           <Link href="/missed">
             <History />
-            Nhớ quán cũ
+            {t.home.missed}
           </Link>
         </Button>
         <Button variant="outline" className="h-11" asChild>
           <Link href="/history">
             <CalendarDays />
-            Lịch sử
+            {t.home.history}
           </Link>
         </Button>
       </div>
@@ -328,14 +335,15 @@ function Picker() {
 }
 
 function TodayPick({ pick, today }: { pick: Pick; today: string }) {
+  const t = useT();
   const action = usePlaceAction(pick.place);
   const write = useCanWrite();
 
   return (
     <Banner
-      when="Hôm nay"
+      when={t.days.today}
       place={pick.place}
-      note={`${pick.by.displayName} chốt ${lockedWhen(pick.agreedAt ?? pick.at, today)}`}
+      note={t.today.lockedBy(pick.by.displayName, lockedWhen(t, pick.agreedAt ?? pick.at, today))}
     >
       {pick.place.status === "want_to_try" && (
         <Button
@@ -345,11 +353,11 @@ function TodayPick({ pick, today }: { pick: Pick; today: string }) {
           onClick={() =>
             action.mutate(
               () => api<Place>(`/api/places/${pick.place.id}/status`, { method: "PUT", body: { status: "been_there" } }),
-              { onSuccess: () => toast.success("Đã đánh dấu đã đi") },
+              { onSuccess: () => toast.success(t.picker.markedBeenThere) },
             )
           }
         >
-          Đã ăn rồi
+          {t.picker.eaten}
         </Button>
       )}
     </Banner>
@@ -357,27 +365,31 @@ function TodayPick({ pick, today }: { pick: Pick; today: string }) {
 }
 
 function PlaceForTheDate({ state, today }: ReturnType<typeof useToday>) {
+  const t = useT();
   const plan = state?.plan;
   if (!state?.suggestion || !plan?.day || !plan.lockedBy || !plan.lockedAt) return null;
   return (
     <Banner
-      when={whenName(plan.day, plan.meal, today)}
+      when={whenName(t, plan.day, plan.meal, today)}
       place={state.suggestion}
-      note={`${plan.lockedBy.displayName} chốt ${lockedWhen(plan.lockedAt, today)}`}
+      note={t.today.lockedBy(plan.lockedBy.displayName, lockedWhen(t, plan.lockedAt, today))}
     />
   );
 }
 
 function Banner({ when, place, note, children }: { when: string; place: Place; note: string; children?: ReactNode }) {
+  const t = useT();
   return (
     <div className="flex items-center gap-3 rounded-3xl bg-muted p-4 text-sm">
       <Utensils className="size-5 shrink-0 text-primary" />
       <div className="min-w-0 flex-1">
         <p className="truncate">
-          {when} ăn{" "}
-          <Link href={placeHref(place.id)} className="font-medium underline-offset-4 hover:underline">
-            {place.name}
-          </Link>
+          {t.today.eatingAt(
+            when,
+            <Link href={placeHref(place.id)} className="font-medium underline-offset-4 hover:underline">
+              {place.name}
+            </Link>,
+          )}
         </p>
         <p className="text-xs text-muted-foreground">{note}</p>
       </div>
