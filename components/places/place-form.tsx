@@ -4,7 +4,9 @@ import { useForm, useStore } from "@tanstack/react-form";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { toast } from "sonner";
 import { AreaInput } from "@/components/places/area-input";
+import { LeaveGuard } from "@/components/places/leave-guard";
 import { PlaceMatchWarning } from "@/components/places/place-match-warning";
 import { TagPicker } from "@/components/places/tag-picker";
 import { useTikTokLookup, type TikTokState } from "@/components/places/use-tiktok-lookup";
@@ -17,6 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { api, ApiError } from "@/lib/api";
 import { useCanWrite } from "@/lib/connectivity";
+import { applyDraft, dropDraft, readDraft, sameInput, saveDraft, type Draft } from "@/lib/draft";
 import { useT } from "@/lib/i18n";
 import {
   applyLookup,
@@ -87,6 +90,9 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
   const lookupTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [lookup, setLookup] = useState<LookupState>({ kind: "idle" });
   const write = useCanWrite();
+  const base = useRef(initial);
+  const finished = useRef(false);
+  const [restored, setRestored] = useState(false);
 
   useEffect(() => () => clearTimeout(lookupTimer.current), []);
 
@@ -104,6 +110,8 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
             position: mapsPosition.current,
             ...(placeId ? { dropPosition: !keepPosition } : {}),
           });
+          finished.current = true;
+          dropDraft(placeId);
           return null;
         } catch (e) {
           if (e instanceof ApiError && e.code === "validation_failed") {
@@ -137,6 +145,66 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
       form.setFieldValue("tags", next.tags);
     },
   });
+
+  const isUnsaved = () => !finished.current && !sameInput(form.state.values, base.current);
+
+  function currentDraft(): Draft {
+    return {
+      base: base.current,
+      values: form.state.values,
+      mapsPlaceId: mapsPlaceId.current,
+      position: mapsPosition.current,
+      keepPosition,
+    };
+  }
+
+  function fill(draft: Draft) {
+    clearTimeout(lookupTimer.current);
+    lookupFor.current = null;
+    setLookup({ kind: "idle" });
+    tiktok.cancel();
+    mapsPlaceId.current = draft.mapsPlaceId;
+    mapsPosition.current = draft.position;
+    setKeepPosition(draft.keepPosition);
+    for (const field of Object.keys(draft.values) as (keyof PlaceInput)[]) form.setFieldValue(field, draft.values[field]);
+  }
+
+  function discardRestored() {
+    const draft = currentDraft();
+    fill({ base: base.current, values: base.current, position: null, keepPosition: true });
+    setRestored(false);
+    toast(t.form.draftDropped, {
+      action: {
+        label: t.common.undo,
+        onClick: () => {
+          fill(draft);
+          setRestored(true);
+        },
+      },
+    });
+  }
+
+  useEffect(() => {
+    if (!form.state.isTouched) base.current = initial;
+  }, [form, initial]);
+
+  useEffect(() => {
+    const draft = readDraft(placeId);
+    if (!draft) return;
+    const values = applyDraft(draft, base.current);
+    if (sameInput(values, base.current)) return;
+    fill({ ...draft, values });
+    setRestored(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const values = useStore(form.store, (s) => s.values);
+  useEffect(() => {
+    if (finished.current) return;
+    if (isUnsaved()) saveDraft(placeId, currentDraft());
+    else dropDraft(placeId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [values, lookup, keepPosition, placeId]);
 
   function isFromLink(field: "name" | "dishes" | "area" | "note", value: string) {
     return value !== "" && tiktok.filled[field] === value;
@@ -232,6 +300,22 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
         void form.handleSubmit();
       }}
     >
+      <LeaveGuard
+        href={placeId ? `/places/${placeId}/edit` : "/places/new"}
+        isUnsaved={() => isUnsaved() && !form.state.isSubmitting}
+        onDiscard={() => {
+          finished.current = true;
+          dropDraft(placeId);
+        }}
+      />
+      {restored && (
+        <div role="status" className="flex items-center justify-between gap-3 rounded-3xl bg-muted p-3 pl-4 text-sm">
+          <p>{t.form.draftRestored}</p>
+          <Button type="button" variant="outline" size="sm" onClick={discardRestored}>
+            {t.form.dropDraft}
+          </Button>
+        </div>
+      )}
       <form.Field
         name="name"
         validators={{
