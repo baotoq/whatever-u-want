@@ -1,12 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 import { partners } from "./env";
 
-const embedScript = `
-  for (const quote of document.querySelectorAll("blockquote.tiktok-embed[data-embed-type=creator]")) {
-    const frame = document.createElement("iframe");
-    frame.title = "TikTok @" + quote.dataset.uniqueId;
-    quote.replaceChildren(frame);
-  }`;
+const embedPage = `<button>Video</button><script>
+  const send = (message) => parent.postMessage(JSON.stringify({ signalSource: window.name, ...message }), "*");
+  const video = "https://www.tiktok.com" + location.pathname.replace("/embed", "") + "/video/123?pid=creator_embed";
+  document.querySelector("button").onclick = () =>
+    send({ link: "https://app-va.tiktokv.com/redirect/?redirect_url=snssdk1233%3A%2F%2Faweme&dl=" + encodeURIComponent(video) });
+  send({ height: 300 });
+</script>`;
 
 async function signIn(page: Page, partner: { name: string; passcode: string }) {
   await page.goto("/signin");
@@ -20,14 +21,14 @@ async function removeAll(page: Page) {
   for (const { id } of items) await page.request.delete(`/api/reviewers/${id}`);
 }
 
-const video = (page: Page, handle: string) => page.locator(`iframe[title="TikTok @${handle}"]`);
+const video = (page: Page, handle: string) => page.locator(`iframe[title="Video của @${handle} trên TikTok"]`);
 const following = (page: Page) => page.getByRole("list", { name: "Reviewer", exact: true }).getByRole("listitem");
 
 test("both partners see the same reviewer this week and can change who is on the list", async ({ page, browser }) => {
   // Arrange
-  await page.route("https://www.tiktok.com/embed.js", (route) =>
-    route.fulfill({ contentType: "application/javascript", body: embedScript }),
-  );
+  await page
+    .context()
+    .route("https://www.tiktok.com/**", (route) => route.fulfill({ contentType: "text/html", body: embedPage }));
   await signIn(page, partners.anh);
   await removeAll(page);
   await page.goto("/");
@@ -59,6 +60,15 @@ test("both partners see the same reviewer this week and can change who is on the
   // Assert
   await expect(video(page, "quan_hai")).toBeVisible();
   await expect(video(page, "quan.ngon")).toHaveCount(0);
+
+  // Act
+  const [opened] = await Promise.all([
+    page.context().waitForEvent("page"),
+    video(page, "quan_hai").contentFrame().getByRole("button", { name: "Video" }).click(),
+  ]);
+
+  // Assert
+  await expect(opened).toHaveURL("https://www.tiktok.com/@quan_hai/video/123");
 
   // Arrange
   const other = await browser.newContext();

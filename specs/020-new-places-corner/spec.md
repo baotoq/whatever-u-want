@@ -46,7 +46,7 @@ Either partner adds a reviewer by name or link, takes one from the suggestions, 
 
 - **FR-001**: The app MUST show the videos only with TikTok's official creator embed and MUST NOT read or store them.
 - **FR-002**: The same reviewer MUST show for both partners from Monday to Sunday, Vietnam time.
-- **FR-003**: TikTok's script MUST load only on this screen.
+- **FR-003**: TikTok's embed MUST load only on this screen, and its code MUST NOT run in the app's page.
 - **FR-004**: Both partners MUST be able to add and remove reviewers; the list MUST show who added each. At most 30.
 - **FR-005**: Following a short link MUST count towards the lookup limit of feature 003.
 - **FR-006**: Suggested reviewers MUST NOT be on the list until a partner adds them.
@@ -64,4 +64,4 @@ Either partner adds a reviewer by name or link, takes one from the suggestions, 
 ## Assumptions
 
 - "New" means newest from people they trust; the app does not know what is trending.
-- The app cannot see which video is watched inside the embed, so saving takes a copied link.
+- Saving takes a copied link: tapping a video opens it on TikTok, where its link can be copied.

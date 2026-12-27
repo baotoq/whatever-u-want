@@ -11,16 +11,17 @@ A `reviewers` table holds the list. `GET /api/reviewers` also settles whose week
 
 **Storage**: new table `reviewers` (`handle` unique, `shown_week` = Monday in Vietnam, `added_by`, `added_at`)
 
-**External services**: `https://www.tiktok.com/embed.js`, loaded by the browser on this screen only
+**External services**: `https://www.tiktok.com/embed/@name`, loaded in a frame on this screen only
 
-**Testing**: Go tests on Postgres; e2e in `e2e/new-places.spec.ts` with TikTok's script stubbed
+**Testing**: Go tests on Postgres; e2e in `e2e/new-places.spec.ts` with TikTok's page stubbed
 
 ## Decisions
 
 - **Creator embed**: [documented](https://developers.tiktok.com/docs/en/embed-creator-profiles), free, up to ten newest videos. Research API is
   for research institutions; Display API needs each creator's consent; scraping services are usage-billed and against principle IV.
-- **The script runs in the app's page**. TikTok documents no sandboxed way. It can therefore read this page and call the app's API as the
-  signed-in partner; the session cookie itself is out of its reach. Loading it on one screen keeps this small.
+- **The frame without `embed.js`**. The documented script only adds a frame with this same page. On 2026-12-27 the version TikTok served to
+  the US asked for a file that does not exist, so nothing showed. Without the script no code of TikTok runs in the app's page. The frame's
+  address and its messages (`height`, `link`) are not documented; if they change, the screen falls back to the link to the profile.
 - **The week is stored**, not worked out from the date, so adding or removing somebody does not change this week's reviewer.
 
 ## Constitution Check
