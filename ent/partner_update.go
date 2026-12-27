@@ -17,6 +17,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/predicate"
 	"github.com/baotoq/whatever-u-want/ent/rating"
+	"github.com/baotoq/whatever-u-want/ent/reviewer"
 	"github.com/baotoq/whatever-u-want/ent/session"
 	"github.com/baotoq/whatever-u-want/ent/sharekey"
 	"github.com/baotoq/whatever-u-want/ent/turndown"
@@ -247,6 +248,21 @@ func (_u *PartnerUpdate) AddAddedPhotos(v ...*MealPhoto) *PartnerUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddAddedPhotoIDs(ids...)
+}
+
+// AddAddedReviewerIDs adds the "added_reviewers" edge to the Reviewer entity by IDs.
+func (_u *PartnerUpdate) AddAddedReviewerIDs(ids ...uuid.UUID) *PartnerUpdate {
+	_u.mutation.AddAddedReviewerIDs(ids...)
+	return _u
+}
+
+// AddAddedReviewers adds the "added_reviewers" edges to the Reviewer entity.
+func (_u *PartnerUpdate) AddAddedReviewers(v ...*Reviewer) *PartnerUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAddedReviewerIDs(ids...)
 }
 
 // Mutation returns the PartnerMutation object of the builder.
@@ -489,6 +505,27 @@ func (_u *PartnerUpdate) RemoveAddedPhotos(v ...*MealPhoto) *PartnerUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAddedPhotoIDs(ids...)
+}
+
+// ClearAddedReviewers clears all "added_reviewers" edges to the Reviewer entity.
+func (_u *PartnerUpdate) ClearAddedReviewers() *PartnerUpdate {
+	_u.mutation.ClearAddedReviewers()
+	return _u
+}
+
+// RemoveAddedReviewerIDs removes the "added_reviewers" edge to Reviewer entities by IDs.
+func (_u *PartnerUpdate) RemoveAddedReviewerIDs(ids ...uuid.UUID) *PartnerUpdate {
+	_u.mutation.RemoveAddedReviewerIDs(ids...)
+	return _u
+}
+
+// RemoveAddedReviewers removes "added_reviewers" edges to Reviewer entities.
+func (_u *PartnerUpdate) RemoveAddedReviewers(v ...*Reviewer) *PartnerUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAddedReviewerIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -1081,6 +1118,51 @@ func (_u *PartnerUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.AddedReviewersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.AddedReviewersTable,
+			Columns: []string{partner.AddedReviewersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(reviewer.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAddedReviewersIDs(); len(nodes) > 0 && !_u.mutation.AddedReviewersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.AddedReviewersTable,
+			Columns: []string{partner.AddedReviewersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(reviewer.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AddedReviewersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.AddedReviewersTable,
+			Columns: []string{partner.AddedReviewersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(reviewer.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -1313,6 +1395,21 @@ func (_u *PartnerUpdateOne) AddAddedPhotos(v ...*MealPhoto) *PartnerUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.AddAddedPhotoIDs(ids...)
+}
+
+// AddAddedReviewerIDs adds the "added_reviewers" edge to the Reviewer entity by IDs.
+func (_u *PartnerUpdateOne) AddAddedReviewerIDs(ids ...uuid.UUID) *PartnerUpdateOne {
+	_u.mutation.AddAddedReviewerIDs(ids...)
+	return _u
+}
+
+// AddAddedReviewers adds the "added_reviewers" edges to the Reviewer entity.
+func (_u *PartnerUpdateOne) AddAddedReviewers(v ...*Reviewer) *PartnerUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddAddedReviewerIDs(ids...)
 }
 
 // Mutation returns the PartnerMutation object of the builder.
@@ -1555,6 +1652,27 @@ func (_u *PartnerUpdateOne) RemoveAddedPhotos(v ...*MealPhoto) *PartnerUpdateOne
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAddedPhotoIDs(ids...)
+}
+
+// ClearAddedReviewers clears all "added_reviewers" edges to the Reviewer entity.
+func (_u *PartnerUpdateOne) ClearAddedReviewers() *PartnerUpdateOne {
+	_u.mutation.ClearAddedReviewers()
+	return _u
+}
+
+// RemoveAddedReviewerIDs removes the "added_reviewers" edge to Reviewer entities by IDs.
+func (_u *PartnerUpdateOne) RemoveAddedReviewerIDs(ids ...uuid.UUID) *PartnerUpdateOne {
+	_u.mutation.RemoveAddedReviewerIDs(ids...)
+	return _u
+}
+
+// RemoveAddedReviewers removes "added_reviewers" edges to Reviewer entities.
+func (_u *PartnerUpdateOne) RemoveAddedReviewers(v ...*Reviewer) *PartnerUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveAddedReviewerIDs(ids...)
 }
 
 // Where appends a list predicates to the PartnerUpdate builder.
@@ -2170,6 +2288,51 @@ func (_u *PartnerUpdateOne) sqlSave(ctx context.Context) (_node *Partner, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.AddedReviewersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.AddedReviewersTable,
+			Columns: []string{partner.AddedReviewersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(reviewer.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedAddedReviewersIDs(); len(nodes) > 0 && !_u.mutation.AddedReviewersCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.AddedReviewersTable,
+			Columns: []string{partner.AddedReviewersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(reviewer.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.AddedReviewersIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.AddedReviewersTable,
+			Columns: []string{partner.AddedReviewersColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(reviewer.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

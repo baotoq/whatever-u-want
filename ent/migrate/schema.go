@@ -322,6 +322,28 @@ var (
 			},
 		},
 	}
+	// ReviewersColumns holds the columns for the "reviewers" table.
+	ReviewersColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "handle", Type: field.TypeString, Unique: true, Size: 24},
+		{Name: "shown_week", Type: field.TypeString, Size: 10, Default: ""},
+		{Name: "added_at", Type: field.TypeTime},
+		{Name: "added_by", Type: field.TypeInt},
+	}
+	// ReviewersTable holds the schema information for the "reviewers" table.
+	ReviewersTable = &schema.Table{
+		Name:       "reviewers",
+		Columns:    ReviewersColumns,
+		PrimaryKey: []*schema.Column{ReviewersColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "reviewers_partners_added_reviewers",
+				Columns:    []*schema.Column{ReviewersColumns[4]},
+				RefColumns: []*schema.Column{PartnersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+	}
 	// SessionsColumns holds the columns for the "sessions" table.
 	SessionsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
@@ -465,6 +487,7 @@ var (
 		PlacesTable,
 		PlacePicturesTable,
 		RatingsTable,
+		ReviewersTable,
 		SessionsTable,
 		ShareKeysTable,
 		SigninLocksTable,
@@ -492,6 +515,7 @@ func init() {
 	RatingsTable.ForeignKeys[0].RefTable = PartnersTable
 	RatingsTable.ForeignKeys[1].RefTable = PicksTable
 	RatingsTable.ForeignKeys[2].RefTable = PlacesTable
+	ReviewersTable.ForeignKeys[0].RefTable = PartnersTable
 	SessionsTable.ForeignKeys[0].RefTable = PartnersTable
 	ShareKeysTable.ForeignKeys[0].RefTable = PartnersTable
 	TurnDownsTable.ForeignKeys[0].RefTable = PartnersTable

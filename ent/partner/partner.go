@@ -44,6 +44,8 @@ const (
 	EdgeTurnDowns = "turn_downs"
 	// EdgeAddedPhotos holds the string denoting the added_photos edge name in mutations.
 	EdgeAddedPhotos = "added_photos"
+	// EdgeAddedReviewers holds the string denoting the added_reviewers edge name in mutations.
+	EdgeAddedReviewers = "added_reviewers"
 	// Table holds the table name of the partner in the database.
 	Table = "partners"
 	// SessionsTable is the table that holds the sessions relation/edge.
@@ -130,6 +132,13 @@ const (
 	AddedPhotosInverseTable = "meal_photos"
 	// AddedPhotosColumn is the table column denoting the added_photos relation/edge.
 	AddedPhotosColumn = "added_by"
+	// AddedReviewersTable is the table that holds the added_reviewers relation/edge.
+	AddedReviewersTable = "reviewers"
+	// AddedReviewersInverseTable is the table name for the Reviewer entity.
+	// It exists in this package in order to avoid circular dependency with the "reviewer" package.
+	AddedReviewersInverseTable = "reviewers"
+	// AddedReviewersColumn is the table column denoting the added_reviewers relation/edge.
+	AddedReviewersColumn = "added_by"
 )
 
 // Columns holds all SQL columns for partner fields.
@@ -344,6 +353,20 @@ func ByAddedPhotos(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newAddedPhotosStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByAddedReviewersCount orders the results by added_reviewers count.
+func ByAddedReviewersCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newAddedReviewersStep(), opts...)
+	}
+}
+
+// ByAddedReviewers orders the results by added_reviewers terms.
+func ByAddedReviewers(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newAddedReviewersStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newSessionsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -426,5 +449,12 @@ func newAddedPhotosStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(AddedPhotosInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, AddedPhotosTable, AddedPhotosColumn),
+	)
+}
+func newAddedReviewersStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(AddedReviewersInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, AddedReviewersTable, AddedReviewersColumn),
 	)
 }

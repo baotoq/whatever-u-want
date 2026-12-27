@@ -13,6 +13,7 @@ const SHELL_ROUTES = [
   "/tags",
   "/nearby",
   "/share",
+  "/new-places",
 ];
 const SHELL_FILES = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 

@@ -21,6 +21,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/placepicture"
 	"github.com/baotoq/whatever-u-want/ent/predicate"
 	"github.com/baotoq/whatever-u-want/ent/rating"
+	"github.com/baotoq/whatever-u-want/ent/reviewer"
 	"github.com/baotoq/whatever-u-want/ent/schema"
 	"github.com/baotoq/whatever-u-want/ent/session"
 	"github.com/baotoq/whatever-u-want/ent/sharekey"
@@ -48,6 +49,7 @@ const (
 	TypePlace          = "Place"
 	TypePlacePicture   = "PlacePicture"
 	TypeRating         = "Rating"
+	TypeReviewer       = "Reviewer"
 	TypeSession        = "Session"
 	TypeShareKey       = "ShareKey"
 	TypeSigninLock     = "SigninLock"
@@ -3012,6 +3014,9 @@ type PartnerMutation struct {
 	added_photos               map[uuid.UUID]struct{}
 	removedadded_photos        map[uuid.UUID]struct{}
 	clearedadded_photos        bool
+	added_reviewers            map[uuid.UUID]struct{}
+	removedadded_reviewers     map[uuid.UUID]struct{}
+	clearedadded_reviewers     bool
 	done                       bool
 	oldValue                   func(context.Context) (*Partner, error)
 	predicates                 []predicate.Partner
@@ -3862,6 +3867,60 @@ func (m *PartnerMutation) ResetAddedPhotos() {
 	m.removedadded_photos = nil
 }
 
+// AddAddedReviewerIDs adds the "added_reviewers" edge to the Reviewer entity by ids.
+func (m *PartnerMutation) AddAddedReviewerIDs(ids ...uuid.UUID) {
+	if m.added_reviewers == nil {
+		m.added_reviewers = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.added_reviewers[ids[i]] = struct{}{}
+	}
+}
+
+// ClearAddedReviewers clears the "added_reviewers" edge to the Reviewer entity.
+func (m *PartnerMutation) ClearAddedReviewers() {
+	m.clearedadded_reviewers = true
+}
+
+// AddedReviewersCleared reports if the "added_reviewers" edge to the Reviewer entity was cleared.
+func (m *PartnerMutation) AddedReviewersCleared() bool {
+	return m.clearedadded_reviewers
+}
+
+// RemoveAddedReviewerIDs removes the "added_reviewers" edge to the Reviewer entity by IDs.
+func (m *PartnerMutation) RemoveAddedReviewerIDs(ids ...uuid.UUID) {
+	if m.removedadded_reviewers == nil {
+		m.removedadded_reviewers = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.added_reviewers, ids[i])
+		m.removedadded_reviewers[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedAddedReviewers returns the removed IDs of the "added_reviewers" edge to the Reviewer entity.
+func (m *PartnerMutation) RemovedAddedReviewersIDs() (ids []uuid.UUID) {
+	for id := range m.removedadded_reviewers {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// AddedReviewersIDs returns the "added_reviewers" edge IDs in the mutation.
+func (m *PartnerMutation) AddedReviewersIDs() (ids []uuid.UUID) {
+	for id := range m.added_reviewers {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetAddedReviewers resets all changes to the "added_reviewers" edge.
+func (m *PartnerMutation) ResetAddedReviewers() {
+	m.added_reviewers = nil
+	m.clearedadded_reviewers = false
+	m.removedadded_reviewers = nil
+}
+
 // Where appends a list predicates to the PartnerMutation builder.
 func (m *PartnerMutation) Where(ps ...predicate.Partner) {
 	m.predicates = append(m.predicates, ps...)
@@ -4029,7 +4088,7 @@ func (m *PartnerMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *PartnerMutation) AddedEdges() []string {
-	edges := make([]string, 0, 12)
+	edges := make([]string, 0, 13)
 	if m.sessions != nil {
 		edges = append(edges, partner.EdgeSessions)
 	}
@@ -4065,6 +4124,9 @@ func (m *PartnerMutation) AddedEdges() []string {
 	}
 	if m.added_photos != nil {
 		edges = append(edges, partner.EdgeAddedPhotos)
+	}
+	if m.added_reviewers != nil {
+		edges = append(edges, partner.EdgeAddedReviewers)
 	}
 	return edges
 }
@@ -4143,13 +4205,19 @@ func (m *PartnerMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case partner.EdgeAddedReviewers:
+		ids := make([]ent.Value, 0, len(m.added_reviewers))
+		for id := range m.added_reviewers {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *PartnerMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 12)
+	edges := make([]string, 0, 13)
 	if m.removedsessions != nil {
 		edges = append(edges, partner.EdgeSessions)
 	}
@@ -4182,6 +4250,9 @@ func (m *PartnerMutation) RemovedEdges() []string {
 	}
 	if m.removedadded_photos != nil {
 		edges = append(edges, partner.EdgeAddedPhotos)
+	}
+	if m.removedadded_reviewers != nil {
+		edges = append(edges, partner.EdgeAddedReviewers)
 	}
 	return edges
 }
@@ -4256,13 +4327,19 @@ func (m *PartnerMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case partner.EdgeAddedReviewers:
+		ids := make([]ent.Value, 0, len(m.removedadded_reviewers))
+		for id := range m.removedadded_reviewers {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *PartnerMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 12)
+	edges := make([]string, 0, 13)
 	if m.clearedsessions {
 		edges = append(edges, partner.EdgeSessions)
 	}
@@ -4299,6 +4376,9 @@ func (m *PartnerMutation) ClearedEdges() []string {
 	if m.clearedadded_photos {
 		edges = append(edges, partner.EdgeAddedPhotos)
 	}
+	if m.clearedadded_reviewers {
+		edges = append(edges, partner.EdgeAddedReviewers)
+	}
 	return edges
 }
 
@@ -4330,6 +4410,8 @@ func (m *PartnerMutation) EdgeCleared(name string) bool {
 		return m.clearedturn_downs
 	case partner.EdgeAddedPhotos:
 		return m.clearedadded_photos
+	case partner.EdgeAddedReviewers:
+		return m.clearedadded_reviewers
 	}
 	return false
 }
@@ -4384,6 +4466,9 @@ func (m *PartnerMutation) ResetEdge(name string) error {
 		return nil
 	case partner.EdgeAddedPhotos:
 		m.ResetAddedPhotos()
+		return nil
+	case partner.EdgeAddedReviewers:
+		m.ResetAddedReviewers()
 		return nil
 	}
 	return fmt.Errorf("unknown Partner edge %s", name)
@@ -9275,6 +9360,570 @@ func (m *RatingMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown Rating edge %s", name)
+}
+
+// ReviewerMutation represents an operation that mutates the Reviewer nodes in the graph.
+type ReviewerMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *uuid.UUID
+	handle        *string
+	shown_week    *string
+	added_at      *time.Time
+	clearedFields map[string]struct{}
+	adder         *int
+	clearedadder  bool
+	done          bool
+	oldValue      func(context.Context) (*Reviewer, error)
+	predicates    []predicate.Reviewer
+}
+
+var _ ent.Mutation = (*ReviewerMutation)(nil)
+
+// reviewerOption allows management of the mutation configuration using functional options.
+type reviewerOption func(*ReviewerMutation)
+
+// newReviewerMutation creates new mutation for the Reviewer entity.
+func newReviewerMutation(c config, op Op, opts ...reviewerOption) *ReviewerMutation {
+	m := &ReviewerMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeReviewer,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withReviewerID sets the ID field of the mutation.
+func withReviewerID(id uuid.UUID) reviewerOption {
+	return func(m *ReviewerMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *Reviewer
+		)
+		m.oldValue = func(ctx context.Context) (*Reviewer, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().Reviewer.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withReviewer sets the old Reviewer of the mutation.
+func withReviewer(node *Reviewer) reviewerOption {
+	return func(m *ReviewerMutation) {
+		m.oldValue = func(context.Context) (*Reviewer, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m ReviewerMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m ReviewerMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of Reviewer entities.
+func (m *ReviewerMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *ReviewerMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *ReviewerMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().Reviewer.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetHandle sets the "handle" field.
+func (m *ReviewerMutation) SetHandle(s string) {
+	m.handle = &s
+}
+
+// Handle returns the value of the "handle" field in the mutation.
+func (m *ReviewerMutation) Handle() (r string, exists bool) {
+	v := m.handle
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldHandle returns the old "handle" field's value of the Reviewer entity.
+// If the Reviewer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewerMutation) OldHandle(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldHandle is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldHandle requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldHandle: %w", err)
+	}
+	return oldValue.Handle, nil
+}
+
+// ResetHandle resets all changes to the "handle" field.
+func (m *ReviewerMutation) ResetHandle() {
+	m.handle = nil
+}
+
+// SetShownWeek sets the "shown_week" field.
+func (m *ReviewerMutation) SetShownWeek(s string) {
+	m.shown_week = &s
+}
+
+// ShownWeek returns the value of the "shown_week" field in the mutation.
+func (m *ReviewerMutation) ShownWeek() (r string, exists bool) {
+	v := m.shown_week
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldShownWeek returns the old "shown_week" field's value of the Reviewer entity.
+// If the Reviewer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewerMutation) OldShownWeek(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldShownWeek is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldShownWeek requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldShownWeek: %w", err)
+	}
+	return oldValue.ShownWeek, nil
+}
+
+// ResetShownWeek resets all changes to the "shown_week" field.
+func (m *ReviewerMutation) ResetShownWeek() {
+	m.shown_week = nil
+}
+
+// SetAddedBy sets the "added_by" field.
+func (m *ReviewerMutation) SetAddedBy(i int) {
+	m.adder = &i
+}
+
+// AddedBy returns the value of the "added_by" field in the mutation.
+func (m *ReviewerMutation) AddedBy() (r int, exists bool) {
+	v := m.adder
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAddedBy returns the old "added_by" field's value of the Reviewer entity.
+// If the Reviewer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewerMutation) OldAddedBy(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAddedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAddedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAddedBy: %w", err)
+	}
+	return oldValue.AddedBy, nil
+}
+
+// ResetAddedBy resets all changes to the "added_by" field.
+func (m *ReviewerMutation) ResetAddedBy() {
+	m.adder = nil
+}
+
+// SetAddedAt sets the "added_at" field.
+func (m *ReviewerMutation) SetAddedAt(t time.Time) {
+	m.added_at = &t
+}
+
+// AddedAt returns the value of the "added_at" field in the mutation.
+func (m *ReviewerMutation) AddedAt() (r time.Time, exists bool) {
+	v := m.added_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAddedAt returns the old "added_at" field's value of the Reviewer entity.
+// If the Reviewer object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ReviewerMutation) OldAddedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAddedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAddedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAddedAt: %w", err)
+	}
+	return oldValue.AddedAt, nil
+}
+
+// ResetAddedAt resets all changes to the "added_at" field.
+func (m *ReviewerMutation) ResetAddedAt() {
+	m.added_at = nil
+}
+
+// SetAdderID sets the "adder" edge to the Partner entity by id.
+func (m *ReviewerMutation) SetAdderID(id int) {
+	m.adder = &id
+}
+
+// ClearAdder clears the "adder" edge to the Partner entity.
+func (m *ReviewerMutation) ClearAdder() {
+	m.clearedadder = true
+	m.clearedFields[reviewer.FieldAddedBy] = struct{}{}
+}
+
+// AdderCleared reports if the "adder" edge to the Partner entity was cleared.
+func (m *ReviewerMutation) AdderCleared() bool {
+	return m.clearedadder
+}
+
+// AdderID returns the "adder" edge ID in the mutation.
+func (m *ReviewerMutation) AdderID() (id int, exists bool) {
+	if m.adder != nil {
+		return *m.adder, true
+	}
+	return
+}
+
+// AdderIDs returns the "adder" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// AdderID instead. It exists only for internal usage by the builders.
+func (m *ReviewerMutation) AdderIDs() (ids []int) {
+	if id := m.adder; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetAdder resets all changes to the "adder" edge.
+func (m *ReviewerMutation) ResetAdder() {
+	m.adder = nil
+	m.clearedadder = false
+}
+
+// Where appends a list predicates to the ReviewerMutation builder.
+func (m *ReviewerMutation) Where(ps ...predicate.Reviewer) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the ReviewerMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *ReviewerMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.Reviewer, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *ReviewerMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *ReviewerMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (Reviewer).
+func (m *ReviewerMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *ReviewerMutation) Fields() []string {
+	fields := make([]string, 0, 4)
+	if m.handle != nil {
+		fields = append(fields, reviewer.FieldHandle)
+	}
+	if m.shown_week != nil {
+		fields = append(fields, reviewer.FieldShownWeek)
+	}
+	if m.adder != nil {
+		fields = append(fields, reviewer.FieldAddedBy)
+	}
+	if m.added_at != nil {
+		fields = append(fields, reviewer.FieldAddedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *ReviewerMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case reviewer.FieldHandle:
+		return m.Handle()
+	case reviewer.FieldShownWeek:
+		return m.ShownWeek()
+	case reviewer.FieldAddedBy:
+		return m.AddedBy()
+	case reviewer.FieldAddedAt:
+		return m.AddedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *ReviewerMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case reviewer.FieldHandle:
+		return m.OldHandle(ctx)
+	case reviewer.FieldShownWeek:
+		return m.OldShownWeek(ctx)
+	case reviewer.FieldAddedBy:
+		return m.OldAddedBy(ctx)
+	case reviewer.FieldAddedAt:
+		return m.OldAddedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown Reviewer field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ReviewerMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case reviewer.FieldHandle:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetHandle(v)
+		return nil
+	case reviewer.FieldShownWeek:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetShownWeek(v)
+		return nil
+	case reviewer.FieldAddedBy:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAddedBy(v)
+		return nil
+	case reviewer.FieldAddedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAddedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Reviewer field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *ReviewerMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *ReviewerMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *ReviewerMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown Reviewer numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *ReviewerMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *ReviewerMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *ReviewerMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown Reviewer nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *ReviewerMutation) ResetField(name string) error {
+	switch name {
+	case reviewer.FieldHandle:
+		m.ResetHandle()
+		return nil
+	case reviewer.FieldShownWeek:
+		m.ResetShownWeek()
+		return nil
+	case reviewer.FieldAddedBy:
+		m.ResetAddedBy()
+		return nil
+	case reviewer.FieldAddedAt:
+		m.ResetAddedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown Reviewer field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *ReviewerMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.adder != nil {
+		edges = append(edges, reviewer.EdgeAdder)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *ReviewerMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case reviewer.EdgeAdder:
+		if id := m.adder; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *ReviewerMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *ReviewerMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *ReviewerMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedadder {
+		edges = append(edges, reviewer.EdgeAdder)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *ReviewerMutation) EdgeCleared(name string) bool {
+	switch name {
+	case reviewer.EdgeAdder:
+		return m.clearedadder
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *ReviewerMutation) ClearEdge(name string) error {
+	switch name {
+	case reviewer.EdgeAdder:
+		m.ClearAdder()
+		return nil
+	}
+	return fmt.Errorf("unknown Reviewer unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *ReviewerMutation) ResetEdge(name string) error {
+	switch name {
+	case reviewer.EdgeAdder:
+		m.ResetAdder()
+		return nil
+	}
+	return fmt.Errorf("unknown Reviewer edge %s", name)
 }
 
 // SessionMutation represents an operation that mutates the Session nodes in the graph.

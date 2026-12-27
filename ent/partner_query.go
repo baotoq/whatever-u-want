@@ -20,6 +20,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/predicate"
 	"github.com/baotoq/whatever-u-want/ent/rating"
+	"github.com/baotoq/whatever-u-want/ent/reviewer"
 	"github.com/baotoq/whatever-u-want/ent/session"
 	"github.com/baotoq/whatever-u-want/ent/sharekey"
 	"github.com/baotoq/whatever-u-want/ent/turndown"
@@ -44,6 +45,7 @@ type PartnerQuery struct {
 	withRatings            *RatingQuery
 	withTurnDowns          *TurnDownQuery
 	withAddedPhotos        *MealPhotoQuery
+	withAddedReviewers     *ReviewerQuery
 	modifiers              []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -345,6 +347,28 @@ func (_q *PartnerQuery) QueryAddedPhotos() *MealPhotoQuery {
 	return query
 }
 
+// QueryAddedReviewers chains the current query on the "added_reviewers" edge.
+func (_q *PartnerQuery) QueryAddedReviewers() *ReviewerQuery {
+	query := (&ReviewerClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(partner.Table, partner.FieldID, selector),
+			sqlgraph.To(reviewer.Table, reviewer.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, partner.AddedReviewersTable, partner.AddedReviewersColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // First returns the first Partner entity from the query.
 // Returns a *NotFoundError when no Partner was found.
 func (_q *PartnerQuery) First(ctx context.Context) (*Partner, error) {
@@ -549,6 +573,7 @@ func (_q *PartnerQuery) Clone() *PartnerQuery {
 		withRatings:            _q.withRatings.Clone(),
 		withTurnDowns:          _q.withTurnDowns.Clone(),
 		withAddedPhotos:        _q.withAddedPhotos.Clone(),
+		withAddedReviewers:     _q.withAddedReviewers.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -688,6 +713,17 @@ func (_q *PartnerQuery) WithAddedPhotos(opts ...func(*MealPhotoQuery)) *PartnerQ
 	return _q
 }
 
+// WithAddedReviewers tells the query-builder to eager-load the nodes that are connected to
+// the "added_reviewers" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *PartnerQuery) WithAddedReviewers(opts ...func(*ReviewerQuery)) *PartnerQuery {
+	query := (&ReviewerClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withAddedReviewers = query
+	return _q
+}
+
 // GroupBy is used to group vertices by one or more fields/columns.
 // It is often used with aggregate functions, like: count, max, mean, min, sum.
 //
@@ -766,7 +802,7 @@ func (_q *PartnerQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Part
 	var (
 		nodes       = []*Partner{}
 		_spec       = _q.querySpec()
-		loadedTypes = [12]bool{
+		loadedTypes = [13]bool{
 			_q.withSessions != nil,
 			_q.withShareKey != nil,
 			_q.withCreatedPlaces != nil,
@@ -779,6 +815,7 @@ func (_q *PartnerQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Part
 			_q.withRatings != nil,
 			_q.withTurnDowns != nil,
 			_q.withAddedPhotos != nil,
+			_q.withAddedReviewers != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -884,6 +921,13 @@ func (_q *PartnerQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Part
 		if err := _q.loadAddedPhotos(ctx, query, nodes,
 			func(n *Partner) { n.Edges.AddedPhotos = []*MealPhoto{} },
 			func(n *Partner, e *MealPhoto) { n.Edges.AddedPhotos = append(n.Edges.AddedPhotos, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withAddedReviewers; query != nil {
+		if err := _q.loadAddedReviewers(ctx, query, nodes,
+			func(n *Partner) { n.Edges.AddedReviewers = []*Reviewer{} },
+			func(n *Partner, e *Reviewer) { n.Edges.AddedReviewers = append(n.Edges.AddedReviewers, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -1241,6 +1285,36 @@ func (_q *PartnerQuery) loadAddedPhotos(ctx context.Context, query *MealPhotoQue
 	}
 	query.Where(predicate.MealPhoto(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(partner.AddedPhotosColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.AddedBy
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "added_by" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *PartnerQuery) loadAddedReviewers(ctx context.Context, query *ReviewerQuery, nodes []*Partner, init func(*Partner), assign func(*Partner, *Reviewer)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int]*Partner)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(reviewer.FieldAddedBy)
+	}
+	query.Where(predicate.Reviewer(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(partner.AddedReviewersColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {
