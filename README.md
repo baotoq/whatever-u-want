@@ -6,7 +6,9 @@ A private PWA for a couple to keep the places they want to eat at, the ones they
 the ones one of them has rejected, with who rejected it and why. A button on a place marks it as a regular
 ("Quán quen"), which shows on its card; the list and the picker can be limited to regulars. When neither wants to decide,
 "Hôm nay ăn gì?" picks a random place (never a rejected one), lets either partner skip it, and
-locks in today's pick; places picked in the last 28 days come up half as often, and places they
+locks in today's pick. "Đang thèm gì?" on the home screen goes straight to a place for a craving (soup, rice, a light
+bite, a big meal, spicy, sweets), told from its name, dishes and tags by word lists.
+Places picked in the last 28 days come up half as often, and places they
 have been to but not picked for over 60 days come up twice as often and are listed under
 "Nhớ quán cũ". "Lịch sử ăn uống" lists every lock-in by day with a small monthly summary, and
 either partner can delete a wrong one. Each lock-in can carry one photo, shrunk on the phone,
@@ -58,7 +60,8 @@ or English, switched with the button in the header and remembered per phone.
   [018 save a place from the share button](specs/018-save-from-share/spec.md),
   [019 where to go after the meal](specs/019-after-the-meal/spec.md),
   [020 new places this week](specs/020-new-places-corner/spec.md),
-  [021 two languages](specs/021-two-languages/spec.md) and
+  [021 two languages](specs/021-two-languages/spec.md),
+  [022 what are you craving](specs/022-cravings/spec.md) and
   [023 map of saved places](specs/023-places-map/spec.md), built with Spec Kit.
   Project rules live in the [constitution](.specify/memory/constitution.md).
 
@@ -138,7 +141,7 @@ pnpm test:e2e
 ```
 
 Playwright (`e2e/`, `playwright.config.ts`) covers sign-in, adding a place and blacklisting it,
-the picker (filter, skip, undo, lock in) and pasting a full Maps link (filled in, duplicate
+the picker (filter, skip, undo, lock in), a craving tapped on the home screen, and pasting a full Maps link (filled in, duplicate
 warning; no network call), a TikTok link (answer stubbed) and the history (a lock-in shows under today, then is deleted) the card for the next date on two phones, locking in ahead, the day sheet with its calendar links and the line about the last date, swapping a closed place for one nearby, the café named for after the meal, ratings by both partners, saving from a copied link, saving from another app with a share key, the reviewer of the week (TikTok's page stubbed), the nearby list, positions and the distance limit (with a location set by the test), a meal photo (added after a failed try, shown on the place, removed) and "Nhớ quán cũ" (a place 61 days old shows, one 60 days old does not) on a
 phone-sized Chromium. Global setup drops and recreates the local `whatever_u_want_e2e`
 database (it refuses any non-local host), migrates it and sets two test partners, then starts

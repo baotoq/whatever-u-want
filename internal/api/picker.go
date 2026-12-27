@@ -14,6 +14,7 @@ import (
 	"github.com/baotoq/whatever-u-want/internal/picker"
 	"github.com/baotoq/whatever-u-want/internal/places"
 	"github.com/baotoq/whatever-u-want/internal/platform/httpx"
+	"github.com/baotoq/whatever-u-want/internal/tiktoklink"
 	"github.com/google/uuid"
 )
 
@@ -30,6 +31,7 @@ type suggestBody struct {
 	Exclude []string  `json:"exclude"`
 	Within  *[]string `json:"within"`
 	Meal    pick.Meal `json:"meal"`
+	Craving string    `json:"craving"`
 }
 
 func suggest(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
@@ -62,6 +64,9 @@ func parseSuggest(body suggestBody) (picker.SuggestInput, error) {
 	if body.Meal != "" && pick.MealValidator(body.Meal) != nil {
 		errs["meal"] = "invalid"
 	}
+	if body.Craving != "" && !tiktoklink.IsCraving(body.Craving) {
+		errs["craving"] = "invalid"
+	}
 	if len(errs) > 0 {
 		return picker.SuggestInput{}, errs
 	}
@@ -77,7 +82,7 @@ func parseSuggest(body suggestBody) (picker.SuggestInput, error) {
 		return picker.SuggestInput{}, err
 	}
 	filter.Within = within
-	return picker.SuggestInput{Filter: filter, Exclude: exclude, Meal: body.Meal}, nil
+	return picker.SuggestInput{Filter: filter, Exclude: exclude, Meal: body.Meal, Craving: body.Craving}, nil
 }
 
 func parseIDs(errs httpx.FieldErrors, field string, raw []string) []uuid.UUID {
