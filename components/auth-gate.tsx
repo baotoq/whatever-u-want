@@ -9,6 +9,7 @@ import { LanguageButton } from "@/components/language-button";
 import { OfflineBanner } from "@/components/offline-banner";
 import { Button } from "@/components/ui/button";
 import { api, ApiError, type Partner } from "@/lib/api";
+import { dropAllDrafts } from "@/lib/draft";
 import { useT } from "@/lib/i18n";
 import { clearUnsentPhotos } from "@/lib/photos";
 import { clearPickerState } from "@/lib/picker-round";
@@ -74,6 +75,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     clearSnapshot();
     clearPickerState();
     clearUnsentPhotos();
+    dropAllDrafts();
     queryClient.clear();
     router.replace("/signin");
   };
@@ -87,7 +89,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
         <div className="flex items-center gap-2">
           <span className="text-sm text-muted-foreground">{partner.displayName}</span>
           <LanguageButton />
-          <Button variant="ghost" size="icon" aria-label={t.auth.signOut} onClick={signOut}>
+          <Button variant="ghost" size="icon" aria-label={t.auth.signOut} data-leaves onClick={signOut}>
             <LogOut />
           </Button>
         </div>
