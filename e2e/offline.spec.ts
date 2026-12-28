@@ -286,6 +286,7 @@ test("an app left open moves to a new version on the next change of page, not wh
 
     // Act
     await page.getByRole("link", { name: "Quay lại" }).click();
+    await page.getByRole("button", { name: "Thoát, không lưu" }).click();
 
     // Assert
     await expect.poll(() => isSameLoad().catch(() => true)).toBe(false);
