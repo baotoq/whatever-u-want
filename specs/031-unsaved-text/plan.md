@@ -2,7 +2,7 @@
 
 **Branch**: `031-unsaved-text` | **Date**: 2026-12-28 | **Spec**: [spec.md](./spec.md)
 
-Written after the implementation, which is in review as #21. The files named below are there, not on `main` yet.
+Written after the implementation (#21).
 
 ## Summary
 

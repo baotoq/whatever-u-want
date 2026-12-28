@@ -5,7 +5,7 @@ description: "Task list for 031-unsaved-text"
 
 # Tasks: Unsaved Text Is Not Lost
 
-Written after the implementation, which is in review as #21. Checked tasks are done there, not on `main` yet.
+Written after the implementation (#21).
 
 ## US1: asked before leaving
 

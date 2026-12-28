@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-28
 
-**Status**: In review as #21, not merged when this was written. The code came before this spec; it describes what #21 does.
+**Status**: Implemented on 2026-12-28 (#21). This spec was written afterwards and describes how the app works now.
 
 **Input**: Feature request: "Chống mất chữ khi đang sửa."
 
