@@ -61,8 +61,17 @@ or English, switched with the button in the header and remembered per phone.
   [019 where to go after the meal](specs/019-after-the-meal/spec.md),
   [020 new places this week](specs/020-new-places-corner/spec.md),
   [021 two languages](specs/021-two-languages/spec.md),
-  [022 what are you craving](specs/022-cravings/spec.md) and
-  [023 map of saved places](specs/023-places-map/spec.md), built with Spec Kit.
+  [022 what are you craving](specs/022-cravings/spec.md),
+  [023 map of saved places](specs/023-places-map/spec.md),
+  [024 regulars](specs/024-regulars/spec.md),
+  [025 one look for the whole app](specs/025-luma-look/spec.md),
+  [026 20 more ready-made tags](specs/026-more-ready-made-tags/spec.md),
+  [027 chosen tags stay](specs/027-tags-stay/spec.md),
+  [028 the save button stays on the screen](specs/028-save-bar/spec.md),
+  [029 an open app gets new versions](specs/029-fresh-version/spec.md),
+  [030 going back goes back](specs/030-going-back/spec.md) and
+  [031 unsaved text is not lost](specs/031-unsaved-text/spec.md), built with Spec Kit.
+  The specs of 024 to 031 were written after the code.
   Project rules live in the [constitution](.specify/memory/constitution.md).
 
 ## Local setup

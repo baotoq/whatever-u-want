@@ -14,6 +14,8 @@
 
 A partner taps the language button in the header, or on the sign-in screen, and the whole app is in the other language.
 
+**Why this priority**: It is the feature.
+
 **Independent Test**: Switch to English, reload, and every screen is still in English; switch back and it is in Vietnamese.
 
 **Acceptance Scenarios**:
@@ -41,3 +43,9 @@ A partner taps the language button in the header, or on the sign-in screen, and 
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: The language is one tap away on every screen.
+- **SC-002**: No screen mixes the two languages, except for the couple's own words.
+
+## Assumptions
+
+- A phone that never chose stays in Vietnamese, whatever its own language is.
+- Two languages are enough; a third one is not prepared for.

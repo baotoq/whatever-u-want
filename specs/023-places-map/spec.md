@@ -14,6 +14,8 @@
 
 A partner taps "Bản đồ" on the home screen and sees all saved places on a map, taps one and opens it.
 
+**Why this priority**: It is the feature.
+
 **Independent Test**: Save places with Maps links, open the map, tap a pin, tap its card: the place opens.
 
 **Acceptance Scenarios**:
@@ -27,6 +29,15 @@ A partner taps "Bản đồ" on the home screen and sees all saved places on a m
 ### User Story 2 - Know what is not on the map (Priority: P1)
 
 Places without a position are counted and listed under the map, with the ways feature 010 has to give them one.
+
+**Why this priority**: A map that leaves places out without saying so is wrong.
+
+**Independent Test**: Save one place with a Maps link and one without: the first is on the map, the second is listed below it.
+
+**Acceptance Scenarios**:
+
+1. **Given** places without a position, **When** the map opens, **Then** their number and names are below it.
+2. **Given** one of them gets a position, **When** the page shows it, **Then** it is on the map and no longer in the list below.
 
 ### Edge Cases
 
@@ -49,3 +60,10 @@ Places without a position are counted and listed under the map, with the ways fe
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: From the home screen, one tap shows where every place with a position is.
+- **SC-002**: Every saved place is either on the map or in the list below it.
+- **SC-003**: The feature costs nothing per month.
+
+## Assumptions
+
+- An estimated position is good enough to see the neighbourhood.
+- The map needs a connection; storing it on the phone is not worth the space.

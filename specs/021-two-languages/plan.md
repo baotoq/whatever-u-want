@@ -7,13 +7,21 @@
 `messages/vi.tsx` and `messages/en.tsx` hold all texts; the Vietnamese one gives the type the English one must match. Components read them
 with `useT()` from `lib/i18n.ts`; functions in `lib/` take them as their first argument.
 
-## Decisions
+## Technical Context
 
-- **The language is chosen on the phone** (`wuw.locale` in `localStorage`), not in the address or a cookie: the pages are static and the
-  service worker keeps one copy of each for offline use. A page is therefore drawn in Vietnamese first and changes when the app starts.
-- **No library**: two languages need a typed object and one hook. Texts with values are functions, so each language has its own word order and plurals.
-- **Vietnamese by default**, not the phone's language, so nothing changes for a partner who does nothing.
-- **`en-GB`** for English dates, because it puts the day before the month as Vietnamese does.
+**Stack**: unchanged; no new dependency
+
+**Storage**: no change on the server; the choice in `localStorage`
+
+**External services**: none
+
+**Testing**: e2e in `e2e/language.spec.ts` and `e2e/offline.spec.ts`; `tsc` finds missing texts (constitution V)
+
+**Constraints**: static pages, offline as before
+
+**Scale/Scope**: all screens, two languages
+
+Design decisions: [research.md](./research.md).
 
 ## Constitution Check
 
@@ -25,3 +33,20 @@ with `useT()` from `lib/i18n.ts`; functions in `lib/` take them as their first a
 | IV. Zero Cost | Nothing paid. | Pass |
 | V. Meaningful Tests Only | The switch as e2e in `e2e/language.spec.ts`, offline in `e2e/offline.spec.ts`. | Pass |
 | VI. Private by Default | The choice stays on the phone. | Pass |
+
+**After design**: pass, no violations.
+
+## Project Structure
+
+```text
+messages/{vi,en}.tsx              # all texts
+lib/{messages,i18n}.ts            # types, dates, the choice
+lib/calendar.ts                   # the weekly event
+components/language-button.tsx
+app/**, components/**, lib/**     # read their texts from messages/
+e2e/{language,offline}.spec.ts
+```
+
+## Complexity Tracking
+
+No violations against constitution v1.2.0.

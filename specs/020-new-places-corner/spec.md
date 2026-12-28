@@ -17,6 +17,8 @@ show a creator's newest videos. A few reviewers they trust, one each week, bring
 
 A partner opens the app, taps "Quán mới tuần này" and sees the newest videos of this week's reviewer.
 
+**Why this priority**: It is the feature: new places without searching.
+
 **Independent Test**: With two reviewers on the list, both phones name the same one this week and the other one next week.
 
 **Acceptance Scenarios**:
@@ -29,6 +31,10 @@ A partner opens the app, taps "Quán mới tuần này" and sees the newest vide
 ### User Story 2 - Choose the reviewers (Priority: P1)
 
 Either partner adds a reviewer by name or link, takes one from the suggestions, or removes one.
+
+**Why this priority**: Without a reviewer on the list there is nothing to see.
+
+**Independent Test**: With an empty list, add one suggested reviewer and one by link: both phones list the two and who added them.
 
 **Acceptance Scenarios**:
 

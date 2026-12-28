@@ -17,6 +17,8 @@
 A partner knows roughly what they feel like eating. On the home screen they tap one of twelve cravings, such as "Món nước",
 "Ăn nhẹ", "Hải sản" or "Đồ Nhật", and a place that fits is on the screen, ready to be locked in or swapped for another one.
 
+**Why this priority**: It is the feature.
+
 **Independent Test**: With a noodle soup place and a place of unknown food saved, "Món nước" shows the first and never the second.
 
 **Acceptance Scenarios**:
@@ -40,3 +42,10 @@ A partner knows roughly what they feel like eating. On the home screen they tap 
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: From the home screen to a suggested place takes one tap.
+- **SC-002**: The example places in the tests fit the expected cravings, look-alikes included.
+- **SC-003**: The feature costs nothing per month.
+
+## Assumptions
+
+- Twelve cravings are enough to choose from at a glance; the couple cannot add their own.
+- A wrong guess is corrected with a dish or a tag on the place.
