@@ -11,5 +11,5 @@ Written after the implementation (#18).
 - [X] T002 [US1] app/(app)/places/[id]/edit/page.tsx: saving leaves the same way
 - [X] T003 [US2] components/back-button.tsx on every page and in components/requires-connection.tsx
 - [X] T004 [US1] e2e/go-back.spec.ts: arrow, saving, edit page opened directly
-- [ ] T005 [US2] e2e: the arrow of a place leads back to the filtered list
+- [X] T005 [US2] e2e: the arrow of a place leads back to the filtered list: e2e/go-back.spec.ts
 - [ ] T006 On an iPhone, quickstart.md step 4 by hand

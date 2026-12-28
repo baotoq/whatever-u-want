@@ -20,4 +20,4 @@ Written after the implementation (#13).
 
 - [X] T004 spec.md and data-model.md of feature 001 name the new tags
 - [X] T005 Go checks, lint, the e2e suite
-- [ ] T006 e2e: choose a ready-made tag in the form and find it on the place
+- [X] T006 e2e: choose a ready-made tag in the form and find it on the place: e2e/tag-picker.spec.ts
