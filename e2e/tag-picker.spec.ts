@@ -89,3 +89,22 @@ test("saving a place without a name goes to the name", async ({ page }) => {
   // Assert
   await expect(page.getByLabel("Tên quán *")).toBeFocused();
 });
+
+test("a ready-made tag chosen in the form is on the place", async ({ page }) => {
+  // Arrange
+  await page.goto("/signin");
+  await page.getByLabel("Passcode").fill(partners.anh.passcode);
+  await page.getByRole("button", { name: "Vào" }).click();
+  await expect(page.getByRole("banner").getByText(partners.anh.name)).toBeVisible();
+  await page.goto("/places/new");
+  const name = `Có sẵn ${Date.now()}`;
+  await page.getByLabel("Tên quán *").fill(name);
+
+  // Act
+  await page.getByRole("button", { name: "hải sản", exact: true }).click();
+  await page.getByRole("button", { name: "Lưu quán" }).click();
+
+  // Assert
+  await expect(page.getByRole("heading", { name })).toBeVisible();
+  await expect(page.getByText("hải sản", { exact: true })).toBeVisible();
+});

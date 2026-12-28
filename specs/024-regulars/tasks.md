@@ -24,4 +24,4 @@ Written after the implementation; the numbers name the pull requests.
 
 - [X] T008 e2e/regular.spec.ts for both stories, the filter offline in e2e/offline.spec.ts
 - [X] T009 README, contracts of features 001 and 002, all checks
-- [ ] T010 A Go test that "Không đi" leaves a regular visited (FR-005)
+- [X] T010 A Go test that "Không đi" leaves a regular visited (FR-005): internal/today/settle_test.go

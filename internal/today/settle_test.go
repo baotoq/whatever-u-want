@@ -161,6 +161,35 @@ func TestNotGoneKeepsAPlaceVisitedOnAnotherDay(t *testing.T) {
 	}
 }
 
+func TestNotGoneLeavesARegularVisited(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	id := addPlace(client, "a", place.StatusWantToTry)
+	picked := addPick(client, id, noon.AddDate(0, 0, -1))
+	if err := Settle(ctx, client, noon); err != nil {
+		t.Fatalf("Settle: %v", err)
+	}
+	if got := outcomeOf(client, picked); got != pick.OutcomeMarked {
+		t.Fatalf("lock-in is %s, want marked", got)
+	}
+	if _, err := places.SetRegular(ctx, client, 1, id.String(), true, noon); err != nil {
+		t.Fatalf("SetRegular: %v", err)
+	}
+
+	// Act
+	undo, err := NotGone(ctx, client, picked.String(), noon)
+
+	// Assert
+	if err != nil {
+		t.Fatalf("NotGone: %v", err)
+	}
+	got := client.Place.GetX(ctx, id)
+	if got.Status != place.StatusBeenThere || !got.Regular || undo.Marked {
+		t.Errorf("status %s, regular %v, marked %v; want a visited regular left alone", got.Status, got.Regular, undo.Marked)
+	}
+}
+
 func TestOnlyMealsOfTheLastWeekCanBeTakenBack(t *testing.T) {
 	// Arrange
 	client := setup(t)

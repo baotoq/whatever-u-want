@@ -24,4 +24,4 @@ Written after the implementation; the numbers name the pull requests.
 ## Checks
 
 - [X] T009 e2e/tag-picker.spec.ts: the hand, the focus; the whole e2e suite
-- [ ] T010 [US2] app/layout.tsx, app/manifest.ts and app/icon.svg: the browser's bar and the app icon are still orange , unlike the screens; for the owner to decide
+- [X] T010 [US2] app/layout.tsx, app/manifest.ts, app/icon.svg and the PNG icons: the browser's bar is white and the icon is a white bowl on near-black, no orange
