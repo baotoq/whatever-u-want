@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { BackButton } from "@/components/back-button";
 import { PlaceForm } from "@/components/places/place-form";
 import { api } from "@/lib/api";
+import { toPlaceBody } from "@/lib/branches";
 import { useT } from "@/lib/i18n";
 import { placeHref, type Place } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
@@ -23,7 +24,7 @@ export default function NewPlacePage() {
       </div>
       <PlaceForm
         submitLabel={t.form.addSubmit}
-        save={(input) => api<Place>("/api/places", { method: "POST", body: input })}
+        save={(input) => api<Place>("/api/places", { method: "POST", body: toPlaceBody(input) })}
         onSaved={async (place) => {
           await queryClient.invalidateQueries({ queryKey: ["places"] });
           await queryClient.invalidateQueries({ queryKey: queryKeys.tags });

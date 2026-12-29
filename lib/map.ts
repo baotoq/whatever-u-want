@@ -1,6 +1,8 @@
+import { spotsOf } from "@/lib/branches";
 import type { Place, Point, Position } from "@/lib/places";
 
-export type PlacedPlace = Place & { position: Position };
+/** A place at one of its branches: one pin each. */
+export type PlacedPlace = Place & { pinId: string; position: Position };
 export type Pixel = { x: number; y: number };
 export type Group = { places: PlacedPlace[]; center: Point; at: Pixel };
 
@@ -9,8 +11,12 @@ const labelHeight = 20;
 
 export function splitByPosition(places: Place[]) {
   return {
-    placed: places.filter((p): p is PlacedPlace => p.position !== null),
-    unknown: places.filter((p) => p.position === null),
+    placed: places.flatMap((place): PlacedPlace[] =>
+      spotsOf(place).flatMap(({ id, area, position }) =>
+        position ? [{ ...place, pinId: `${place.id}/${id ?? ""}`, area, position }] : [],
+      ),
+    ),
+    unknown: places.filter((p) => spotsOf(p).every((s) => s.position === null)),
   };
 }
 

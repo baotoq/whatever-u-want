@@ -2,6 +2,7 @@ package places
 
 import (
 	"context"
+	"maps"
 	"net/url"
 	"strings"
 	"time"
@@ -40,6 +41,8 @@ type CreateInput struct {
 	Note        *string  `json:"note"`
 	Tags        []string `json:"tags"`
 	Position    *Point   `json:"position"`
+
+	Branches []BranchInput `json:"branches"`
 }
 
 type BlacklistInfo struct {
@@ -74,6 +77,7 @@ type Place struct {
 	LastPick     *PickRef       `json:"lastPick"`
 	LongUnpicked *Gap           `json:"longUnpicked"`
 	Position     *Position      `json:"position"`
+	Branches     []Branch       `json:"branches"`
 	Ratings      []Rating       `json:"ratings"`
 	Picture      *string        `json:"picture"`
 	AutoFilled   []string       `json:"autoFilled"`
@@ -96,6 +100,10 @@ type fields struct {
 
 func Create(ctx context.Context, client *ent.Client, partnerID int, in CreateInput, now time.Time) (*Place, error) {
 	f, err := validate(in)
+	if err != nil {
+		return nil, err
+	}
+	branches, err := validateBranches(in.Branches, f)
 	if err != nil {
 		return nil, err
 	}
@@ -132,6 +140,9 @@ func Create(ctx context.Context, client *ent.Client, partnerID int, in CreateInp
 		AddTags(linked...).
 		Save(ctx)
 	if err != nil {
+		return nil, err
+	}
+	if err := replaceBranches(ctx, tx, created.ID, branches); err != nil {
 		return nil, err
 	}
 	if err := tx.Commit(); err != nil {
@@ -212,6 +223,7 @@ func withEdges(q *ent.PlaceQuery) *ent.PlaceQuery {
 		WithUpdater().
 		WithPositioner().
 		WithRatings(WithRatings).
+		WithBranches(WithBranches).
 		WithTags(func(tq *ent.TagQuery) { tq.Order(ent.Asc(tag.FieldNameKey)) }).
 		WithBlacklistEntries(func(bq *ent.BlacklistEntryQuery) {
 			bq.Where(blacklistentry.RestoredAtIsNil()).WithBlacklister()
@@ -228,38 +240,14 @@ func validate(in CreateInput) (fields, error) {
 	}
 	f.dishes = trimmed(in.Dishes)
 	f.area = strings.Join(strings.Fields(deref(in.Area)), " ")
-	f.mapsURL = trimmed(in.MapsURL)
 	f.note = trimmed(in.Note)
 
 	checkLen(errs, "name", f.name, maxNameLen)
 	checkLen(errs, "dishes", f.dishes, maxDishesLen)
 	checkLen(errs, "area", f.area, maxAreaLen)
-	checkLen(errs, "mapsUrl", f.mapsURL, maxMapsURLLen)
 	checkLen(errs, "note", f.note, maxNoteLen)
 
-	if f.mapsURL != "" && errs["mapsUrl"] == "" && !isWebURL(f.mapsURL) {
-		errs["mapsUrl"] = "invalid"
-	}
-	if raw := trimmed(in.MapsPlaceID); raw != "" {
-		id, ok := NormalizeMapsPlaceID(raw)
-		if !ok {
-			errs["mapsPlaceId"] = "invalid"
-		}
-		f.mapsPlaceID = id
-	}
-	if fromURL := MapsPlaceIDFromURL(f.mapsURL); fromURL != "" {
-		f.mapsPlaceID = fromURL
-	}
-	if f.mapsURL == "" {
-		f.mapsPlaceID = ""
-	}
-	f.linkPoint = pointFromURL(f.mapsURL)
-	if f.linkPoint == nil && f.mapsURL != "" && in.Position != nil {
-		if !in.Position.inVietnam() {
-			errs["position"] = "invalid"
-		}
-		f.linkPoint = in.Position
-	}
+	maps.Copy(errs, f.readLink(deref(in.MapsURL), trimmed(in.MapsPlaceID), in.Position))
 	for _, raw := range in.Tags {
 		if _, _, code := tags.NormalizeName(raw); code != "" {
 			errs["tags"] = code
@@ -279,6 +267,36 @@ func validate(in CreateInput) (fields, error) {
 		return fields{}, errs
 	}
 	return f, nil
+}
+
+func (f *fields) readLink(link, mapsPlaceID string, found *Point) httpx.FieldErrors {
+	errs := httpx.FieldErrors{}
+	f.mapsURL = strings.TrimSpace(link)
+	checkLen(errs, "mapsUrl", f.mapsURL, maxMapsURLLen)
+	if f.mapsURL != "" && errs["mapsUrl"] == "" && !isWebURL(f.mapsURL) {
+		errs["mapsUrl"] = "invalid"
+	}
+	if mapsPlaceID != "" {
+		id, ok := NormalizeMapsPlaceID(mapsPlaceID)
+		if !ok {
+			errs["mapsPlaceId"] = "invalid"
+		}
+		f.mapsPlaceID = id
+	}
+	if fromURL := MapsPlaceIDFromURL(f.mapsURL); fromURL != "" {
+		f.mapsPlaceID = fromURL
+	}
+	if f.mapsURL == "" {
+		f.mapsPlaceID = ""
+	}
+	f.linkPoint = pointFromURL(f.mapsURL)
+	if f.linkPoint == nil && f.mapsURL != "" && found != nil {
+		if !found.inVietnam() {
+			errs["position"] = "invalid"
+		}
+		f.linkPoint = found
+	}
+	return errs
 }
 
 func checkLen(errs httpx.FieldErrors, field, value string, limit int) {
@@ -350,6 +368,7 @@ func toPlace(p *ent.Place) Place {
 		RemovedAt: utc(p.RemovedAt),
 		Position:  PositionOf(p),
 		Ratings:   RatingsOf(p),
+		Branches:  branchesOf(p),
 
 		AutoFilled: autoFilled(p),
 	}

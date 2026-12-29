@@ -29,6 +29,7 @@ export type Place = {
   lastPick: PickRef | null;
   longUnpicked: LongUnpicked | null;
   position: Position | null;
+  branches?: Branch[];
   ratings: Rating[];
   picture: string | null;
   autoFilled?: ("tags" | "area")[];
@@ -65,6 +66,19 @@ export type Pick = PickRef & { id: string; place: Place; agreedAt: string | null
 
 export type SuggestResult = { place: Place | null; poolSize: number; remaining: number };
 
+/** An address of the place besides its first one, which is on the place itself. */
+export type Branch = { id: string; area: string; mapsUrl: string; position: Position | null };
+
+/** `key` tells the rows of a form apart and is not sent. */
+export type BranchInput = {
+  key: string;
+  id?: string;
+  area: string;
+  mapsUrl: string;
+  mapsPlaceId?: string;
+  position?: Point | null;
+};
+
 export type PlaceInput = {
   name: string;
   dishes: string;
@@ -76,6 +90,7 @@ export type PlaceInput = {
   dropPosition?: boolean;
   note: string;
   tags: string[];
+  branches: BranchInput[];
 };
 
 export type Duplicate = { id: string; name: string; status: PlaceStatus; removedAt: string | null };
@@ -87,6 +102,7 @@ export const limits = {
   mapsUrl: 2000,
   note: 1000,
   tag: 30,
+  branches: 20,
 } as const;
 
 export function isWebUrl(value: string): boolean {

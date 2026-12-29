@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
+	"github.com/baotoq/whatever-u-want/ent/branch"
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
@@ -510,6 +511,21 @@ func (_c *PlaceCreate) AddTurnDowns(v ...*TurnDown) *PlaceCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddTurnDownIDs(ids...)
+}
+
+// AddBranchIDs adds the "branches" edge to the Branch entity by IDs.
+func (_c *PlaceCreate) AddBranchIDs(ids ...uuid.UUID) *PlaceCreate {
+	_c.mutation.AddBranchIDs(ids...)
+	return _c
+}
+
+// AddBranches adds the "branches" edges to the Branch entity.
+func (_c *PlaceCreate) AddBranches(v ...*Branch) *PlaceCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddBranchIDs(ids...)
 }
 
 // SetPictureID sets the "picture" edge to the PlacePicture entity by ID.
@@ -1017,6 +1033,22 @@ func (_c *PlaceCreate) createSpec() (*Place, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(turndown.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.BranchesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   place.BranchesTable,
+			Columns: []string{place.BranchesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(branch.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

@@ -91,9 +91,9 @@ export default function NearbyPage() {
           ) : (
             <>
               <ul aria-label={t.nearby.list} className="space-y-3">
-                {sorted.near.map(({ place, metres }) => (
+                {sorted.near.map(({ place, metres, area, exact }) => (
                   <li key={place.id}>
-                    <PlaceCard place={place} distance={distanceLabel(t, metres, place.position?.exact ?? false)} />
+                    <PlaceCard place={place} area={area} distance={distanceLabel(t, metres, exact)} />
                   </li>
                 ))}
               </ul>

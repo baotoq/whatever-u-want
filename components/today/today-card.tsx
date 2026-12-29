@@ -1,17 +1,18 @@
 "use client";
 
-import { CalendarDays, Check, ChevronDown, MapPin, Shuffle, Utensils } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, Shuffle, Utensils } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
+import { MapsLink } from "@/components/places/maps-link";
 import { PlacePicture } from "@/components/places/place-picture";
 import { Backups, Stop } from "@/components/today/close-by";
 import { DateSheet } from "@/components/today/date-sheet";
 import { LastMealLine } from "@/components/today/last-meal-line";
 import { useTodayAction } from "@/components/today/use-today-action";
 import { Button } from "@/components/ui/button";
+import { areaLabel, hasMapsLink } from "@/lib/branches";
 import { useCanWrite } from "@/lib/connectivity";
 import { useT } from "@/lib/i18n";
-import { mapsHref } from "@/lib/maps-lookup";
 import { useToday } from "@/lib/offline-data";
 import { placeHref, type Meal, type Pick, type Place } from "@/lib/places";
 import { isNextWeek, lockedWhen, whenLabel, whenName, type Today } from "@/lib/today";
@@ -67,7 +68,7 @@ function NextDate({ state, place, today, disabled, act }: CardProps & { place: P
   const [sheet, setSheet] = useState({ open: false, locking: false });
   const { plan, turnedDown } = state;
   const week = plan.day && isNextWeek(plan.day, today) ? t.today.nextWeek : t.today.label;
-  const meta = [place.area, place.priceBand && t.price[place.priceBand]].filter(Boolean).join(" · ");
+  const meta = [areaLabel(place), place.priceBand && t.price[place.priceBand]].filter(Boolean).join(" · ");
 
   const closeSheet = () => setSheet((s) => ({ ...s, open: false }));
 
@@ -119,7 +120,7 @@ function NextDate({ state, place, today, disabled, act }: CardProps & { place: P
       </Button>
       <div className="flex gap-2">
         {plan.lockedBy ? (
-          place.mapsUrl && <MapsButton href={place.mapsUrl} />
+          hasMapsLink(place) && <MapsLink place={place} className="h-12 flex-1 text-base" />
         ) : (
           <Button
             className="h-12 flex-1 text-base"
@@ -165,11 +166,11 @@ function TodaysMeal({ state, pick, today, disabled, act, children }: CardProps &
         <h2 className="text-xl font-semibold wrap-break-word">
           {t.today.eatingAt(t.days.today, <PlaceLink place={pick.place} />)}
         </h2>
-        {pick.place.area && <p className="text-sm text-muted-foreground">{pick.place.area}</p>}
+        {areaLabel(pick.place) && <p className="text-sm text-muted-foreground">{areaLabel(pick.place)}</p>}
       </div>
       {children}
       <div className="flex gap-2">
-        <MapsButton href={mapsHref(pick.place)} />
+        <MapsLink place={pick.place} className="h-12 flex-1 text-base" />
         <Button variant="outline" className="h-12 text-base" asChild>
           <Link href="/pick">{t.today.otherMeal}</Link>
         </Button>
@@ -198,17 +199,5 @@ function PlaceLink({ place }: { place: Place }) {
     <Link href={placeHref(place.id)} className="underline-offset-4 hover:underline">
       {place.name}
     </Link>
-  );
-}
-
-function MapsButton({ href }: { href: string }) {
-  const t = useT();
-  return (
-    <Button className="h-12 flex-1 text-base" asChild>
-      <a href={href} target="_blank" rel="noopener noreferrer">
-        <MapPin />
-        {t.common.openMaps}
-      </a>
-    </Button>
   );
 }

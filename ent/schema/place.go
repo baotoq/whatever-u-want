@@ -60,6 +60,7 @@ func (Place) Edges() []ent.Edge {
 		edge.To("picks", Pick.Type),
 		edge.To("ratings", Rating.Type),
 		edge.To("turn_downs", TurnDown.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
+		edge.To("branches", Branch.Type).Annotations(entsql.OnDelete(entsql.Cascade)),
 		edge.To("picture", PlacePicture.Type).Unique().Annotations(entsql.OnDelete(entsql.Cascade)),
 	}
 }

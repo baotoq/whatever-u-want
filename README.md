@@ -34,7 +34,8 @@ video's cover as its picture; the couple's own latest meal photo replaces it. On
 "Lưu quán" does the same from the share sheet of TikTok or Google Maps, without opening the app.
 "Quán mới tuần này" shows the newest videos of one TikTok reviewer the couple follows, another one each week and the
 same for both, in TikTok's own creator embed; either partner adds and removes reviewers. The app is in Vietnamese
-or English, switched with the button in the header and remembered per phone.
+or English, switched with the button in the header and remembered per phone. A place can have
+several branches, each with its own area and Maps link: the area filter, the distances, the map and "Mở Google Maps" use all of them.
 
 - **Stack**: Next.js 16.5 with a Go Route Handler (`app/api/[...path]/route.go`, routing in
   `internal/api`), ent on Postgres (pgx),
@@ -69,8 +70,9 @@ or English, switched with the button in the header and remembered per phone.
   [027 chosen tags stay](specs/027-tags-stay/spec.md),
   [028 the save button stays on the screen](specs/028-save-bar/spec.md),
   [029 an open app gets new versions](specs/029-fresh-version/spec.md),
-  [030 going back goes back](specs/030-going-back/spec.md) and
-  [031 unsaved text is not lost](specs/031-unsaved-text/spec.md), built with Spec Kit.
+  [030 going back goes back](specs/030-going-back/spec.md),
+  [031 unsaved text is not lost](specs/031-unsaved-text/spec.md) and
+  [032 branches of a place](specs/032-branches/spec.md), built with Spec Kit.
   The specs of 024 to 031 were written after the code.
   Project rules live in the [constitution](.specify/memory/constitution.md).
 

@@ -17,6 +17,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
+	"github.com/baotoq/whatever-u-want/ent/branch"
 	"github.com/baotoq/whatever-u-want/ent/dateplan"
 	"github.com/baotoq/whatever-u-want/ent/lookupquota"
 	"github.com/baotoq/whatever-u-want/ent/mealphoto"
@@ -42,6 +43,8 @@ type Client struct {
 	Schema *migrate.Schema
 	// BlacklistEntry is the client for interacting with the BlacklistEntry builders.
 	BlacklistEntry *BlacklistEntryClient
+	// Branch is the client for interacting with the Branch builders.
+	Branch *BranchClient
 	// DatePlan is the client for interacting with the DatePlan builders.
 	DatePlan *DatePlanClient
 	// LookupQuota is the client for interacting with the LookupQuota builders.
@@ -82,6 +85,7 @@ func NewClient(opts ...Option) *Client {
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.BlacklistEntry = NewBlacklistEntryClient(c.config)
+	c.Branch = NewBranchClient(c.config)
 	c.DatePlan = NewDatePlanClient(c.config)
 	c.LookupQuota = NewLookupQuotaClient(c.config)
 	c.MealPhoto = NewMealPhotoClient(c.config)
@@ -189,6 +193,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		ctx:            ctx,
 		config:         cfg,
 		BlacklistEntry: NewBlacklistEntryClient(cfg),
+		Branch:         NewBranchClient(cfg),
 		DatePlan:       NewDatePlanClient(cfg),
 		LookupQuota:    NewLookupQuotaClient(cfg),
 		MealPhoto:      NewMealPhotoClient(cfg),
@@ -223,6 +228,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		ctx:            ctx,
 		config:         cfg,
 		BlacklistEntry: NewBlacklistEntryClient(cfg),
+		Branch:         NewBranchClient(cfg),
 		DatePlan:       NewDatePlanClient(cfg),
 		LookupQuota:    NewLookupQuotaClient(cfg),
 		MealPhoto:      NewMealPhotoClient(cfg),
@@ -266,8 +272,8 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.BlacklistEntry, c.DatePlan, c.LookupQuota, c.MealPhoto, c.Partner, c.Pick,
-		c.Place, c.PlacePicture, c.Rating, c.Reviewer, c.Session, c.ShareKey,
+		c.BlacklistEntry, c.Branch, c.DatePlan, c.LookupQuota, c.MealPhoto, c.Partner,
+		c.Pick, c.Place, c.PlacePicture, c.Rating, c.Reviewer, c.Session, c.ShareKey,
 		c.SigninLock, c.Tag, c.TurnDown,
 	} {
 		n.Use(hooks...)
@@ -278,8 +284,8 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.BlacklistEntry, c.DatePlan, c.LookupQuota, c.MealPhoto, c.Partner, c.Pick,
-		c.Place, c.PlacePicture, c.Rating, c.Reviewer, c.Session, c.ShareKey,
+		c.BlacklistEntry, c.Branch, c.DatePlan, c.LookupQuota, c.MealPhoto, c.Partner,
+		c.Pick, c.Place, c.PlacePicture, c.Rating, c.Reviewer, c.Session, c.ShareKey,
 		c.SigninLock, c.Tag, c.TurnDown,
 	} {
 		n.Intercept(interceptors...)
@@ -291,6 +297,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
 	case *BlacklistEntryMutation:
 		return c.BlacklistEntry.mutate(ctx, m)
+	case *BranchMutation:
+		return c.Branch.mutate(ctx, m)
 	case *DatePlanMutation:
 		return c.DatePlan.mutate(ctx, m)
 	case *LookupQuotaMutation:
@@ -502,6 +510,155 @@ func (c *BlacklistEntryClient) mutate(ctx context.Context, m *BlacklistEntryMuta
 		return (&BlacklistEntryDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown BlacklistEntry mutation op: %q", m.Op())
+	}
+}
+
+// BranchClient is a client for the Branch schema.
+type BranchClient struct {
+	config
+}
+
+// NewBranchClient returns a client for the Branch from the given config.
+func NewBranchClient(c config) *BranchClient {
+	return &BranchClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `branch.Hooks(f(g(h())))`.
+func (c *BranchClient) Use(hooks ...Hook) {
+	c.hooks.Branch = append(c.hooks.Branch, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `branch.Intercept(f(g(h())))`.
+func (c *BranchClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Branch = append(c.inters.Branch, interceptors...)
+}
+
+// Create returns a builder for creating a Branch entity.
+func (c *BranchClient) Create() *BranchCreate {
+	mutation := newBranchMutation(c.config, OpCreate)
+	return &BranchCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Branch entities.
+func (c *BranchClient) CreateBulk(builders ...*BranchCreate) *BranchCreateBulk {
+	return &BranchCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *BranchClient) MapCreateBulk(slice any, setFunc func(*BranchCreate, int)) *BranchCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &BranchCreateBulk{err: fmt.Errorf("calling to BranchClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*BranchCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &BranchCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Branch.
+func (c *BranchClient) Update() *BranchUpdate {
+	mutation := newBranchMutation(c.config, OpUpdate)
+	return &BranchUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *BranchClient) UpdateOne(_m *Branch) *BranchUpdateOne {
+	mutation := newBranchMutation(c.config, OpUpdateOne, withBranch(_m))
+	return &BranchUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *BranchClient) UpdateOneID(id uuid.UUID) *BranchUpdateOne {
+	mutation := newBranchMutation(c.config, OpUpdateOne, withBranchID(id))
+	return &BranchUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Branch.
+func (c *BranchClient) Delete() *BranchDelete {
+	mutation := newBranchMutation(c.config, OpDelete)
+	return &BranchDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *BranchClient) DeleteOne(_m *Branch) *BranchDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *BranchClient) DeleteOneID(id uuid.UUID) *BranchDeleteOne {
+	builder := c.Delete().Where(branch.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &BranchDeleteOne{builder}
+}
+
+// Query returns a query builder for Branch.
+func (c *BranchClient) Query() *BranchQuery {
+	return &BranchQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeBranch},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Branch entity by its id.
+func (c *BranchClient) Get(ctx context.Context, id uuid.UUID) (*Branch, error) {
+	return c.Query().Where(branch.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *BranchClient) GetX(ctx context.Context, id uuid.UUID) *Branch {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryPlace queries the place edge of a Branch.
+func (c *BranchClient) QueryPlace(_m *Branch) *PlaceQuery {
+	query := (&PlaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(branch.Table, branch.FieldID, id),
+			sqlgraph.To(place.Table, place.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, branch.PlaceTable, branch.PlaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *BranchClient) Hooks() []Hook {
+	return c.hooks.Branch
+}
+
+// Interceptors returns the client interceptors.
+func (c *BranchClient) Interceptors() []Interceptor {
+	return c.inters.Branch
+}
+
+func (c *BranchClient) mutate(ctx context.Context, m *BranchMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&BranchCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&BranchUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&BranchUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&BranchDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Branch mutation op: %q", m.Op())
 	}
 }
 
@@ -1751,6 +1908,22 @@ func (c *PlaceClient) QueryTurnDowns(_m *Place) *TurnDownQuery {
 			sqlgraph.From(place.Table, place.FieldID, id),
 			sqlgraph.To(turndown.Table, turndown.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, place.TurnDownsTable, place.TurnDownsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryBranches queries the branches edge of a Place.
+func (c *PlaceClient) QueryBranches(_m *Place) *BranchQuery {
+	query := (&BranchClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(place.Table, place.FieldID, id),
+			sqlgraph.To(branch.Table, branch.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, place.BranchesTable, place.BranchesColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -3026,12 +3199,12 @@ func (c *TurnDownClient) mutate(ctx context.Context, m *TurnDownMutation) (Value
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		BlacklistEntry, DatePlan, LookupQuota, MealPhoto, Partner, Pick, Place,
+		BlacklistEntry, Branch, DatePlan, LookupQuota, MealPhoto, Partner, Pick, Place,
 		PlacePicture, Rating, Reviewer, Session, ShareKey, SigninLock, Tag,
 		TurnDown []ent.Hook
 	}
 	inters struct {
-		BlacklistEntry, DatePlan, LookupQuota, MealPhoto, Partner, Pick, Place,
+		BlacklistEntry, Branch, DatePlan, LookupQuota, MealPhoto, Partner, Pick, Place,
 		PlacePicture, Rating, Reviewer, Session, ShareKey, SigninLock, Tag,
 		TurnDown []ent.Interceptor
 	}

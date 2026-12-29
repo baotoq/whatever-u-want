@@ -2,12 +2,15 @@ import Link from "next/link";
 import { PlacePicture } from "@/components/places/place-picture";
 import { StatusBadge } from "@/components/places/status-badge";
 import { Badge } from "@/components/ui/badge";
+import { areaLabel } from "@/lib/branches";
 import { useT } from "@/lib/i18n";
 import { lovedByBoth, placeHref, type Place } from "@/lib/places";
 
-export function PlaceCard({ place, distance }: { place: Place; distance?: string }) {
+type PlaceCardProps = { place: Place; distance?: string; area?: string };
+
+export function PlaceCard({ place, distance, area = areaLabel(place) }: PlaceCardProps) {
   const t = useT();
-  const meta = [distance, place.area, place.priceBand && t.price[place.priceBand]].filter(Boolean).join(" · ");
+  const meta = [distance, area, place.priceBand && t.price[place.priceBand]].filter(Boolean).join(" · ");
 
   return (
     <Link

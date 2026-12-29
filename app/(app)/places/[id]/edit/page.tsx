@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { BackButton } from "@/components/back-button";
 import { PlaceForm } from "@/components/places/place-form";
 import { api, ApiError } from "@/lib/api";
+import { toBranchInputs, toPlaceBody } from "@/lib/branches";
 import { useGoBack } from "@/lib/go-back";
 import { useT } from "@/lib/i18n";
 import { placeHref, type Place, type PlaceInput } from "@/lib/places";
@@ -20,6 +21,7 @@ function toInput(place: Place): PlaceInput {
     mapsUrl: place.mapsUrl,
     note: place.note,
     tags: place.tags.map((t) => t.name),
+    branches: toBranchInputs(place),
   };
 }
 
@@ -58,7 +60,7 @@ export default function EditPlacePage() {
           save={(input) =>
             api<Place>(`/api/places/${place.data.id}`, {
               method: "PATCH",
-              body: { ...input, priceBand: input.priceBand === "" ? null : input.priceBand },
+              body: { ...toPlaceBody(input), priceBand: input.priceBand === "" ? null : input.priceBand },
             })
           }
           onSaved={async (saved) => {

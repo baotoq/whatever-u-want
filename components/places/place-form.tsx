@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { AreaInput } from "@/components/places/area-input";
+import { BranchFields } from "@/components/places/branch-fields";
 import { LeaveGuard } from "@/components/places/leave-guard";
 import { PlaceMatchWarning } from "@/components/places/place-match-warning";
 import { TagPicker } from "@/components/places/tag-picker";
@@ -52,6 +53,7 @@ const emptyInput: PlaceInput = {
   mapsUrl: "",
   note: "",
   tags: [],
+  branches: [],
 };
 
 const noPrice = "none";
@@ -92,6 +94,7 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
   const write = useCanWrite();
   const base = useRef(initial);
   const finished = useRef(false);
+  const branchReading = useRef<Promise<unknown>>(Promise.resolve());
   const [restored, setRestored] = useState(false);
 
   useEffect(() => () => clearTimeout(lookupTimer.current), []);
@@ -103,9 +106,11 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
         lookupFor.current = null;
         clearTimeout(lookupTimer.current);
         tiktok.cancel();
+        await branchReading.current;
         try {
           saved.current = await save({
             ...value,
+            branches: form.getFieldValue("branches"),
             mapsPlaceId: mapsPlaceId.current,
             position: mapsPosition.current,
             ...(placeId ? { dropPosition: !keepPosition } : {}),
@@ -485,6 +490,22 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
               <PlaceMatchWarning title={t.form.alreadyListed} matches={lookup.result.matches} />
             )}
             {tiktokSection("mapsUrl", field.state.value)}
+          </div>
+        )}
+      </form.Field>
+
+      <form.Field name="branches">
+        {(field) => (
+          <div className="space-y-2">
+            <BranchFields
+              placeId={placeId}
+              branches={field.state.value}
+              onChange={field.handleChange}
+              onReading={(reading) => {
+                branchReading.current = Promise.all([branchReading.current, reading]);
+              }}
+            />
+            <FieldError errors={field.state.meta.errors} />
           </div>
         )}
       </form.Field>

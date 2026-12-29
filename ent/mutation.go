@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
+	"github.com/baotoq/whatever-u-want/ent/branch"
 	"github.com/baotoq/whatever-u-want/ent/dateplan"
 	"github.com/baotoq/whatever-u-want/ent/lookupquota"
 	"github.com/baotoq/whatever-u-want/ent/mealphoto"
@@ -41,6 +42,7 @@ const (
 
 	// Node types.
 	TypeBlacklistEntry = "BlacklistEntry"
+	TypeBranch         = "Branch"
 	TypeDatePlan       = "DatePlan"
 	TypeLookupQuota    = "LookupQuota"
 	TypeMealPhoto      = "MealPhoto"
@@ -927,6 +929,988 @@ func (m *BlacklistEntryMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown BlacklistEntry edge %s", name)
+}
+
+// BranchMutation represents an operation that mutates the Branch nodes in the graph.
+type BranchMutation struct {
+	config
+	op              Op
+	typ             string
+	id              *uuid.UUID
+	sort            *int
+	addsort         *int
+	area            *string
+	area_key        *string
+	maps_url        *string
+	maps_place_id   *string
+	lat             *float64
+	addlat          *float64
+	lng             *float64
+	addlng          *float64
+	position_source *branch.PositionSource
+	clearedFields   map[string]struct{}
+	place           *uuid.UUID
+	clearedplace    bool
+	done            bool
+	oldValue        func(context.Context) (*Branch, error)
+	predicates      []predicate.Branch
+}
+
+var _ ent.Mutation = (*BranchMutation)(nil)
+
+// branchOption allows management of the mutation configuration using functional options.
+type branchOption func(*BranchMutation)
+
+// newBranchMutation creates new mutation for the Branch entity.
+func newBranchMutation(c config, op Op, opts ...branchOption) *BranchMutation {
+	m := &BranchMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeBranch,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withBranchID sets the ID field of the mutation.
+func withBranchID(id uuid.UUID) branchOption {
+	return func(m *BranchMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *Branch
+		)
+		m.oldValue = func(ctx context.Context) (*Branch, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().Branch.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withBranch sets the old Branch of the mutation.
+func withBranch(node *Branch) branchOption {
+	return func(m *BranchMutation) {
+		m.oldValue = func(context.Context) (*Branch, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m BranchMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m BranchMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of Branch entities.
+func (m *BranchMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *BranchMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *BranchMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().Branch.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetPlaceID sets the "place_id" field.
+func (m *BranchMutation) SetPlaceID(u uuid.UUID) {
+	m.place = &u
+}
+
+// PlaceID returns the value of the "place_id" field in the mutation.
+func (m *BranchMutation) PlaceID() (r uuid.UUID, exists bool) {
+	v := m.place
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPlaceID returns the old "place_id" field's value of the Branch entity.
+// If the Branch object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BranchMutation) OldPlaceID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPlaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPlaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPlaceID: %w", err)
+	}
+	return oldValue.PlaceID, nil
+}
+
+// ResetPlaceID resets all changes to the "place_id" field.
+func (m *BranchMutation) ResetPlaceID() {
+	m.place = nil
+}
+
+// SetSort sets the "sort" field.
+func (m *BranchMutation) SetSort(i int) {
+	m.sort = &i
+	m.addsort = nil
+}
+
+// Sort returns the value of the "sort" field in the mutation.
+func (m *BranchMutation) Sort() (r int, exists bool) {
+	v := m.sort
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSort returns the old "sort" field's value of the Branch entity.
+// If the Branch object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BranchMutation) OldSort(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSort is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSort requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSort: %w", err)
+	}
+	return oldValue.Sort, nil
+}
+
+// AddSort adds i to the "sort" field.
+func (m *BranchMutation) AddSort(i int) {
+	if m.addsort != nil {
+		*m.addsort += i
+	} else {
+		m.addsort = &i
+	}
+}
+
+// AddedSort returns the value that was added to the "sort" field in this mutation.
+func (m *BranchMutation) AddedSort() (r int, exists bool) {
+	v := m.addsort
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ResetSort resets all changes to the "sort" field.
+func (m *BranchMutation) ResetSort() {
+	m.sort = nil
+	m.addsort = nil
+}
+
+// SetArea sets the "area" field.
+func (m *BranchMutation) SetArea(s string) {
+	m.area = &s
+}
+
+// Area returns the value of the "area" field in the mutation.
+func (m *BranchMutation) Area() (r string, exists bool) {
+	v := m.area
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldArea returns the old "area" field's value of the Branch entity.
+// If the Branch object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BranchMutation) OldArea(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldArea is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldArea requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldArea: %w", err)
+	}
+	return oldValue.Area, nil
+}
+
+// ResetArea resets all changes to the "area" field.
+func (m *BranchMutation) ResetArea() {
+	m.area = nil
+}
+
+// SetAreaKey sets the "area_key" field.
+func (m *BranchMutation) SetAreaKey(s string) {
+	m.area_key = &s
+}
+
+// AreaKey returns the value of the "area_key" field in the mutation.
+func (m *BranchMutation) AreaKey() (r string, exists bool) {
+	v := m.area_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldAreaKey returns the old "area_key" field's value of the Branch entity.
+// If the Branch object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BranchMutation) OldAreaKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldAreaKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldAreaKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldAreaKey: %w", err)
+	}
+	return oldValue.AreaKey, nil
+}
+
+// ResetAreaKey resets all changes to the "area_key" field.
+func (m *BranchMutation) ResetAreaKey() {
+	m.area_key = nil
+}
+
+// SetMapsURL sets the "maps_url" field.
+func (m *BranchMutation) SetMapsURL(s string) {
+	m.maps_url = &s
+}
+
+// MapsURL returns the value of the "maps_url" field in the mutation.
+func (m *BranchMutation) MapsURL() (r string, exists bool) {
+	v := m.maps_url
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMapsURL returns the old "maps_url" field's value of the Branch entity.
+// If the Branch object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BranchMutation) OldMapsURL(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMapsURL is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMapsURL requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMapsURL: %w", err)
+	}
+	return oldValue.MapsURL, nil
+}
+
+// ResetMapsURL resets all changes to the "maps_url" field.
+func (m *BranchMutation) ResetMapsURL() {
+	m.maps_url = nil
+}
+
+// SetMapsPlaceID sets the "maps_place_id" field.
+func (m *BranchMutation) SetMapsPlaceID(s string) {
+	m.maps_place_id = &s
+}
+
+// MapsPlaceID returns the value of the "maps_place_id" field in the mutation.
+func (m *BranchMutation) MapsPlaceID() (r string, exists bool) {
+	v := m.maps_place_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMapsPlaceID returns the old "maps_place_id" field's value of the Branch entity.
+// If the Branch object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BranchMutation) OldMapsPlaceID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMapsPlaceID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMapsPlaceID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMapsPlaceID: %w", err)
+	}
+	return oldValue.MapsPlaceID, nil
+}
+
+// ResetMapsPlaceID resets all changes to the "maps_place_id" field.
+func (m *BranchMutation) ResetMapsPlaceID() {
+	m.maps_place_id = nil
+}
+
+// SetLat sets the "lat" field.
+func (m *BranchMutation) SetLat(f float64) {
+	m.lat = &f
+	m.addlat = nil
+}
+
+// Lat returns the value of the "lat" field in the mutation.
+func (m *BranchMutation) Lat() (r float64, exists bool) {
+	v := m.lat
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLat returns the old "lat" field's value of the Branch entity.
+// If the Branch object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BranchMutation) OldLat(ctx context.Context) (v *float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLat is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLat requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLat: %w", err)
+	}
+	return oldValue.Lat, nil
+}
+
+// AddLat adds f to the "lat" field.
+func (m *BranchMutation) AddLat(f float64) {
+	if m.addlat != nil {
+		*m.addlat += f
+	} else {
+		m.addlat = &f
+	}
+}
+
+// AddedLat returns the value that was added to the "lat" field in this mutation.
+func (m *BranchMutation) AddedLat() (r float64, exists bool) {
+	v := m.addlat
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLat clears the value of the "lat" field.
+func (m *BranchMutation) ClearLat() {
+	m.lat = nil
+	m.addlat = nil
+	m.clearedFields[branch.FieldLat] = struct{}{}
+}
+
+// LatCleared returns if the "lat" field was cleared in this mutation.
+func (m *BranchMutation) LatCleared() bool {
+	_, ok := m.clearedFields[branch.FieldLat]
+	return ok
+}
+
+// ResetLat resets all changes to the "lat" field.
+func (m *BranchMutation) ResetLat() {
+	m.lat = nil
+	m.addlat = nil
+	delete(m.clearedFields, branch.FieldLat)
+}
+
+// SetLng sets the "lng" field.
+func (m *BranchMutation) SetLng(f float64) {
+	m.lng = &f
+	m.addlng = nil
+}
+
+// Lng returns the value of the "lng" field in the mutation.
+func (m *BranchMutation) Lng() (r float64, exists bool) {
+	v := m.lng
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldLng returns the old "lng" field's value of the Branch entity.
+// If the Branch object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BranchMutation) OldLng(ctx context.Context) (v *float64, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldLng is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldLng requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldLng: %w", err)
+	}
+	return oldValue.Lng, nil
+}
+
+// AddLng adds f to the "lng" field.
+func (m *BranchMutation) AddLng(f float64) {
+	if m.addlng != nil {
+		*m.addlng += f
+	} else {
+		m.addlng = &f
+	}
+}
+
+// AddedLng returns the value that was added to the "lng" field in this mutation.
+func (m *BranchMutation) AddedLng() (r float64, exists bool) {
+	v := m.addlng
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// ClearLng clears the value of the "lng" field.
+func (m *BranchMutation) ClearLng() {
+	m.lng = nil
+	m.addlng = nil
+	m.clearedFields[branch.FieldLng] = struct{}{}
+}
+
+// LngCleared returns if the "lng" field was cleared in this mutation.
+func (m *BranchMutation) LngCleared() bool {
+	_, ok := m.clearedFields[branch.FieldLng]
+	return ok
+}
+
+// ResetLng resets all changes to the "lng" field.
+func (m *BranchMutation) ResetLng() {
+	m.lng = nil
+	m.addlng = nil
+	delete(m.clearedFields, branch.FieldLng)
+}
+
+// SetPositionSource sets the "position_source" field.
+func (m *BranchMutation) SetPositionSource(bs branch.PositionSource) {
+	m.position_source = &bs
+}
+
+// PositionSource returns the value of the "position_source" field in the mutation.
+func (m *BranchMutation) PositionSource() (r branch.PositionSource, exists bool) {
+	v := m.position_source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldPositionSource returns the old "position_source" field's value of the Branch entity.
+// If the Branch object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *BranchMutation) OldPositionSource(ctx context.Context) (v *branch.PositionSource, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldPositionSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldPositionSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldPositionSource: %w", err)
+	}
+	return oldValue.PositionSource, nil
+}
+
+// ClearPositionSource clears the value of the "position_source" field.
+func (m *BranchMutation) ClearPositionSource() {
+	m.position_source = nil
+	m.clearedFields[branch.FieldPositionSource] = struct{}{}
+}
+
+// PositionSourceCleared returns if the "position_source" field was cleared in this mutation.
+func (m *BranchMutation) PositionSourceCleared() bool {
+	_, ok := m.clearedFields[branch.FieldPositionSource]
+	return ok
+}
+
+// ResetPositionSource resets all changes to the "position_source" field.
+func (m *BranchMutation) ResetPositionSource() {
+	m.position_source = nil
+	delete(m.clearedFields, branch.FieldPositionSource)
+}
+
+// ClearPlace clears the "place" edge to the Place entity.
+func (m *BranchMutation) ClearPlace() {
+	m.clearedplace = true
+	m.clearedFields[branch.FieldPlaceID] = struct{}{}
+}
+
+// PlaceCleared reports if the "place" edge to the Place entity was cleared.
+func (m *BranchMutation) PlaceCleared() bool {
+	return m.clearedplace
+}
+
+// PlaceIDs returns the "place" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// PlaceID instead. It exists only for internal usage by the builders.
+func (m *BranchMutation) PlaceIDs() (ids []uuid.UUID) {
+	if id := m.place; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetPlace resets all changes to the "place" edge.
+func (m *BranchMutation) ResetPlace() {
+	m.place = nil
+	m.clearedplace = false
+}
+
+// Where appends a list predicates to the BranchMutation builder.
+func (m *BranchMutation) Where(ps ...predicate.Branch) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the BranchMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *BranchMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.Branch, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *BranchMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *BranchMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (Branch).
+func (m *BranchMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *BranchMutation) Fields() []string {
+	fields := make([]string, 0, 9)
+	if m.place != nil {
+		fields = append(fields, branch.FieldPlaceID)
+	}
+	if m.sort != nil {
+		fields = append(fields, branch.FieldSort)
+	}
+	if m.area != nil {
+		fields = append(fields, branch.FieldArea)
+	}
+	if m.area_key != nil {
+		fields = append(fields, branch.FieldAreaKey)
+	}
+	if m.maps_url != nil {
+		fields = append(fields, branch.FieldMapsURL)
+	}
+	if m.maps_place_id != nil {
+		fields = append(fields, branch.FieldMapsPlaceID)
+	}
+	if m.lat != nil {
+		fields = append(fields, branch.FieldLat)
+	}
+	if m.lng != nil {
+		fields = append(fields, branch.FieldLng)
+	}
+	if m.position_source != nil {
+		fields = append(fields, branch.FieldPositionSource)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *BranchMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case branch.FieldPlaceID:
+		return m.PlaceID()
+	case branch.FieldSort:
+		return m.Sort()
+	case branch.FieldArea:
+		return m.Area()
+	case branch.FieldAreaKey:
+		return m.AreaKey()
+	case branch.FieldMapsURL:
+		return m.MapsURL()
+	case branch.FieldMapsPlaceID:
+		return m.MapsPlaceID()
+	case branch.FieldLat:
+		return m.Lat()
+	case branch.FieldLng:
+		return m.Lng()
+	case branch.FieldPositionSource:
+		return m.PositionSource()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *BranchMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case branch.FieldPlaceID:
+		return m.OldPlaceID(ctx)
+	case branch.FieldSort:
+		return m.OldSort(ctx)
+	case branch.FieldArea:
+		return m.OldArea(ctx)
+	case branch.FieldAreaKey:
+		return m.OldAreaKey(ctx)
+	case branch.FieldMapsURL:
+		return m.OldMapsURL(ctx)
+	case branch.FieldMapsPlaceID:
+		return m.OldMapsPlaceID(ctx)
+	case branch.FieldLat:
+		return m.OldLat(ctx)
+	case branch.FieldLng:
+		return m.OldLng(ctx)
+	case branch.FieldPositionSource:
+		return m.OldPositionSource(ctx)
+	}
+	return nil, fmt.Errorf("unknown Branch field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *BranchMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case branch.FieldPlaceID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPlaceID(v)
+		return nil
+	case branch.FieldSort:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSort(v)
+		return nil
+	case branch.FieldArea:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetArea(v)
+		return nil
+	case branch.FieldAreaKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetAreaKey(v)
+		return nil
+	case branch.FieldMapsURL:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMapsURL(v)
+		return nil
+	case branch.FieldMapsPlaceID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMapsPlaceID(v)
+		return nil
+	case branch.FieldLat:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLat(v)
+		return nil
+	case branch.FieldLng:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetLng(v)
+		return nil
+	case branch.FieldPositionSource:
+		v, ok := value.(branch.PositionSource)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetPositionSource(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Branch field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *BranchMutation) AddedFields() []string {
+	var fields []string
+	if m.addsort != nil {
+		fields = append(fields, branch.FieldSort)
+	}
+	if m.addlat != nil {
+		fields = append(fields, branch.FieldLat)
+	}
+	if m.addlng != nil {
+		fields = append(fields, branch.FieldLng)
+	}
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *BranchMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	case branch.FieldSort:
+		return m.AddedSort()
+	case branch.FieldLat:
+		return m.AddedLat()
+	case branch.FieldLng:
+		return m.AddedLng()
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *BranchMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	case branch.FieldSort:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddSort(v)
+		return nil
+	case branch.FieldLat:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLat(v)
+		return nil
+	case branch.FieldLng:
+		v, ok := value.(float64)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.AddLng(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Branch numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *BranchMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(branch.FieldLat) {
+		fields = append(fields, branch.FieldLat)
+	}
+	if m.FieldCleared(branch.FieldLng) {
+		fields = append(fields, branch.FieldLng)
+	}
+	if m.FieldCleared(branch.FieldPositionSource) {
+		fields = append(fields, branch.FieldPositionSource)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *BranchMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *BranchMutation) ClearField(name string) error {
+	switch name {
+	case branch.FieldLat:
+		m.ClearLat()
+		return nil
+	case branch.FieldLng:
+		m.ClearLng()
+		return nil
+	case branch.FieldPositionSource:
+		m.ClearPositionSource()
+		return nil
+	}
+	return fmt.Errorf("unknown Branch nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *BranchMutation) ResetField(name string) error {
+	switch name {
+	case branch.FieldPlaceID:
+		m.ResetPlaceID()
+		return nil
+	case branch.FieldSort:
+		m.ResetSort()
+		return nil
+	case branch.FieldArea:
+		m.ResetArea()
+		return nil
+	case branch.FieldAreaKey:
+		m.ResetAreaKey()
+		return nil
+	case branch.FieldMapsURL:
+		m.ResetMapsURL()
+		return nil
+	case branch.FieldMapsPlaceID:
+		m.ResetMapsPlaceID()
+		return nil
+	case branch.FieldLat:
+		m.ResetLat()
+		return nil
+	case branch.FieldLng:
+		m.ResetLng()
+		return nil
+	case branch.FieldPositionSource:
+		m.ResetPositionSource()
+		return nil
+	}
+	return fmt.Errorf("unknown Branch field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *BranchMutation) AddedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.place != nil {
+		edges = append(edges, branch.EdgePlace)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *BranchMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case branch.EdgePlace:
+		if id := m.place; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *BranchMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 1)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *BranchMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *BranchMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 1)
+	if m.clearedplace {
+		edges = append(edges, branch.EdgePlace)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *BranchMutation) EdgeCleared(name string) bool {
+	switch name {
+	case branch.EdgePlace:
+		return m.clearedplace
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *BranchMutation) ClearEdge(name string) error {
+	switch name {
+	case branch.EdgePlace:
+		m.ClearPlace()
+		return nil
+	}
+	return fmt.Errorf("unknown Branch unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *BranchMutation) ResetEdge(name string) error {
+	switch name {
+	case branch.EdgePlace:
+		m.ResetPlace()
+		return nil
+	}
+	return fmt.Errorf("unknown Branch edge %s", name)
 }
 
 // DatePlanMutation represents an operation that mutates the DatePlan nodes in the graph.
@@ -5431,6 +6415,9 @@ type PlaceMutation struct {
 	turn_downs               map[uuid.UUID]struct{}
 	removedturn_downs        map[uuid.UUID]struct{}
 	clearedturn_downs        bool
+	branches                 map[uuid.UUID]struct{}
+	removedbranches          map[uuid.UUID]struct{}
+	clearedbranches          bool
 	picture                  *uuid.UUID
 	clearedpicture           bool
 	done                     bool
@@ -7041,6 +8028,60 @@ func (m *PlaceMutation) ResetTurnDowns() {
 	m.removedturn_downs = nil
 }
 
+// AddBranchIDs adds the "branches" edge to the Branch entity by ids.
+func (m *PlaceMutation) AddBranchIDs(ids ...uuid.UUID) {
+	if m.branches == nil {
+		m.branches = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.branches[ids[i]] = struct{}{}
+	}
+}
+
+// ClearBranches clears the "branches" edge to the Branch entity.
+func (m *PlaceMutation) ClearBranches() {
+	m.clearedbranches = true
+}
+
+// BranchesCleared reports if the "branches" edge to the Branch entity was cleared.
+func (m *PlaceMutation) BranchesCleared() bool {
+	return m.clearedbranches
+}
+
+// RemoveBranchIDs removes the "branches" edge to the Branch entity by IDs.
+func (m *PlaceMutation) RemoveBranchIDs(ids ...uuid.UUID) {
+	if m.removedbranches == nil {
+		m.removedbranches = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.branches, ids[i])
+		m.removedbranches[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedBranches returns the removed IDs of the "branches" edge to the Branch entity.
+func (m *PlaceMutation) RemovedBranchesIDs() (ids []uuid.UUID) {
+	for id := range m.removedbranches {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// BranchesIDs returns the "branches" edge IDs in the mutation.
+func (m *PlaceMutation) BranchesIDs() (ids []uuid.UUID) {
+	for id := range m.branches {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetBranches resets all changes to the "branches" edge.
+func (m *PlaceMutation) ResetBranches() {
+	m.branches = nil
+	m.clearedbranches = false
+	m.removedbranches = nil
+}
+
 // SetPictureID sets the "picture" edge to the PlacePicture entity by id.
 func (m *PlaceMutation) SetPictureID(id uuid.UUID) {
 	m.picture = &id
@@ -7710,7 +8751,7 @@ func (m *PlaceMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *PlaceMutation) AddedEdges() []string {
-	edges := make([]string, 0, 10)
+	edges := make([]string, 0, 11)
 	if m.creator != nil {
 		edges = append(edges, place.EdgeCreator)
 	}
@@ -7737,6 +8778,9 @@ func (m *PlaceMutation) AddedEdges() []string {
 	}
 	if m.turn_downs != nil {
 		edges = append(edges, place.EdgeTurnDowns)
+	}
+	if m.branches != nil {
+		edges = append(edges, place.EdgeBranches)
 	}
 	if m.picture != nil {
 		edges = append(edges, place.EdgePicture)
@@ -7794,6 +8838,12 @@ func (m *PlaceMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case place.EdgeBranches:
+		ids := make([]ent.Value, 0, len(m.branches))
+		for id := range m.branches {
+			ids = append(ids, id)
+		}
+		return ids
 	case place.EdgePicture:
 		if id := m.picture; id != nil {
 			return []ent.Value{*id}
@@ -7804,7 +8854,7 @@ func (m *PlaceMutation) AddedIDs(name string) []ent.Value {
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *PlaceMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 10)
+	edges := make([]string, 0, 11)
 	if m.removedtags != nil {
 		edges = append(edges, place.EdgeTags)
 	}
@@ -7819,6 +8869,9 @@ func (m *PlaceMutation) RemovedEdges() []string {
 	}
 	if m.removedturn_downs != nil {
 		edges = append(edges, place.EdgeTurnDowns)
+	}
+	if m.removedbranches != nil {
+		edges = append(edges, place.EdgeBranches)
 	}
 	return edges
 }
@@ -7857,13 +8910,19 @@ func (m *PlaceMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case place.EdgeBranches:
+		ids := make([]ent.Value, 0, len(m.removedbranches))
+		for id := range m.removedbranches {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *PlaceMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 10)
+	edges := make([]string, 0, 11)
 	if m.clearedcreator {
 		edges = append(edges, place.EdgeCreator)
 	}
@@ -7890,6 +8949,9 @@ func (m *PlaceMutation) ClearedEdges() []string {
 	}
 	if m.clearedturn_downs {
 		edges = append(edges, place.EdgeTurnDowns)
+	}
+	if m.clearedbranches {
+		edges = append(edges, place.EdgeBranches)
 	}
 	if m.clearedpicture {
 		edges = append(edges, place.EdgePicture)
@@ -7919,6 +8981,8 @@ func (m *PlaceMutation) EdgeCleared(name string) bool {
 		return m.clearedratings
 	case place.EdgeTurnDowns:
 		return m.clearedturn_downs
+	case place.EdgeBranches:
+		return m.clearedbranches
 	case place.EdgePicture:
 		return m.clearedpicture
 	}
@@ -7978,6 +9042,9 @@ func (m *PlaceMutation) ResetEdge(name string) error {
 		return nil
 	case place.EdgeTurnDowns:
 		m.ResetTurnDowns()
+		return nil
+	case place.EdgeBranches:
+		m.ResetBranches()
 		return nil
 	case place.EdgePicture:
 		m.ResetPicture()

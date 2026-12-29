@@ -8,6 +8,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/baotoq/whatever-u-want/ent"
+	"github.com/baotoq/whatever-u-want/ent/branch"
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/predicate"
 	"github.com/baotoq/whatever-u-want/ent/tag"
@@ -142,7 +143,7 @@ func filterPredicates(f Filter) []predicate.Place {
 		preds = append(preds, place.HasTagsWith(tag.NameKey(key)))
 	}
 	if f.AreaKey != "" {
-		preds = append(preds, place.AreaKey(f.AreaKey))
+		preds = append(preds, place.Or(place.AreaKey(f.AreaKey), place.HasBranchesWith(branch.AreaKey(f.AreaKey))))
 	}
 	if len(f.PriceBands) > 0 {
 		preds = append(preds, place.PriceBandIn(f.PriceBands...))

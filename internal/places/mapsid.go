@@ -9,6 +9,7 @@ import (
 
 	"github.com/baotoq/whatever-u-want/ent"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
+	"github.com/baotoq/whatever-u-want/ent/branch"
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/predicate"
 	"github.com/baotoq/whatever-u-want/internal/auth"
@@ -53,7 +54,8 @@ func MapsMatches(ctx context.Context, client *ent.Client, mapsPlaceID string, ex
 	if mapsPlaceID == "" {
 		return []LinkMatch{}, nil
 	}
-	return linkMatches(ctx, client, place.MapsPlaceID(mapsPlaceID), except, now)
+	same := place.Or(place.MapsPlaceID(mapsPlaceID), place.HasBranchesWith(branch.MapsPlaceID(mapsPlaceID)))
+	return linkMatches(ctx, client, same, except, now)
 }
 
 func linkMatches(ctx context.Context, client *ent.Client, same predicate.Place, except *uuid.UUID, now time.Time) ([]LinkMatch, error) {

@@ -1,3 +1,4 @@
+import { spotsOf } from "@/lib/branches";
 import type { PlaceFilters } from "@/lib/filters";
 import type { Place } from "@/lib/places";
 
@@ -25,7 +26,7 @@ export function filterSnapshot(places: Place[], f: PlaceFilters): Place[] {
     }
     const placeTags = p.tags.map((t) => fold(t.name));
     if (!tagKeys.every((k) => placeTags.includes(k))) return false;
-    if (areaKey && fold(p.area) !== areaKey) return false;
+    if (areaKey && !spotsOf(p).some((s) => fold(s.area) === areaKey)) return false;
     if (f.price.length > 0 && (!p.priceBand || !f.price.includes(p.priceBand))) return false;
     if (queryKey && !fold(p.name).includes(queryKey) && !fold(p.dishes).includes(queryKey)) return false;
     return true;

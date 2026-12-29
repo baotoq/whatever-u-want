@@ -29,6 +29,8 @@ type UpdateInput struct {
 	Tags         Optional[[]string] `json:"tags"`
 	Position     *Point             `json:"position"`
 	DropPosition bool               `json:"dropPosition"`
+
+	Branches Optional[[]BranchInput] `json:"branches"`
 }
 
 type StatusInput struct {
@@ -84,6 +86,15 @@ func Update(ctx context.Context, client *ent.Client, partnerID int, rawID string
 		f, err := validate(merged)
 		if err != nil {
 			return err
+		}
+		if in.Branches.Set && in.Branches.Value != nil {
+			branches, err := validateBranches(*in.Branches.Value, f)
+			if err != nil {
+				return err
+			}
+			if err := replaceBranches(ctx, tx, cur.ID, branches); err != nil {
+				return err
+			}
 		}
 		u := tx.Place.UpdateOneID(cur.ID).
 			SetName(f.name).

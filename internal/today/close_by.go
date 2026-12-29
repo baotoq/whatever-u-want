@@ -60,6 +60,7 @@ func readCloseBy(ctx context.Context, tx *ent.Tx, row *ent.DatePlan, meal *place
 			place.Not(place.HasPicksWith(pick.PickedAtGTE(startOfDay(now)))),
 		).
 		WithTags().
+		WithBranches(places.WithBranches).
 		Order(ent.Desc(place.FieldCreatedAt), ent.Desc(place.FieldID)).
 		All(ctx)
 	if err != nil {
@@ -103,15 +104,29 @@ func isTreat(p *places.Place) bool {
 }
 
 func (a *around) add(p *ent.Place, meal *places.Place, loved bool) {
-	c := CloseBy{PlaceID: p.ID, Name: p.Name, Area: p.Area, MapsURL: p.MapsURL}
-	at := places.PositionOf(p)
-	switch {
-	case at != nil && meal.Position != nil:
-		if metres := int(math.Round(at.MetresTo(meal.Position.Point))); metres <= closeByMetres {
-			c.Metres, c.Exact = &metres, at.Exact && meal.Position.Exact
-			a.near = append(a.near, c)
+	c := CloseBy{PlaceID: p.ID, Name: p.Name}
+	sameArea := false
+	for _, spot := range places.SpotsOf(p) {
+		for _, from := range meal.Spots() {
+			if spot.Position != nil && from.Position != nil {
+				metres := int(math.Round(spot.Position.MetresTo(from.Position.Point)))
+				if metres <= closeByMetres && (c.Metres == nil || metres < *c.Metres) {
+					c.Metres, c.Exact = &metres, spot.Position.Exact && from.Position.Exact
+					c.Area, c.MapsURL = spot.Area, spot.MapsURL
+				}
+				continue
+			}
+			key := textkey.Fold(spot.Area)
+			if key != "" && key == textkey.Fold(from.Area) && c.Metres == nil && !sameArea {
+				sameArea = true
+				c.Area, c.MapsURL = spot.Area, spot.MapsURL
+			}
 		}
-	case p.AreaKey == "" || p.AreaKey != textkey.Fold(meal.Area):
+	}
+	switch {
+	case c.Metres != nil:
+		a.near = append(a.near, c)
+	case !sameArea:
 	case loved:
 		a.loved = append(a.loved, c)
 	default:

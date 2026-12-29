@@ -32,7 +32,7 @@ export default function PlacesMap({ places, selected, onSelect, onFail }: Places
   const map = useRef<MapLibre | null>(null);
   const shownKey = useRef("");
   const key = places
-    .map((p) => p.id)
+    .map((p) => p.pinId)
     .sort()
     .join();
 
@@ -105,7 +105,7 @@ export default function PlacesMap({ places, selected, onSelect, onFail }: Places
     let markers: Marker[] = [];
 
     function open(group: Group) {
-      const ids = group.places.map((p) => p.id);
+      const ids = group.places.map((p) => p.pinId);
       const spread = Math.max(...group.places.map((p) => distanceBetween(group.center, p.position)));
       if (spread > sameSpotMetres) {
         select([]);
@@ -123,7 +123,7 @@ export default function PlacesMap({ places, selected, onSelect, onFail }: Places
     function draw() {
       markers.forEach((m) => m.remove());
       const groups = groupPins(places, (p) => current!.project(p));
-      const pins = groups.map((group) => pinFor(group, group.places.some((p) => selected.includes(p.id)), t, () => open(group)));
+      const pins = groups.map((group) => pinFor(group, group.places.some((p) => selected.includes(p.pinId)), t, () => open(group)));
       markers = groups.map((group, i) => new Marker({ element: pins[i].element }).setLngLat(group.center).addTo(current!));
       const room = roomForLabels(groups.map((group, i) => ({ at: group.at, width: pins[i].label.offsetWidth })));
       pins.forEach(({ label }, i) => label.classList.toggle("invisible", !room[i]));
@@ -140,6 +140,10 @@ export default function PlacesMap({ places, selected, onSelect, onFail }: Places
   return <div ref={container} className="size-full [&_.maplibregl-ctrl-attrib]:text-[10px]" />;
 }
 
+function pinName({ name, area, branches = [] }: PlacedPlace) {
+  return branches.length > 0 && area ? `${name}, ${area}` : name;
+}
+
 function pinFor(group: Group, active: boolean, t: ReturnType<typeof useT>, onOpen: () => void) {
   const [place] = group.places;
   const many = group.places.length > 1;
@@ -149,7 +153,7 @@ function pinFor(group: Group, active: boolean, t: ReturnType<typeof useT>, onOpe
   const element = document.createElement("button");
   element.type = "button";
   element.className = cn("flex size-11 cursor-pointer items-center justify-center", active ? "z-10" : "");
-  element.setAttribute("aria-label", many ? t.map.group(group.places.length) : rough ? t.map.roughPin(place.name) : place.name);
+  element.setAttribute("aria-label", many ? t.map.group(group.places.length) : rough ? t.map.roughPin(pinName(place)) : pinName(place));
   element.setAttribute("aria-pressed", String(active));
   element.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -170,7 +174,7 @@ function pinFor(group: Group, active: boolean, t: ReturnType<typeof useT>, onOpe
   const label = document.createElement("span");
   label.className =
     "pointer-events-none absolute top-9 left-1/2 max-w-36 -translate-x-1/2 truncate rounded-full bg-background/90 px-1.5 text-xs leading-5 font-medium text-foreground";
-  label.textContent = many ? "" : place.name;
+  label.textContent = many ? "" : pinName(place);
   element.append(label);
   return { element, label };
 }
