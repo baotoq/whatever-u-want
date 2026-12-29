@@ -45,6 +45,20 @@ func Describe(p *ent.MealPhoto, pickedAt time.Time) Photo {
 	}
 }
 
+func ForMeal(ctx context.Context, client *ent.Client, pickID uuid.UUID, pickedAt time.Time) (*Photo, error) {
+	q := client.MealPhoto.Query().Where(mealphoto.PickID(pickID))
+	WithoutImages(q)
+	row, err := q.Only(ctx)
+	if ent.IsNotFound(err) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	photo := Describe(row, pickedAt)
+	return &photo, nil
+}
+
 func Save(ctx context.Context, client *ent.Client, partner auth.Partner, rawPickID string, up Upload, now time.Time) (Photo, error) {
 	pickID, err := uuid.Parse(rawPickID)
 	if err != nil {

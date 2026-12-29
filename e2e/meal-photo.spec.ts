@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { partners } from "./env";
+import { card, forgetMeals } from "./plan";
+import { shiftBack } from "./shifttime";
 
 const picture = "public/icons/icon-512.png";
 
@@ -50,4 +52,40 @@ test("a meal photo is added after a failed try, shown on the place, and removed"
   // Assert
   await expect(entry.getByRole("button", { name: "Thêm ảnh" })).toBeVisible();
   expect((await page.request.get(address!)).status()).toBe(404);
+});
+
+test("a meal photo is added from the home screen, on the day and the day after", async ({ page }) => {
+  const name = `Bún ảnh ${Date.now()}`;
+
+  // Arrange
+  await page.goto("/signin");
+  await page.getByLabel("Passcode").fill(partners.anh.passcode);
+  await page.getByRole("button", { name: "Vào" }).click();
+  await expect(page.getByRole("banner").getByText(partners.anh.name)).toBeVisible();
+  await forgetMeals(page, "all");
+  const place = (await (await page.request.post("/api/places", { data: { name } })).json()) as { id: string };
+  const pick = (await (await page.request.post("/api/picks", { data: { placeId: place.id } })).json()) as { id: string };
+  const lastMeal = page.getByRole("region", { name: "Bữa gần nhất" });
+  await page.goto("/");
+
+  // Act
+  await expect(card(page).getByRole("button", { name: "Thêm ảnh" })).toBeEnabled();
+  await card(page).getByLabel(`Chọn ảnh cho ${name}`).setInputFiles(picture);
+
+  // Assert
+  await expect(card(page).getByRole("img", { name: `Ảnh món ở ${name}` })).toBeVisible();
+
+  // Arrange
+  shiftBack("pick", pick.id, 1);
+  await page.reload();
+
+  // Act
+  await lastMeal.getByRole("button", { name: `Ảnh món ở ${name}` }).click();
+  await page.getByRole("button", { name: "Xoá ảnh" }).click();
+  await page.getByRole("button", { name: "Xoá luôn" }).click();
+  await expect(lastMeal.getByRole("button", { name: "Thêm ảnh" })).toBeEnabled();
+  await lastMeal.getByLabel(`Chọn ảnh cho ${name}`).setInputFiles(picture);
+
+  // Assert
+  await expect(lastMeal.getByRole("img", { name: `Ảnh món ở ${name}` })).toBeVisible();
 });

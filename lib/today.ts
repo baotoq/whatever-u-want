@@ -1,5 +1,6 @@
 import type { Partner } from "@/lib/api";
 import { formatDate, type Messages } from "@/lib/messages";
+import type { MealPhoto } from "@/lib/photos";
 import type { Meal, Pick, Place, Rating, RatingValue } from "@/lib/places";
 
 export type Plan = { day: string | null; meal: Meal; lockedBy: Partner | null; lockedAt: string | null };
@@ -19,6 +20,7 @@ export type LastMeal = {
   placeId: string;
   placeName: string;
   hasPhoto: boolean;
+  photo?: MealPhoto | null;
   canRate: boolean;
   ratings: Rating[];
 };
@@ -26,6 +28,7 @@ export type LastMeal = {
 export type Today = {
   day: string;
   pick: Pick | null;
+  pickPhoto?: MealPhoto | null;
   backups?: CloseBy[];
   stop?: CloseBy | null;
   suggestion: Place | null;

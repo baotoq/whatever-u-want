@@ -12,8 +12,8 @@ Places picked in the last 28 days come up half as often, and places they
 have been to but not picked for over 60 days come up twice as often and are listed under
 "Nhớ quán cũ". "Lịch sử ăn uống" lists every lock-in by day with a small monthly summary, and
 either partner can delete a wrong one. Each lock-in can carry one photo, shrunk on the phone,
-stripped of location data and stored in Postgres (at most 750 MB in all), and a place shows the
-photos of past meals there. The home screen has one place ready for the next date, about once a week
+stripped of location data and stored in Postgres (at most 750 MB in all), from the home screen or the
+history, and a place shows the photos of past meals there. The home screen has one place ready for the next date, about once a week
 and the same for both, on the day they usually go; one tap locks it in or changes it. Locked in ahead,
 it becomes that day's meal by itself, and the day after, a place they wanted to try counts as "Đã đi"
 unless they say they did not go. On the day itself, up to two saved places close by are listed under it,

@@ -10,11 +10,12 @@ All endpoints need a session. Those under `/api/today` answer with the state aft
   "plan": { "day": "2026-12-26", "meal": "dinner", "lockedBy": { "id": 2, "displayName": "Em" }, "lockedAt": "2026-12-24T05:00:00Z" },
   "turnedDown": { "name": "Phở Thìn", "by": { "id": 1, "displayName": "Anh" } },
   "exhausted": false,
-  "lastMeal": { "pickId": "…", "day": "2026-12-19", "placeId": "…", "placeName": "…", "hasPhoto": false, "canRate": true, "ratings": [] }
+  "lastMeal": { "pickId": "…", "day": "2026-12-19", "placeId": "…", "placeName": "…", "hasPhoto": false, "photo": null, "canRate": true, "ratings": [] }
 }
 ```
 
 `plan.day` is null when no day is known, and today when the planned day has passed. `lastMeal` replaces `yesterday`.
+`pickPhoto` and `lastMeal.photo` are the photo of that meal as in [feature 009](../../009-meal-photos/contracts/api.md), or null.
 
 | Endpoint | Body | Effect |
 |---|---|---|

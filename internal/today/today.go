@@ -10,6 +10,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/schema"
 	"github.com/baotoq/whatever-u-want/internal/auth"
+	"github.com/baotoq/whatever-u-want/internal/photos"
 	"github.com/baotoq/whatever-u-want/internal/picker"
 	"github.com/baotoq/whatever-u-want/internal/places"
 	"github.com/baotoq/whatever-u-want/internal/platform/httpx"
@@ -31,6 +32,7 @@ type Plan struct {
 type State struct {
 	Day        string        `json:"day"`
 	Pick       *picker.Pick  `json:"pick"`
+	PickPhoto  *photos.Photo `json:"pickPhoto"`
 	Backups    []CloseBy     `json:"backups"`
 	Stop       *CloseBy      `json:"stop"`
 	Suggestion *places.Place `json:"suggestion"`
@@ -165,6 +167,9 @@ func withPlan(ctx context.Context, client *ent.Client, now time.Time, act change
 		}
 	}
 	if state.Pick != nil {
+		if state.PickPhoto, err = photos.ForMeal(ctx, tx.Client(), state.Pick.ID, state.Pick.At); err != nil {
+			return State{}, err
+		}
 		if state.Backups, state.Stop, err = readCloseBy(ctx, tx, row, state.Pick.Place, now); err != nil {
 			return State{}, err
 		}

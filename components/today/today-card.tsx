@@ -3,6 +3,7 @@
 import { CalendarDays, Check, ChevronDown, Shuffle, Utensils } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
+import { MealPhoto } from "@/components/history/meal-photo";
 import { MapsLink } from "@/components/places/maps-link";
 import { PlacePicture } from "@/components/places/place-picture";
 import { Backups, Stop } from "@/components/today/close-by";
@@ -169,6 +170,7 @@ function TodaysMeal({ state, pick, today, disabled, act, children }: CardProps &
         {areaLabel(pick.place) && <p className="text-sm text-muted-foreground">{areaLabel(pick.place)}</p>}
       </div>
       {children}
+      <MealPhoto key={pick.id} pickId={pick.id} placeName={pick.place.name} photo={state.pickPhoto ?? null} />
       <div className="flex gap-2">
         <MapsLink place={pick.place} className="h-12 flex-1 text-base" />
         <Button variant="outline" className="h-12 text-base" asChild>
