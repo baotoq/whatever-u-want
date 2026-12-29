@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
+	"github.com/baotoq/whatever-u-want/ent/branch"
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
@@ -41,6 +42,7 @@ type PlaceQuery struct {
 	withPicks            *PickQuery
 	withRatings          *RatingQuery
 	withTurnDowns        *TurnDownQuery
+	withBranches         *BranchQuery
 	withPicture          *PlacePictureQuery
 	modifiers            []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -277,6 +279,28 @@ func (_q *PlaceQuery) QueryTurnDowns() *TurnDownQuery {
 	return query
 }
 
+// QueryBranches chains the current query on the "branches" edge.
+func (_q *PlaceQuery) QueryBranches() *BranchQuery {
+	query := (&BranchClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(place.Table, place.FieldID, selector),
+			sqlgraph.To(branch.Table, branch.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, place.BranchesTable, place.BranchesColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // QueryPicture chains the current query on the "picture" edge.
 func (_q *PlaceQuery) QueryPicture() *PlacePictureQuery {
 	query := (&PlacePictureClient{config: _q.config}).Query()
@@ -500,6 +524,7 @@ func (_q *PlaceQuery) Clone() *PlaceQuery {
 		withPicks:            _q.withPicks.Clone(),
 		withRatings:          _q.withRatings.Clone(),
 		withTurnDowns:        _q.withTurnDowns.Clone(),
+		withBranches:         _q.withBranches.Clone(),
 		withPicture:          _q.withPicture.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
@@ -607,6 +632,17 @@ func (_q *PlaceQuery) WithTurnDowns(opts ...func(*TurnDownQuery)) *PlaceQuery {
 	return _q
 }
 
+// WithBranches tells the query-builder to eager-load the nodes that are connected to
+// the "branches" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *PlaceQuery) WithBranches(opts ...func(*BranchQuery)) *PlaceQuery {
+	query := (&BranchClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withBranches = query
+	return _q
+}
+
 // WithPicture tells the query-builder to eager-load the nodes that are connected to
 // the "picture" edge. The optional arguments are used to configure the query builder of the edge.
 func (_q *PlaceQuery) WithPicture(opts ...func(*PlacePictureQuery)) *PlaceQuery {
@@ -696,7 +732,7 @@ func (_q *PlaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Place,
 	var (
 		nodes       = []*Place{}
 		_spec       = _q.querySpec()
-		loadedTypes = [10]bool{
+		loadedTypes = [11]bool{
 			_q.withCreator != nil,
 			_q.withUpdater != nil,
 			_q.withRemover != nil,
@@ -706,6 +742,7 @@ func (_q *PlaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Place,
 			_q.withPicks != nil,
 			_q.withRatings != nil,
 			_q.withTurnDowns != nil,
+			_q.withBranches != nil,
 			_q.withPicture != nil,
 		}
 	)
@@ -786,6 +823,13 @@ func (_q *PlaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Place,
 		if err := _q.loadTurnDowns(ctx, query, nodes,
 			func(n *Place) { n.Edges.TurnDowns = []*TurnDown{} },
 			func(n *Place, e *TurnDown) { n.Edges.TurnDowns = append(n.Edges.TurnDowns, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withBranches; query != nil {
+		if err := _q.loadBranches(ctx, query, nodes,
+			func(n *Place) { n.Edges.Branches = []*Branch{} },
+			func(n *Place, e *Branch) { n.Edges.Branches = append(n.Edges.Branches, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -1086,6 +1130,36 @@ func (_q *PlaceQuery) loadTurnDowns(ctx context.Context, query *TurnDownQuery, n
 	}
 	query.Where(predicate.TurnDown(func(s *sql.Selector) {
 		s.Where(sql.InValues(s.C(place.TurnDownsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.PlaceID
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "place_id" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *PlaceQuery) loadBranches(ctx context.Context, query *BranchQuery, nodes []*Place, init func(*Place), assign func(*Place, *Branch)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[uuid.UUID]*Place)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(branch.FieldPlaceID)
+	}
+	query.Where(predicate.Branch(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(place.BranchesColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

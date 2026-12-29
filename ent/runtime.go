@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
+	"github.com/baotoq/whatever-u-want/ent/branch"
 	"github.com/baotoq/whatever-u-want/ent/dateplan"
 	"github.com/baotoq/whatever-u-want/ent/lookupquota"
 	"github.com/baotoq/whatever-u-want/ent/mealphoto"
@@ -44,6 +45,38 @@ func init() {
 	blacklistentryDescID := blacklistentryFields[0].Descriptor()
 	// blacklistentry.DefaultID holds the default value on creation for the id field.
 	blacklistentry.DefaultID = blacklistentryDescID.Default.(func() uuid.UUID)
+	branchFields := schema.Branch{}.Fields()
+	_ = branchFields
+	// branchDescSort is the schema descriptor for sort field.
+	branchDescSort := branchFields[2].Descriptor()
+	// branch.SortValidator is a validator for the "sort" field. It is called by the builders before save.
+	branch.SortValidator = branchDescSort.Validators[0].(func(int) error)
+	// branchDescArea is the schema descriptor for area field.
+	branchDescArea := branchFields[3].Descriptor()
+	// branch.DefaultArea holds the default value on creation for the area field.
+	branch.DefaultArea = branchDescArea.Default.(string)
+	// branch.AreaValidator is a validator for the "area" field. It is called by the builders before save.
+	branch.AreaValidator = branchDescArea.Validators[0].(func(string) error)
+	// branchDescAreaKey is the schema descriptor for area_key field.
+	branchDescAreaKey := branchFields[4].Descriptor()
+	// branch.DefaultAreaKey holds the default value on creation for the area_key field.
+	branch.DefaultAreaKey = branchDescAreaKey.Default.(string)
+	// branchDescMapsURL is the schema descriptor for maps_url field.
+	branchDescMapsURL := branchFields[5].Descriptor()
+	// branch.DefaultMapsURL holds the default value on creation for the maps_url field.
+	branch.DefaultMapsURL = branchDescMapsURL.Default.(string)
+	// branch.MapsURLValidator is a validator for the "maps_url" field. It is called by the builders before save.
+	branch.MapsURLValidator = branchDescMapsURL.Validators[0].(func(string) error)
+	// branchDescMapsPlaceID is the schema descriptor for maps_place_id field.
+	branchDescMapsPlaceID := branchFields[6].Descriptor()
+	// branch.DefaultMapsPlaceID holds the default value on creation for the maps_place_id field.
+	branch.DefaultMapsPlaceID = branchDescMapsPlaceID.Default.(string)
+	// branch.MapsPlaceIDValidator is a validator for the "maps_place_id" field. It is called by the builders before save.
+	branch.MapsPlaceIDValidator = branchDescMapsPlaceID.Validators[0].(func(string) error)
+	// branchDescID is the schema descriptor for id field.
+	branchDescID := branchFields[0].Descriptor()
+	// branch.DefaultID holds the default value on creation for the id field.
+	branch.DefaultID = branchDescID.Default.(func() uuid.UUID)
 	dateplanFields := schema.DatePlan{}.Fields()
 	_ = dateplanFields
 	// dateplanDescStartedOn is the schema descriptor for started_on field.

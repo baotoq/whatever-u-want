@@ -39,6 +39,8 @@ export function PositionControls({ place }: { place: Place }) {
   const action = usePlaceAction(place);
   const write = useCanWrite();
   const path = `/api/places/${place.id}/position`;
+  // "I am here" is about the first address; the others have the position of their links.
+  const branch = (place.branches ?? []).length > 0 ? place.area || t.branches.numbered(1) : "";
 
   function show(next: boolean) {
     setOpen(next);
@@ -76,7 +78,10 @@ export function PositionControls({ place }: { place: Place }) {
 
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-      <span>{sourceLabel(t, place)}</span>
+      <span>
+        {branch && `${branch}: `}
+        {sourceLabel(t, place)}
+      </span>
       {place.position && (
         <Button
           variant="ghost"
@@ -102,7 +107,7 @@ export function PositionControls({ place }: { place: Place }) {
             <DialogDescription>
               {far
                 ? t.position.farHint(distanceLabel(t, far.metres, true))
-                : t.position.hereHint(place.name)}
+                : t.position.hereHint([place.name, branch].filter(Boolean).join(", "))}
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>

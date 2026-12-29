@@ -1,4 +1,5 @@
 import { api } from "@/lib/api";
+import { spotsOf } from "@/lib/branches";
 import { distanceLimits, filtersToParams, type DistanceLimit, type PlaceFilters } from "@/lib/filters";
 import type { Messages } from "@/lib/messages";
 import { locate } from "@/lib/location";
@@ -21,13 +22,19 @@ export function distanceLabel(t: Messages, metres: number, exact: boolean) {
   return exact ? text : t.nearby.about(text);
 }
 
-export type NearPlace = { place: Place; metres: number };
+/** `area` and `exact` are those of the closest branch. */
+export type NearPlace = { place: Place; metres: number; area: string; exact: boolean };
 
 export function sortByDistance(places: Place[], from: Point): { near: NearPlace[]; unknown: Place[] } {
   const near: NearPlace[] = [];
   const unknown: Place[] = [];
   for (const place of places) {
-    if (place.position) near.push({ place, metres: distanceBetween(from, place.position) });
+    const [closest] = spotsOf(place)
+      .flatMap(({ area, position }) =>
+        position ? [{ place, area, exact: position.exact, metres: distanceBetween(from, position) }] : [],
+      )
+      .sort((a, b) => a.metres - b.metres);
+    if (closest) near.push(closest);
     else unknown.push(place);
   }
   near.sort((a, b) => a.metres - b.metres || a.place.name.localeCompare(b.place.name, "vi"));

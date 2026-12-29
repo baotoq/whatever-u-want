@@ -1488,6 +1488,29 @@ func HasTurnDownsWith(preds ...predicate.TurnDown) predicate.Place {
 	})
 }
 
+// HasBranches applies the HasEdge predicate on the "branches" edge.
+func HasBranches() predicate.Place {
+	return predicate.Place(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, BranchesTable, BranchesColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasBranchesWith applies the HasEdge predicate on the "branches" edge with a given conditions (other predicates).
+func HasBranchesWith(preds ...predicate.Branch) predicate.Place {
+	return predicate.Place(func(s *sql.Selector) {
+		step := newBranchesStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // HasPicture applies the HasEdge predicate on the "picture" edge.
 func HasPicture() predicate.Place {
 	return predicate.Place(func(s *sql.Selector) {

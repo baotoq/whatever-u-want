@@ -1,6 +1,6 @@
 "use client";
 
-import { MapPin, Play, Pencil, RotateCcw, Star, Trash2 } from "lucide-react";
+import { Play, Pencil, RotateCcw, Star, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -10,6 +10,7 @@ import { PlacePhotos } from "@/components/history/place-photos";
 import { RatingFaces } from "@/components/ratings/faces";
 import { PositionControls } from "@/components/nearby/position-controls";
 import { BlacklistDialog, usePlaceAction } from "@/components/places/place-actions";
+import { BranchList, MapsLink } from "@/components/places/maps-link";
 import { AutoFilledLine, TurnedDownNote } from "@/components/places/self-tidy";
 import { StatusBadge } from "@/components/places/status-badge";
 import { PlacePicture } from "@/components/places/place-picture";
@@ -25,6 +26,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { api, ApiError } from "@/lib/api";
+import { hasMapsLink, spotsOf } from "@/lib/branches";
 import { useCanWrite } from "@/lib/connectivity";
 import { shortDate } from "@/lib/history";
 import { useT } from "@/lib/i18n";
@@ -80,10 +82,11 @@ function PlaceDetail({ place }: { place: Place }) {
   const path = `/api/places/${place.id}`;
   const level = levelOf(place);
   const video = findTikTokLink(place.note) ?? findTikTokLink(place.mapsUrl);
+  const manyBranches = spotsOf(place).length > 1;
   const cover = place.picture?.startsWith("/api/pictures/") ? place.picture : null;
   const rows: [string, string][] = [
     [t.place.dishes, place.dishes],
-    [t.place.area, place.area],
+    [t.place.area, manyBranches ? "" : place.area],
     [t.place.price, place.priceBand ? t.price[place.priceBand] : ""],
     [t.place.note, place.note],
   ];
@@ -205,13 +208,14 @@ function PlaceDetail({ place }: { place: Place }) {
         </Button>
       )}
 
-      {place.mapsUrl && place.mapsUrl !== video && (
-        <Button variant="outline" className="h-11 w-full" asChild>
-          <a href={place.mapsUrl} target="_blank" rel="noopener noreferrer">
-            <MapPin />
-            {t.common.openMaps}
-          </a>
-        </Button>
+      {manyBranches ? (
+        <section className="space-y-2">
+          <h2 className="text-sm text-muted-foreground">{t.branches.title(spotsOf(place).length)}</h2>
+          <BranchList place={place} />
+        </section>
+      ) : (
+        hasMapsLink(place) &&
+        place.mapsUrl !== video && <MapsLink place={place} variant="outline" className="h-11 w-full" />
       )}
 
       {!place.removedAt && <PositionControls place={place} />}

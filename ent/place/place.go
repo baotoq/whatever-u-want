@@ -86,6 +86,8 @@ const (
 	EdgeRatings = "ratings"
 	// EdgeTurnDowns holds the string denoting the turn_downs edge name in mutations.
 	EdgeTurnDowns = "turn_downs"
+	// EdgeBranches holds the string denoting the branches edge name in mutations.
+	EdgeBranches = "branches"
 	// EdgePicture holds the string denoting the picture edge name in mutations.
 	EdgePicture = "picture"
 	// Table holds the table name of the place in the database.
@@ -151,6 +153,13 @@ const (
 	TurnDownsInverseTable = "turn_downs"
 	// TurnDownsColumn is the table column denoting the turn_downs relation/edge.
 	TurnDownsColumn = "place_id"
+	// BranchesTable is the table that holds the branches relation/edge.
+	BranchesTable = "branches"
+	// BranchesInverseTable is the table name for the Branch entity.
+	// It exists in this package in order to avoid circular dependency with the "branch" package.
+	BranchesInverseTable = "branches"
+	// BranchesColumn is the table column denoting the branches relation/edge.
+	BranchesColumn = "place_id"
 	// PictureTable is the table that holds the picture relation/edge.
 	PictureTable = "place_pictures"
 	// PictureInverseTable is the table name for the PlacePicture entity.
@@ -614,6 +623,20 @@ func ByTurnDowns(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByBranchesCount orders the results by branches count.
+func ByBranchesCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newBranchesStep(), opts...)
+	}
+}
+
+// ByBranches orders the results by branches terms.
+func ByBranches(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newBranchesStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
 // ByPictureField orders the results by picture field.
 func ByPictureField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -681,6 +704,13 @@ func newTurnDownsStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(TurnDownsInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, TurnDownsTable, TurnDownsColumn),
+	)
+}
+func newBranchesStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(BranchesInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, BranchesTable, BranchesColumn),
 	)
 }
 func newPictureStep() *sqlgraph.Step {

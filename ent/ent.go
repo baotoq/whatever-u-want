@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
+	"github.com/baotoq/whatever-u-want/ent/branch"
 	"github.com/baotoq/whatever-u-want/ent/dateplan"
 	"github.com/baotoq/whatever-u-want/ent/lookupquota"
 	"github.com/baotoq/whatever-u-want/ent/mealphoto"
@@ -88,6 +89,7 @@ func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			blacklistentry.Table: blacklistentry.ValidColumn,
+			branch.Table:         branch.ValidColumn,
 			dateplan.Table:       dateplan.ValidColumn,
 			lookupquota.Table:    lookupquota.ValidColumn,
 			mealphoto.Table:      mealphoto.ValidColumn,

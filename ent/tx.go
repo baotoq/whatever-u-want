@@ -16,6 +16,8 @@ type Tx struct {
 	config
 	// BlacklistEntry is the client for interacting with the BlacklistEntry builders.
 	BlacklistEntry *BlacklistEntryClient
+	// Branch is the client for interacting with the Branch builders.
+	Branch *BranchClient
 	// DatePlan is the client for interacting with the DatePlan builders.
 	DatePlan *DatePlanClient
 	// LookupQuota is the client for interacting with the LookupQuota builders.
@@ -176,6 +178,7 @@ func (tx *Tx) Client() *Client {
 
 func (tx *Tx) init() {
 	tx.BlacklistEntry = NewBlacklistEntryClient(tx.config)
+	tx.Branch = NewBranchClient(tx.config)
 	tx.DatePlan = NewDatePlanClient(tx.config)
 	tx.LookupQuota = NewLookupQuotaClient(tx.config)
 	tx.MealPhoto = NewMealPhotoClient(tx.config)

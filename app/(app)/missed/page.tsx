@@ -1,16 +1,16 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { MapPin } from "lucide-react";
 import Link from "next/link";
 import { toast } from "sonner";
 import { BackButton } from "@/components/back-button";
 import { longUnpickedLabel } from "@/components/places/long-unpicked";
 import { RequiresConnection } from "@/components/requires-connection";
 import { LockButtons } from "@/components/today/lock-buttons";
+import { MapsLink } from "@/components/places/maps-link";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/api";
+import { areaLabel, hasMapsLink } from "@/lib/branches";
 import { useT } from "@/lib/i18n";
 import { placeHref, type Pick, type Place } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
@@ -82,7 +82,7 @@ function MissedPlacesPageOnline() {
 
 function MissedPlace({ place, locking, onLock }: { place: Place; locking: boolean; onLock: () => void }) {
   const t = useT();
-  const meta = [place.area, place.priceBand && t.price[place.priceBand]].filter(Boolean).join(" · ");
+  const meta = [areaLabel(place), place.priceBand && t.price[place.priceBand]].filter(Boolean).join(" · ");
 
   return (
     <li className="space-y-3 rounded-4xl bg-card shadow-md ring-1 ring-foreground/5 p-5">
@@ -97,13 +97,10 @@ function MissedPlace({ place, locking, onLock }: { place: Place; locking: boolea
         {place.dishes && <p className="line-clamp-2 text-sm">{place.dishes}</p>}
       </div>
       <LockButtons place={place} disabled={locking} onLockToday={onLock}>
-        {place.mapsUrl && (
-          <Button variant="outline" className="h-11" asChild>
-            <a href={place.mapsUrl} target="_blank" rel="noopener noreferrer" aria-label={t.common.openMaps}>
-              <MapPin />
-              Maps
-            </a>
-          </Button>
+        {hasMapsLink(place) && (
+          <MapsLink place={place} variant="outline" className="h-11" aria-label={t.common.openMaps}>
+            Maps
+          </MapsLink>
         )}
       </LockButtons>
     </li>

@@ -61,7 +61,7 @@ function MapPanel({ places }: { places: PlacedPlace[] }) {
   const locale = useLocale();
   const [selected, setSelected] = useState<string[]>([]);
   const [failed, setFailed] = useState(false);
-  const shown = places.filter((p) => selected.includes(p.id));
+  const shown = places.filter((p) => selected.includes(p.pinId));
 
   if (failed) {
     return (
@@ -93,8 +93,8 @@ function MapPanel({ places }: { places: PlacedPlace[] }) {
             </Button>
             <ul aria-label={t.map.selected} className="max-h-60 space-y-2 overflow-y-auto rounded-4xl">
               {shown.map((place) => (
-                <li key={place.id}>
-                  <PlaceCard place={place} distance={place.position.exact ? undefined : t.map.rough} />
+                <li key={place.pinId}>
+                  <PlaceCard place={place} area={place.area} distance={place.position.exact ? undefined : t.map.rough} />
                 </li>
               ))}
             </ul>

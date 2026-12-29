@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/baotoq/whatever-u-want/ent"
+	"github.com/baotoq/whatever-u-want/ent/branch"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/rating"
@@ -226,5 +227,24 @@ func TestCafesWithinAWalkTakeTurnsByWeek(t *testing.T) {
 				t.Errorf("named %q, want each of %q once", named, tc.want)
 			}
 		})
+	}
+}
+
+func TestTheClosestBranchCountsAsTheBackup(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	addPick(client, addPlaceNear(client, "bữa", 0, "Quận 1"), noon)
+	chain := addPlaceNear(client, "chuỗi", 9000, "Gò Vấp")
+	client.Branch.Create().SetPlaceID(chain).SetSort(0).SetArea("Quận 3").SetAreaKey("quan 3").SetMapsURL("https://maps.example/q3").
+		SetLat(10.77 + 400*metre).SetLng(106.69).SetPositionSource(branch.PositionSourceLink).
+		ExecX(ctx)
+
+	// Act
+	got := opened(t, client, noon.Add(time.Minute)).Backups
+
+	// Assert
+	if len(got) != 1 || *got[0].Metres != 400 || got[0].Area != "Quận 3" || got[0].MapsURL != "https://maps.example/q3" {
+		t.Errorf("backups = %+v", got)
 	}
 }

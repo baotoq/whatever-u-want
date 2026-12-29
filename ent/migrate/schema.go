@@ -45,6 +45,50 @@ var (
 			},
 		},
 	}
+	// BranchesColumns holds the columns for the "branches" table.
+	BranchesColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "sort", Type: field.TypeInt},
+		{Name: "area", Type: field.TypeString, Size: 60, Default: ""},
+		{Name: "area_key", Type: field.TypeString, Default: ""},
+		{Name: "maps_url", Type: field.TypeString, Size: 2000, Default: ""},
+		{Name: "maps_place_id", Type: field.TypeString, Size: 40, Default: ""},
+		{Name: "lat", Type: field.TypeFloat64, Nullable: true},
+		{Name: "lng", Type: field.TypeFloat64, Nullable: true},
+		{Name: "position_source", Type: field.TypeEnum, Nullable: true, Enums: []string{"link", "place_id"}},
+		{Name: "place_id", Type: field.TypeUUID},
+	}
+	// BranchesTable holds the schema information for the "branches" table.
+	BranchesTable = &schema.Table{
+		Name:       "branches",
+		Columns:    BranchesColumns,
+		PrimaryKey: []*schema.Column{BranchesColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "branches_places_branches",
+				Columns:    []*schema.Column{BranchesColumns[9]},
+				RefColumns: []*schema.Column{PlacesColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "branch_place_id_sort",
+				Unique:  true,
+				Columns: []*schema.Column{BranchesColumns[9], BranchesColumns[1]},
+			},
+			{
+				Name:    "branch_area_key",
+				Unique:  false,
+				Columns: []*schema.Column{BranchesColumns[3]},
+			},
+			{
+				Name:    "branch_maps_place_id",
+				Unique:  false,
+				Columns: []*schema.Column{BranchesColumns[5]},
+			},
+		},
+	}
 	// DatePlansColumns holds the columns for the "date_plans" table.
 	DatePlansColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -479,6 +523,7 @@ var (
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
 		BlacklistEntriesTable,
+		BranchesTable,
 		DatePlansTable,
 		LookupQuotaTable,
 		MealPhotosTable,
@@ -501,6 +546,7 @@ func init() {
 	BlacklistEntriesTable.ForeignKeys[0].RefTable = PartnersTable
 	BlacklistEntriesTable.ForeignKeys[1].RefTable = PartnersTable
 	BlacklistEntriesTable.ForeignKeys[2].RefTable = PlacesTable
+	BranchesTable.ForeignKeys[0].RefTable = PlacesTable
 	DatePlansTable.ForeignKeys[0].RefTable = PlacesTable
 	DatePlansTable.ForeignKeys[1].RefTable = PartnersTable
 	MealPhotosTable.ForeignKeys[0].RefTable = PartnersTable

@@ -9,6 +9,9 @@ import (
 // BlacklistEntry is the predicate function for blacklistentry builders.
 type BlacklistEntry func(*sql.Selector)
 
+// Branch is the predicate function for branch builders.
+type Branch func(*sql.Selector)
+
 // DatePlan is the predicate function for dateplan builders.
 type DatePlan func(*sql.Selector)
 

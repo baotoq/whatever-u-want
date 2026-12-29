@@ -1,3 +1,4 @@
+import { mergeBranches, sameBranches } from "@/lib/branches";
 import type { PlaceInput, Point } from "@/lib/places";
 
 /** What was typed in a place form but not saved, and what the form held before that. */
@@ -14,7 +15,11 @@ const keyFor = (placeId: string | undefined) => keyPrefix + (placeId ?? "new");
 
 export function sameInput(a: PlaceInput, b: PlaceInput) {
   return (Object.keys(a) as (keyof PlaceInput)[]).every((field) =>
-    field === "tags" ? a.tags.join("\n") === b.tags.join("\n") : a[field] === b[field],
+    field === "tags"
+      ? a.tags.join("\n") === b.tags.join("\n")
+      : field === "branches"
+        ? sameBranches(a.branches, b.branches)
+        : a[field] === b[field],
   );
 }
 
@@ -54,5 +59,6 @@ export function applyDraft({ base, values }: Draft, now: PlaceInput): PlaceInput
   if (values.priceBand !== base.priceBand) next.priceBand = values.priceBand;
   const kept = now.tags.filter((tag) => !base.tags.includes(tag) || values.tags.includes(tag));
   next.tags = [...kept, ...values.tags.filter((tag) => !base.tags.includes(tag) && !kept.includes(tag))];
+  next.branches = mergeBranches(base.branches ?? [], values.branches ?? [], now.branches);
   return next;
 }

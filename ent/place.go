@@ -98,11 +98,13 @@ type PlaceEdges struct {
 	Ratings []*Rating `json:"ratings,omitempty"`
 	// TurnDowns holds the value of the turn_downs edge.
 	TurnDowns []*TurnDown `json:"turn_downs,omitempty"`
+	// Branches holds the value of the branches edge.
+	Branches []*Branch `json:"branches,omitempty"`
 	// Picture holds the value of the picture edge.
 	Picture *PlacePicture `json:"picture,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [10]bool
+	loadedTypes [11]bool
 }
 
 // CreatorOrErr returns the Creator value or an error if the edge
@@ -194,12 +196,21 @@ func (e PlaceEdges) TurnDownsOrErr() ([]*TurnDown, error) {
 	return nil, &NotLoadedError{edge: "turn_downs"}
 }
 
+// BranchesOrErr returns the Branches value or an error if the edge
+// was not loaded in eager-loading.
+func (e PlaceEdges) BranchesOrErr() ([]*Branch, error) {
+	if e.loadedTypes[9] {
+		return e.Branches, nil
+	}
+	return nil, &NotLoadedError{edge: "branches"}
+}
+
 // PictureOrErr returns the Picture value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e PlaceEdges) PictureOrErr() (*PlacePicture, error) {
 	if e.Picture != nil {
 		return e.Picture, nil
-	} else if e.loadedTypes[9] {
+	} else if e.loadedTypes[10] {
 		return nil, &NotFoundError{label: placepicture.Label}
 	}
 	return nil, &NotLoadedError{edge: "picture"}
@@ -462,6 +473,11 @@ func (_m *Place) QueryRatings() *RatingQuery {
 // QueryTurnDowns queries the "turn_downs" edge of the Place entity.
 func (_m *Place) QueryTurnDowns() *TurnDownQuery {
 	return NewPlaceClient(_m.config).QueryTurnDowns(_m)
+}
+
+// QueryBranches queries the "branches" edge of the Place entity.
+func (_m *Place) QueryBranches() *BranchQuery {
+	return NewPlaceClient(_m.config).QueryBranches(_m)
 }
 
 // QueryPicture queries the "picture" edge of the Place entity.

@@ -12,6 +12,7 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
+	"github.com/baotoq/whatever-u-want/ent/branch"
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
@@ -553,6 +554,21 @@ func (_u *PlaceUpdate) AddTurnDowns(v ...*TurnDown) *PlaceUpdate {
 	return _u.AddTurnDownIDs(ids...)
 }
 
+// AddBranchIDs adds the "branches" edge to the Branch entity by IDs.
+func (_u *PlaceUpdate) AddBranchIDs(ids ...uuid.UUID) *PlaceUpdate {
+	_u.mutation.AddBranchIDs(ids...)
+	return _u
+}
+
+// AddBranches adds the "branches" edges to the Branch entity.
+func (_u *PlaceUpdate) AddBranches(v ...*Branch) *PlaceUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddBranchIDs(ids...)
+}
+
 // SetPictureID sets the "picture" edge to the PlacePicture entity by ID.
 func (_u *PlaceUpdate) SetPictureID(id uuid.UUID) *PlaceUpdate {
 	_u.mutation.SetPictureID(id)
@@ -698,6 +714,27 @@ func (_u *PlaceUpdate) RemoveTurnDowns(v ...*TurnDown) *PlaceUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveTurnDownIDs(ids...)
+}
+
+// ClearBranches clears all "branches" edges to the Branch entity.
+func (_u *PlaceUpdate) ClearBranches() *PlaceUpdate {
+	_u.mutation.ClearBranches()
+	return _u
+}
+
+// RemoveBranchIDs removes the "branches" edge to Branch entities by IDs.
+func (_u *PlaceUpdate) RemoveBranchIDs(ids ...uuid.UUID) *PlaceUpdate {
+	_u.mutation.RemoveBranchIDs(ids...)
+	return _u
+}
+
+// RemoveBranches removes "branches" edges to Branch entities.
+func (_u *PlaceUpdate) RemoveBranches(v ...*Branch) *PlaceUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveBranchIDs(ids...)
 }
 
 // ClearPicture clears the "picture" edge to the PlacePicture entity.
@@ -1206,6 +1243,51 @@ func (_u *PlaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(turndown.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.BranchesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   place.BranchesTable,
+			Columns: []string{place.BranchesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(branch.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedBranchesIDs(); len(nodes) > 0 && !_u.mutation.BranchesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   place.BranchesTable,
+			Columns: []string{place.BranchesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(branch.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.BranchesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   place.BranchesTable,
+			Columns: []string{place.BranchesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(branch.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -1780,6 +1862,21 @@ func (_u *PlaceUpdateOne) AddTurnDowns(v ...*TurnDown) *PlaceUpdateOne {
 	return _u.AddTurnDownIDs(ids...)
 }
 
+// AddBranchIDs adds the "branches" edge to the Branch entity by IDs.
+func (_u *PlaceUpdateOne) AddBranchIDs(ids ...uuid.UUID) *PlaceUpdateOne {
+	_u.mutation.AddBranchIDs(ids...)
+	return _u
+}
+
+// AddBranches adds the "branches" edges to the Branch entity.
+func (_u *PlaceUpdateOne) AddBranches(v ...*Branch) *PlaceUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddBranchIDs(ids...)
+}
+
 // SetPictureID sets the "picture" edge to the PlacePicture entity by ID.
 func (_u *PlaceUpdateOne) SetPictureID(id uuid.UUID) *PlaceUpdateOne {
 	_u.mutation.SetPictureID(id)
@@ -1925,6 +2022,27 @@ func (_u *PlaceUpdateOne) RemoveTurnDowns(v ...*TurnDown) *PlaceUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveTurnDownIDs(ids...)
+}
+
+// ClearBranches clears all "branches" edges to the Branch entity.
+func (_u *PlaceUpdateOne) ClearBranches() *PlaceUpdateOne {
+	_u.mutation.ClearBranches()
+	return _u
+}
+
+// RemoveBranchIDs removes the "branches" edge to Branch entities by IDs.
+func (_u *PlaceUpdateOne) RemoveBranchIDs(ids ...uuid.UUID) *PlaceUpdateOne {
+	_u.mutation.RemoveBranchIDs(ids...)
+	return _u
+}
+
+// RemoveBranches removes "branches" edges to Branch entities.
+func (_u *PlaceUpdateOne) RemoveBranches(v ...*Branch) *PlaceUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveBranchIDs(ids...)
 }
 
 // ClearPicture clears the "picture" edge to the PlacePicture entity.
@@ -2463,6 +2581,51 @@ func (_u *PlaceUpdateOne) sqlSave(ctx context.Context) (_node *Place, err error)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(turndown.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.BranchesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   place.BranchesTable,
+			Columns: []string{place.BranchesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(branch.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedBranchesIDs(); len(nodes) > 0 && !_u.mutation.BranchesCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   place.BranchesTable,
+			Columns: []string{place.BranchesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(branch.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.BranchesIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   place.BranchesTable,
+			Columns: []string{place.BranchesColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(branch.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
