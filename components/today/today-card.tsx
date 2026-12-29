@@ -99,11 +99,11 @@ function NextDate({ state, place, today, disabled, act }: CardProps & { place: P
               {turnedDown && ` ${t.today.turnedDown(turnedDown.by.displayName, turnedDown.name)}`}
             </p>
           )}
-          <h2 className="truncate text-xl font-semibold">
+          <h2 className="text-xl font-semibold wrap-break-word">
             <PlaceLink place={place} />
           </h2>
           {meta && <p className="text-sm text-muted-foreground">{meta}</p>}
-          {place.dishes && <p className="truncate text-sm">{place.dishes}</p>}
+          {place.dishes && <p className="text-sm wrap-break-word">{place.dishes}</p>}
         </div>
         <PlacePicture key={place.picture} picture={place.picture} />
       </div>
@@ -162,7 +162,7 @@ function TodaysMeal({ state, pick, today, disabled, act, children }: CardProps &
         <LockedLine>
           {t.today.lockedBy(pick.by.displayName, lockedWhen(t, pick.agreedAt ?? pick.at, today))}
         </LockedLine>
-        <h2 className="truncate text-xl font-semibold">
+        <h2 className="text-xl font-semibold wrap-break-word">
           {t.today.eatingAt(t.days.today, <PlaceLink place={pick.place} />)}
         </h2>
         {pick.place.area && <p className="text-sm text-muted-foreground">{pick.place.area}</p>}

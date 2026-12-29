@@ -1,6 +1,6 @@
-import { expect, test, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
 import { partners } from "./env";
-import { card, forgetMeals, moveDate, readToday, startPlan, turnDown } from "./plan";
+import { card, forgetMeals, moveDate, readToday, startPlan, suggest, turnDown } from "./plan";
 import { shiftBack } from "./shifttime";
 
 async function signIn(page: Page, who: keyof typeof partners) {
@@ -19,6 +19,11 @@ async function otherPhone(browser: Browser) {
 async function addPlace(page: Page, name: string) {
   const res = await page.request.post("/api/places", { data: { name } });
   return ((await res.json()) as { id: string }).id;
+}
+
+async function expectNotCut(text: Locator) {
+  await expect(text).toBeVisible();
+  expect(await text.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 }
 
 async function suggested(page: Page) {
@@ -120,4 +125,36 @@ test("a place locked in yesterday is marked by itself and can be taken back", as
   // Assert
   await expect(status).toContainText("Đã đi");
   await expect(page.getByText(`Hôm qua ăn ${name}`)).toBeVisible();
+});
+
+test("a long place name is shown in full on the card, the backups and the list", async ({ page }) => {
+  // Arrange
+  const run = Date.now();
+  const long = `CHIIK Steak & Pasta Phan Xích Long ${run}`;
+  const backup = `Bonchon Vietnam - Phan Xích Long ${run}`;
+  await signIn(page, "anh");
+  const ids: string[] = [];
+  for (const name of [long, backup]) {
+    const res = await page.request.post("/api/places", { data: { name, area: `Phú Nhuận ${run}` } });
+    ids.push(((await res.json()) as { id: string }).id);
+  }
+  await forgetMeals(page, "today");
+  await startPlan(page);
+  await moveDate(page, 0);
+  await suggest(page, ids[0]);
+
+  // Act
+  await page.goto("/");
+  await card(page).getByRole("button", { name: "Chốt" }).click();
+
+  // Assert
+  await expect(card(page).getByRole("heading")).toHaveText(`Hôm nay ăn ${long}`);
+  await expectNotCut(card(page).getByRole("heading"));
+  await expectNotCut(card(page).getByRole("paragraph").filter({ hasText: backup }));
+
+  // Act
+  await page.goto("/");
+
+  // Assert
+  await expectNotCut(page.getByRole("paragraph").filter({ hasText: long }));
 });

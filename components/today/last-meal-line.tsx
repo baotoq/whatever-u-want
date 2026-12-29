@@ -58,7 +58,7 @@ export function LastMealLine({ meal, today, disabled }: { meal: LastMeal; today:
   return (
     <section aria-label={t.today.lastMeal} className="space-y-1 text-sm text-muted-foreground">
       <div className="flex items-center gap-2">
-        <p className="min-w-0 truncate">
+        <p className="min-w-0 wrap-break-word">
           {t.today.eatingAt(pastDayName(t, meal.day, today), meal.placeName)}
         </p>
         <Button

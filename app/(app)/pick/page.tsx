@@ -409,7 +409,7 @@ function Banner({ when, place, note, children }: { when: string; place: Place; n
     <div className="flex items-center gap-3 rounded-3xl bg-muted p-4 text-sm">
       <Utensils className="size-5 shrink-0 text-primary" />
       <div className="min-w-0 flex-1">
-        <p className="truncate">
+        <p className="wrap-break-word">
           {t.today.eatingAt(
             when,
             <Link href={placeHref(place.id)} className="font-medium underline-offset-4 hover:underline">
