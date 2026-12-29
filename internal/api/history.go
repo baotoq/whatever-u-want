@@ -21,5 +21,6 @@ func pickSummary(w http.ResponseWriter, r *http.Request, client *ent.Client, _ a
 
 func deletePick(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
 	err := history.Delete(r.Context(), client, r.PathValue("id"))
+	purgePhotos(r.Context(), client)
 	respond(w, r, http.StatusNoContent, nil, err)
 }

@@ -1,7 +1,13 @@
 import { expect, test } from "@playwright/test";
-import { partners } from "./env";
+import { e2eBucket, partners } from "./env";
 import { card, forgetMeals } from "./plan";
 import { shiftBack } from "./shifttime";
+
+async function inBucket(address: string) {
+  const keys = (await (await fetch(e2eBucket.AWS_ENDPOINT_URL_S3)).json()) as string[];
+  const id = address.split("/").pop();
+  return keys.filter((key) => key.includes(id!)).length;
+}
 
 const picture = "public/icons/icon-512.png";
 
@@ -35,6 +41,7 @@ test("a meal photo is added after a failed try, shown on the place, and removed"
   await expect(page.getByRole("dialog")).toContainText(`${partners.anh.name} thêm ảnh`);
 
   const address = await full.getAttribute("src");
+  expect(await inBucket(address!)).toBe(2);
   const stranger = await playwright.request.newContext({ baseURL });
   expect((await stranger.get(address!)).status()).toBe(401);
   await stranger.dispose();
@@ -52,6 +59,7 @@ test("a meal photo is added after a failed try, shown on the place, and removed"
   // Assert
   await expect(entry.getByRole("button", { name: "Thêm ảnh" })).toBeVisible();
   expect((await page.request.get(address!)).status()).toBe(404);
+  expect(await inBucket(address!)).toBe(0);
 });
 
 test("a meal photo is added from the home screen, on the day and the day after", async ({ page }) => {

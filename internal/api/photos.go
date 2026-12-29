@@ -1,6 +1,7 @@
 package api
 
 import (
+	"context"
 	"errors"
 	"io"
 	"log/slog"
@@ -11,6 +12,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent"
 	"github.com/baotoq/whatever-u-want/internal/auth"
 	"github.com/baotoq/whatever-u-want/internal/photos"
+	"github.com/baotoq/whatever-u-want/internal/platform/bucket"
 	"github.com/baotoq/whatever-u-want/internal/platform/httpx"
 )
 
@@ -48,21 +50,29 @@ func savePhoto(w http.ResponseWriter, r *http.Request, client *ent.Client, partn
 		return
 	}
 
-	photo, err := photos.Save(r.Context(), client, partner, r.PathValue("id"), up, time.Now())
+	photo, err := photos.Save(r.Context(), client, bucket.FromEnv(), partner, r.PathValue("id"), up, time.Now())
 	if errors.Is(err, photos.ErrStorageFull) {
 		httpx.WriteJSON(w, http.StatusInsufficientStorage, httpx.ErrorBody{Error: "storage_full"})
 		return
 	}
+	purgePhotos(r.Context(), client)
 	respond(w, r, http.StatusOK, photo, err)
 }
 
 func removePhoto(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
 	err := photos.Remove(r.Context(), client, r.PathValue("id"))
+	purgePhotos(r.Context(), client)
 	respond(w, r, http.StatusNoContent, nil, err)
 }
 
+func purgePhotos(ctx context.Context, client *ent.Client) {
+	if err := photos.Purge(ctx, client, bucket.FromEnv()); err != nil && ctx.Err() == nil {
+		slog.WarnContext(ctx, "removed photos stay in the bucket for now", "error", err)
+	}
+}
+
 func readPhoto(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
-	data, err := photos.Read(r.Context(), client, r.PathValue("id"), r.URL.Query().Get("size") == "small")
+	data, err := photos.Read(r.Context(), client, bucket.FromEnv(), r.PathValue("id"), r.URL.Query().Get("size") == "small")
 	writeJPEG(w, r, data, err)
 }
 

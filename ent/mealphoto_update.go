@@ -28,6 +28,30 @@ func (_u *MealPhotoUpdate) Where(ps ...predicate.MealPhoto) *MealPhotoUpdate {
 	return _u
 }
 
+// SetLarge sets the "large" field.
+func (_u *MealPhotoUpdate) SetLarge(v []byte) *MealPhotoUpdate {
+	_u.mutation.SetLarge(v)
+	return _u
+}
+
+// ClearLarge clears the value of the "large" field.
+func (_u *MealPhotoUpdate) ClearLarge() *MealPhotoUpdate {
+	_u.mutation.ClearLarge()
+	return _u
+}
+
+// SetSmall sets the "small" field.
+func (_u *MealPhotoUpdate) SetSmall(v []byte) *MealPhotoUpdate {
+	_u.mutation.SetSmall(v)
+	return _u
+}
+
+// ClearSmall clears the value of the "small" field.
+func (_u *MealPhotoUpdate) ClearSmall() *MealPhotoUpdate {
+	_u.mutation.ClearSmall()
+	return _u
+}
+
 // Mutation returns the MealPhotoMutation object of the builder.
 func (_u *MealPhotoUpdate) Mutation() *MealPhotoMutation {
 	return _u.mutation
@@ -89,6 +113,18 @@ func (_u *MealPhotoUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			}
 		}
 	}
+	if value, ok := _u.mutation.Large(); ok {
+		_spec.SetField(mealphoto.FieldLarge, field.TypeBytes, value)
+	}
+	if _u.mutation.LargeCleared() {
+		_spec.ClearField(mealphoto.FieldLarge, field.TypeBytes)
+	}
+	if value, ok := _u.mutation.Small(); ok {
+		_spec.SetField(mealphoto.FieldSmall, field.TypeBytes, value)
+	}
+	if _u.mutation.SmallCleared() {
+		_spec.ClearField(mealphoto.FieldSmall, field.TypeBytes)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -109,6 +145,30 @@ type MealPhotoUpdateOne struct {
 	hooks     []Hook
 	mutation  *MealPhotoMutation
 	modifiers []func(*sql.UpdateBuilder)
+}
+
+// SetLarge sets the "large" field.
+func (_u *MealPhotoUpdateOne) SetLarge(v []byte) *MealPhotoUpdateOne {
+	_u.mutation.SetLarge(v)
+	return _u
+}
+
+// ClearLarge clears the value of the "large" field.
+func (_u *MealPhotoUpdateOne) ClearLarge() *MealPhotoUpdateOne {
+	_u.mutation.ClearLarge()
+	return _u
+}
+
+// SetSmall sets the "small" field.
+func (_u *MealPhotoUpdateOne) SetSmall(v []byte) *MealPhotoUpdateOne {
+	_u.mutation.SetSmall(v)
+	return _u
+}
+
+// ClearSmall clears the value of the "small" field.
+func (_u *MealPhotoUpdateOne) ClearSmall() *MealPhotoUpdateOne {
+	_u.mutation.ClearSmall()
+	return _u
 }
 
 // Mutation returns the MealPhotoMutation object of the builder.
@@ -201,6 +261,18 @@ func (_u *MealPhotoUpdateOne) sqlSave(ctx context.Context) (_node *MealPhoto, er
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.Large(); ok {
+		_spec.SetField(mealphoto.FieldLarge, field.TypeBytes, value)
+	}
+	if _u.mutation.LargeCleared() {
+		_spec.ClearField(mealphoto.FieldLarge, field.TypeBytes)
+	}
+	if value, ok := _u.mutation.Small(); ok {
+		_spec.SetField(mealphoto.FieldSmall, field.TypeBytes, value)
+	}
+	if _u.mutation.SmallCleared() {
+		_spec.ClearField(mealphoto.FieldSmall, field.TypeBytes)
 	}
 	_spec.AddModifiers(_u.modifiers...)
 	_node = &MealPhoto{config: _u.config}

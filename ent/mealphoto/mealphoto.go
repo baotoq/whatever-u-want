@@ -73,10 +73,6 @@ func ValidColumn(column string) bool {
 var (
 	// DefaultAddedAt holds the default value on creation for the "added_at" field.
 	DefaultAddedAt func() time.Time
-	// LargeValidator is a validator for the "large" field. It is called by the builders before save.
-	LargeValidator func([]byte) error
-	// SmallValidator is a validator for the "small" field. It is called by the builders before save.
-	SmallValidator func([]byte) error
 	// BytesValidator is a validator for the "bytes" field. It is called by the builders before save.
 	BytesValidator func(int) error
 	// DefaultID holds the default value on creation for the "id" field.

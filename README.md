@@ -12,7 +12,7 @@ Places picked in the last 28 days come up half as often, and places they
 have been to but not picked for over 60 days come up twice as often and are listed under
 "Nhớ quán cũ". "Lịch sử ăn uống" lists every lock-in by day with a small monthly summary, and
 either partner can delete a wrong one. Each lock-in can carry one photo, shrunk on the phone,
-stripped of location data and stored in Postgres (at most 750 MB in all), from the home screen or the
+stripped of location data and stored in a private Neon bucket (or in Postgres where none is set up), from the home screen or the
 history, and a place shows the photos of past meals there. The home screen has one place ready for the next date, about once a week
 and the same for both, on the day they usually go; one tap locks it in or changes it. Locked in ahead,
 it becomes that day's meal by itself, and the day after, a place they wanted to try counts as "Đã đi"
@@ -40,7 +40,7 @@ several branches, each with its own area and Maps link: the area filter, the dis
 - **Stack**: Next.js 16.5 with a Go Route Handler (`app/api/[...path]/route.go`, routing in
   `internal/api`), ent on Postgres (pgx),
   TanStack Query and Form, shadcn/ui.
-- **Hosting**: Vercel Hobby and Neon free tier.
+- **Hosting**: Vercel Hobby and Neon free tier (Postgres and Object Storage).
 - **Specs**: [001 places management](specs/001-places-management/spec.md),
   [002 meal picker](specs/002-meal-picker/spec.md),
   [003 Maps link autofill](specs/003-maps-link-autofill/spec.md),
@@ -71,8 +71,9 @@ several branches, each with its own area and Maps link: the area filter, the dis
   [028 the save button stays on the screen](specs/028-save-bar/spec.md),
   [029 an open app gets new versions](specs/029-fresh-version/spec.md),
   [030 going back goes back](specs/030-going-back/spec.md),
-  [031 unsaved text is not lost](specs/031-unsaved-text/spec.md) and
-  [032 branches of a place](specs/032-branches/spec.md), built with Spec Kit.
+  [031 unsaved text is not lost](specs/031-unsaved-text/spec.md),
+  [032 branches of a place](specs/032-branches/spec.md) and
+  [033 photos in their own storage](specs/033-photo-storage/spec.md), built with Spec Kit.
   The specs of 024 to 031 were written after the code.
   Project rules live in the [constitution](.specify/memory/constitution.md).
 
@@ -213,6 +214,8 @@ shortcuts sign --mode anyone --input luu-quan.unsigned.shortcut --output public/
    the passcodes from `internal/auth/auth_test.go`.
 4. Check `https://<app>/api/health` returns `{"status":"ok"}`, sign in on a phone, and use
    "Add to Home Screen" to install it.
+5. For meal photos outside the database, create the bucket as in
+   [033 quickstart](specs/033-photo-storage/quickstart.md). Without it they are kept in Postgres.
 
 ## Data sources
 

@@ -86,6 +86,7 @@ func switchToday(w http.ResponseWriter, r *http.Request, client *ent.Client, par
 
 func notGone(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
 	undo, err := today.NotGone(r.Context(), client, r.PathValue("id"), time.Now())
+	purgePhotos(r.Context(), client)
 	respond(w, r, http.StatusOK, undo, err)
 }
 

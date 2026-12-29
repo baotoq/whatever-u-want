@@ -15,6 +15,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
 	"github.com/baotoq/whatever-u-want/ent/branch"
 	"github.com/baotoq/whatever-u-want/ent/dateplan"
+	"github.com/baotoq/whatever-u-want/ent/droppedphoto"
 	"github.com/baotoq/whatever-u-want/ent/lookupquota"
 	"github.com/baotoq/whatever-u-want/ent/mealphoto"
 	"github.com/baotoq/whatever-u-want/ent/partner"
@@ -91,6 +92,7 @@ func checkColumn(t, c string) error {
 			blacklistentry.Table: blacklistentry.ValidColumn,
 			branch.Table:         branch.ValidColumn,
 			dateplan.Table:       dateplan.ValidColumn,
+			droppedphoto.Table:   droppedphoto.ValidColumn,
 			lookupquota.Table:    lookupquota.ValidColumn,
 			mealphoto.Table:      mealphoto.ValidColumn,
 			partner.Table:        partner.ValidColumn,

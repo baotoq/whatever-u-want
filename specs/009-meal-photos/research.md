@@ -4,6 +4,8 @@
 
 ## R1. Where photos are stored
 
+*Since 2026-12-29 photos are in Neon Object Storage: [feature 033](../033-photo-storage/research.md).*
+
 **Decision**: in the existing Postgres, as `bytea` in a table of their own.
 
 | Option | Free limit (vendor pages, 2026-12-22) | Verdict |

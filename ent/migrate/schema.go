@@ -120,6 +120,16 @@ var (
 			},
 		},
 	}
+	// DroppedPhotosColumns holds the columns for the "dropped_photos" table.
+	DroppedPhotosColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+	}
+	// DroppedPhotosTable holds the schema information for the "dropped_photos" table.
+	DroppedPhotosTable = &schema.Table{
+		Name:       "dropped_photos",
+		Columns:    DroppedPhotosColumns,
+		PrimaryKey: []*schema.Column{DroppedPhotosColumns[0]},
+	}
 	// LookupQuotaColumns holds the columns for the "lookup_quota" table.
 	LookupQuotaColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -136,8 +146,8 @@ var (
 	MealPhotosColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
 		{Name: "added_at", Type: field.TypeTime},
-		{Name: "large", Type: field.TypeBytes},
-		{Name: "small", Type: field.TypeBytes},
+		{Name: "large", Type: field.TypeBytes, Nullable: true},
+		{Name: "small", Type: field.TypeBytes, Nullable: true},
 		{Name: "bytes", Type: field.TypeInt},
 		{Name: "added_by", Type: field.TypeInt},
 		{Name: "pick_id", Type: field.TypeUUID, Unique: true},
@@ -525,6 +535,7 @@ var (
 		BlacklistEntriesTable,
 		BranchesTable,
 		DatePlansTable,
+		DroppedPhotosTable,
 		LookupQuotaTable,
 		MealPhotosTable,
 		PartnersTable,

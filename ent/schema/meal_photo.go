@@ -19,8 +19,8 @@ func (MealPhoto) Fields() []ent.Field {
 		field.UUID("pick_id", uuid.UUID{}).Immutable(),
 		field.Int("added_by").Immutable(),
 		field.Time("added_at").Default(time.Now).Immutable(),
-		field.Bytes("large").NotEmpty().Immutable(),
-		field.Bytes("small").NotEmpty().Immutable(),
+		field.Bytes("large").Optional(),
+		field.Bytes("small").Optional(),
 		field.Int("bytes").Positive().Immutable(),
 	}
 }

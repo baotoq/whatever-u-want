@@ -24,7 +24,7 @@ Rationale: the user problem is decision friction between two people, not a lack 
 The project is also a learning playground, but complexity arrives only in its planned phase.
 
 - The MVP MUST run as one Next.js app deployed to Vercel, with Postgres as the only backing
-  service. No queues, brokers, background workers, workflow engines, cron jobs or orchestrators
+  service, besides Neon Object Storage for photos. No queues, brokers, background workers, workflow engines, cron jobs or orchestrators
   (Aspire, NATS, River, Temporal, Vercel Queues) before the phase that introduces them.
 - Phases, in order:
   1. MVP: places list, tags and status, per-partner rating and rejection, "Hôm nay ăn gì?" picker,
@@ -110,7 +110,7 @@ Rationale: the data is a couple's private history; leaking it is worse than any 
 | Web | Next.js 16.5.3 (App Router, Turbopack), React 19.3, TypeScript 5.9, Tailwind CSS 4.3, shadcn/ui |
 | App shape | Progressive Web App, mobile-first layouts |
 | API | Go Route Handlers (`experimental.goRoutes`); `go.mod` minimum Go 1.25 |
-| Data | Postgres 18; ent with the pgx v5 driver |
+| Data | Postgres 18; ent with the pgx v5 driver; Neon Object Storage (S3 API) for photos |
 | Local dev | `podman compose up -d` (Postgres), `pnpm dev`, env in `.env.local` |
 | Hosting | Vercel Hobby; Neon Postgres via the Vercel Marketplace (pooled connection string) |
 | Specs | Spec Kit 1.5.1 with the Claude integration |
@@ -144,7 +144,10 @@ Rationale: the data is a couple's private history; leaking it is worse than any 
 - Reviews of plans and pull requests check compliance with every principle; unjustified
   complexity is a reason to reject.
 
-**Version**: 1.2.0 | **Ratified**: 2026-12-20 | **Last Amended**: 2026-12-23
+**Version**: 1.3.0 | **Ratified**: 2026-12-20 | **Last Amended**: 2026-12-29
+
+1.3.0 (owner request): meal photos may live in Neon Object Storage, for feature 033. The project stays
+in phase 1.
 
 1.2.0 (owner request): the couple's taste per tag moves from phase 2 to phase 1 for feature 015. It
 needs no infrastructure of phase 2; the project stays in phase 1.
