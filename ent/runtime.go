@@ -111,14 +111,6 @@ func init() {
 	mealphotoDescAddedAt := mealphotoFields[3].Descriptor()
 	// mealphoto.DefaultAddedAt holds the default value on creation for the added_at field.
 	mealphoto.DefaultAddedAt = mealphotoDescAddedAt.Default.(func() time.Time)
-	// mealphotoDescLarge is the schema descriptor for large field.
-	mealphotoDescLarge := mealphotoFields[4].Descriptor()
-	// mealphoto.LargeValidator is a validator for the "large" field. It is called by the builders before save.
-	mealphoto.LargeValidator = mealphotoDescLarge.Validators[0].(func([]byte) error)
-	// mealphotoDescSmall is the schema descriptor for small field.
-	mealphotoDescSmall := mealphotoFields[5].Descriptor()
-	// mealphoto.SmallValidator is a validator for the "small" field. It is called by the builders before save.
-	mealphoto.SmallValidator = mealphotoDescSmall.Validators[0].(func([]byte) error)
 	// mealphotoDescBytes is the schema descriptor for bytes field.
 	mealphotoDescBytes := mealphotoFields[6].Descriptor()
 	// mealphoto.BytesValidator is a validator for the "bytes" field. It is called by the builders before save.

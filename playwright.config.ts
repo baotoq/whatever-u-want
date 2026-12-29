@@ -1,5 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
-import { e2eDatabaseUrl, e2eOfflinePort, e2ePort } from "./e2e/env";
+import { e2eBucket, e2eDatabaseUrl, e2eOfflinePort, e2ePort } from "./e2e/env";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -24,7 +24,12 @@ export default defineConfig({
         url: `http://localhost:${e2ePort}/api/health`,
         reuseExistingServer: false,
         timeout: 180_000,
-        env: { DATABASE_URL: e2eDatabaseUrl, DATABASE_URL_UNPOOLED: e2eDatabaseUrl, NEXT_DIST_DIR: ".next-e2e" },
+        env: {
+          DATABASE_URL: e2eDatabaseUrl,
+          DATABASE_URL_UNPOOLED: e2eDatabaseUrl,
+          NEXT_DIST_DIR: ".next-e2e",
+          ...e2eBucket,
+        },
       },
     },
     {

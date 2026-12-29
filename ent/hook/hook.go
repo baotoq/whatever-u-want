@@ -45,6 +45,18 @@ func (f DatePlanFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, er
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.DatePlanMutation", m)
 }
 
+// The DroppedPhotoFunc type is an adapter to allow the use of ordinary
+// function as DroppedPhoto mutator.
+type DroppedPhotoFunc func(context.Context, *ent.DroppedPhotoMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f DroppedPhotoFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.DroppedPhotoMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.DroppedPhotoMutation", m)
+}
+
 // The LookupQuotaFunc type is an adapter to allow the use of ordinary
 // function as LookupQuota mutator.
 type LookupQuotaFunc func(context.Context, *ent.LookupQuotaMutation) (ent.Value, error)

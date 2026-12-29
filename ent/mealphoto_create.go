@@ -156,22 +156,6 @@ func (_c *MealPhotoCreate) check() error {
 	if _, ok := _c.mutation.AddedAt(); !ok {
 		return &ValidationError{Name: "added_at", err: errors.New(`ent: missing required field "MealPhoto.added_at"`)}
 	}
-	if _, ok := _c.mutation.Large(); !ok {
-		return &ValidationError{Name: "large", err: errors.New(`ent: missing required field "MealPhoto.large"`)}
-	}
-	if v, ok := _c.mutation.Large(); ok {
-		if err := mealphoto.LargeValidator(v); err != nil {
-			return &ValidationError{Name: "large", err: fmt.Errorf(`ent: validator failed for field "MealPhoto.large": %w`, err)}
-		}
-	}
-	if _, ok := _c.mutation.Small(); !ok {
-		return &ValidationError{Name: "small", err: errors.New(`ent: missing required field "MealPhoto.small"`)}
-	}
-	if v, ok := _c.mutation.Small(); ok {
-		if err := mealphoto.SmallValidator(v); err != nil {
-			return &ValidationError{Name: "small", err: fmt.Errorf(`ent: validator failed for field "MealPhoto.small": %w`, err)}
-		}
-	}
 	if _, ok := _c.mutation.Bytes(); !ok {
 		return &ValidationError{Name: "bytes", err: errors.New(`ent: missing required field "MealPhoto.bytes"`)}
 	}
@@ -324,6 +308,42 @@ type (
 	}
 )
 
+// SetLarge sets the "large" field.
+func (u *MealPhotoUpsert) SetLarge(v []byte) *MealPhotoUpsert {
+	u.Set(mealphoto.FieldLarge, v)
+	return u
+}
+
+// UpdateLarge sets the "large" field to the value that was provided on create.
+func (u *MealPhotoUpsert) UpdateLarge() *MealPhotoUpsert {
+	u.SetExcluded(mealphoto.FieldLarge)
+	return u
+}
+
+// ClearLarge clears the value of the "large" field.
+func (u *MealPhotoUpsert) ClearLarge() *MealPhotoUpsert {
+	u.SetNull(mealphoto.FieldLarge)
+	return u
+}
+
+// SetSmall sets the "small" field.
+func (u *MealPhotoUpsert) SetSmall(v []byte) *MealPhotoUpsert {
+	u.Set(mealphoto.FieldSmall, v)
+	return u
+}
+
+// UpdateSmall sets the "small" field to the value that was provided on create.
+func (u *MealPhotoUpsert) UpdateSmall() *MealPhotoUpsert {
+	u.SetExcluded(mealphoto.FieldSmall)
+	return u
+}
+
+// ClearSmall clears the value of the "small" field.
+func (u *MealPhotoUpsert) ClearSmall() *MealPhotoUpsert {
+	u.SetNull(mealphoto.FieldSmall)
+	return u
+}
+
 // UpdateNewValues updates the mutable fields using the new values that were set on create except the ID field.
 // Using this option is equivalent to using:
 //
@@ -349,12 +369,6 @@ func (u *MealPhotoUpsertOne) UpdateNewValues() *MealPhotoUpsertOne {
 		}
 		if _, exists := u.create.mutation.AddedAt(); exists {
 			s.SetIgnore(mealphoto.FieldAddedAt)
-		}
-		if _, exists := u.create.mutation.Large(); exists {
-			s.SetIgnore(mealphoto.FieldLarge)
-		}
-		if _, exists := u.create.mutation.Small(); exists {
-			s.SetIgnore(mealphoto.FieldSmall)
 		}
 		if _, exists := u.create.mutation.Bytes(); exists {
 			s.SetIgnore(mealphoto.FieldBytes)
@@ -388,6 +402,48 @@ func (u *MealPhotoUpsertOne) Update(set func(*MealPhotoUpsert)) *MealPhotoUpsert
 		set(&MealPhotoUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetLarge sets the "large" field.
+func (u *MealPhotoUpsertOne) SetLarge(v []byte) *MealPhotoUpsertOne {
+	return u.Update(func(s *MealPhotoUpsert) {
+		s.SetLarge(v)
+	})
+}
+
+// UpdateLarge sets the "large" field to the value that was provided on create.
+func (u *MealPhotoUpsertOne) UpdateLarge() *MealPhotoUpsertOne {
+	return u.Update(func(s *MealPhotoUpsert) {
+		s.UpdateLarge()
+	})
+}
+
+// ClearLarge clears the value of the "large" field.
+func (u *MealPhotoUpsertOne) ClearLarge() *MealPhotoUpsertOne {
+	return u.Update(func(s *MealPhotoUpsert) {
+		s.ClearLarge()
+	})
+}
+
+// SetSmall sets the "small" field.
+func (u *MealPhotoUpsertOne) SetSmall(v []byte) *MealPhotoUpsertOne {
+	return u.Update(func(s *MealPhotoUpsert) {
+		s.SetSmall(v)
+	})
+}
+
+// UpdateSmall sets the "small" field to the value that was provided on create.
+func (u *MealPhotoUpsertOne) UpdateSmall() *MealPhotoUpsertOne {
+	return u.Update(func(s *MealPhotoUpsert) {
+		s.UpdateSmall()
+	})
+}
+
+// ClearSmall clears the value of the "small" field.
+func (u *MealPhotoUpsertOne) ClearSmall() *MealPhotoUpsertOne {
+	return u.Update(func(s *MealPhotoUpsert) {
+		s.ClearSmall()
+	})
 }
 
 // Exec executes the query.
@@ -582,12 +638,6 @@ func (u *MealPhotoUpsertBulk) UpdateNewValues() *MealPhotoUpsertBulk {
 			if _, exists := b.mutation.AddedAt(); exists {
 				s.SetIgnore(mealphoto.FieldAddedAt)
 			}
-			if _, exists := b.mutation.Large(); exists {
-				s.SetIgnore(mealphoto.FieldLarge)
-			}
-			if _, exists := b.mutation.Small(); exists {
-				s.SetIgnore(mealphoto.FieldSmall)
-			}
 			if _, exists := b.mutation.Bytes(); exists {
 				s.SetIgnore(mealphoto.FieldBytes)
 			}
@@ -621,6 +671,48 @@ func (u *MealPhotoUpsertBulk) Update(set func(*MealPhotoUpsert)) *MealPhotoUpser
 		set(&MealPhotoUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetLarge sets the "large" field.
+func (u *MealPhotoUpsertBulk) SetLarge(v []byte) *MealPhotoUpsertBulk {
+	return u.Update(func(s *MealPhotoUpsert) {
+		s.SetLarge(v)
+	})
+}
+
+// UpdateLarge sets the "large" field to the value that was provided on create.
+func (u *MealPhotoUpsertBulk) UpdateLarge() *MealPhotoUpsertBulk {
+	return u.Update(func(s *MealPhotoUpsert) {
+		s.UpdateLarge()
+	})
+}
+
+// ClearLarge clears the value of the "large" field.
+func (u *MealPhotoUpsertBulk) ClearLarge() *MealPhotoUpsertBulk {
+	return u.Update(func(s *MealPhotoUpsert) {
+		s.ClearLarge()
+	})
+}
+
+// SetSmall sets the "small" field.
+func (u *MealPhotoUpsertBulk) SetSmall(v []byte) *MealPhotoUpsertBulk {
+	return u.Update(func(s *MealPhotoUpsert) {
+		s.SetSmall(v)
+	})
+}
+
+// UpdateSmall sets the "small" field to the value that was provided on create.
+func (u *MealPhotoUpsertBulk) UpdateSmall() *MealPhotoUpsertBulk {
+	return u.Update(func(s *MealPhotoUpsert) {
+		s.UpdateSmall()
+	})
+}
+
+// ClearSmall clears the value of the "small" field.
+func (u *MealPhotoUpsertBulk) ClearSmall() *MealPhotoUpsertBulk {
+	return u.Update(func(s *MealPhotoUpsert) {
+		s.ClearSmall()
+	})
 }
 
 // Exec executes the query.

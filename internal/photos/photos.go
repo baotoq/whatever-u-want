@@ -3,6 +3,7 @@ package photos
 import (
 	"context"
 	"errors"
+	"log/slog"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -12,11 +13,10 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/internal/auth"
 	"github.com/baotoq/whatever-u-want/internal/places"
+	"github.com/baotoq/whatever-u-want/internal/platform/bucket"
 	"github.com/baotoq/whatever-u-want/internal/platform/httpx"
 	"github.com/google/uuid"
 )
-
-const MaxTotalBytes = 750 << 20
 
 var ErrStorageFull = errors.New("photo storage full")
 
@@ -59,7 +59,7 @@ func ForMeal(ctx context.Context, client *ent.Client, pickID uuid.UUID, pickedAt
 	return &photo, nil
 }
 
-func Save(ctx context.Context, client *ent.Client, partner auth.Partner, rawPickID string, up Upload, now time.Time) (Photo, error) {
+func Save(ctx context.Context, client *ent.Client, files *bucket.Bucket, partner auth.Partner, rawPickID string, up Upload, now time.Time) (Photo, error) {
 	pickID, err := uuid.Parse(rawPickID)
 	if err != nil {
 		return Photo{}, httpx.ErrNotFound
@@ -67,6 +67,25 @@ func Save(ctx context.Context, client *ent.Client, partner auth.Partner, rawPick
 	large, small, err := prepare(up)
 	if err != nil {
 		return Photo{}, err
+	}
+
+	id, err := uuid.NewV7()
+	if err != nil {
+		return Photo{}, err
+	}
+	inBucket, saved := files.Writable(), false
+	if inBucket {
+		defer func() {
+			if !saved {
+				discard(ctx, files, id)
+			}
+		}()
+		wait, cancel := context.WithTimeout(ctx, saveWait)
+		defer cancel()
+		if err := putBoth(wait, files, id, large, small); err != nil {
+			slog.WarnContext(ctx, "photo kept in the database, the bucket failed", "error", err)
+			inBucket = false
+		}
 	}
 
 	tx, err := client.Tx(ctx)
@@ -86,29 +105,36 @@ func Save(ctx context.Context, client *ent.Client, partner auth.Partner, rawPick
 		return Photo{}, err
 	}
 	size := len(large) + len(small)
-	used, err := usedBytes(ctx, tx)
+	used, err := usedBytes(ctx, tx, inBucket)
 	if err != nil {
 		return Photo{}, err
 	}
-	if used+size > MaxTotalBytes {
+	room := MaxInDatabase
+	if inBucket {
+		room = MaxInBucket
+	}
+	if used+size > room {
 		return Photo{}, ErrStorageFull
 	}
-	saved, err := tx.MealPhoto.Create().
+	create := tx.MealPhoto.Create().
+		SetID(id).
 		SetPickID(pickID).
 		SetAddedBy(partner.ID).
 		SetAddedAt(now).
-		SetLarge(large).
-		SetSmall(small).
-		SetBytes(size).
-		Save(ctx)
+		SetBytes(size)
+	if !inBucket {
+		create.SetLarge(large).SetSmall(small)
+	}
+	row, err := create.Save(ctx)
 	if err != nil {
 		return Photo{}, err
 	}
 	if err := tx.Commit(); err != nil {
 		return Photo{}, err
 	}
-	saved.Edges.Adder = &ent.Partner{ID: partner.ID, DisplayName: partner.DisplayName}
-	return Describe(saved, meal.PickedAt), nil
+	saved = inBucket
+	row.Edges.Adder = &ent.Partner{ID: partner.ID, DisplayName: partner.DisplayName}
+	return Describe(row, meal.PickedAt), nil
 }
 
 func prepare(up Upload) (large, small []byte, err error) {
@@ -134,11 +160,16 @@ func fieldCode(err error) string {
 	return "invalid"
 }
 
-func usedBytes(ctx context.Context, tx *ent.Tx) (int, error) {
+func usedBytes(ctx context.Context, tx *ent.Tx, inBucket bool) (int, error) {
 	var rows []struct {
 		Total int `json:"total"`
 	}
+	where := mealphoto.LargeNotNil()
+	if inBucket {
+		where = mealphoto.LargeIsNil()
+	}
 	err := tx.MealPhoto.Query().
+		Where(where).
 		Modify(func(s *sql.Selector) { s.Select("COALESCE(SUM(" + s.C(mealphoto.FieldBytes) + "), 0) AS total") }).
 		Scan(ctx, &rows)
 	if err != nil {
@@ -162,7 +193,7 @@ func Remove(ctx context.Context, client *ent.Client, rawPickID string) error {
 	return nil
 }
 
-func Read(ctx context.Context, client *ent.Client, rawID string, small bool) ([]byte, error) {
+func Read(ctx context.Context, client *ent.Client, files *bucket.Bucket, rawID string, small bool) ([]byte, error) {
 	id, err := uuid.Parse(rawID)
 	if err != nil {
 		return nil, httpx.ErrNotFound
@@ -178,10 +209,26 @@ func Read(ctx context.Context, client *ent.Client, rawID string, small bool) ([]
 	if err != nil {
 		return nil, err
 	}
+	data := p.Large
+	largeKey, key := keys(id)
 	if small {
-		return p.Small, nil
+		data = p.Small
+	} else {
+		key = largeKey
 	}
-	return p.Large, nil
+	if data == nil {
+		if data, err = files.Get(ctx, key); errors.Is(err, bucket.ErrMissing) {
+			slog.ErrorContext(ctx, "photo missing from the bucket", "photo", id)
+			return nil, httpx.ErrNotFound
+		}
+		return data, err
+	}
+	if files.Writable() {
+		if err := moveToBucket(ctx, client, files, id); err != nil {
+			slog.WarnContext(ctx, "photo stays in the database, the bucket failed", "photo", id, "error", err)
+		}
+	}
+	return data, nil
 }
 
 func ForPlace(ctx context.Context, client *ent.Client, rawPlaceID string) ([]Photo, error) {

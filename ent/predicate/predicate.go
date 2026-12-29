@@ -15,6 +15,9 @@ type Branch func(*sql.Selector)
 // DatePlan is the predicate function for dateplan builders.
 type DatePlan func(*sql.Selector)
 
+// DroppedPhoto is the predicate function for droppedphoto builders.
+type DroppedPhoto func(*sql.Selector)
+
 // LookupQuota is the predicate function for lookupquota builders.
 type LookupQuota func(*sql.Selector)
 

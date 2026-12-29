@@ -20,6 +20,8 @@ type Tx struct {
 	Branch *BranchClient
 	// DatePlan is the client for interacting with the DatePlan builders.
 	DatePlan *DatePlanClient
+	// DroppedPhoto is the client for interacting with the DroppedPhoto builders.
+	DroppedPhoto *DroppedPhotoClient
 	// LookupQuota is the client for interacting with the LookupQuota builders.
 	LookupQuota *LookupQuotaClient
 	// MealPhoto is the client for interacting with the MealPhoto builders.
@@ -180,6 +182,7 @@ func (tx *Tx) init() {
 	tx.BlacklistEntry = NewBlacklistEntryClient(tx.config)
 	tx.Branch = NewBranchClient(tx.config)
 	tx.DatePlan = NewDatePlanClient(tx.config)
+	tx.DroppedPhoto = NewDroppedPhotoClient(tx.config)
 	tx.LookupQuota = NewLookupQuotaClient(tx.config)
 	tx.MealPhoto = NewMealPhotoClient(tx.config)
 	tx.Partner = NewPartnerClient(tx.config)

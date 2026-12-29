@@ -43,13 +43,13 @@ func TestSaveReplacesTheMealsPhoto(t *testing.T) {
 	client, placeID := setup(t)
 	ctx := context.Background()
 	meal := addMeal(client, placeID, t0)
-	first, err := Save(ctx, client, anh, meal.String(), upload(t), t0)
+	first, err := Save(ctx, client, nil, anh, meal.String(), upload(t), t0)
 	if err != nil {
 		t.Fatalf("Save: %v", err)
 	}
 
 	// Act
-	second, err := Save(ctx, client, em, meal.String(), upload(t), t0.Add(time.Minute))
+	second, err := Save(ctx, client, nil, em, meal.String(), upload(t), t0.Add(time.Minute))
 
 	// Assert
 	if err != nil {
@@ -58,7 +58,7 @@ func TestSaveReplacesTheMealsPhoto(t *testing.T) {
 	if second.ID == first.ID || second.By != em || second.Day != "2026-12-22" {
 		t.Errorf("second = %+v", second)
 	}
-	if _, err := Read(ctx, client, first.ID.String(), false); !errors.Is(err, httpx.ErrNotFound) {
+	if _, err := Read(ctx, client, nil, first.ID.String(), false); !errors.Is(err, httpx.ErrNotFound) {
 		t.Errorf("old photo err = %v, want ErrNotFound", err)
 	}
 	if n := client.MealPhoto.Query().CountX(ctx); n != 1 {
@@ -71,21 +71,21 @@ func TestAFailedReplacementKeepsTheOldPhoto(t *testing.T) {
 	client, placeID := setup(t)
 	ctx := context.Background()
 	meal := addMeal(client, placeID, t0)
-	old, err := Save(ctx, client, anh, meal.String(), upload(t), t0)
+	old, err := Save(ctx, client, nil, anh, meal.String(), upload(t), t0)
 	if err != nil {
 		t.Fatalf("Save: %v", err)
 	}
 	other := addMeal(client, placeID, t0)
-	client.MealPhoto.Create().SetPickID(other).SetAddedBy(1).SetLarge([]byte{1}).SetSmall([]byte{1}).SetBytes(MaxTotalBytes).ExecX(ctx)
+	client.MealPhoto.Create().SetPickID(other).SetAddedBy(1).SetLarge([]byte{1}).SetSmall([]byte{1}).SetBytes(MaxInDatabase).ExecX(ctx)
 
 	// Act
-	_, full := Save(ctx, client, em, meal.String(), upload(t), t0)
+	_, full := Save(ctx, client, nil, em, meal.String(), upload(t), t0)
 
 	// Assert
 	if !errors.Is(full, ErrStorageFull) {
 		t.Errorf("err = %v, want ErrStorageFull", full)
 	}
-	if _, err := Read(ctx, client, old.ID.String(), true); err != nil {
+	if _, err := Read(ctx, client, nil, old.ID.String(), true); err != nil {
 		t.Errorf("old photo: %v", err)
 	}
 }
@@ -96,7 +96,7 @@ func TestPhotosGoWithTheLockInButStayWithARemovedPlace(t *testing.T) {
 	ctx := context.Background()
 	older, newer := addMeal(client, placeID, t0.Add(-48*time.Hour)), addMeal(client, placeID, t0)
 	for _, meal := range []uuid.UUID{older, newer} {
-		if _, err := Save(ctx, client, anh, meal.String(), upload(t), t0); err != nil {
+		if _, err := Save(ctx, client, nil, anh, meal.String(), upload(t), t0); err != nil {
 			t.Fatalf("Save: %v", err)
 		}
 	}
@@ -128,7 +128,7 @@ func TestSaveNeedsAnExistingLockIn(t *testing.T) {
 	client, _ := setup(t)
 
 	// Act
-	_, err := Save(context.Background(), client, anh, uuid.NewString(), upload(t), t0)
+	_, err := Save(context.Background(), client, nil, anh, uuid.NewString(), upload(t), t0)
 
 	// Assert
 	if !errors.Is(err, httpx.ErrNotFound) {

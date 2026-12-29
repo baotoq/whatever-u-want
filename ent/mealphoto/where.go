@@ -206,6 +206,16 @@ func LargeLTE(v []byte) predicate.MealPhoto {
 	return predicate.MealPhoto(sql.FieldLTE(FieldLarge, v))
 }
 
+// LargeIsNil applies the IsNil predicate on the "large" field.
+func LargeIsNil() predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldIsNull(FieldLarge))
+}
+
+// LargeNotNil applies the NotNil predicate on the "large" field.
+func LargeNotNil() predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldNotNull(FieldLarge))
+}
+
 // SmallEQ applies the EQ predicate on the "small" field.
 func SmallEQ(v []byte) predicate.MealPhoto {
 	return predicate.MealPhoto(sql.FieldEQ(FieldSmall, v))
@@ -244,6 +254,16 @@ func SmallLT(v []byte) predicate.MealPhoto {
 // SmallLTE applies the LTE predicate on the "small" field.
 func SmallLTE(v []byte) predicate.MealPhoto {
 	return predicate.MealPhoto(sql.FieldLTE(FieldSmall, v))
+}
+
+// SmallIsNil applies the IsNil predicate on the "small" field.
+func SmallIsNil() predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldIsNull(FieldSmall))
+}
+
+// SmallNotNil applies the NotNil predicate on the "small" field.
+func SmallNotNil() predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldNotNull(FieldSmall))
 }
 
 // BytesEQ applies the EQ predicate on the "bytes" field.
