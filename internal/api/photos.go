@@ -18,21 +18,20 @@ import (
 
 const maxPhotoBody = 1200 << 10
 
-func savePhoto(w http.ResponseWriter, r *http.Request, client *ent.Client, partner auth.Partner) {
+func readUpload(w http.ResponseWriter, r *http.Request) (up photos.Upload, ok bool) {
 	r.Body = http.MaxBytesReader(w, r.Body, maxPhotoBody)
 	if err := r.ParseMultipartForm(maxPhotoBody); err != nil {
 		var tooLarge *http.MaxBytesError
 		if errors.As(err, &tooLarge) {
 			httpx.WriteJSON(w, http.StatusRequestEntityTooLarge, httpx.ErrorBody{Error: "too_large"})
-			return
+			return up, false
 		}
 		httpx.WriteJSON(w, http.StatusBadRequest, httpx.ErrorBody{Error: "invalid_body"})
-		return
+		return up, false
 	}
 	defer func() { _ = r.MultipartForm.RemoveAll() }()
 
 	missing := httpx.FieldErrors{}
-	var up photos.Upload
 	for name, dst := range map[string]*[]byte{"large": &up.Large, "small": &up.Small} {
 		f, _, err := r.FormFile(name)
 		if err != nil {
@@ -47,16 +46,42 @@ func savePhoto(w http.ResponseWriter, r *http.Request, client *ent.Client, partn
 	}
 	if len(missing) > 0 {
 		httpx.WriteError(w, r, missing)
+		return up, false
+	}
+	return up, true
+}
+
+func savePhoto(w http.ResponseWriter, r *http.Request, client *ent.Client, partner auth.Partner) {
+	up, ok := readUpload(w, r)
+	if !ok {
 		return
 	}
-
 	photo, err := photos.Save(r.Context(), client, bucket.FromEnv(), partner, r.PathValue("id"), up, time.Now())
+	respondSaved(w, r, client, photo, err)
+}
+
+func savePlacePicture(w http.ResponseWriter, r *http.Request, client *ent.Client, partner auth.Partner) {
+	up, ok := readUpload(w, r)
+	if !ok {
+		return
+	}
+	id, err := photos.SaveForPlace(r.Context(), client, bucket.FromEnv(), partner, r.PathValue("id"), up, time.Now())
+	respondSaved(w, r, client, map[string]any{"id": id}, err)
+}
+
+func removePlacePicture(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
+	err := photos.RemoveFromPlace(r.Context(), client, r.PathValue("id"))
+	purgePhotos(r.Context(), client)
+	respond(w, r, http.StatusNoContent, nil, err)
+}
+
+func respondSaved(w http.ResponseWriter, r *http.Request, client *ent.Client, saved any, err error) {
 	if errors.Is(err, photos.ErrStorageFull) {
 		httpx.WriteJSON(w, http.StatusInsufficientStorage, httpx.ErrorBody{Error: "storage_full"})
 		return
 	}
 	purgePhotos(r.Context(), client)
-	respond(w, r, http.StatusOK, photo, err)
+	respond(w, r, http.StatusOK, saved, err)
 }
 
 func removePhoto(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {

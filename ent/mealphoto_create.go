@@ -15,6 +15,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/mealphoto"
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
+	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/google/uuid"
 )
 
@@ -29,6 +30,28 @@ type MealPhotoCreate struct {
 // SetPickID sets the "pick_id" field.
 func (_c *MealPhotoCreate) SetPickID(v uuid.UUID) *MealPhotoCreate {
 	_c.mutation.SetPickID(v)
+	return _c
+}
+
+// SetNillablePickID sets the "pick_id" field if the given value is not nil.
+func (_c *MealPhotoCreate) SetNillablePickID(v *uuid.UUID) *MealPhotoCreate {
+	if v != nil {
+		_c.SetPickID(*v)
+	}
+	return _c
+}
+
+// SetPlaceID sets the "place_id" field.
+func (_c *MealPhotoCreate) SetPlaceID(v uuid.UUID) *MealPhotoCreate {
+	_c.mutation.SetPlaceID(v)
+	return _c
+}
+
+// SetNillablePlaceID sets the "place_id" field if the given value is not nil.
+func (_c *MealPhotoCreate) SetNillablePlaceID(v *uuid.UUID) *MealPhotoCreate {
+	if v != nil {
+		_c.SetPlaceID(*v)
+	}
 	return _c
 }
 
@@ -89,6 +112,11 @@ func (_c *MealPhotoCreate) SetPick(v *Pick) *MealPhotoCreate {
 	return _c.SetPickID(v.ID)
 }
 
+// SetPlace sets the "place" edge to the Place entity.
+func (_c *MealPhotoCreate) SetPlace(v *Place) *MealPhotoCreate {
+	return _c.SetPlaceID(v.ID)
+}
+
 // SetAdderID sets the "adder" edge to the Partner entity by ID.
 func (_c *MealPhotoCreate) SetAdderID(id int) *MealPhotoCreate {
 	_c.mutation.SetAdderID(id)
@@ -147,9 +175,6 @@ func (_c *MealPhotoCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *MealPhotoCreate) check() error {
-	if _, ok := _c.mutation.PickID(); !ok {
-		return &ValidationError{Name: "pick_id", err: errors.New(`ent: missing required field "MealPhoto.pick_id"`)}
-	}
 	if _, ok := _c.mutation.AddedBy(); !ok {
 		return &ValidationError{Name: "added_by", err: errors.New(`ent: missing required field "MealPhoto.added_by"`)}
 	}
@@ -163,9 +188,6 @@ func (_c *MealPhotoCreate) check() error {
 		if err := mealphoto.BytesValidator(v); err != nil {
 			return &ValidationError{Name: "bytes", err: fmt.Errorf(`ent: validator failed for field "MealPhoto.bytes": %w`, err)}
 		}
-	}
-	if len(_c.mutation.PickIDs()) == 0 {
-		return &ValidationError{Name: "pick", err: errors.New(`ent: missing required edge "MealPhoto.pick"`)}
 	}
 	if len(_c.mutation.AdderIDs()) == 0 {
 		return &ValidationError{Name: "adder", err: errors.New(`ent: missing required edge "MealPhoto.adder"`)}
@@ -236,7 +258,24 @@ func (_c *MealPhotoCreate) createSpec() (*MealPhoto, *sqlgraph.CreateSpec) {
 		for _, k := range nodes {
 			edge.Target.Nodes = append(edge.Target.Nodes, k)
 		}
-		_node.PickID = nodes[0]
+		_node.PickID = &nodes[0]
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.PlaceIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: true,
+			Table:   mealphoto.PlaceTable,
+			Columns: []string{mealphoto.PlaceColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(place.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_node.PlaceID = &nodes[0]
 		_spec.Edges = append(_spec.Edges, edge)
 	}
 	if nodes := _c.mutation.AdderIDs(); len(nodes) > 0 {
@@ -363,6 +402,9 @@ func (u *MealPhotoUpsertOne) UpdateNewValues() *MealPhotoUpsertOne {
 		}
 		if _, exists := u.create.mutation.PickID(); exists {
 			s.SetIgnore(mealphoto.FieldPickID)
+		}
+		if _, exists := u.create.mutation.PlaceID(); exists {
+			s.SetIgnore(mealphoto.FieldPlaceID)
 		}
 		if _, exists := u.create.mutation.AddedBy(); exists {
 			s.SetIgnore(mealphoto.FieldAddedBy)
@@ -631,6 +673,9 @@ func (u *MealPhotoUpsertBulk) UpdateNewValues() *MealPhotoUpsertBulk {
 			}
 			if _, exists := b.mutation.PickID(); exists {
 				s.SetIgnore(mealphoto.FieldPickID)
+			}
+			if _, exists := b.mutation.PlaceID(); exists {
+				s.SetIgnore(mealphoto.FieldPlaceID)
 			}
 			if _, exists := b.mutation.AddedBy(); exists {
 				s.SetIgnore(mealphoto.FieldAddedBy)

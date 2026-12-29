@@ -12,6 +12,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/mealphoto"
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
+	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/google/uuid"
 )
 
@@ -21,7 +22,9 @@ type MealPhoto struct {
 	// ID of the ent.
 	ID uuid.UUID `json:"id,omitempty"`
 	// PickID holds the value of the "pick_id" field.
-	PickID uuid.UUID `json:"pick_id,omitempty"`
+	PickID *uuid.UUID `json:"pick_id,omitempty"`
+	// PlaceID holds the value of the "place_id" field.
+	PlaceID *uuid.UUID `json:"place_id,omitempty"`
 	// AddedBy holds the value of the "added_by" field.
 	AddedBy int `json:"added_by,omitempty"`
 	// AddedAt holds the value of the "added_at" field.
@@ -42,11 +45,13 @@ type MealPhoto struct {
 type MealPhotoEdges struct {
 	// Pick holds the value of the pick edge.
 	Pick *Pick `json:"pick,omitempty"`
+	// Place holds the value of the place edge.
+	Place *Place `json:"place,omitempty"`
 	// Adder holds the value of the adder edge.
 	Adder *Partner `json:"adder,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [2]bool
+	loadedTypes [3]bool
 }
 
 // PickOrErr returns the Pick value or an error if the edge
@@ -60,12 +65,23 @@ func (e MealPhotoEdges) PickOrErr() (*Pick, error) {
 	return nil, &NotLoadedError{edge: "pick"}
 }
 
+// PlaceOrErr returns the Place value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e MealPhotoEdges) PlaceOrErr() (*Place, error) {
+	if e.Place != nil {
+		return e.Place, nil
+	} else if e.loadedTypes[1] {
+		return nil, &NotFoundError{label: place.Label}
+	}
+	return nil, &NotLoadedError{edge: "place"}
+}
+
 // AdderOrErr returns the Adder value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e MealPhotoEdges) AdderOrErr() (*Partner, error) {
 	if e.Adder != nil {
 		return e.Adder, nil
-	} else if e.loadedTypes[1] {
+	} else if e.loadedTypes[2] {
 		return nil, &NotFoundError{label: partner.Label}
 	}
 	return nil, &NotLoadedError{edge: "adder"}
@@ -76,13 +92,15 @@ func (*MealPhoto) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case mealphoto.FieldPickID, mealphoto.FieldPlaceID:
+			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		case mealphoto.FieldLarge, mealphoto.FieldSmall:
 			values[i] = new([]byte)
 		case mealphoto.FieldAddedBy, mealphoto.FieldBytes:
 			values[i] = new(sql.NullInt64)
 		case mealphoto.FieldAddedAt:
 			values[i] = new(sql.NullTime)
-		case mealphoto.FieldID, mealphoto.FieldPickID:
+		case mealphoto.FieldID:
 			values[i] = new(uuid.UUID)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -106,10 +124,18 @@ func (_m *MealPhoto) assignValues(columns []string, values []any) error {
 				_m.ID = *value
 			}
 		case mealphoto.FieldPickID:
-			if value, ok := values[i].(*uuid.UUID); !ok {
+			if value, ok := values[i].(*sql.NullScanner); !ok {
 				return fmt.Errorf("unexpected type %T for field pick_id", values[i])
-			} else if value != nil {
-				_m.PickID = *value
+			} else if value.Valid {
+				_m.PickID = new(uuid.UUID)
+				*_m.PickID = *value.S.(*uuid.UUID)
+			}
+		case mealphoto.FieldPlaceID:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field place_id", values[i])
+			} else if value.Valid {
+				_m.PlaceID = new(uuid.UUID)
+				*_m.PlaceID = *value.S.(*uuid.UUID)
 			}
 		case mealphoto.FieldAddedBy:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -159,6 +185,11 @@ func (_m *MealPhoto) QueryPick() *PickQuery {
 	return NewMealPhotoClient(_m.config).QueryPick(_m)
 }
 
+// QueryPlace queries the "place" edge of the MealPhoto entity.
+func (_m *MealPhoto) QueryPlace() *PlaceQuery {
+	return NewMealPhotoClient(_m.config).QueryPlace(_m)
+}
+
 // QueryAdder queries the "adder" edge of the MealPhoto entity.
 func (_m *MealPhoto) QueryAdder() *PartnerQuery {
 	return NewMealPhotoClient(_m.config).QueryAdder(_m)
@@ -187,8 +218,15 @@ func (_m *MealPhoto) String() string {
 	var builder strings.Builder
 	builder.WriteString("MealPhoto(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
-	builder.WriteString("pick_id=")
-	builder.WriteString(fmt.Sprintf("%v", _m.PickID))
+	if v := _m.PickID; v != nil {
+		builder.WriteString("pick_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.PlaceID; v != nil {
+		builder.WriteString("place_id=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
 	builder.WriteString(", ")
 	builder.WriteString("added_by=")
 	builder.WriteString(fmt.Sprintf("%v", _m.AddedBy))

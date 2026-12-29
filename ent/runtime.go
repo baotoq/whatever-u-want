@@ -108,11 +108,11 @@ func init() {
 	mealphotoFields := schema.MealPhoto{}.Fields()
 	_ = mealphotoFields
 	// mealphotoDescAddedAt is the schema descriptor for added_at field.
-	mealphotoDescAddedAt := mealphotoFields[3].Descriptor()
+	mealphotoDescAddedAt := mealphotoFields[4].Descriptor()
 	// mealphoto.DefaultAddedAt holds the default value on creation for the added_at field.
 	mealphoto.DefaultAddedAt = mealphotoDescAddedAt.Default.(func() time.Time)
 	// mealphotoDescBytes is the schema descriptor for bytes field.
-	mealphotoDescBytes := mealphotoFields[6].Descriptor()
+	mealphotoDescBytes := mealphotoFields[7].Descriptor()
 	// mealphoto.BytesValidator is a validator for the "bytes" field. It is called by the builders before save.
 	mealphoto.BytesValidator = mealphotoDescBytes.Validators[0].(func(int) error)
 	// mealphotoDescID is the schema descriptor for id field.

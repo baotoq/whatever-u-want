@@ -8,6 +8,8 @@ import (
 
 	"github.com/baotoq/whatever-u-want/ent"
 	"github.com/baotoq/whatever-u-want/internal/auth"
+	"github.com/baotoq/whatever-u-want/internal/places"
+	"github.com/baotoq/whatever-u-want/internal/platform/bucket/buckettest"
 	"github.com/baotoq/whatever-u-want/internal/platform/dbtest"
 	"github.com/baotoq/whatever-u-want/internal/platform/httpx"
 	"github.com/google/uuid"
@@ -133,5 +135,88 @@ func TestSaveNeedsAnExistingLockIn(t *testing.T) {
 	// Assert
 	if !errors.Is(err, httpx.ErrNotFound) {
 		t.Errorf("err = %v, want ErrNotFound", err)
+	}
+}
+
+func TestAPlacesOwnPhotoIsReplacedAndRemovedWithoutTouchingMeals(t *testing.T) {
+	// Arrange
+	client, placeID := setup(t)
+	ctx := context.Background()
+	server := buckettest.New(t)
+	files := server.Bucket()
+	meal, err := Save(ctx, client, files, anh, addMeal(client, placeID, t0).String(), upload(t), t0)
+	if err != nil {
+		t.Fatalf("Save: %v", err)
+	}
+	shown := func() (own, picture string) {
+		p, err := places.Get(ctx, client, placeID.String(), t0)
+		if err != nil || p.Picture == nil {
+			t.Fatalf("Get: %+v, %v", p, err)
+		}
+		if p.OwnPicture != nil {
+			own = *p.OwnPicture
+		}
+		return own, *p.Picture
+	}
+	mealPicture := "/api/photos/" + meal.ID.String()
+
+	// Act
+	first, err1 := SaveForPlace(ctx, client, files, anh, placeID.String(), upload(t), t0)
+	second, err2 := SaveForPlace(ctx, client, files, em, placeID.String(), upload(t), t0)
+	err3 := Purge(ctx, client, files)
+
+	// Assert
+	if err := errors.Join(err1, err2, err3); err != nil {
+		t.Fatalf("SaveForPlace and Purge: %v", err)
+	}
+	want := "/api/photos/" + second.String()
+	if own, picture := shown(); own != want || picture != want {
+		t.Errorf("own %q, picture %q; want %q for both", own, picture, want)
+	}
+	if _, err := Read(ctx, client, files, first.String(), false); !errors.Is(err, httpx.ErrNotFound) {
+		t.Errorf("replaced photo err = %v, want ErrNotFound", err)
+	}
+	if data, err := Read(ctx, client, files, second.String(), true); err != nil || len(data) == 0 {
+		t.Errorf("read %d bytes, %v", len(data), err)
+	}
+	if items, err := ForPlace(ctx, client, placeID.String()); err != nil || len(items) != 1 || items[0].ID != meal.ID {
+		t.Errorf("photos of meals = %+v, %v; want only the meal's", items, err)
+	}
+
+	// Act
+	err1 = RemoveFromPlace(ctx, client, placeID.String())
+	err2 = Purge(ctx, client, files)
+
+	// Assert
+	if err := errors.Join(err1, err2); err != nil {
+		t.Fatalf("RemoveFromPlace and Purge: %v", err)
+	}
+	if own, picture := shown(); own != "" || picture != mealPicture {
+		t.Errorf("own %q, picture %q; want none and %q", own, picture, mealPicture)
+	}
+	if len(server.Keys()) != 2 {
+		t.Errorf("bucket has %v, want the meal's two sizes", server.Keys())
+	}
+	if err := RemoveFromPlace(ctx, client, placeID.String()); !errors.Is(err, httpx.ErrNotFound) {
+		t.Errorf("second removal err = %v, want ErrNotFound", err)
+	}
+}
+
+func TestAPlacesOwnPhotoNeedsAPlaceInTheList(t *testing.T) {
+	// Arrange
+	client, placeID := setup(t)
+	ctx := context.Background()
+	client.Place.UpdateOneID(placeID).SetRemovedAt(t0).ExecX(ctx)
+
+	for name, id := range map[string]string{"removed": placeID.String(), "unknown": uuid.NewString(), "not an ID": "x"} {
+		t.Run(name, func(t *testing.T) {
+			// Act
+			_, err := SaveForPlace(ctx, client, nil, anh, id, upload(t), t0)
+
+			// Assert
+			if !errors.Is(err, httpx.ErrNotFound) {
+				t.Errorf("err = %v, want ErrNotFound", err)
+			}
+		})
 	}
 }

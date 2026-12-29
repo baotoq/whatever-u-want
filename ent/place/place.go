@@ -88,6 +88,8 @@ const (
 	EdgeTurnDowns = "turn_downs"
 	// EdgeBranches holds the string denoting the branches edge name in mutations.
 	EdgeBranches = "branches"
+	// EdgeOwnPhoto holds the string denoting the own_photo edge name in mutations.
+	EdgeOwnPhoto = "own_photo"
 	// EdgePicture holds the string denoting the picture edge name in mutations.
 	EdgePicture = "picture"
 	// Table holds the table name of the place in the database.
@@ -160,6 +162,13 @@ const (
 	BranchesInverseTable = "branches"
 	// BranchesColumn is the table column denoting the branches relation/edge.
 	BranchesColumn = "place_id"
+	// OwnPhotoTable is the table that holds the own_photo relation/edge.
+	OwnPhotoTable = "meal_photos"
+	// OwnPhotoInverseTable is the table name for the MealPhoto entity.
+	// It exists in this package in order to avoid circular dependency with the "mealphoto" package.
+	OwnPhotoInverseTable = "meal_photos"
+	// OwnPhotoColumn is the table column denoting the own_photo relation/edge.
+	OwnPhotoColumn = "place_id"
 	// PictureTable is the table that holds the picture relation/edge.
 	PictureTable = "place_pictures"
 	// PictureInverseTable is the table name for the PlacePicture entity.
@@ -637,6 +646,13 @@ func ByBranches(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
+// ByOwnPhotoField orders the results by own_photo field.
+func ByOwnPhotoField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newOwnPhotoStep(), sql.OrderByField(field, opts...))
+	}
+}
+
 // ByPictureField orders the results by picture field.
 func ByPictureField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -711,6 +727,13 @@ func newBranchesStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(BranchesInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, BranchesTable, BranchesColumn),
+	)
+}
+func newOwnPhotoStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(OwnPhotoInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2O, false, OwnPhotoTable, OwnPhotoColumn),
 	)
 }
 func newPictureStep() *sqlgraph.Step {

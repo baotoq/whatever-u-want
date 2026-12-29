@@ -13,6 +13,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
 	"github.com/baotoq/whatever-u-want/ent/branch"
+	"github.com/baotoq/whatever-u-want/ent/mealphoto"
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
@@ -569,6 +570,25 @@ func (_u *PlaceUpdate) AddBranches(v ...*Branch) *PlaceUpdate {
 	return _u.AddBranchIDs(ids...)
 }
 
+// SetOwnPhotoID sets the "own_photo" edge to the MealPhoto entity by ID.
+func (_u *PlaceUpdate) SetOwnPhotoID(id uuid.UUID) *PlaceUpdate {
+	_u.mutation.SetOwnPhotoID(id)
+	return _u
+}
+
+// SetNillableOwnPhotoID sets the "own_photo" edge to the MealPhoto entity by ID if the given value is not nil.
+func (_u *PlaceUpdate) SetNillableOwnPhotoID(id *uuid.UUID) *PlaceUpdate {
+	if id != nil {
+		_u = _u.SetOwnPhotoID(*id)
+	}
+	return _u
+}
+
+// SetOwnPhoto sets the "own_photo" edge to the MealPhoto entity.
+func (_u *PlaceUpdate) SetOwnPhoto(v *MealPhoto) *PlaceUpdate {
+	return _u.SetOwnPhotoID(v.ID)
+}
+
 // SetPictureID sets the "picture" edge to the PlacePicture entity by ID.
 func (_u *PlaceUpdate) SetPictureID(id uuid.UUID) *PlaceUpdate {
 	_u.mutation.SetPictureID(id)
@@ -735,6 +755,12 @@ func (_u *PlaceUpdate) RemoveBranches(v ...*Branch) *PlaceUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveBranchIDs(ids...)
+}
+
+// ClearOwnPhoto clears the "own_photo" edge to the MealPhoto entity.
+func (_u *PlaceUpdate) ClearOwnPhoto() *PlaceUpdate {
+	_u.mutation.ClearOwnPhoto()
+	return _u
 }
 
 // ClearPicture clears the "picture" edge to the PlacePicture entity.
@@ -1288,6 +1314,35 @@ func (_u *PlaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(branch.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.OwnPhotoCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   place.OwnPhotoTable,
+			Columns: []string{place.OwnPhotoColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OwnPhotoIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   place.OwnPhotoTable,
+			Columns: []string{place.OwnPhotoColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {
@@ -1877,6 +1932,25 @@ func (_u *PlaceUpdateOne) AddBranches(v ...*Branch) *PlaceUpdateOne {
 	return _u.AddBranchIDs(ids...)
 }
 
+// SetOwnPhotoID sets the "own_photo" edge to the MealPhoto entity by ID.
+func (_u *PlaceUpdateOne) SetOwnPhotoID(id uuid.UUID) *PlaceUpdateOne {
+	_u.mutation.SetOwnPhotoID(id)
+	return _u
+}
+
+// SetNillableOwnPhotoID sets the "own_photo" edge to the MealPhoto entity by ID if the given value is not nil.
+func (_u *PlaceUpdateOne) SetNillableOwnPhotoID(id *uuid.UUID) *PlaceUpdateOne {
+	if id != nil {
+		_u = _u.SetOwnPhotoID(*id)
+	}
+	return _u
+}
+
+// SetOwnPhoto sets the "own_photo" edge to the MealPhoto entity.
+func (_u *PlaceUpdateOne) SetOwnPhoto(v *MealPhoto) *PlaceUpdateOne {
+	return _u.SetOwnPhotoID(v.ID)
+}
+
 // SetPictureID sets the "picture" edge to the PlacePicture entity by ID.
 func (_u *PlaceUpdateOne) SetPictureID(id uuid.UUID) *PlaceUpdateOne {
 	_u.mutation.SetPictureID(id)
@@ -2043,6 +2117,12 @@ func (_u *PlaceUpdateOne) RemoveBranches(v ...*Branch) *PlaceUpdateOne {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveBranchIDs(ids...)
+}
+
+// ClearOwnPhoto clears the "own_photo" edge to the MealPhoto entity.
+func (_u *PlaceUpdateOne) ClearOwnPhoto() *PlaceUpdateOne {
+	_u.mutation.ClearOwnPhoto()
+	return _u
 }
 
 // ClearPicture clears the "picture" edge to the PlacePicture entity.
@@ -2626,6 +2706,35 @@ func (_u *PlaceUpdateOne) sqlSave(ctx context.Context) (_node *Place, err error)
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(branch.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.OwnPhotoCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   place.OwnPhotoTable,
+			Columns: []string{place.OwnPhotoColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OwnPhotoIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   place.OwnPhotoTable,
+			Columns: []string{place.OwnPhotoColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

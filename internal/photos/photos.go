@@ -11,6 +11,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/mealphoto"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
+	"github.com/baotoq/whatever-u-want/ent/predicate"
 	"github.com/baotoq/whatever-u-want/internal/auth"
 	"github.com/baotoq/whatever-u-want/internal/places"
 	"github.com/baotoq/whatever-u-want/internal/platform/bucket"
@@ -39,7 +40,7 @@ func WithoutImages(q *ent.MealPhotoQuery) {
 func Describe(p *ent.MealPhoto, pickedAt time.Time) Photo {
 	return Photo{
 		ID:     p.ID,
-		PickID: p.PickID,
+		PickID: *p.PickID,
 		Day:    pickedAt.In(places.Vietnam).Format(time.DateOnly),
 		By:     auth.Partner{ID: p.Edges.Adder.ID, DisplayName: p.Edges.Adder.DisplayName},
 	}
@@ -64,14 +65,54 @@ func Save(ctx context.Context, client *ent.Client, files *bucket.Bucket, partner
 	if err != nil {
 		return Photo{}, httpx.ErrNotFound
 	}
-	large, small, err := prepare(up)
+	var meal *ent.Pick
+	row, err := store(ctx, client, files, up, func(tx *ent.Tx) (*ent.MealPhotoCreate, error) {
+		if meal, err = tx.Pick.Query().Where(pick.ID(pickID)).ForUpdate().Only(ctx); err != nil {
+			return nil, err
+		}
+		if _, err := tx.MealPhoto.Delete().Where(mealphoto.PickID(pickID)).Exec(ctx); err != nil {
+			return nil, err
+		}
+		return tx.MealPhoto.Create().SetPickID(pickID).SetAddedBy(partner.ID).SetAddedAt(now), nil
+	})
 	if err != nil {
 		return Photo{}, err
+	}
+	row.Edges.Adder = &ent.Partner{ID: partner.ID, DisplayName: partner.DisplayName}
+	return Describe(row, meal.PickedAt), nil
+}
+
+// SaveForPlace keeps the picture a partner chose for a place, which is not tied to a meal.
+func SaveForPlace(ctx context.Context, client *ent.Client, files *bucket.Bucket, partner auth.Partner, rawPlaceID string, up Upload, now time.Time) (uuid.UUID, error) {
+	placeID, err := uuid.Parse(rawPlaceID)
+	if err != nil {
+		return uuid.Nil, httpx.ErrNotFound
+	}
+	row, err := store(ctx, client, files, up, func(tx *ent.Tx) (*ent.MealPhotoCreate, error) {
+		if _, err := tx.Place.Query().Where(place.ID(placeID), place.RemovedAtIsNil()).ForUpdate().Only(ctx); err != nil {
+			return nil, err
+		}
+		if _, err := tx.MealPhoto.Delete().Where(mealphoto.PlaceID(placeID)).Exec(ctx); err != nil {
+			return nil, err
+		}
+		return tx.MealPhoto.Create().SetPlaceID(placeID).SetAddedBy(partner.ID).SetAddedAt(now), nil
+	})
+	if err != nil {
+		return uuid.Nil, err
+	}
+	return row.ID, nil
+}
+
+// store checks a photo and writes it. replace locks the owner, deletes its old photo and starts the new row.
+func store(ctx context.Context, client *ent.Client, files *bucket.Bucket, up Upload, replace func(*ent.Tx) (*ent.MealPhotoCreate, error)) (*ent.MealPhoto, error) {
+	large, small, err := prepare(up)
+	if err != nil {
+		return nil, err
 	}
 
 	id, err := uuid.NewV7()
 	if err != nil {
-		return Photo{}, err
+		return nil, err
 	}
 	inBucket, saved := files.Writable(), false
 	if inBucket {
@@ -90,51 +131,42 @@ func Save(ctx context.Context, client *ent.Client, files *bucket.Bucket, partner
 
 	tx, err := client.Tx(ctx)
 	if err != nil {
-		return Photo{}, err
+		return nil, err
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	meal, err := tx.Pick.Query().Where(pick.ID(pickID)).ForUpdate().Only(ctx)
+	create, err := replace(tx)
 	if ent.IsNotFound(err) {
-		return Photo{}, httpx.ErrNotFound
+		return nil, httpx.ErrNotFound
 	}
 	if err != nil {
-		return Photo{}, err
-	}
-	if _, err := tx.MealPhoto.Delete().Where(mealphoto.PickID(pickID)).Exec(ctx); err != nil {
-		return Photo{}, err
+		return nil, err
 	}
 	size := len(large) + len(small)
 	used, err := usedBytes(ctx, tx, inBucket)
 	if err != nil {
-		return Photo{}, err
+		return nil, err
 	}
 	room := MaxInDatabase
 	if inBucket {
 		room = MaxInBucket
 	}
 	if used+size > room {
-		return Photo{}, ErrStorageFull
+		return nil, ErrStorageFull
 	}
-	create := tx.MealPhoto.Create().
-		SetID(id).
-		SetPickID(pickID).
-		SetAddedBy(partner.ID).
-		SetAddedAt(now).
-		SetBytes(size)
+	create.SetID(id).SetBytes(size)
 	if !inBucket {
 		create.SetLarge(large).SetSmall(small)
 	}
 	row, err := create.Save(ctx)
 	if err != nil {
-		return Photo{}, err
+		return nil, err
 	}
 	if err := tx.Commit(); err != nil {
-		return Photo{}, err
+		return nil, err
 	}
 	saved = inBucket
-	row.Edges.Adder = &ent.Partner{ID: partner.ID, DisplayName: partner.DisplayName}
-	return Describe(row, meal.PickedAt), nil
+	return row, nil
 }
 
 func prepare(up Upload) (large, small []byte, err error) {
@@ -179,11 +211,19 @@ func usedBytes(ctx context.Context, tx *ent.Tx, inBucket bool) (int, error) {
 }
 
 func Remove(ctx context.Context, client *ent.Client, rawPickID string) error {
-	pickID, err := uuid.Parse(rawPickID)
+	return remove(ctx, client, rawPickID, mealphoto.PickID)
+}
+
+func RemoveFromPlace(ctx context.Context, client *ent.Client, rawPlaceID string) error {
+	return remove(ctx, client, rawPlaceID, mealphoto.PlaceID)
+}
+
+func remove(ctx context.Context, client *ent.Client, rawID string, of func(uuid.UUID) predicate.MealPhoto) error {
+	id, err := uuid.Parse(rawID)
 	if err != nil {
 		return httpx.ErrNotFound
 	}
-	n, err := client.MealPhoto.Delete().Where(mealphoto.PickID(pickID)).Exec(ctx)
+	n, err := client.MealPhoto.Delete().Where(of(id)).Exec(ctx)
 	if err != nil {
 		return err
 	}

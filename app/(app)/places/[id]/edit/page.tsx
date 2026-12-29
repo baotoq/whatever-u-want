@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { toast } from "sonner";
 import { BackButton } from "@/components/back-button";
 import { PlaceForm } from "@/components/places/place-form";
+import { PlacePhotoField } from "@/components/places/place-photo-field";
 import { api, ApiError } from "@/lib/api";
 import { toBranchInputs, toPlaceBody } from "@/lib/branches";
 import { useGoBack } from "@/lib/go-back";
@@ -52,25 +53,28 @@ export default function EditPlacePage() {
               : t.common.loadFailed}
         </p>
       ) : (
-        <PlaceForm
-          placeId={place.data.id}
-          initial={toInput(place.data)}
-          positionBy={place.data.position?.by?.displayName}
-          submitLabel={t.form.editSubmit}
-          save={(input) =>
-            api<Place>(`/api/places/${place.data.id}`, {
-              method: "PATCH",
-              body: { ...toPlaceBody(input), priceBand: input.priceBand === "" ? null : input.priceBand },
-            })
-          }
-          onSaved={async (saved) => {
-            queryClient.setQueryData(queryKeys.place(saved.id), saved);
-            await queryClient.invalidateQueries({ queryKey: ["places"] });
-            await queryClient.invalidateQueries({ queryKey: queryKeys.tags });
-            toast.success(t.common.saved);
-            goBack(placeHref(saved.id));
-          }}
-        />
+        <>
+          <PlacePhotoField place={place.data} />
+          <PlaceForm
+            placeId={place.data.id}
+            initial={toInput(place.data)}
+            positionBy={place.data.position?.by?.displayName}
+            submitLabel={t.form.editSubmit}
+            save={(input) =>
+              api<Place>(`/api/places/${place.data.id}`, {
+                method: "PATCH",
+                body: { ...toPlaceBody(input), priceBand: input.priceBand === "" ? null : input.priceBand },
+              })
+            }
+            onSaved={async (saved) => {
+              queryClient.setQueryData(queryKeys.place(saved.id), saved);
+              await queryClient.invalidateQueries({ queryKey: ["places"] });
+              await queryClient.invalidateQueries({ queryKey: queryKeys.tags });
+              toast.success(t.common.saved);
+              goBack(placeHref(saved.id));
+            }}
+          />
+        </>
       )}
     </div>
   );

@@ -9,6 +9,7 @@ import (
 
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/sql"
+	"github.com/baotoq/whatever-u-want/ent/mealphoto"
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/placepicture"
@@ -100,11 +101,13 @@ type PlaceEdges struct {
 	TurnDowns []*TurnDown `json:"turn_downs,omitempty"`
 	// Branches holds the value of the branches edge.
 	Branches []*Branch `json:"branches,omitempty"`
+	// OwnPhoto holds the value of the own_photo edge.
+	OwnPhoto *MealPhoto `json:"own_photo,omitempty"`
 	// Picture holds the value of the picture edge.
 	Picture *PlacePicture `json:"picture,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [11]bool
+	loadedTypes [12]bool
 }
 
 // CreatorOrErr returns the Creator value or an error if the edge
@@ -205,12 +208,23 @@ func (e PlaceEdges) BranchesOrErr() ([]*Branch, error) {
 	return nil, &NotLoadedError{edge: "branches"}
 }
 
+// OwnPhotoOrErr returns the OwnPhoto value or an error if the edge
+// was not loaded in eager-loading, or loaded but was not found.
+func (e PlaceEdges) OwnPhotoOrErr() (*MealPhoto, error) {
+	if e.OwnPhoto != nil {
+		return e.OwnPhoto, nil
+	} else if e.loadedTypes[10] {
+		return nil, &NotFoundError{label: mealphoto.Label}
+	}
+	return nil, &NotLoadedError{edge: "own_photo"}
+}
+
 // PictureOrErr returns the Picture value or an error if the edge
 // was not loaded in eager-loading, or loaded but was not found.
 func (e PlaceEdges) PictureOrErr() (*PlacePicture, error) {
 	if e.Picture != nil {
 		return e.Picture, nil
-	} else if e.loadedTypes[10] {
+	} else if e.loadedTypes[11] {
 		return nil, &NotFoundError{label: placepicture.Label}
 	}
 	return nil, &NotLoadedError{edge: "picture"}
@@ -478,6 +492,11 @@ func (_m *Place) QueryTurnDowns() *TurnDownQuery {
 // QueryBranches queries the "branches" edge of the Place entity.
 func (_m *Place) QueryBranches() *BranchQuery {
 	return NewPlaceClient(_m.config).QueryBranches(_m)
+}
+
+// QueryOwnPhoto queries the "own_photo" edge of the Place entity.
+func (_m *Place) QueryOwnPhoto() *MealPhotoQuery {
+	return NewPlaceClient(_m.config).QueryOwnPhoto(_m)
 }
 
 // QueryPicture queries the "picture" edge of the Place entity.

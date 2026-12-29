@@ -86,9 +86,6 @@ func (_u *MealPhotoUpdate) ExecX(ctx context.Context) {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *MealPhotoUpdate) check() error {
-	if _u.mutation.PickCleared() && len(_u.mutation.PickIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "MealPhoto.pick"`)
-	}
 	if _u.mutation.AdderCleared() && len(_u.mutation.AdderIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "MealPhoto.adder"`)
 	}
@@ -218,9 +215,6 @@ func (_u *MealPhotoUpdateOne) ExecX(ctx context.Context) {
 
 // check runs all checks and user-defined validators on the builder.
 func (_u *MealPhotoUpdateOne) check() error {
-	if _u.mutation.PickCleared() && len(_u.mutation.PickIDs()) > 0 {
-		return errors.New(`ent: clearing a required unique edge "MealPhoto.pick"`)
-	}
 	if _u.mutation.AdderCleared() && len(_u.mutation.AdderIDs()) > 0 {
 		return errors.New(`ent: clearing a required unique edge "MealPhoto.adder"`)
 	}

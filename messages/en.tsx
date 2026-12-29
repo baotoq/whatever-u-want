@@ -402,6 +402,11 @@ export const en: Messages = {
     tooBig: "This photo is too big, choose another one",
     unreadable: "This device cannot read that photo, choose another one",
     full: "No room left for photos, delete some old ones",
+    placeTitle: "Photo of the place",
+    placeOwn: "Your own photo, shown in the list.",
+    placeFromMeal: "Showing the photo of the last meal.",
+    placeFromTikTok: "Showing the cover from TikTok.",
+    placeNone: "No photo yet.",
   },
   missed: {
     title: "Been a while",

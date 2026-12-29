@@ -33,6 +33,8 @@ func Handler() http.Handler {
 		mux.HandleFunc("GET /api/places/missed", authed(listMissed))
 		mux.HandleFunc("GET /api/places/{id}", authed(getPlace))
 		mux.HandleFunc("GET /api/places/{id}/photos", authed(placePhotos))
+		mux.HandleFunc("PUT /api/places/{id}/picture", authed(savePlacePicture))
+		mux.HandleFunc("DELETE /api/places/{id}/picture", authed(removePlacePicture))
 		mux.HandleFunc("PATCH /api/places/{id}", authed(updatePlace))
 		mux.HandleFunc("DELETE /api/places/{id}", authed(removePlace))
 		mux.HandleFunc("POST /api/places/{id}/restore", authed(restoreRemoved))

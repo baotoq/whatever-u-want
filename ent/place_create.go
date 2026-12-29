@@ -14,6 +14,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
 	"github.com/baotoq/whatever-u-want/ent/branch"
+	"github.com/baotoq/whatever-u-want/ent/mealphoto"
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
@@ -526,6 +527,25 @@ func (_c *PlaceCreate) AddBranches(v ...*Branch) *PlaceCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddBranchIDs(ids...)
+}
+
+// SetOwnPhotoID sets the "own_photo" edge to the MealPhoto entity by ID.
+func (_c *PlaceCreate) SetOwnPhotoID(id uuid.UUID) *PlaceCreate {
+	_c.mutation.SetOwnPhotoID(id)
+	return _c
+}
+
+// SetNillableOwnPhotoID sets the "own_photo" edge to the MealPhoto entity by ID if the given value is not nil.
+func (_c *PlaceCreate) SetNillableOwnPhotoID(id *uuid.UUID) *PlaceCreate {
+	if id != nil {
+		_c = _c.SetOwnPhotoID(*id)
+	}
+	return _c
+}
+
+// SetOwnPhoto sets the "own_photo" edge to the MealPhoto entity.
+func (_c *PlaceCreate) SetOwnPhoto(v *MealPhoto) *PlaceCreate {
+	return _c.SetOwnPhotoID(v.ID)
 }
 
 // SetPictureID sets the "picture" edge to the PlacePicture entity by ID.
@@ -1049,6 +1069,22 @@ func (_c *PlaceCreate) createSpec() (*Place, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(branch.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.OwnPhotoIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2O,
+			Inverse: false,
+			Table:   place.OwnPhotoTable,
+			Columns: []string{place.OwnPhotoColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

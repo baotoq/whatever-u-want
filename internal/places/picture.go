@@ -8,11 +8,12 @@ import (
 )
 
 const pictureAddresses = `
-SELECT pl.id, COALESCE(
+SELECT pl.id, own.address, COALESCE(own.address,
 	(SELECT '/api/photos/' || mp.id FROM meal_photos mp JOIN picks p ON p.id = mp.pick_id
 		WHERE p.place_id = pl.id ORDER BY p.picked_at DESC, p.id DESC LIMIT 1),
 	(SELECT '/api/pictures/' || pp.id FROM place_pictures pp WHERE pp.place_id = pl.id))
 FROM places pl
+LEFT JOIN (SELECT place_id, '/api/photos/' || id AS address FROM meal_photos) own ON own.place_id = pl.id
 WHERE pl.id = ANY($1::text[]::uuid[])`
 
 func addPictures(ctx context.Context, client *ent.Client, items []Place) error {
@@ -28,20 +29,22 @@ func addPictures(ctx context.Context, client *ent.Client, items []Place) error {
 		return err
 	}
 	defer rows.Close()
-	addresses := map[uuid.UUID]*string{}
+	type addresses struct{ own, shown *string }
+	found := map[uuid.UUID]addresses{}
 	for rows.Next() {
 		var id uuid.UUID
-		var address *string
-		if err := rows.Scan(&id, &address); err != nil {
+		var a addresses
+		if err := rows.Scan(&id, &a.own, &a.shown); err != nil {
 			return err
 		}
-		addresses[id] = address
+		found[id] = a
 	}
 	if err := rows.Err(); err != nil {
 		return err
 	}
 	for i := range items {
-		items[i].Picture = addresses[items[i].ID]
+		a := found[items[i].ID]
+		items[i].OwnPicture, items[i].Picture = a.own, a.shown
 	}
 	return nil
 }

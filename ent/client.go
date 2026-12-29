@@ -1225,6 +1225,22 @@ func (c *MealPhotoClient) QueryPick(_m *MealPhoto) *PickQuery {
 	return query
 }
 
+// QueryPlace queries the place edge of a MealPhoto.
+func (c *MealPhotoClient) QueryPlace(_m *MealPhoto) *PlaceQuery {
+	query := (&PlaceClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(mealphoto.Table, mealphoto.FieldID, id),
+			sqlgraph.To(place.Table, place.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, mealphoto.PlaceTable, mealphoto.PlaceColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
 // QueryAdder queries the adder edge of a MealPhoto.
 func (c *MealPhotoClient) QueryAdder(_m *MealPhoto) *PartnerQuery {
 	query := (&PartnerClient{config: c.config}).Query()
@@ -2065,6 +2081,22 @@ func (c *PlaceClient) QueryBranches(_m *Place) *BranchQuery {
 			sqlgraph.From(place.Table, place.FieldID, id),
 			sqlgraph.To(branch.Table, branch.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, place.BranchesTable, place.BranchesColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryOwnPhoto queries the own_photo edge of a Place.
+func (c *PlaceClient) QueryOwnPhoto(_m *Place) *MealPhotoQuery {
+	query := (&MealPhotoClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(place.Table, place.FieldID, id),
+			sqlgraph.To(mealphoto.Table, mealphoto.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, false, place.OwnPhotoTable, place.OwnPhotoColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
