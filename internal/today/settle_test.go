@@ -256,6 +256,32 @@ func TestNotGoneTakesTheMealsRatingsBackAndUndoReturnsThem(t *testing.T) {
 	}
 }
 
+func TestTheHomeScreenHasThePhotosOfItsMeals(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	id := addPlace(client, "a", place.StatusBeenThere)
+	last, current := addPick(client, id, noon.AddDate(0, 0, -1)), addPick(client, id, noon)
+	before := opened(t, client, noon)
+	for _, meal := range []uuid.UUID{last, current} {
+		client.MealPhoto.Create().SetPickID(meal).SetAddedBy(2).SetLarge([]byte{1}).SetSmall([]byte{1}).SetBytes(2).ExecX(ctx)
+	}
+
+	// Act
+	after := opened(t, client, noon)
+
+	// Assert
+	if before.PickPhoto != nil || before.LastMeal.Photo != nil || before.LastMeal.HasPhoto {
+		t.Errorf("without photos: today %+v, last meal %+v", before.PickPhoto, before.LastMeal)
+	}
+	if p := after.PickPhoto; p == nil || p.PickID != current || p.Day != "2026-12-22" || p.By.ID != 2 {
+		t.Errorf("today's photo = %+v", p)
+	}
+	if p := after.LastMeal.Photo; p == nil || p.PickID != last || p.Day != "2026-12-21" || !after.LastMeal.HasPhoto {
+		t.Errorf("last meal's photo = %+v", p)
+	}
+}
+
 func TestTheLastMealStaysForAWeekOrUntilBothRated(t *testing.T) {
 	tests := []struct {
 		name    string

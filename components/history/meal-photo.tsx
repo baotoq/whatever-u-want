@@ -9,7 +9,6 @@ import { PhotoDialog, photoLabel, PhotoThumbnail } from "@/components/history/ph
 import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/api";
 import { useCanWrite } from "@/lib/connectivity";
-import type { HistoryEntry } from "@/lib/history";
 import { useT } from "@/lib/i18n";
 import type { Messages } from "@/lib/messages";
 import {
@@ -18,8 +17,10 @@ import {
   sendPhoto,
   shrinkPhoto,
   unsentPhoto,
+  type MealPhoto as Photo,
   type ShrunkPhoto,
 } from "@/lib/photos";
+import { refreshSnapshot } from "@/lib/snapshot";
 
 const finalFailures = (t: Messages): Record<number, string> => ({
   404: t.history.alreadyRemoved,
@@ -28,9 +29,10 @@ const finalFailures = (t: Messages): Record<number, string> => ({
   507: t.photos.full,
 });
 
-export function MealPhoto({ entry }: { entry: HistoryEntry }) {
+type MealPhotoProps = { pickId: string; placeName: string; photo: Photo | null };
+
+export function MealPhoto({ pickId, placeName, photo }: MealPhotoProps) {
   const t = useT();
-  const { id: pickId, photo, place } = entry;
   const input = useRef<HTMLInputElement>(null);
   const [unsent, setUnsent] = useState<ShrunkPhoto | undefined>(() => unsentPhoto(pickId));
   const [preparing, setPreparing] = useState(false);
@@ -40,7 +42,10 @@ export function MealPhoto({ entry }: { entry: HistoryEntry }) {
   const queryClient = useQueryClient();
   const mutationKey = ["photo", pickId];
   const busy = useIsMutating({ mutationKey }) > 0;
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ["picks"] });
+  const refresh = async () => {
+    await Promise.all(["picks", "places", "place"].map((key) => queryClient.invalidateQueries({ queryKey: [key] })));
+    void refreshSnapshot(true);
+  };
 
   function forget() {
     dropUnsentPhoto(pickId);
@@ -97,7 +102,7 @@ export function MealPhoto({ entry }: { entry: HistoryEntry }) {
     }
   }
 
-  const label = photo ? photoLabel(t, photo, place.name) : "";
+  const label = photo ? photoLabel(t, photo, placeName) : "";
 
   return (
     <div className="pt-1">
@@ -106,7 +111,7 @@ export function MealPhoto({ entry }: { entry: HistoryEntry }) {
         type="file"
         accept="image/*"
         className="hidden"
-        aria-label={t.photos.choose(place.name)}
+        aria-label={t.photos.choose(placeName)}
         onChange={(e) => {
           const file = e.target.files?.[0];
           e.target.value = "";

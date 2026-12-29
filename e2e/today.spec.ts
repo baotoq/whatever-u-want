@@ -133,15 +133,13 @@ test("a long place name is shown in full on the card, the backups and the list",
   const long = `CHIIK Steak & Pasta Phan Xích Long ${run}`;
   const backup = `Bonchon Vietnam - Phan Xích Long ${run}`;
   await signIn(page, "anh");
-  const ids: string[] = [];
-  for (const name of [long, backup]) {
-    const res = await page.request.post("/api/places", { data: { name, area: `Phú Nhuận ${run}` } });
-    ids.push(((await res.json()) as { id: string }).id);
-  }
+  const area = `Phú Nhuận ${run}`;
+  const { id } = (await (await page.request.post("/api/places", { data: { name: long, area } })).json()) as { id: string };
   await forgetMeals(page, "today");
   await startPlan(page);
   await moveDate(page, 0);
-  await suggest(page, ids[0]);
+  await suggest(page, id);
+  await page.request.post("/api/places", { data: { name: backup, area } });
 
   // Act
   await page.goto("/");

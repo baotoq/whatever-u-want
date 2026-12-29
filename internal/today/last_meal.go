@@ -9,6 +9,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/predicate"
 	"github.com/baotoq/whatever-u-want/ent/rating"
+	"github.com/baotoq/whatever-u-want/internal/photos"
 	"github.com/baotoq/whatever-u-want/internal/places"
 	"github.com/baotoq/whatever-u-want/internal/platform/httpx"
 	"github.com/google/uuid"
@@ -25,6 +26,7 @@ type LastMeal struct {
 	PlaceID   uuid.UUID       `json:"placeId"`
 	PlaceName string          `json:"placeName"`
 	HasPhoto  bool            `json:"hasPhoto"`
+	Photo     *photos.Photo   `json:"photo"`
 	CanRate   bool            `json:"canRate"`
 	Ratings   []places.Rating `json:"ratings"`
 }
@@ -80,8 +82,11 @@ func readLastMeal(ctx context.Context, client *ent.Client, now time.Time) (*Last
 	if done && last.Day != dayOf(now.AddDate(0, 0, -1)) {
 		return nil, nil
 	}
-	last.HasPhoto, err = row.QueryPhoto().Exist(ctx)
-	return last, err
+	if last.Photo, err = photos.ForMeal(ctx, client, row.ID, row.PickedAt); err != nil {
+		return nil, err
+	}
+	last.HasPhoto = last.Photo != nil
+	return last, nil
 }
 
 func ratedByBoth(p *ent.Place, since time.Time) bool {

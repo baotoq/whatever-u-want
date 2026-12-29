@@ -76,6 +76,23 @@ shows exactly its three, newest first, each with its date.
 
 ---
 
+### User Story 4 - Add it where you already are (Priority: P1)
+
+*Added 2026-12-29. Owner: "Tao cần chỗ up hình sau khi ăn." The button of story 1 was only in "Lịch sử", where it was not found.*
+
+Right after eating, or the day after, a partner opens the app and taps "Thêm ảnh" on the home screen: on the card of today's meal,
+or under the line about the last meal.
+
+**Why this priority**: A photo that needs a trip to the history is not taken.
+
+**Independent Test**: Lock in a place for today, add a photo from the home screen, and see it there, in the history and on the place.
+
+**Acceptance Scenarios**:
+
+1. **Given** a meal locked in for today, **When** the home screen opens, **Then** its card has "Thêm ảnh", or its photo once it has one.
+2. **Given** the line about the last meal, **When** that meal has no photo, **Then** "Thêm ảnh" is under it, and works the same.
+3. **Given** a photo on the home screen, **When** it is tapped, **Then** it can be replaced or removed as in the history.
+
 ### Edge Cases
 
 - The photo is very large: it is made smaller on the phone before sending; the partner does nothing.
@@ -109,6 +126,8 @@ shows exactly its three, newest first, each with its date.
 - **FR-006**: The system MUST accept only real photos and MUST check this itself, not trust the file's name or type.
 - **FR-007**: While sending, the partner MUST see progress and MUST be able to keep using the app. A failed sending
   MUST offer a retry without choosing the photo again while the screen is open.
+
+- **FR-018**: The home screen MUST offer the same adding, viewing, replacing and removing for today's meal and for the last meal it names.
 
 **Viewing**
 

@@ -53,7 +53,7 @@ export function HistoryEntry({ entry, isLastPick }: { entry: Entry; isLastPick: 
           {place.status === "blacklisted" && <Badge variant="destructive">{t.status.blacklisted}</Badge>}
           {place.removed && <Badge variant="outline">{t.history.placeRemoved}</Badge>}
         </div>
-        <MealPhoto entry={entry} />
+        <MealPhoto pickId={entry.id} placeName={place.name} photo={entry.photo} />
       </div>
       <DeletePick entry={entry} />
     </li>

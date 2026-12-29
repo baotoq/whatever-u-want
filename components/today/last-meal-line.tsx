@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
+import { MealPhoto } from "@/components/history/meal-photo";
 import { RatingFaces } from "@/components/ratings/faces";
 import { Button } from "@/components/ui/button";
 import {
@@ -74,6 +75,7 @@ export function LastMealLine({ meal, today, disabled }: { meal: LastMeal; today:
       {meal.canRate && (
         <RatingFaces placeId={meal.placeId} pickId={meal.pickId} given={meal.ratings} disabled={disabled} />
       )}
+      <MealPhoto pickId={meal.pickId} placeName={meal.placeName} photo={meal.photo ?? null} />
       <Dialog open={asking} onOpenChange={setAsking}>
         <DialogContent>
           <DialogHeader>

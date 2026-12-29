@@ -67,3 +67,10 @@ T001 → T003 → T004, T005 → T007 → T008, T009. T006 before T007. T010 nee
 
 - Image data never reaches a log or a list response
 - Commit only when the owner asks; run tests before every push and pull request
+
+## User Story 4: from the home screen (added 2026-12-29)
+
+- [X] The photo of today's meal and of the last meal in `GET /api/today`: internal/today, internal/photos, with a test
+- [X] components/history/meal-photo.tsx on components/today/today-card.tsx and last-meal-line.tsx
+- [X] e2e/meal-photo.spec.ts: added on the day, removed and added again the day after
+- [ ] On an iPhone, take a photo from the home screen by hand
