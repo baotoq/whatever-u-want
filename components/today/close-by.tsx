@@ -64,7 +64,7 @@ function CloseByPlace({ place, children }: { place: CloseBy; children: ReactNode
   return (
     <li className="flex items-center gap-3">
       <div className="min-w-0 flex-1">
-        <p className="truncate font-medium">
+        <p className="font-medium wrap-break-word">
           <Link href={placeHref(place.placeId)} className="underline-offset-4 hover:underline">
             {place.name}
           </Link>

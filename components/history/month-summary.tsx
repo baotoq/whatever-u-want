@@ -75,7 +75,7 @@ function TopList({ title, items }: { title: string; items: Ranked[] }) {
       <ol className="space-y-0.5">
         {items.map((item) => (
           <li key={item.id ?? item.name} className="flex justify-between gap-2">
-            <span className="truncate">{item.name}</span>
+            <span className="min-w-0 wrap-break-word">{item.name}</span>
             <span className="tabular-nums text-muted-foreground">{item.count}</span>
           </li>
         ))}

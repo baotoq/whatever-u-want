@@ -12,7 +12,7 @@ export function SkipList({ skips }: { skips: Skip[] }) {
       <ul className="divide-y overflow-hidden rounded-3xl bg-card shadow-md ring-1 ring-foreground/5 text-sm">
         {skips.map((s) => (
           <li key={s.placeId} className="flex items-center justify-between gap-3 px-3 py-2">
-            <span className="truncate">{s.placeName}</span>
+            <span className="min-w-0 wrap-break-word">{s.placeName}</span>
             <span className="shrink-0 text-muted-foreground">{t.picker.skippedBy(s.skippedBy.displayName)}</span>
           </li>
         ))}

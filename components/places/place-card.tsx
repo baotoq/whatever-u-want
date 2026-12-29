@@ -18,7 +18,7 @@ export function PlaceCard({ place, distance }: { place: Place; distance?: string
       <div className="min-w-0 flex-1">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="truncate font-medium">{place.name}</p>
+            <p className="font-medium wrap-break-word">{place.name}</p>
             {meta && <p className="text-sm text-muted-foreground">{meta}</p>}
           </div>
           <StatusBadge place={place} />
