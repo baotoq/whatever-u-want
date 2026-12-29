@@ -61,6 +61,11 @@ func PickID(v uuid.UUID) predicate.MealPhoto {
 	return predicate.MealPhoto(sql.FieldEQ(FieldPickID, v))
 }
 
+// PlaceID applies equality check predicate on the "place_id" field. It's identical to PlaceIDEQ.
+func PlaceID(v uuid.UUID) predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldEQ(FieldPlaceID, v))
+}
+
 // AddedBy applies equality check predicate on the "added_by" field. It's identical to AddedByEQ.
 func AddedBy(v int) predicate.MealPhoto {
 	return predicate.MealPhoto(sql.FieldEQ(FieldAddedBy, v))
@@ -104,6 +109,46 @@ func PickIDIn(vs ...uuid.UUID) predicate.MealPhoto {
 // PickIDNotIn applies the NotIn predicate on the "pick_id" field.
 func PickIDNotIn(vs ...uuid.UUID) predicate.MealPhoto {
 	return predicate.MealPhoto(sql.FieldNotIn(FieldPickID, vs...))
+}
+
+// PickIDIsNil applies the IsNil predicate on the "pick_id" field.
+func PickIDIsNil() predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldIsNull(FieldPickID))
+}
+
+// PickIDNotNil applies the NotNil predicate on the "pick_id" field.
+func PickIDNotNil() predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldNotNull(FieldPickID))
+}
+
+// PlaceIDEQ applies the EQ predicate on the "place_id" field.
+func PlaceIDEQ(v uuid.UUID) predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldEQ(FieldPlaceID, v))
+}
+
+// PlaceIDNEQ applies the NEQ predicate on the "place_id" field.
+func PlaceIDNEQ(v uuid.UUID) predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldNEQ(FieldPlaceID, v))
+}
+
+// PlaceIDIn applies the In predicate on the "place_id" field.
+func PlaceIDIn(vs ...uuid.UUID) predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldIn(FieldPlaceID, vs...))
+}
+
+// PlaceIDNotIn applies the NotIn predicate on the "place_id" field.
+func PlaceIDNotIn(vs ...uuid.UUID) predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldNotIn(FieldPlaceID, vs...))
+}
+
+// PlaceIDIsNil applies the IsNil predicate on the "place_id" field.
+func PlaceIDIsNil() predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldIsNull(FieldPlaceID))
+}
+
+// PlaceIDNotNil applies the NotNil predicate on the "place_id" field.
+func PlaceIDNotNil() predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldNotNull(FieldPlaceID))
 }
 
 // AddedByEQ applies the EQ predicate on the "added_by" field.
@@ -321,6 +366,29 @@ func HasPick() predicate.MealPhoto {
 func HasPickWith(preds ...predicate.Pick) predicate.MealPhoto {
 	return predicate.MealPhoto(func(s *sql.Selector) {
 		step := newPickStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasPlace applies the HasEdge predicate on the "place" edge.
+func HasPlace() predicate.MealPhoto {
+	return predicate.MealPhoto(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, PlaceTable, PlaceColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasPlaceWith applies the HasEdge predicate on the "place" edge with a given conditions (other predicates).
+func HasPlaceWith(preds ...predicate.Place) predicate.MealPhoto {
+	return predicate.MealPhoto(func(s *sql.Selector) {
+		step := newPlaceStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)

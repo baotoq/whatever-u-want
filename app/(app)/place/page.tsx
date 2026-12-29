@@ -83,7 +83,8 @@ function PlaceDetail({ place }: { place: Place }) {
   const level = levelOf(place);
   const video = findTikTokLink(place.note) ?? findTikTokLink(place.mapsUrl);
   const manyBranches = spotsOf(place).length > 1;
-  const cover = place.picture?.startsWith("/api/pictures/") ? place.picture : null;
+  const own = place.ownPicture ?? null;
+  const picture = own ?? (place.picture?.startsWith("/api/pictures/") ? place.picture : null);
   const rows: [string, string][] = [
     [t.place.dishes, place.dishes],
     [t.place.area, manyBranches ? "" : place.area],
@@ -93,7 +94,7 @@ function PlaceDetail({ place }: { place: Place }) {
 
   return (
     <article className="space-y-4">
-      <PlacePicture key={cover} picture={cover} className="h-56 w-32 rounded-3xl" />
+      <PlacePicture key={picture} picture={picture} className={cn("rounded-3xl", own ? "size-40" : "h-56 w-32")} />
       <div className="space-y-2">
         <div className="flex items-start justify-between gap-3">
           <h1 className="text-2xl font-semibold">{place.name}</h1>

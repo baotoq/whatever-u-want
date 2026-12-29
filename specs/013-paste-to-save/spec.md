@@ -91,7 +91,8 @@ and why if so, and offers "Vẫn lưu".
 - **FR-007**: When a link cannot be read, nothing MUST be saved.
 - **FR-008**: The TikTok cover MUST be stored by the app, because its address expires. It MUST be checked and re-encoded like meal
   photos, fetched only from TikTok, and never delay saving by more than 3 seconds or make it fail.
-- **FR-009**: A place's picture MUST be its latest meal photo, otherwise its cover, otherwise none. Pictures MUST open only for
+- **FR-009**: A place's picture MUST be its latest meal photo, otherwise its cover, otherwise none (its own photo comes first since
+  feature 034). Pictures MUST open only for
   signed-in partners.
 - **FR-010**: No picture MUST be taken from Google, because no free and permitted source gives one.
 - **FR-011**: The limits and privacy rules of features 003 and 008 for reading links MUST apply.

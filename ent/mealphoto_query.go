@@ -15,6 +15,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent/mealphoto"
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
+	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/predicate"
 	"github.com/google/uuid"
 )
@@ -27,6 +28,7 @@ type MealPhotoQuery struct {
 	inters     []Interceptor
 	predicates []predicate.MealPhoto
 	withPick   *PickQuery
+	withPlace  *PlaceQuery
 	withAdder  *PartnerQuery
 	modifiers  []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -80,6 +82,28 @@ func (_q *MealPhotoQuery) QueryPick() *PickQuery {
 			sqlgraph.From(mealphoto.Table, mealphoto.FieldID, selector),
 			sqlgraph.To(pick.Table, pick.FieldID),
 			sqlgraph.Edge(sqlgraph.O2O, true, mealphoto.PickTable, mealphoto.PickColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryPlace chains the current query on the "place" edge.
+func (_q *MealPhotoQuery) QueryPlace() *PlaceQuery {
+	query := (&PlaceClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(mealphoto.Table, mealphoto.FieldID, selector),
+			sqlgraph.To(place.Table, place.FieldID),
+			sqlgraph.Edge(sqlgraph.O2O, true, mealphoto.PlaceTable, mealphoto.PlaceColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -302,6 +326,7 @@ func (_q *MealPhotoQuery) Clone() *MealPhotoQuery {
 		inters:     append([]Interceptor{}, _q.inters...),
 		predicates: append([]predicate.MealPhoto{}, _q.predicates...),
 		withPick:   _q.withPick.Clone(),
+		withPlace:  _q.withPlace.Clone(),
 		withAdder:  _q.withAdder.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
@@ -318,6 +343,17 @@ func (_q *MealPhotoQuery) WithPick(opts ...func(*PickQuery)) *MealPhotoQuery {
 		opt(query)
 	}
 	_q.withPick = query
+	return _q
+}
+
+// WithPlace tells the query-builder to eager-load the nodes that are connected to
+// the "place" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *MealPhotoQuery) WithPlace(opts ...func(*PlaceQuery)) *MealPhotoQuery {
+	query := (&PlaceClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withPlace = query
 	return _q
 }
 
@@ -410,8 +446,9 @@ func (_q *MealPhotoQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Me
 	var (
 		nodes       = []*MealPhoto{}
 		_spec       = _q.querySpec()
-		loadedTypes = [2]bool{
+		loadedTypes = [3]bool{
 			_q.withPick != nil,
+			_q.withPlace != nil,
 			_q.withAdder != nil,
 		}
 	)
@@ -442,6 +479,12 @@ func (_q *MealPhotoQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Me
 			return nil, err
 		}
 	}
+	if query := _q.withPlace; query != nil {
+		if err := _q.loadPlace(ctx, query, nodes, nil,
+			func(n *MealPhoto, e *Place) { n.Edges.Place = e }); err != nil {
+			return nil, err
+		}
+	}
 	if query := _q.withAdder; query != nil {
 		if err := _q.loadAdder(ctx, query, nodes, nil,
 			func(n *MealPhoto, e *Partner) { n.Edges.Adder = e }); err != nil {
@@ -455,7 +498,10 @@ func (_q *MealPhotoQuery) loadPick(ctx context.Context, query *PickQuery, nodes 
 	ids := make([]uuid.UUID, 0, len(nodes))
 	nodeids := make(map[uuid.UUID][]*MealPhoto)
 	for i := range nodes {
-		fk := nodes[i].PickID
+		if nodes[i].PickID == nil {
+			continue
+		}
+		fk := *nodes[i].PickID
 		if _, ok := nodeids[fk]; !ok {
 			ids = append(ids, fk)
 		}
@@ -473,6 +519,38 @@ func (_q *MealPhotoQuery) loadPick(ctx context.Context, query *PickQuery, nodes 
 		nodes, ok := nodeids[n.ID]
 		if !ok {
 			return fmt.Errorf(`unexpected foreign-key "pick_id" returned %v`, n.ID)
+		}
+		for i := range nodes {
+			assign(nodes[i], n)
+		}
+	}
+	return nil
+}
+func (_q *MealPhotoQuery) loadPlace(ctx context.Context, query *PlaceQuery, nodes []*MealPhoto, init func(*MealPhoto), assign func(*MealPhoto, *Place)) error {
+	ids := make([]uuid.UUID, 0, len(nodes))
+	nodeids := make(map[uuid.UUID][]*MealPhoto)
+	for i := range nodes {
+		if nodes[i].PlaceID == nil {
+			continue
+		}
+		fk := *nodes[i].PlaceID
+		if _, ok := nodeids[fk]; !ok {
+			ids = append(ids, fk)
+		}
+		nodeids[fk] = append(nodeids[fk], nodes[i])
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	query.Where(place.IDIn(ids...))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		nodes, ok := nodeids[n.ID]
+		if !ok {
+			return fmt.Errorf(`unexpected foreign-key "place_id" returned %v`, n.ID)
 		}
 		for i := range nodes {
 			assign(nodes[i], n)
@@ -540,6 +618,9 @@ func (_q *MealPhotoQuery) querySpec() *sqlgraph.QuerySpec {
 		}
 		if _q.withPick != nil {
 			_spec.Node.AddColumnOnce(mealphoto.FieldPickID)
+		}
+		if _q.withPlace != nil {
+			_spec.Node.AddColumnOnce(mealphoto.FieldPlaceID)
 		}
 		if _q.withAdder != nil {
 			_spec.Node.AddColumnOnce(mealphoto.FieldAddedBy)

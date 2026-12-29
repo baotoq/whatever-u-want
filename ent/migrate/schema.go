@@ -3,6 +3,7 @@
 package migrate
 
 import (
+	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/dialect/sql/schema"
 	"entgo.io/ent/schema/field"
 )
@@ -150,7 +151,8 @@ var (
 		{Name: "small", Type: field.TypeBytes, Nullable: true},
 		{Name: "bytes", Type: field.TypeInt},
 		{Name: "added_by", Type: field.TypeInt},
-		{Name: "pick_id", Type: field.TypeUUID, Unique: true},
+		{Name: "pick_id", Type: field.TypeUUID, Unique: true, Nullable: true},
+		{Name: "place_id", Type: field.TypeUUID, Unique: true, Nullable: true},
 	}
 	// MealPhotosTable holds the schema information for the "meal_photos" table.
 	MealPhotosTable = &schema.Table{
@@ -168,6 +170,12 @@ var (
 				Symbol:     "meal_photos_picks_photo",
 				Columns:    []*schema.Column{MealPhotosColumns[6]},
 				RefColumns: []*schema.Column{PicksColumns[0]},
+				OnDelete:   schema.Cascade,
+			},
+			{
+				Symbol:     "meal_photos_places_own_photo",
+				Columns:    []*schema.Column{MealPhotosColumns[7]},
+				RefColumns: []*schema.Column{PlacesColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 		},
@@ -562,6 +570,10 @@ func init() {
 	DatePlansTable.ForeignKeys[1].RefTable = PartnersTable
 	MealPhotosTable.ForeignKeys[0].RefTable = PartnersTable
 	MealPhotosTable.ForeignKeys[1].RefTable = PicksTable
+	MealPhotosTable.ForeignKeys[2].RefTable = PlacesTable
+	MealPhotosTable.Annotation = &entsql.Annotation{
+		Check: "num_nonnulls(pick_id, place_id) = 1",
+	}
 	PicksTable.ForeignKeys[0].RefTable = PartnersTable
 	PicksTable.ForeignKeys[1].RefTable = PlacesTable
 	PlacesTable.ForeignKeys[0].RefTable = PartnersTable

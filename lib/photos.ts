@@ -56,28 +56,28 @@ export async function shrinkPhoto(file: Blob): Promise<ShrunkPhoto> {
   return { large, small, preview: URL.createObjectURL(small) };
 }
 
-export function unsentPhoto(pickId: string) {
-  return unsent.get(pickId);
+export function unsentPhoto(path: string) {
+  return unsent.get(path);
 }
 
-export function dropUnsentPhoto(pickId: string) {
-  const photo = unsent.get(pickId);
+export function dropUnsentPhoto(path: string) {
+  const photo = unsent.get(path);
   if (photo) URL.revokeObjectURL(photo.preview);
-  unsent.delete(pickId);
+  unsent.delete(path);
 }
 
 export function clearUnsentPhotos() {
-  for (const pickId of [...unsent.keys()]) dropUnsentPhoto(pickId);
+  for (const path of [...unsent.keys()]) dropUnsentPhoto(path);
 }
 
-export function keepUnsentPhoto(pickId: string, photo: ShrunkPhoto) {
-  dropUnsentPhoto(pickId);
-  unsent.set(pickId, photo);
+export function keepUnsentPhoto(path: string, photo: ShrunkPhoto) {
+  dropUnsentPhoto(path);
+  unsent.set(path, photo);
 }
 
-export function sendPhoto(pickId: string, photo: ShrunkPhoto): Promise<MealPhoto> {
+export function sendPhoto(path: string, photo: ShrunkPhoto): Promise<unknown> {
   const form = new FormData();
   form.append("large", photo.large, "large.jpg");
   form.append("small", photo.small, "small.jpg");
-  return api<MealPhoto>(`/api/picks/${pickId}/photo`, { method: "PUT", body: form, timeoutMs: uploadTimeoutMs });
+  return api(path, { method: "PUT", body: form, timeoutMs: uploadTimeoutMs });
 }

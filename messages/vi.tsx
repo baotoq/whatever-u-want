@@ -399,6 +399,11 @@ export const vi = {
     tooBig: "Ảnh này nặng quá, chọn ảnh khác nhé",
     unreadable: "Máy này không đọc được ảnh đó, chọn ảnh khác nhé",
     full: "Hết chỗ chứa ảnh rồi, xoá bớt ảnh cũ nhé",
+    placeTitle: "Ảnh của quán",
+    placeOwn: "Ảnh tự chọn, hiện ở danh sách quán.",
+    placeFromMeal: "Đang lấy ảnh bữa ăn gần nhất.",
+    placeFromTikTok: "Đang lấy ảnh bìa từ TikTok.",
+    placeNone: "Quán chưa có ảnh.",
   },
   missed: {
     title: "Nhớ quán cũ",

@@ -17,6 +17,8 @@ const (
 	FieldID = "id"
 	// FieldPickID holds the string denoting the pick_id field in the database.
 	FieldPickID = "pick_id"
+	// FieldPlaceID holds the string denoting the place_id field in the database.
+	FieldPlaceID = "place_id"
 	// FieldAddedBy holds the string denoting the added_by field in the database.
 	FieldAddedBy = "added_by"
 	// FieldAddedAt holds the string denoting the added_at field in the database.
@@ -29,6 +31,8 @@ const (
 	FieldBytes = "bytes"
 	// EdgePick holds the string denoting the pick edge name in mutations.
 	EdgePick = "pick"
+	// EdgePlace holds the string denoting the place edge name in mutations.
+	EdgePlace = "place"
 	// EdgeAdder holds the string denoting the adder edge name in mutations.
 	EdgeAdder = "adder"
 	// Table holds the table name of the mealphoto in the database.
@@ -40,6 +44,13 @@ const (
 	PickInverseTable = "picks"
 	// PickColumn is the table column denoting the pick relation/edge.
 	PickColumn = "pick_id"
+	// PlaceTable is the table that holds the place relation/edge.
+	PlaceTable = "meal_photos"
+	// PlaceInverseTable is the table name for the Place entity.
+	// It exists in this package in order to avoid circular dependency with the "place" package.
+	PlaceInverseTable = "places"
+	// PlaceColumn is the table column denoting the place relation/edge.
+	PlaceColumn = "place_id"
 	// AdderTable is the table that holds the adder relation/edge.
 	AdderTable = "meal_photos"
 	// AdderInverseTable is the table name for the Partner entity.
@@ -53,6 +64,7 @@ const (
 var Columns = []string{
 	FieldID,
 	FieldPickID,
+	FieldPlaceID,
 	FieldAddedBy,
 	FieldAddedAt,
 	FieldLarge,
@@ -92,6 +104,11 @@ func ByPickID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldPickID, opts...).ToFunc()
 }
 
+// ByPlaceID orders the results by the place_id field.
+func ByPlaceID(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldPlaceID, opts...).ToFunc()
+}
+
 // ByAddedBy orders the results by the added_by field.
 func ByAddedBy(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldAddedBy, opts...).ToFunc()
@@ -114,6 +131,13 @@ func ByPickField(field string, opts ...sql.OrderTermOption) OrderOption {
 	}
 }
 
+// ByPlaceField orders the results by place field.
+func ByPlaceField(field string, opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newPlaceStep(), sql.OrderByField(field, opts...))
+	}
+}
+
 // ByAdderField orders the results by adder field.
 func ByAdderField(field string, opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
@@ -125,6 +149,13 @@ func newPickStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(PickInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2O, true, PickTable, PickColumn),
+	)
+}
+func newPlaceStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(PlaceInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2O, true, PlaceTable, PlaceColumn),
 	)
 }
 func newAdderStep() *sqlgraph.Step {
