@@ -1,10 +1,10 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { Plus, X } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { toast } from "sonner";
-import { Chip } from "@/components/ui/chip";
+import { Chip, RemovableChip } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
 import { useT } from "@/lib/i18n";
@@ -93,25 +93,16 @@ export function TagPicker({ id, value, onChange, onBlur }: TagPickerProps) {
       {value.length > 0 && (
         <div className="flex flex-wrap gap-1.5">
           {value.map((name) => (
-            <span
+            <RemovableChip
               key={name}
-              className="inline-flex h-9 max-w-full items-center rounded-full bg-secondary pl-3 text-sm font-medium text-secondary-foreground"
+              removeLabel={t.form.removeTag(name)}
+              onRemove={(e) => {
+                remove(name);
+                keepFocus(e);
+              }}
             >
-              <span className="truncate">{name}</span>
-              <button
-                type="button"
-                aria-label={t.form.removeTag(name)}
-                className="group/remove flex size-9 shrink-0 items-center justify-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
-                onClick={(e) => {
-                  remove(name);
-                  keepFocus(e);
-                }}
-              >
-                <span className="flex size-6 items-center justify-center rounded-full transition-colors group-hover/remove:bg-foreground/10">
-                  <X aria-hidden className="size-3.5" />
-                </span>
-              </button>
-            </span>
+              {name}
+            </RemovableChip>
           ))}
         </div>
       )}

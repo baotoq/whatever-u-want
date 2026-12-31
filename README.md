@@ -74,9 +74,10 @@ several branches, each with its own area and Maps link: the area filter, the dis
   [030 going back goes back](specs/030-going-back/spec.md),
   [031 unsaved text is not lost](specs/031-unsaved-text/spec.md),
   [032 branches of a place](specs/032-branches/spec.md),
-  [033 photos in their own storage](specs/033-photo-storage/spec.md) and
+  [033 photos in their own storage](specs/033-photo-storage/spec.md),
   [034 a place's own photo](specs/034-place-photo/spec.md),
-  [036 choosing a place yourself](specs/036-choose-a-place/spec.md), built with Spec Kit.
+  [036 choosing a place yourself](specs/036-choose-a-place/spec.md) and
+  [037 dishes picked from a list](specs/037-dish-picker/spec.md), built with Spec Kit.
   The specs of 024 to 031 were written after the code.
   Project rules live in the [constitution](.specify/memory/constitution.md).
 
