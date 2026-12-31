@@ -23,7 +23,7 @@ import { api, ApiError } from "@/lib/api";
 import { useCanWrite } from "@/lib/connectivity";
 import { applyDraft, dropDraft, readDraft, sameInput, saveDraft, type Draft } from "@/lib/draft";
 import { useT } from "@/lib/i18n";
-import { kindOptions, withKind, type Kind } from "@/lib/kinds";
+import { kindOf, kindOptions, withKind, type Kind } from "@/lib/kinds";
 import {
   applyLookup,
   looksLikeMapsLink,
@@ -254,7 +254,7 @@ export function PlaceForm({ kind, placeId, positionBy, initial = emptyInput, sub
     setLookup({ kind: "loading" });
     try {
       const found = await lookupMapsLink(text, placeId);
-      const result = { ...found, matches: found.matches.filter((m) => m.kind === kind) };
+      const result = { ...found, matches: found.matches.filter((m) => kindOf(m) === kind) };
       if (lookupFor.current !== text) return;
       if (result.link && result.link !== text) {
         lookupFor.current = result.link;

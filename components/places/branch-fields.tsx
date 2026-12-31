@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useT } from "@/lib/i18n";
-import { type Kind } from "@/lib/kinds";
+import { kindOf, type Kind } from "@/lib/kinds";
 import { looksLikeMapsLink, lookupFailure, lookupMapsLink, type LinkMatch } from "@/lib/maps-lookup";
 import { isWebUrl, limits, type BranchInput } from "@/lib/places";
 
@@ -97,7 +97,7 @@ function BranchRow({ kind, placeId, branch, number, onChange, onRemove, onReadin
           position: found.position,
         };
       });
-      setStatus({ message: found.reason ? t.link.maps[found.reason] : undefined, matches: found.matches.filter((m) => m.kind === kind) });
+      setStatus({ message: found.reason ? t.link.maps[found.reason] : undefined, matches: found.matches.filter((m) => kindOf(m) === kind) });
     } catch (e) {
       if (latest.current === text) setStatus({ message: lookupFailure(t, e) });
     }

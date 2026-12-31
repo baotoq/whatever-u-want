@@ -6,7 +6,7 @@ import { findTikTokLink } from "@/lib/tiktok-lookup";
 
 export type LinkMatch = {
   id: string;
-  kind: Kind;
+  kind?: Kind;
   name: string;
   status: PlaceStatus;
   removedAt: string | null;

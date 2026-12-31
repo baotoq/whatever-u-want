@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
-import { kindOptions, type Kind } from "@/lib/kinds";
+import { kindOf, kindOptions, type Kind } from "@/lib/kinds";
 import { lookupFailure } from "@/lib/maps-lookup";
 import type { PlaceInput } from "@/lib/places";
 import {
@@ -61,7 +61,7 @@ export function useTikTokLookup({ kind, placeId, initial, read: values, write }:
       const read = await lookupTikTokLink(link, placeId);
       const result = {
         ...read,
-        matches: read.matches.filter((m) => m.kind === kind),
+        matches: read.matches.filter((m) => kindOf(m) === kind),
         // The word lists are about food.
         ...(kindOptions[kind].meals ? {} : { tags: [], dishes: null }),
       };
