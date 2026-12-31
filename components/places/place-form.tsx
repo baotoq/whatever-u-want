@@ -410,7 +410,7 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={noPrice}>{t.form.noPrice}</SelectItem>
-                  {priceBands.map((band) => (
+                  {(initial.priceBand === "over_500k" || field.state.value === "over_500k" ? [...priceBands, "over_500k" as const] : priceBands).map((band) => (
                     <SelectItem key={band} value={band}>
                       {t.price[band]}
                     </SelectItem>

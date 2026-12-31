@@ -68,6 +68,9 @@ export const en: Messages = {
     under_100k: "Under 100k",
     from_100k_to_200k: "100k – 200k",
     from_200k_to_500k: "200k – 500k",
+    from_500k_to_1m: "500k – 1M",
+    from_1m_to_2m: "1M – 2M",
+    over_2m: "Over 2M",
     over_500k: "Over 500k",
   },
   rating: {

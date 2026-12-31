@@ -1,7 +1,9 @@
 import type { Partner } from "@/lib/api";
 
-export const priceBands = ["under_100k", "from_100k_to_200k", "from_200k_to_500k", "over_500k"] as const;
-export type PriceBand = (typeof priceBands)[number];
+export const priceBands = ["under_100k", "from_100k_to_200k", "from_200k_to_500k", "from_500k_to_1m", "from_1m_to_2m", "over_2m"] as const;
+export const bandsOver500k: readonly PriceBand[] = ["from_500k_to_1m", "from_1m_to_2m", "over_2m"];
+// over_500k is only on places saved before the bands above it existed; it can no longer be picked.
+export type PriceBand = (typeof priceBands)[number] | "over_500k";
 
 export type PlaceStatus = "want_to_try" | "been_there" | "blacklisted";
 
