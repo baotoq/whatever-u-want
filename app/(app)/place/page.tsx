@@ -14,6 +14,7 @@ import { BranchList, MapsLink } from "@/components/places/maps-link";
 import { AutoFilledLine, TurnedDownNote } from "@/components/places/self-tidy";
 import { StatusBadge } from "@/components/places/status-badge";
 import { PlacePicture } from "@/components/places/place-picture";
+import { LockPlace } from "@/components/today/lock-place";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -110,6 +111,8 @@ function PlaceDetail({ place }: { place: Place }) {
           </div>
         )}
       </div>
+
+      {!place.removedAt && !place.blacklist && <LockPlace place={place} />}
 
       {place.removedAt ? (
         <div className="space-y-3 rounded-3xl bg-amber-50 p-4 text-sm text-amber-900">

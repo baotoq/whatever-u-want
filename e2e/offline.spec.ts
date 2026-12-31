@@ -69,6 +69,7 @@ test("the list, a detail view and disabled changes work offline", async ({ page,
   // Assert
   await expect(page.getByRole("heading", { name: `Phở Thìn ${run}` })).toBeVisible();
   await expect(page.getByRole("button", { name: "Chê" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: /^(Chốt|Ăn hôm nay)/ }).first()).toBeDisabled();
   await expect(page.getByText("Cần có mạng để lưu thay đổi")).toBeVisible();
 });
 
