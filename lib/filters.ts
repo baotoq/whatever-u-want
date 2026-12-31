@@ -1,4 +1,4 @@
-import { priceBands, type PlaceStatus, type PriceBand } from "@/lib/places";
+import { bandsOver500k, priceBands, type PlaceStatus, type PriceBand } from "@/lib/places";
 
 export const statusFilters = ["want_to_try", "been_there"] as const satisfies readonly PlaceStatus[];
 
@@ -28,12 +28,13 @@ export const emptyFilters: PlaceFilters = {
 };
 
 export function filtersFromParams(params: URLSearchParams): PlaceFilters {
+  const prices = params.getAll("price");
   return {
     q: params.get("q") ?? "",
     status: params.getAll("status").filter((s): s is PlaceStatus => (statusFilters as readonly string[]).includes(s)),
     tag: params.getAll("tag"),
     area: params.get("area") ?? "",
-    price: params.getAll("price").filter((p): p is PriceBand => (priceBands as readonly string[]).includes(p)),
+    price: priceBands.filter((band) => prices.includes(band) || (prices.includes("over_500k") && bandsOver500k.includes(band))),
     regular: params.get("regular") === "true",
     includeBlacklisted: params.get("includeBlacklisted") === "true",
     withinKm: distanceLimits.find((km) => String(km) === params.get("withinKm")) ?? null,

@@ -249,7 +249,7 @@ var (
 		{Name: "dishes_key", Type: field.TypeString, Default: ""},
 		{Name: "area", Type: field.TypeString, Size: 60, Default: ""},
 		{Name: "area_key", Type: field.TypeString, Default: ""},
-		{Name: "price_band", Type: field.TypeEnum, Nullable: true, Enums: []string{"under_100k", "from_100k_to_200k", "from_200k_to_500k", "over_500k"}},
+		{Name: "price_band", Type: field.TypeEnum, Nullable: true, Enums: []string{"under_100k", "from_100k_to_200k", "from_200k_to_500k", "from_500k_to_1m", "from_1m_to_2m", "over_2m", "over_500k"}},
 		{Name: "maps_url", Type: field.TypeString, Size: 2000, Default: ""},
 		{Name: "maps_place_id", Type: field.TypeString, Size: 40, Default: ""},
 		{Name: "lat", Type: field.TypeFloat64, Nullable: true},

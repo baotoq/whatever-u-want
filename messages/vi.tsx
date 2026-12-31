@@ -65,6 +65,9 @@ export const vi = {
     under_100k: "Dưới 100k",
     from_100k_to_200k: "100k – 200k",
     from_200k_to_500k: "200k – 500k",
+    from_500k_to_1m: "500k – 1 triệu",
+    from_1m_to_2m: "1 – 2 triệu",
+    over_2m: "Trên 2 triệu",
     over_500k: "Trên 500k",
   },
   rating: {

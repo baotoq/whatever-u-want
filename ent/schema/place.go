@@ -25,7 +25,7 @@ func (Place) Fields() []ent.Field {
 		field.String("area").MaxRuneLen(60).Default(""),
 		field.String("area_key").Default(""),
 		field.Enum("price_band").
-			Values("under_100k", "from_100k_to_200k", "from_200k_to_500k", "over_500k").
+			Values("under_100k", "from_100k_to_200k", "from_200k_to_500k", "from_500k_to_1m", "from_1m_to_2m", "over_2m", "over_500k").
 			Optional().Nillable(),
 		field.String("maps_url").MaxRuneLen(2000).Default(""),
 		field.String("maps_place_id").MaxLen(40).Default(""),

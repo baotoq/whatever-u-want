@@ -1,6 +1,6 @@
 import { spotsOf } from "@/lib/branches";
 import type { PlaceFilters } from "@/lib/filters";
-import type { Place } from "@/lib/places";
+import { bandsOver500k, type Place, type PriceBand } from "@/lib/places";
 
 export function fold(s: string) {
   return s
@@ -11,6 +11,11 @@ export function fold(s: string) {
     .split(/\s+/)
     .filter(Boolean)
     .join(" ");
+}
+
+function matchesPrice(band: PriceBand | null, wanted: PriceBand[]) {
+  if (!band) return false;
+  return wanted.includes(band) || (band === "over_500k" && wanted.some((w) => bandsOver500k.includes(w)));
 }
 
 export function filterSnapshot(places: Place[], f: PlaceFilters): Place[] {
@@ -27,7 +32,7 @@ export function filterSnapshot(places: Place[], f: PlaceFilters): Place[] {
     const placeTags = p.tags.map((t) => fold(t.name));
     if (!tagKeys.every((k) => placeTags.includes(k))) return false;
     if (areaKey && !spotsOf(p).some((s) => fold(s.area) === areaKey)) return false;
-    if (f.price.length > 0 && (!p.priceBand || !f.price.includes(p.priceBand))) return false;
+    if (f.price.length > 0 && !matchesPrice(p.priceBand, f.price)) return false;
     if (queryKey && !fold(p.name).includes(queryKey) && !fold(p.dishes).includes(queryKey)) return false;
     return true;
   });
