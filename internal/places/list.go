@@ -146,7 +146,7 @@ func filterPredicates(f Filter) []predicate.Place {
 		preds = append(preds, place.Or(place.AreaKey(f.AreaKey), place.HasBranchesWith(branch.AreaKey(f.AreaKey))))
 	}
 	if len(f.PriceBands) > 0 {
-		preds = append(preds, place.PriceBandIn(f.PriceBands...))
+		preds = append(preds, place.PriceBandIn(withOldTopBand(f.PriceBands)...))
 	}
 	if f.Within != nil {
 		preds = append(preds, place.IDIn(f.Within...))
@@ -159,4 +159,16 @@ func filterPredicates(f Filter) []predicate.Place {
 
 func regulars() predicate.Place {
 	return place.And(place.Regular(true), place.StatusNEQ(place.StatusBlacklisted))
+}
+
+// withOldTopBand adds over_500k when a band above 500k is asked for: places saved before those
+// bands existed may belong to any of them.
+func withOldTopBand(bands []place.PriceBand) []place.PriceBand {
+	for _, b := range bands {
+		switch b {
+		case place.PriceBandFrom500kTo1m, place.PriceBandFrom1mTo2m, place.PriceBandOver2m:
+			return append(slices.Clone(bands), place.PriceBandOver500k)
+		}
+	}
+	return bands
 }

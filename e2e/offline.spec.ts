@@ -15,6 +15,8 @@ async function addPlaces(page: Page, run: string) {
     { name: `Phở Thìn ${run}`, area: "Quận 1", priceBand: "under_100k", tags: [run, "Cay"] },
     { name: `Bún bò ${run}`, area: "quan 1", priceBand: "from_100k_to_200k", tags: [run] },
     { name: `Cơm tấm ${run}`, area: "Bình Thạnh", dishes: "sườn, phở cuốn", tags: [run, "cay"] },
+    { name: `Bò Wagyu ${run}`, priceBand: "over_500k", tags: [run] },
+    { name: `Tôm hùm ${run}`, priceBand: "from_1m_to_2m", tags: [run] },
     { name: `Lẩu dê ${run}`, area: "Đà Lạt", tags: [run] },
   ];
   for (const p of places) {
@@ -80,6 +82,8 @@ test("filters give the same places offline as online", async ({ page, context })
     `tag=${run}&area=${encodeURIComponent("quận 1")}`,
     `tag=${run}&tag=cay`,
     `tag=${run}&price=under_100k`,
+    `tag=${run}&price=from_500k_to_1m`,
+    `tag=${run}&price=over_500k`,
     `tag=${run}&q=pho`,
     `tag=${run}&includeBlacklisted=true`,
     `tag=${run}&status=been_there`,
@@ -112,7 +116,9 @@ test("filters give the same places offline as online", async ({ page, context })
 
   // Assert
   expect(offline).toEqual(online);
-  expect(online[0]).toHaveLength(3);
+  expect(online[0]).toHaveLength(5);
+  expect(online[4]).toEqual([`Bò Wagyu ${run}`]);
+  expect(online[5]).toEqual([`Bò Wagyu ${run}`, `Tôm hùm ${run}`]);
   expect(online.at(-1)).toHaveLength(1);
 });
 

@@ -92,6 +92,47 @@ func TestListFilters(t *testing.T) {
 	}
 }
 
+func TestListPricesOver500k(t *testing.T) {
+	client := setup(t)
+	ctx := context.Background()
+
+	// Arrange
+	for i, band := range []string{"from_200k_to_500k", "from_500k_to_1m", "from_1m_to_2m", "over_2m", "over_500k"} {
+		if _, err := Create(ctx, client, 1, CreateInput{Name: band, PriceBand: &band}, t0.Add(time.Duration(i)*time.Minute)); err != nil {
+			t.Fatalf("seed %q: %v", band, err)
+		}
+	}
+
+	cases := []struct {
+		query string
+		want  []string
+	}{
+		{"price=from_200k_to_500k", []string{"from_200k_to_500k"}},
+		{"price=from_500k_to_1m", []string{"over_500k", "from_500k_to_1m"}},
+		{"price=from_1m_to_2m&price=over_2m", []string{"over_500k", "over_2m", "from_1m_to_2m"}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.query, func(t *testing.T) {
+			values, _ := url.ParseQuery(tc.query)
+			filter, err := ParseFilter(values)
+			if err != nil {
+				t.Fatalf("parse: %v", err)
+			}
+
+			// Act
+			got, err := List(ctx, client, filter)
+
+			// Assert
+			if err != nil {
+				t.Fatalf("list: %v", err)
+			}
+			if !slices.Equal(names(got), tc.want) {
+				t.Errorf("got %v, want %v", names(got), tc.want)
+			}
+		})
+	}
+}
+
 func TestParseFilterRejectsBadValues(t *testing.T) {
 	// Arrange
 	values := url.Values{"status": {"maybe"}, "price": {"free"}, "includeBlacklisted": {"yes"}}

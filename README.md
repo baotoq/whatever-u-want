@@ -76,8 +76,9 @@ several branches, each with its own area and Maps link: the area filter, the dis
   [032 branches of a place](specs/032-branches/spec.md),
   [033 photos in their own storage](specs/033-photo-storage/spec.md),
   [034 a place's own photo](specs/034-place-photo/spec.md),
-  [035 review before saving a pasted link](specs/035-review-before-save/spec.md) and
-  [036 choosing a place yourself](specs/036-choose-a-place/spec.md), built with Spec Kit.
+  [035 review before saving a pasted link](specs/035-review-before-save/spec.md),
+  [036 choosing a place yourself](specs/036-choose-a-place/spec.md) and
+  [037 dishes picked from a list](specs/037-dish-picker/spec.md), built with Spec Kit.
   The specs of 024 to 031 were written after the code.
   Project rules live in the [constitution](.specify/memory/constitution.md).
 
@@ -158,7 +159,7 @@ pnpm test:e2e
 
 Playwright (`e2e/`, `playwright.config.ts`) covers sign-in, adding a place and blacklisting it,
 the picker (filter, skip, undo, lock in), a craving tapped on the home screen, and pasting a full Maps link (filled in, duplicate
-warning; no network call), a TikTok link (answer stubbed) and the history (a lock-in shows under today, then is deleted) the card for the next date on two phones, locking in ahead, the day sheet with its calendar links and the line about the last date, swapping a closed place for one nearby, the café named for after the meal, ratings by both partners, saving from a copied link, saving from another app with a share key, the reviewer of the week (TikTok's page stubbed), the nearby list, positions and the distance limit (with a location set by the test), a meal photo (added after a failed try, shown on the place, removed) and "Nhớ quán cũ" (a place 61 days old shows, one 60 days old does not) on a
+warning; no network call), a TikTok link (answer stubbed) and the history (a lock-in shows under today, then is deleted) the card for the next date on two phones, locking in ahead, the day sheet with its calendar links and the line about the last date, swapping a closed place for one nearby, the café named for after the meal, ratings by both partners, saving from a copied link, saving from another app with a share key, the prices above 500k, the reviewer of the week (TikTok's page stubbed), the nearby list, positions and the distance limit (with a location set by the test), a meal photo (added after a failed try, shown on the place, removed) and "Nhớ quán cũ" (a place 61 days old shows, one 60 days old does not) on a
 phone-sized Chromium. Global setup drops and recreates the local `whatever_u_want_e2e`
 database (it refuses any non-local host), migrates it and sets two test partners, then starts
 `next dev` on port 3100 against it, building into `.next-e2e` so it can run next to your own

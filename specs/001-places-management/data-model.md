@@ -61,7 +61,7 @@ lazily when they are looked up.
 | dishes_key | text | folded `dishes` |
 | area | text | optional, ≤ 60 chars, trimmed |
 | area_key | text | folded `area`; indexed |
-| price_band | enum? | `under_100k`, `from_100k_to_200k`, `from_200k_to_500k`, `over_500k` |
+| price_band | enum? | `under_100k`, `from_100k_to_200k`, `from_200k_to_500k`, `from_500k_to_1m`, `from_1m_to_2m`, `over_2m`; `over_500k` only on places saved before the three above it existed: still shown, no longer offered, and matched by a filter on any of the three |
 | maps_url | text | optional, ≤ 2,000 chars, must be an `http`/`https` URL |
 | note | text | optional, ≤ 1,000 chars |
 | status | enum | `want_to_try` (default), `been_there`, `blacklisted` |

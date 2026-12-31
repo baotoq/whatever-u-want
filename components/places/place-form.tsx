@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { AreaInput } from "@/components/places/area-input";
 import { BranchFields } from "@/components/places/branch-fields";
+import { DishPicker } from "@/components/places/dish-picker";
 import { LeaveGuard } from "@/components/places/leave-guard";
 import { PlaceMatchWarning } from "@/components/places/place-match-warning";
 import { TagPicker } from "@/components/places/tag-picker";
@@ -362,18 +363,18 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
         )}
       </form.Field>
 
-      <form.Field name="dishes" validators={{ onBlur: maxLength(t, limits.dishes) }}>
+      <form.Field name="dishes" validators={{ onChange: maxLength(t, limits.dishes) }}>
         {(field) => (
           <div className="space-y-2">
             <FieldLabel htmlFor={field.name} fromLink={isFromLink("dishes", field.state.value)}>{t.place.dishes}</FieldLabel>
-            <Input
+            <DishPicker
               id={field.name}
-              placeholder={t.form.dishesExample}
-              className="h-11 text-base"
               value={field.state.value}
+              onChange={field.handleChange}
               onBlur={field.handleBlur}
-              onChange={(e) => field.handleChange(e.target.value)}
-              aria-invalid={!field.state.meta.isValid}
+              invalid={!field.state.meta.isValid}
+              placeName={debouncedName}
+              tags={values.tags}
             />
             <FieldError errors={field.state.meta.errors} />
           </div>
@@ -410,7 +411,7 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={noPrice}>{t.form.noPrice}</SelectItem>
-                  {priceBands.map((band) => (
+                  {(initial.priceBand === "over_500k" || field.state.value === "over_500k" ? [...priceBands, "over_500k" as const] : priceBands).map((band) => (
                     <SelectItem key={band} value={band}>
                       {t.price[band]}
                     </SelectItem>
