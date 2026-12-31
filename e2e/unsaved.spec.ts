@@ -20,7 +20,7 @@ async function openEditFromHome(page: Page) {
   const { id } = (await res.json()) as { id: string };
   await page.goto("/");
   await page.getByRole("link", { name }).first().click();
-  await page.getByRole("link", { name: "Sửa" }).click();
+  await page.getByRole("link", { name: "Sửa", exact: true }).click();
   await expect(nameField(page)).toHaveValue(name);
   return { id, name };
 }
@@ -37,7 +37,7 @@ test("the back button asks only when something was changed", async ({ page }) =>
   await expect(question(page)).toBeHidden();
 
   // Act
-  await page.getByRole("link", { name: "Sửa" }).click();
+  await page.getByRole("link", { name: "Sửa", exact: true }).click();
   await noteField(page).fill("gửi xe bên hông");
   await page.getByRole("link", { name: "Quay lại" }).click();
   await question(page).getByRole("button", { name: "Ở lại sửa tiếp" }).click();
@@ -52,7 +52,7 @@ test("the back button asks only when something was changed", async ({ page }) =>
 
   // Assert
   await expect(page).toHaveURL(onDetail);
-  await page.getByRole("link", { name: "Sửa" }).click();
+  await page.getByRole("link", { name: "Sửa", exact: true }).click();
   await expect(noteField(page)).toHaveValue("");
   await expect(kept(page)).toBeHidden();
 
@@ -80,7 +80,7 @@ test("a swipe back keeps the text, and the other partner's newer changes stay", 
   // Act
   await page.request.patch(`/api/places/${id}`, { data: { dishes: "bún riêu" } });
   await page.reload();
-  await page.getByRole("link", { name: "Sửa" }).click();
+  await page.getByRole("link", { name: "Sửa", exact: true }).click();
 
   // Assert
   await expect(kept(page)).toBeVisible();
@@ -99,7 +99,7 @@ test("a swipe back keeps the text, and the other partner's newer changes stay", 
   await expect(page.getByRole("heading", { name })).toBeVisible();
   await expect(page.getByText("gửi xe bên hông")).toBeVisible();
   await expect(page.getByText("bún riêu")).toBeVisible();
-  await page.getByRole("link", { name: "Sửa" }).click();
+  await page.getByRole("link", { name: "Sửa", exact: true }).click();
   await expect(noteField(page)).toHaveValue("gửi xe bên hông");
   await expect(kept(page)).toBeHidden();
 });

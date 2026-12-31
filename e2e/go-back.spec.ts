@@ -10,7 +10,7 @@ async function openEditFromHome(page: Page) {
   await page.request.post("/api/places", { data: { name } });
   await page.goto("/");
   await page.getByRole("link", { name }).first().click();
-  await page.getByRole("link", { name: "Sửa" }).click();
+  await page.getByRole("link", { name: "Sửa", exact: true }).click();
   await expect(page.getByLabel("Tên quán *")).toHaveValue(name);
   return name;
 }
