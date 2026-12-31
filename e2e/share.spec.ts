@@ -1,4 +1,4 @@
-import { devices, expect, test, type Page } from "@playwright/test";
+import { devices, expect, test, type Page } from "./test";
 import { partners } from "./env";
 
 test.use({ userAgent: devices["iPhone 15"].userAgent, permissions: ["clipboard-read", "clipboard-write"] });

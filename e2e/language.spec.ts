@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { partners } from "./env";
 
 test("switch to English, keep it after a reload, and switch back", async ({ page }) => {

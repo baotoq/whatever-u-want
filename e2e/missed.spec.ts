@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { partners } from "./env";
 import { moveDate } from "./plan";
 import { shiftBack } from "./shifttime";

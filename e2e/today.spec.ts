@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Browser, type Locator, type Page } from "./test";
 import { partners } from "./env";
 import { card, forgetMeals, moveDate, readToday, startPlan, suggest, turnDown } from "./plan";
 import { shiftBack } from "./shifttime";

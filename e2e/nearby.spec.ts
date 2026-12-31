@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { partners } from "./env";
 
 const here = { latitude: 10.771234, longitude: 106.691234 };

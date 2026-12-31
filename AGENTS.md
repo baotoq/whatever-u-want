@@ -25,6 +25,7 @@ A test that fails now and then is a bug, in the test or in the app. Find the cau
 - **All tests share one database.** Put `Date.now()` in the names a test creates, look only for those names, and do not count on the list being empty or on what other tests left behind.
 - **Wait for what you check.** Use `await expect(locator)…` or `expect.poll(…)`. A bare `expect(await …)` reads once and may be too early; keep it for API answers and for values that are already final.
 - **Wait for data, not for "loading" to be gone.** "Đang tải..." is also absent before the page has started, and `networkidle` says nothing about what is drawn.
+- **The day can change.** Import `test` and `expect` from `./test`, not from Playwright: it starts no test in the last minute before midnight in Vietnam (ESLint refuses the other import). Give days relative to today with the helpers in `e2e/plan.ts`.
 - **Random draws need room.** With the expected share, the limit should be at least 5 standard deviations away; raise the number of draws, not the limit.
 - **A page made on the server shows before it reacts.** A button outside `AuthGate` stays disabled until `useHydrated()` is true, or an early tap is lost.
 - **A new test runs 10 times before it is pushed:** `pnpm test:e2e e2e/<file>.spec.ts --repeat-each=10`.

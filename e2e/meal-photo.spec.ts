@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { e2eBucket, partners } from "./env";
 import { card, forgetMeals } from "./plan";
 import { shiftBack } from "./shifttime";
