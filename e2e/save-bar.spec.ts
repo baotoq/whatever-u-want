@@ -45,7 +45,7 @@ test("a place is saved without scrolling down, also with the keyboard open", asy
   // Act
   await showKeyboard(0);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await page.getByLabel("Món").fill("bún");
+  await page.getByLabel("Món", { exact: true }).fill("bún");
   await save.click();
 
   // Assert

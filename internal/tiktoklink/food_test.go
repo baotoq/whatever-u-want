@@ -17,6 +17,7 @@ func TestOnlyDrinksOrSweets(t *testing.T) {
 		{"named by the word for dessert", []string{"Tiệm Nhà Mây", "tráng miệng"}, true},
 		{"sweets by their tag", []string{"Tiệm Nhà Mây", "", "đồ ngọt"}, true},
 		{"a Thai place with sweets", []string{"Cô Ba", "", "thái", "đồ ngọt"}, false},
+		{"noodle soup with sweets", []string{"Cô Ba", "", "món nước", "đồ ngọt"}, false},
 		{"a café with lunch", []string{"Cà phê Cơm Nhà", "cơm tấm, cà phê muối"}, false},
 		{"a café with Vietnamese food", []string{"Cà phê Vườn", "", "cà phê", "việt"}, false},
 		{"hotpot with dessert", []string{"Lẩu Cô Ba", "lẩu bò, tráng miệng"}, false},
