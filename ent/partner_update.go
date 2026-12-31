@@ -11,6 +11,8 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
+	"github.com/baotoq/whatever-u-want/ent/cinema"
+	"github.com/baotoq/whatever-u-want/ent/cinemaseat"
 	"github.com/baotoq/whatever-u-want/ent/mealphoto"
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
@@ -263,6 +265,51 @@ func (_u *PartnerUpdate) AddAddedReviewers(v ...*Reviewer) *PartnerUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.AddAddedReviewerIDs(ids...)
+}
+
+// AddCreatedCinemaIDs adds the "created_cinemas" edge to the Cinema entity by IDs.
+func (_u *PartnerUpdate) AddCreatedCinemaIDs(ids ...uuid.UUID) *PartnerUpdate {
+	_u.mutation.AddCreatedCinemaIDs(ids...)
+	return _u
+}
+
+// AddCreatedCinemas adds the "created_cinemas" edges to the Cinema entity.
+func (_u *PartnerUpdate) AddCreatedCinemas(v ...*Cinema) *PartnerUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddCreatedCinemaIDs(ids...)
+}
+
+// AddUpdatedCinemaIDs adds the "updated_cinemas" edge to the Cinema entity by IDs.
+func (_u *PartnerUpdate) AddUpdatedCinemaIDs(ids ...uuid.UUID) *PartnerUpdate {
+	_u.mutation.AddUpdatedCinemaIDs(ids...)
+	return _u
+}
+
+// AddUpdatedCinemas adds the "updated_cinemas" edges to the Cinema entity.
+func (_u *PartnerUpdate) AddUpdatedCinemas(v ...*Cinema) *PartnerUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddUpdatedCinemaIDs(ids...)
+}
+
+// AddCinemaSeatIDs adds the "cinema_seats" edge to the CinemaSeat entity by IDs.
+func (_u *PartnerUpdate) AddCinemaSeatIDs(ids ...uuid.UUID) *PartnerUpdate {
+	_u.mutation.AddCinemaSeatIDs(ids...)
+	return _u
+}
+
+// AddCinemaSeats adds the "cinema_seats" edges to the CinemaSeat entity.
+func (_u *PartnerUpdate) AddCinemaSeats(v ...*CinemaSeat) *PartnerUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddCinemaSeatIDs(ids...)
 }
 
 // Mutation returns the PartnerMutation object of the builder.
@@ -526,6 +573,69 @@ func (_u *PartnerUpdate) RemoveAddedReviewers(v ...*Reviewer) *PartnerUpdate {
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAddedReviewerIDs(ids...)
+}
+
+// ClearCreatedCinemas clears all "created_cinemas" edges to the Cinema entity.
+func (_u *PartnerUpdate) ClearCreatedCinemas() *PartnerUpdate {
+	_u.mutation.ClearCreatedCinemas()
+	return _u
+}
+
+// RemoveCreatedCinemaIDs removes the "created_cinemas" edge to Cinema entities by IDs.
+func (_u *PartnerUpdate) RemoveCreatedCinemaIDs(ids ...uuid.UUID) *PartnerUpdate {
+	_u.mutation.RemoveCreatedCinemaIDs(ids...)
+	return _u
+}
+
+// RemoveCreatedCinemas removes "created_cinemas" edges to Cinema entities.
+func (_u *PartnerUpdate) RemoveCreatedCinemas(v ...*Cinema) *PartnerUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveCreatedCinemaIDs(ids...)
+}
+
+// ClearUpdatedCinemas clears all "updated_cinemas" edges to the Cinema entity.
+func (_u *PartnerUpdate) ClearUpdatedCinemas() *PartnerUpdate {
+	_u.mutation.ClearUpdatedCinemas()
+	return _u
+}
+
+// RemoveUpdatedCinemaIDs removes the "updated_cinemas" edge to Cinema entities by IDs.
+func (_u *PartnerUpdate) RemoveUpdatedCinemaIDs(ids ...uuid.UUID) *PartnerUpdate {
+	_u.mutation.RemoveUpdatedCinemaIDs(ids...)
+	return _u
+}
+
+// RemoveUpdatedCinemas removes "updated_cinemas" edges to Cinema entities.
+func (_u *PartnerUpdate) RemoveUpdatedCinemas(v ...*Cinema) *PartnerUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveUpdatedCinemaIDs(ids...)
+}
+
+// ClearCinemaSeats clears all "cinema_seats" edges to the CinemaSeat entity.
+func (_u *PartnerUpdate) ClearCinemaSeats() *PartnerUpdate {
+	_u.mutation.ClearCinemaSeats()
+	return _u
+}
+
+// RemoveCinemaSeatIDs removes the "cinema_seats" edge to CinemaSeat entities by IDs.
+func (_u *PartnerUpdate) RemoveCinemaSeatIDs(ids ...uuid.UUID) *PartnerUpdate {
+	_u.mutation.RemoveCinemaSeatIDs(ids...)
+	return _u
+}
+
+// RemoveCinemaSeats removes "cinema_seats" edges to CinemaSeat entities.
+func (_u *PartnerUpdate) RemoveCinemaSeats(v ...*CinemaSeat) *PartnerUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveCinemaSeatIDs(ids...)
 }
 
 // Save executes the query and returns the number of nodes affected by the update operation.
@@ -1163,6 +1273,141 @@ func (_u *PartnerUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
+	if _u.mutation.CreatedCinemasCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.CreatedCinemasTable,
+			Columns: []string{partner.CreatedCinemasColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cinema.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedCreatedCinemasIDs(); len(nodes) > 0 && !_u.mutation.CreatedCinemasCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.CreatedCinemasTable,
+			Columns: []string{partner.CreatedCinemasColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cinema.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.CreatedCinemasIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.CreatedCinemasTable,
+			Columns: []string{partner.CreatedCinemasColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cinema.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.UpdatedCinemasCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.UpdatedCinemasTable,
+			Columns: []string{partner.UpdatedCinemasColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cinema.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedUpdatedCinemasIDs(); len(nodes) > 0 && !_u.mutation.UpdatedCinemasCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.UpdatedCinemasTable,
+			Columns: []string{partner.UpdatedCinemasColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cinema.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.UpdatedCinemasIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.UpdatedCinemasTable,
+			Columns: []string{partner.UpdatedCinemasColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cinema.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.CinemaSeatsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.CinemaSeatsTable,
+			Columns: []string{partner.CinemaSeatsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cinemaseat.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedCinemaSeatsIDs(); len(nodes) > 0 && !_u.mutation.CinemaSeatsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.CinemaSeatsTable,
+			Columns: []string{partner.CinemaSeatsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cinemaseat.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.CinemaSeatsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.CinemaSeatsTable,
+			Columns: []string{partner.CinemaSeatsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cinemaseat.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
 	_spec.AddModifiers(_u.modifiers...)
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
@@ -1410,6 +1655,51 @@ func (_u *PartnerUpdateOne) AddAddedReviewers(v ...*Reviewer) *PartnerUpdateOne 
 		ids[i] = v[i].ID
 	}
 	return _u.AddAddedReviewerIDs(ids...)
+}
+
+// AddCreatedCinemaIDs adds the "created_cinemas" edge to the Cinema entity by IDs.
+func (_u *PartnerUpdateOne) AddCreatedCinemaIDs(ids ...uuid.UUID) *PartnerUpdateOne {
+	_u.mutation.AddCreatedCinemaIDs(ids...)
+	return _u
+}
+
+// AddCreatedCinemas adds the "created_cinemas" edges to the Cinema entity.
+func (_u *PartnerUpdateOne) AddCreatedCinemas(v ...*Cinema) *PartnerUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddCreatedCinemaIDs(ids...)
+}
+
+// AddUpdatedCinemaIDs adds the "updated_cinemas" edge to the Cinema entity by IDs.
+func (_u *PartnerUpdateOne) AddUpdatedCinemaIDs(ids ...uuid.UUID) *PartnerUpdateOne {
+	_u.mutation.AddUpdatedCinemaIDs(ids...)
+	return _u
+}
+
+// AddUpdatedCinemas adds the "updated_cinemas" edges to the Cinema entity.
+func (_u *PartnerUpdateOne) AddUpdatedCinemas(v ...*Cinema) *PartnerUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddUpdatedCinemaIDs(ids...)
+}
+
+// AddCinemaSeatIDs adds the "cinema_seats" edge to the CinemaSeat entity by IDs.
+func (_u *PartnerUpdateOne) AddCinemaSeatIDs(ids ...uuid.UUID) *PartnerUpdateOne {
+	_u.mutation.AddCinemaSeatIDs(ids...)
+	return _u
+}
+
+// AddCinemaSeats adds the "cinema_seats" edges to the CinemaSeat entity.
+func (_u *PartnerUpdateOne) AddCinemaSeats(v ...*CinemaSeat) *PartnerUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.AddCinemaSeatIDs(ids...)
 }
 
 // Mutation returns the PartnerMutation object of the builder.
@@ -1673,6 +1963,69 @@ func (_u *PartnerUpdateOne) RemoveAddedReviewers(v ...*Reviewer) *PartnerUpdateO
 		ids[i] = v[i].ID
 	}
 	return _u.RemoveAddedReviewerIDs(ids...)
+}
+
+// ClearCreatedCinemas clears all "created_cinemas" edges to the Cinema entity.
+func (_u *PartnerUpdateOne) ClearCreatedCinemas() *PartnerUpdateOne {
+	_u.mutation.ClearCreatedCinemas()
+	return _u
+}
+
+// RemoveCreatedCinemaIDs removes the "created_cinemas" edge to Cinema entities by IDs.
+func (_u *PartnerUpdateOne) RemoveCreatedCinemaIDs(ids ...uuid.UUID) *PartnerUpdateOne {
+	_u.mutation.RemoveCreatedCinemaIDs(ids...)
+	return _u
+}
+
+// RemoveCreatedCinemas removes "created_cinemas" edges to Cinema entities.
+func (_u *PartnerUpdateOne) RemoveCreatedCinemas(v ...*Cinema) *PartnerUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveCreatedCinemaIDs(ids...)
+}
+
+// ClearUpdatedCinemas clears all "updated_cinemas" edges to the Cinema entity.
+func (_u *PartnerUpdateOne) ClearUpdatedCinemas() *PartnerUpdateOne {
+	_u.mutation.ClearUpdatedCinemas()
+	return _u
+}
+
+// RemoveUpdatedCinemaIDs removes the "updated_cinemas" edge to Cinema entities by IDs.
+func (_u *PartnerUpdateOne) RemoveUpdatedCinemaIDs(ids ...uuid.UUID) *PartnerUpdateOne {
+	_u.mutation.RemoveUpdatedCinemaIDs(ids...)
+	return _u
+}
+
+// RemoveUpdatedCinemas removes "updated_cinemas" edges to Cinema entities.
+func (_u *PartnerUpdateOne) RemoveUpdatedCinemas(v ...*Cinema) *PartnerUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveUpdatedCinemaIDs(ids...)
+}
+
+// ClearCinemaSeats clears all "cinema_seats" edges to the CinemaSeat entity.
+func (_u *PartnerUpdateOne) ClearCinemaSeats() *PartnerUpdateOne {
+	_u.mutation.ClearCinemaSeats()
+	return _u
+}
+
+// RemoveCinemaSeatIDs removes the "cinema_seats" edge to CinemaSeat entities by IDs.
+func (_u *PartnerUpdateOne) RemoveCinemaSeatIDs(ids ...uuid.UUID) *PartnerUpdateOne {
+	_u.mutation.RemoveCinemaSeatIDs(ids...)
+	return _u
+}
+
+// RemoveCinemaSeats removes "cinema_seats" edges to CinemaSeat entities.
+func (_u *PartnerUpdateOne) RemoveCinemaSeats(v ...*CinemaSeat) *PartnerUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveCinemaSeatIDs(ids...)
 }
 
 // Where appends a list predicates to the PartnerUpdate builder.
@@ -2333,6 +2686,141 @@ func (_u *PartnerUpdateOne) sqlSave(ctx context.Context) (_node *Partner, err er
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(reviewer.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.CreatedCinemasCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.CreatedCinemasTable,
+			Columns: []string{partner.CreatedCinemasColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cinema.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedCreatedCinemasIDs(); len(nodes) > 0 && !_u.mutation.CreatedCinemasCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.CreatedCinemasTable,
+			Columns: []string{partner.CreatedCinemasColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cinema.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.CreatedCinemasIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.CreatedCinemasTable,
+			Columns: []string{partner.CreatedCinemasColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cinema.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.UpdatedCinemasCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.UpdatedCinemasTable,
+			Columns: []string{partner.UpdatedCinemasColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cinema.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedUpdatedCinemasIDs(); len(nodes) > 0 && !_u.mutation.UpdatedCinemasCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.UpdatedCinemasTable,
+			Columns: []string{partner.UpdatedCinemasColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cinema.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.UpdatedCinemasIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.UpdatedCinemasTable,
+			Columns: []string{partner.UpdatedCinemasColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cinema.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Add = append(_spec.Edges.Add, edge)
+	}
+	if _u.mutation.CinemaSeatsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.CinemaSeatsTable,
+			Columns: []string{partner.CinemaSeatsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cinemaseat.FieldID, field.TypeUUID),
+			},
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.RemovedCinemaSeatsIDs(); len(nodes) > 0 && !_u.mutation.CinemaSeatsCleared() {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.CinemaSeatsTable,
+			Columns: []string{partner.CinemaSeatsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cinemaseat.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.CinemaSeatsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.CinemaSeatsTable,
+			Columns: []string{partner.CinemaSeatsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cinemaseat.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

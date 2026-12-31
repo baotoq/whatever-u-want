@@ -13,6 +13,8 @@ import (
 	"entgo.io/ent/dialect/sql"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
 	"github.com/baotoq/whatever-u-want/ent/branch"
+	"github.com/baotoq/whatever-u-want/ent/cinema"
+	"github.com/baotoq/whatever-u-want/ent/cinemaseat"
 	"github.com/baotoq/whatever-u-want/ent/dateplan"
 	"github.com/baotoq/whatever-u-want/ent/lookupquota"
 	"github.com/baotoq/whatever-u-want/ent/mealphoto"
@@ -43,6 +45,8 @@ const (
 	// Node types.
 	TypeBlacklistEntry = "BlacklistEntry"
 	TypeBranch         = "Branch"
+	TypeCinema         = "Cinema"
+	TypeCinemaSeat     = "CinemaSeat"
 	TypeDatePlan       = "DatePlan"
 	TypeDroppedPhoto   = "DroppedPhoto"
 	TypeLookupQuota    = "LookupQuota"
@@ -1912,6 +1916,2121 @@ func (m *BranchMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown Branch edge %s", name)
+}
+
+// CinemaMutation represents an operation that mutates the Cinema nodes in the graph.
+type CinemaMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *uuid.UUID
+	name           *string
+	area           *string
+	maps_url       *string
+	traits         *[]string
+	appendtraits   []string
+	note           *string
+	created_at     *time.Time
+	updated_at     *time.Time
+	removed_at     *time.Time
+	clearedFields  map[string]struct{}
+	creator        *int
+	clearedcreator bool
+	updater        *int
+	clearedupdater bool
+	seats          map[uuid.UUID]struct{}
+	removedseats   map[uuid.UUID]struct{}
+	clearedseats   bool
+	done           bool
+	oldValue       func(context.Context) (*Cinema, error)
+	predicates     []predicate.Cinema
+}
+
+var _ ent.Mutation = (*CinemaMutation)(nil)
+
+// cinemaOption allows management of the mutation configuration using functional options.
+type cinemaOption func(*CinemaMutation)
+
+// newCinemaMutation creates new mutation for the Cinema entity.
+func newCinemaMutation(c config, op Op, opts ...cinemaOption) *CinemaMutation {
+	m := &CinemaMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeCinema,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withCinemaID sets the ID field of the mutation.
+func withCinemaID(id uuid.UUID) cinemaOption {
+	return func(m *CinemaMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *Cinema
+		)
+		m.oldValue = func(ctx context.Context) (*Cinema, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().Cinema.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withCinema sets the old Cinema of the mutation.
+func withCinema(node *Cinema) cinemaOption {
+	return func(m *CinemaMutation) {
+		m.oldValue = func(context.Context) (*Cinema, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m CinemaMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m CinemaMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of Cinema entities.
+func (m *CinemaMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *CinemaMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *CinemaMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().Cinema.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetName sets the "name" field.
+func (m *CinemaMutation) SetName(s string) {
+	m.name = &s
+}
+
+// Name returns the value of the "name" field in the mutation.
+func (m *CinemaMutation) Name() (r string, exists bool) {
+	v := m.name
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldName returns the old "name" field's value of the Cinema entity.
+// If the Cinema object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CinemaMutation) OldName(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldName is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldName requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldName: %w", err)
+	}
+	return oldValue.Name, nil
+}
+
+// ResetName resets all changes to the "name" field.
+func (m *CinemaMutation) ResetName() {
+	m.name = nil
+}
+
+// SetArea sets the "area" field.
+func (m *CinemaMutation) SetArea(s string) {
+	m.area = &s
+}
+
+// Area returns the value of the "area" field in the mutation.
+func (m *CinemaMutation) Area() (r string, exists bool) {
+	v := m.area
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldArea returns the old "area" field's value of the Cinema entity.
+// If the Cinema object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CinemaMutation) OldArea(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldArea is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldArea requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldArea: %w", err)
+	}
+	return oldValue.Area, nil
+}
+
+// ResetArea resets all changes to the "area" field.
+func (m *CinemaMutation) ResetArea() {
+	m.area = nil
+}
+
+// SetMapsURL sets the "maps_url" field.
+func (m *CinemaMutation) SetMapsURL(s string) {
+	m.maps_url = &s
+}
+
+// MapsURL returns the value of the "maps_url" field in the mutation.
+func (m *CinemaMutation) MapsURL() (r string, exists bool) {
+	v := m.maps_url
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldMapsURL returns the old "maps_url" field's value of the Cinema entity.
+// If the Cinema object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CinemaMutation) OldMapsURL(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldMapsURL is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldMapsURL requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldMapsURL: %w", err)
+	}
+	return oldValue.MapsURL, nil
+}
+
+// ResetMapsURL resets all changes to the "maps_url" field.
+func (m *CinemaMutation) ResetMapsURL() {
+	m.maps_url = nil
+}
+
+// SetTraits sets the "traits" field.
+func (m *CinemaMutation) SetTraits(s []string) {
+	m.traits = &s
+	m.appendtraits = nil
+}
+
+// Traits returns the value of the "traits" field in the mutation.
+func (m *CinemaMutation) Traits() (r []string, exists bool) {
+	v := m.traits
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldTraits returns the old "traits" field's value of the Cinema entity.
+// If the Cinema object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CinemaMutation) OldTraits(ctx context.Context) (v []string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldTraits is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldTraits requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldTraits: %w", err)
+	}
+	return oldValue.Traits, nil
+}
+
+// AppendTraits adds s to the "traits" field.
+func (m *CinemaMutation) AppendTraits(s []string) {
+	m.appendtraits = append(m.appendtraits, s...)
+}
+
+// AppendedTraits returns the list of values that were appended to the "traits" field in this mutation.
+func (m *CinemaMutation) AppendedTraits() ([]string, bool) {
+	if len(m.appendtraits) == 0 {
+		return nil, false
+	}
+	return m.appendtraits, true
+}
+
+// ResetTraits resets all changes to the "traits" field.
+func (m *CinemaMutation) ResetTraits() {
+	m.traits = nil
+	m.appendtraits = nil
+}
+
+// SetNote sets the "note" field.
+func (m *CinemaMutation) SetNote(s string) {
+	m.note = &s
+}
+
+// Note returns the value of the "note" field in the mutation.
+func (m *CinemaMutation) Note() (r string, exists bool) {
+	v := m.note
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNote returns the old "note" field's value of the Cinema entity.
+// If the Cinema object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CinemaMutation) OldNote(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNote is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNote requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNote: %w", err)
+	}
+	return oldValue.Note, nil
+}
+
+// ResetNote resets all changes to the "note" field.
+func (m *CinemaMutation) ResetNote() {
+	m.note = nil
+}
+
+// SetCreatedBy sets the "created_by" field.
+func (m *CinemaMutation) SetCreatedBy(i int) {
+	m.creator = &i
+}
+
+// CreatedBy returns the value of the "created_by" field in the mutation.
+func (m *CinemaMutation) CreatedBy() (r int, exists bool) {
+	v := m.creator
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedBy returns the old "created_by" field's value of the Cinema entity.
+// If the Cinema object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CinemaMutation) OldCreatedBy(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedBy: %w", err)
+	}
+	return oldValue.CreatedBy, nil
+}
+
+// ResetCreatedBy resets all changes to the "created_by" field.
+func (m *CinemaMutation) ResetCreatedBy() {
+	m.creator = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *CinemaMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *CinemaMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the Cinema entity.
+// If the Cinema object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CinemaMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *CinemaMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetUpdatedBy sets the "updated_by" field.
+func (m *CinemaMutation) SetUpdatedBy(i int) {
+	m.updater = &i
+}
+
+// UpdatedBy returns the value of the "updated_by" field in the mutation.
+func (m *CinemaMutation) UpdatedBy() (r int, exists bool) {
+	v := m.updater
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedBy returns the old "updated_by" field's value of the Cinema entity.
+// If the Cinema object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CinemaMutation) OldUpdatedBy(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedBy: %w", err)
+	}
+	return oldValue.UpdatedBy, nil
+}
+
+// ResetUpdatedBy resets all changes to the "updated_by" field.
+func (m *CinemaMutation) ResetUpdatedBy() {
+	m.updater = nil
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (m *CinemaMutation) SetUpdatedAt(t time.Time) {
+	m.updated_at = &t
+}
+
+// UpdatedAt returns the value of the "updated_at" field in the mutation.
+func (m *CinemaMutation) UpdatedAt() (r time.Time, exists bool) {
+	v := m.updated_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUpdatedAt returns the old "updated_at" field's value of the Cinema entity.
+// If the Cinema object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CinemaMutation) OldUpdatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUpdatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUpdatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUpdatedAt: %w", err)
+	}
+	return oldValue.UpdatedAt, nil
+}
+
+// ResetUpdatedAt resets all changes to the "updated_at" field.
+func (m *CinemaMutation) ResetUpdatedAt() {
+	m.updated_at = nil
+}
+
+// SetRemovedAt sets the "removed_at" field.
+func (m *CinemaMutation) SetRemovedAt(t time.Time) {
+	m.removed_at = &t
+}
+
+// RemovedAt returns the value of the "removed_at" field in the mutation.
+func (m *CinemaMutation) RemovedAt() (r time.Time, exists bool) {
+	v := m.removed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemovedAt returns the old "removed_at" field's value of the Cinema entity.
+// If the Cinema object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CinemaMutation) OldRemovedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemovedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemovedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemovedAt: %w", err)
+	}
+	return oldValue.RemovedAt, nil
+}
+
+// ClearRemovedAt clears the value of the "removed_at" field.
+func (m *CinemaMutation) ClearRemovedAt() {
+	m.removed_at = nil
+	m.clearedFields[cinema.FieldRemovedAt] = struct{}{}
+}
+
+// RemovedAtCleared returns if the "removed_at" field was cleared in this mutation.
+func (m *CinemaMutation) RemovedAtCleared() bool {
+	_, ok := m.clearedFields[cinema.FieldRemovedAt]
+	return ok
+}
+
+// ResetRemovedAt resets all changes to the "removed_at" field.
+func (m *CinemaMutation) ResetRemovedAt() {
+	m.removed_at = nil
+	delete(m.clearedFields, cinema.FieldRemovedAt)
+}
+
+// SetCreatorID sets the "creator" edge to the Partner entity by id.
+func (m *CinemaMutation) SetCreatorID(id int) {
+	m.creator = &id
+}
+
+// ClearCreator clears the "creator" edge to the Partner entity.
+func (m *CinemaMutation) ClearCreator() {
+	m.clearedcreator = true
+	m.clearedFields[cinema.FieldCreatedBy] = struct{}{}
+}
+
+// CreatorCleared reports if the "creator" edge to the Partner entity was cleared.
+func (m *CinemaMutation) CreatorCleared() bool {
+	return m.clearedcreator
+}
+
+// CreatorID returns the "creator" edge ID in the mutation.
+func (m *CinemaMutation) CreatorID() (id int, exists bool) {
+	if m.creator != nil {
+		return *m.creator, true
+	}
+	return
+}
+
+// CreatorIDs returns the "creator" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// CreatorID instead. It exists only for internal usage by the builders.
+func (m *CinemaMutation) CreatorIDs() (ids []int) {
+	if id := m.creator; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetCreator resets all changes to the "creator" edge.
+func (m *CinemaMutation) ResetCreator() {
+	m.creator = nil
+	m.clearedcreator = false
+}
+
+// SetUpdaterID sets the "updater" edge to the Partner entity by id.
+func (m *CinemaMutation) SetUpdaterID(id int) {
+	m.updater = &id
+}
+
+// ClearUpdater clears the "updater" edge to the Partner entity.
+func (m *CinemaMutation) ClearUpdater() {
+	m.clearedupdater = true
+	m.clearedFields[cinema.FieldUpdatedBy] = struct{}{}
+}
+
+// UpdaterCleared reports if the "updater" edge to the Partner entity was cleared.
+func (m *CinemaMutation) UpdaterCleared() bool {
+	return m.clearedupdater
+}
+
+// UpdaterID returns the "updater" edge ID in the mutation.
+func (m *CinemaMutation) UpdaterID() (id int, exists bool) {
+	if m.updater != nil {
+		return *m.updater, true
+	}
+	return
+}
+
+// UpdaterIDs returns the "updater" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// UpdaterID instead. It exists only for internal usage by the builders.
+func (m *CinemaMutation) UpdaterIDs() (ids []int) {
+	if id := m.updater; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetUpdater resets all changes to the "updater" edge.
+func (m *CinemaMutation) ResetUpdater() {
+	m.updater = nil
+	m.clearedupdater = false
+}
+
+// AddSeatIDs adds the "seats" edge to the CinemaSeat entity by ids.
+func (m *CinemaMutation) AddSeatIDs(ids ...uuid.UUID) {
+	if m.seats == nil {
+		m.seats = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.seats[ids[i]] = struct{}{}
+	}
+}
+
+// ClearSeats clears the "seats" edge to the CinemaSeat entity.
+func (m *CinemaMutation) ClearSeats() {
+	m.clearedseats = true
+}
+
+// SeatsCleared reports if the "seats" edge to the CinemaSeat entity was cleared.
+func (m *CinemaMutation) SeatsCleared() bool {
+	return m.clearedseats
+}
+
+// RemoveSeatIDs removes the "seats" edge to the CinemaSeat entity by IDs.
+func (m *CinemaMutation) RemoveSeatIDs(ids ...uuid.UUID) {
+	if m.removedseats == nil {
+		m.removedseats = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.seats, ids[i])
+		m.removedseats[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedSeats returns the removed IDs of the "seats" edge to the CinemaSeat entity.
+func (m *CinemaMutation) RemovedSeatsIDs() (ids []uuid.UUID) {
+	for id := range m.removedseats {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// SeatsIDs returns the "seats" edge IDs in the mutation.
+func (m *CinemaMutation) SeatsIDs() (ids []uuid.UUID) {
+	for id := range m.seats {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetSeats resets all changes to the "seats" edge.
+func (m *CinemaMutation) ResetSeats() {
+	m.seats = nil
+	m.clearedseats = false
+	m.removedseats = nil
+}
+
+// Where appends a list predicates to the CinemaMutation builder.
+func (m *CinemaMutation) Where(ps ...predicate.Cinema) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the CinemaMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *CinemaMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.Cinema, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *CinemaMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *CinemaMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (Cinema).
+func (m *CinemaMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *CinemaMutation) Fields() []string {
+	fields := make([]string, 0, 10)
+	if m.name != nil {
+		fields = append(fields, cinema.FieldName)
+	}
+	if m.area != nil {
+		fields = append(fields, cinema.FieldArea)
+	}
+	if m.maps_url != nil {
+		fields = append(fields, cinema.FieldMapsURL)
+	}
+	if m.traits != nil {
+		fields = append(fields, cinema.FieldTraits)
+	}
+	if m.note != nil {
+		fields = append(fields, cinema.FieldNote)
+	}
+	if m.creator != nil {
+		fields = append(fields, cinema.FieldCreatedBy)
+	}
+	if m.created_at != nil {
+		fields = append(fields, cinema.FieldCreatedAt)
+	}
+	if m.updater != nil {
+		fields = append(fields, cinema.FieldUpdatedBy)
+	}
+	if m.updated_at != nil {
+		fields = append(fields, cinema.FieldUpdatedAt)
+	}
+	if m.removed_at != nil {
+		fields = append(fields, cinema.FieldRemovedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *CinemaMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case cinema.FieldName:
+		return m.Name()
+	case cinema.FieldArea:
+		return m.Area()
+	case cinema.FieldMapsURL:
+		return m.MapsURL()
+	case cinema.FieldTraits:
+		return m.Traits()
+	case cinema.FieldNote:
+		return m.Note()
+	case cinema.FieldCreatedBy:
+		return m.CreatedBy()
+	case cinema.FieldCreatedAt:
+		return m.CreatedAt()
+	case cinema.FieldUpdatedBy:
+		return m.UpdatedBy()
+	case cinema.FieldUpdatedAt:
+		return m.UpdatedAt()
+	case cinema.FieldRemovedAt:
+		return m.RemovedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *CinemaMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case cinema.FieldName:
+		return m.OldName(ctx)
+	case cinema.FieldArea:
+		return m.OldArea(ctx)
+	case cinema.FieldMapsURL:
+		return m.OldMapsURL(ctx)
+	case cinema.FieldTraits:
+		return m.OldTraits(ctx)
+	case cinema.FieldNote:
+		return m.OldNote(ctx)
+	case cinema.FieldCreatedBy:
+		return m.OldCreatedBy(ctx)
+	case cinema.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case cinema.FieldUpdatedBy:
+		return m.OldUpdatedBy(ctx)
+	case cinema.FieldUpdatedAt:
+		return m.OldUpdatedAt(ctx)
+	case cinema.FieldRemovedAt:
+		return m.OldRemovedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown Cinema field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *CinemaMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case cinema.FieldName:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetName(v)
+		return nil
+	case cinema.FieldArea:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetArea(v)
+		return nil
+	case cinema.FieldMapsURL:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetMapsURL(v)
+		return nil
+	case cinema.FieldTraits:
+		v, ok := value.([]string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetTraits(v)
+		return nil
+	case cinema.FieldNote:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNote(v)
+		return nil
+	case cinema.FieldCreatedBy:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedBy(v)
+		return nil
+	case cinema.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case cinema.FieldUpdatedBy:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedBy(v)
+		return nil
+	case cinema.FieldUpdatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUpdatedAt(v)
+		return nil
+	case cinema.FieldRemovedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemovedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown Cinema field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *CinemaMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *CinemaMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *CinemaMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown Cinema numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *CinemaMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(cinema.FieldRemovedAt) {
+		fields = append(fields, cinema.FieldRemovedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *CinemaMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *CinemaMutation) ClearField(name string) error {
+	switch name {
+	case cinema.FieldRemovedAt:
+		m.ClearRemovedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown Cinema nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *CinemaMutation) ResetField(name string) error {
+	switch name {
+	case cinema.FieldName:
+		m.ResetName()
+		return nil
+	case cinema.FieldArea:
+		m.ResetArea()
+		return nil
+	case cinema.FieldMapsURL:
+		m.ResetMapsURL()
+		return nil
+	case cinema.FieldTraits:
+		m.ResetTraits()
+		return nil
+	case cinema.FieldNote:
+		m.ResetNote()
+		return nil
+	case cinema.FieldCreatedBy:
+		m.ResetCreatedBy()
+		return nil
+	case cinema.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case cinema.FieldUpdatedBy:
+		m.ResetUpdatedBy()
+		return nil
+	case cinema.FieldUpdatedAt:
+		m.ResetUpdatedAt()
+		return nil
+	case cinema.FieldRemovedAt:
+		m.ResetRemovedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown Cinema field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *CinemaMutation) AddedEdges() []string {
+	edges := make([]string, 0, 3)
+	if m.creator != nil {
+		edges = append(edges, cinema.EdgeCreator)
+	}
+	if m.updater != nil {
+		edges = append(edges, cinema.EdgeUpdater)
+	}
+	if m.seats != nil {
+		edges = append(edges, cinema.EdgeSeats)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *CinemaMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case cinema.EdgeCreator:
+		if id := m.creator; id != nil {
+			return []ent.Value{*id}
+		}
+	case cinema.EdgeUpdater:
+		if id := m.updater; id != nil {
+			return []ent.Value{*id}
+		}
+	case cinema.EdgeSeats:
+		ids := make([]ent.Value, 0, len(m.seats))
+		for id := range m.seats {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *CinemaMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 3)
+	if m.removedseats != nil {
+		edges = append(edges, cinema.EdgeSeats)
+	}
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *CinemaMutation) RemovedIDs(name string) []ent.Value {
+	switch name {
+	case cinema.EdgeSeats:
+		ids := make([]ent.Value, 0, len(m.removedseats))
+		for id := range m.removedseats {
+			ids = append(ids, id)
+		}
+		return ids
+	}
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *CinemaMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 3)
+	if m.clearedcreator {
+		edges = append(edges, cinema.EdgeCreator)
+	}
+	if m.clearedupdater {
+		edges = append(edges, cinema.EdgeUpdater)
+	}
+	if m.clearedseats {
+		edges = append(edges, cinema.EdgeSeats)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *CinemaMutation) EdgeCleared(name string) bool {
+	switch name {
+	case cinema.EdgeCreator:
+		return m.clearedcreator
+	case cinema.EdgeUpdater:
+		return m.clearedupdater
+	case cinema.EdgeSeats:
+		return m.clearedseats
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *CinemaMutation) ClearEdge(name string) error {
+	switch name {
+	case cinema.EdgeCreator:
+		m.ClearCreator()
+		return nil
+	case cinema.EdgeUpdater:
+		m.ClearUpdater()
+		return nil
+	}
+	return fmt.Errorf("unknown Cinema unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *CinemaMutation) ResetEdge(name string) error {
+	switch name {
+	case cinema.EdgeCreator:
+		m.ResetCreator()
+		return nil
+	case cinema.EdgeUpdater:
+		m.ResetUpdater()
+		return nil
+	case cinema.EdgeSeats:
+		m.ResetSeats()
+		return nil
+	}
+	return fmt.Errorf("unknown Cinema edge %s", name)
+}
+
+// CinemaSeatMutation represents an operation that mutates the CinemaSeat nodes in the graph.
+type CinemaSeatMutation struct {
+	config
+	op             Op
+	typ            string
+	id             *uuid.UUID
+	room           *string
+	room_size      *cinemaseat.RoomSize
+	row            *string
+	numbers        *[]int
+	appendnumbers  []int
+	distance       *cinemaseat.Distance
+	off_side       *bool
+	note           *string
+	created_at     *time.Time
+	removed_at     *time.Time
+	clearedFields  map[string]struct{}
+	cinema         *uuid.UUID
+	clearedcinema  bool
+	creator        *int
+	clearedcreator bool
+	done           bool
+	oldValue       func(context.Context) (*CinemaSeat, error)
+	predicates     []predicate.CinemaSeat
+}
+
+var _ ent.Mutation = (*CinemaSeatMutation)(nil)
+
+// cinemaseatOption allows management of the mutation configuration using functional options.
+type cinemaseatOption func(*CinemaSeatMutation)
+
+// newCinemaSeatMutation creates new mutation for the CinemaSeat entity.
+func newCinemaSeatMutation(c config, op Op, opts ...cinemaseatOption) *CinemaSeatMutation {
+	m := &CinemaSeatMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeCinemaSeat,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withCinemaSeatID sets the ID field of the mutation.
+func withCinemaSeatID(id uuid.UUID) cinemaseatOption {
+	return func(m *CinemaSeatMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *CinemaSeat
+		)
+		m.oldValue = func(ctx context.Context) (*CinemaSeat, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().CinemaSeat.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withCinemaSeat sets the old CinemaSeat of the mutation.
+func withCinemaSeat(node *CinemaSeat) cinemaseatOption {
+	return func(m *CinemaSeatMutation) {
+		m.oldValue = func(context.Context) (*CinemaSeat, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m CinemaSeatMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m CinemaSeatMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of CinemaSeat entities.
+func (m *CinemaSeatMutation) SetID(id uuid.UUID) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *CinemaSeatMutation) ID() (id uuid.UUID, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *CinemaSeatMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []uuid.UUID{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().CinemaSeat.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetCinemaID sets the "cinema_id" field.
+func (m *CinemaSeatMutation) SetCinemaID(u uuid.UUID) {
+	m.cinema = &u
+}
+
+// CinemaID returns the value of the "cinema_id" field in the mutation.
+func (m *CinemaSeatMutation) CinemaID() (r uuid.UUID, exists bool) {
+	v := m.cinema
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCinemaID returns the old "cinema_id" field's value of the CinemaSeat entity.
+// If the CinemaSeat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CinemaSeatMutation) OldCinemaID(ctx context.Context) (v uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCinemaID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCinemaID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCinemaID: %w", err)
+	}
+	return oldValue.CinemaID, nil
+}
+
+// ResetCinemaID resets all changes to the "cinema_id" field.
+func (m *CinemaSeatMutation) ResetCinemaID() {
+	m.cinema = nil
+}
+
+// SetRoom sets the "room" field.
+func (m *CinemaSeatMutation) SetRoom(s string) {
+	m.room = &s
+}
+
+// Room returns the value of the "room" field in the mutation.
+func (m *CinemaSeatMutation) Room() (r string, exists bool) {
+	v := m.room
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRoom returns the old "room" field's value of the CinemaSeat entity.
+// If the CinemaSeat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CinemaSeatMutation) OldRoom(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRoom is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRoom requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRoom: %w", err)
+	}
+	return oldValue.Room, nil
+}
+
+// ResetRoom resets all changes to the "room" field.
+func (m *CinemaSeatMutation) ResetRoom() {
+	m.room = nil
+}
+
+// SetRoomSize sets the "room_size" field.
+func (m *CinemaSeatMutation) SetRoomSize(cs cinemaseat.RoomSize) {
+	m.room_size = &cs
+}
+
+// RoomSize returns the value of the "room_size" field in the mutation.
+func (m *CinemaSeatMutation) RoomSize() (r cinemaseat.RoomSize, exists bool) {
+	v := m.room_size
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRoomSize returns the old "room_size" field's value of the CinemaSeat entity.
+// If the CinemaSeat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CinemaSeatMutation) OldRoomSize(ctx context.Context) (v *cinemaseat.RoomSize, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRoomSize is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRoomSize requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRoomSize: %w", err)
+	}
+	return oldValue.RoomSize, nil
+}
+
+// ClearRoomSize clears the value of the "room_size" field.
+func (m *CinemaSeatMutation) ClearRoomSize() {
+	m.room_size = nil
+	m.clearedFields[cinemaseat.FieldRoomSize] = struct{}{}
+}
+
+// RoomSizeCleared returns if the "room_size" field was cleared in this mutation.
+func (m *CinemaSeatMutation) RoomSizeCleared() bool {
+	_, ok := m.clearedFields[cinemaseat.FieldRoomSize]
+	return ok
+}
+
+// ResetRoomSize resets all changes to the "room_size" field.
+func (m *CinemaSeatMutation) ResetRoomSize() {
+	m.room_size = nil
+	delete(m.clearedFields, cinemaseat.FieldRoomSize)
+}
+
+// SetRow sets the "row" field.
+func (m *CinemaSeatMutation) SetRow(s string) {
+	m.row = &s
+}
+
+// Row returns the value of the "row" field in the mutation.
+func (m *CinemaSeatMutation) Row() (r string, exists bool) {
+	v := m.row
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRow returns the old "row" field's value of the CinemaSeat entity.
+// If the CinemaSeat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CinemaSeatMutation) OldRow(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRow is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRow requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRow: %w", err)
+	}
+	return oldValue.Row, nil
+}
+
+// ResetRow resets all changes to the "row" field.
+func (m *CinemaSeatMutation) ResetRow() {
+	m.row = nil
+}
+
+// SetNumbers sets the "numbers" field.
+func (m *CinemaSeatMutation) SetNumbers(i []int) {
+	m.numbers = &i
+	m.appendnumbers = nil
+}
+
+// Numbers returns the value of the "numbers" field in the mutation.
+func (m *CinemaSeatMutation) Numbers() (r []int, exists bool) {
+	v := m.numbers
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNumbers returns the old "numbers" field's value of the CinemaSeat entity.
+// If the CinemaSeat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CinemaSeatMutation) OldNumbers(ctx context.Context) (v []int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNumbers is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNumbers requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNumbers: %w", err)
+	}
+	return oldValue.Numbers, nil
+}
+
+// AppendNumbers adds i to the "numbers" field.
+func (m *CinemaSeatMutation) AppendNumbers(i []int) {
+	m.appendnumbers = append(m.appendnumbers, i...)
+}
+
+// AppendedNumbers returns the list of values that were appended to the "numbers" field in this mutation.
+func (m *CinemaSeatMutation) AppendedNumbers() ([]int, bool) {
+	if len(m.appendnumbers) == 0 {
+		return nil, false
+	}
+	return m.appendnumbers, true
+}
+
+// ResetNumbers resets all changes to the "numbers" field.
+func (m *CinemaSeatMutation) ResetNumbers() {
+	m.numbers = nil
+	m.appendnumbers = nil
+}
+
+// SetDistance sets the "distance" field.
+func (m *CinemaSeatMutation) SetDistance(c cinemaseat.Distance) {
+	m.distance = &c
+}
+
+// Distance returns the value of the "distance" field in the mutation.
+func (m *CinemaSeatMutation) Distance() (r cinemaseat.Distance, exists bool) {
+	v := m.distance
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldDistance returns the old "distance" field's value of the CinemaSeat entity.
+// If the CinemaSeat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CinemaSeatMutation) OldDistance(ctx context.Context) (v cinemaseat.Distance, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldDistance is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldDistance requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldDistance: %w", err)
+	}
+	return oldValue.Distance, nil
+}
+
+// ResetDistance resets all changes to the "distance" field.
+func (m *CinemaSeatMutation) ResetDistance() {
+	m.distance = nil
+}
+
+// SetOffSide sets the "off_side" field.
+func (m *CinemaSeatMutation) SetOffSide(b bool) {
+	m.off_side = &b
+}
+
+// OffSide returns the value of the "off_side" field in the mutation.
+func (m *CinemaSeatMutation) OffSide() (r bool, exists bool) {
+	v := m.off_side
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldOffSide returns the old "off_side" field's value of the CinemaSeat entity.
+// If the CinemaSeat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CinemaSeatMutation) OldOffSide(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldOffSide is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldOffSide requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldOffSide: %w", err)
+	}
+	return oldValue.OffSide, nil
+}
+
+// ResetOffSide resets all changes to the "off_side" field.
+func (m *CinemaSeatMutation) ResetOffSide() {
+	m.off_side = nil
+}
+
+// SetNote sets the "note" field.
+func (m *CinemaSeatMutation) SetNote(s string) {
+	m.note = &s
+}
+
+// Note returns the value of the "note" field in the mutation.
+func (m *CinemaSeatMutation) Note() (r string, exists bool) {
+	v := m.note
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldNote returns the old "note" field's value of the CinemaSeat entity.
+// If the CinemaSeat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CinemaSeatMutation) OldNote(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldNote is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldNote requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldNote: %w", err)
+	}
+	return oldValue.Note, nil
+}
+
+// ResetNote resets all changes to the "note" field.
+func (m *CinemaSeatMutation) ResetNote() {
+	m.note = nil
+}
+
+// SetCreatedBy sets the "created_by" field.
+func (m *CinemaSeatMutation) SetCreatedBy(i int) {
+	m.creator = &i
+}
+
+// CreatedBy returns the value of the "created_by" field in the mutation.
+func (m *CinemaSeatMutation) CreatedBy() (r int, exists bool) {
+	v := m.creator
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedBy returns the old "created_by" field's value of the CinemaSeat entity.
+// If the CinemaSeat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CinemaSeatMutation) OldCreatedBy(ctx context.Context) (v int, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedBy is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedBy requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedBy: %w", err)
+	}
+	return oldValue.CreatedBy, nil
+}
+
+// ResetCreatedBy resets all changes to the "created_by" field.
+func (m *CinemaSeatMutation) ResetCreatedBy() {
+	m.creator = nil
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (m *CinemaSeatMutation) SetCreatedAt(t time.Time) {
+	m.created_at = &t
+}
+
+// CreatedAt returns the value of the "created_at" field in the mutation.
+func (m *CinemaSeatMutation) CreatedAt() (r time.Time, exists bool) {
+	v := m.created_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCreatedAt returns the old "created_at" field's value of the CinemaSeat entity.
+// If the CinemaSeat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CinemaSeatMutation) OldCreatedAt(ctx context.Context) (v time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCreatedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCreatedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCreatedAt: %w", err)
+	}
+	return oldValue.CreatedAt, nil
+}
+
+// ResetCreatedAt resets all changes to the "created_at" field.
+func (m *CinemaSeatMutation) ResetCreatedAt() {
+	m.created_at = nil
+}
+
+// SetRemovedAt sets the "removed_at" field.
+func (m *CinemaSeatMutation) SetRemovedAt(t time.Time) {
+	m.removed_at = &t
+}
+
+// RemovedAt returns the value of the "removed_at" field in the mutation.
+func (m *CinemaSeatMutation) RemovedAt() (r time.Time, exists bool) {
+	v := m.removed_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRemovedAt returns the old "removed_at" field's value of the CinemaSeat entity.
+// If the CinemaSeat object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *CinemaSeatMutation) OldRemovedAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRemovedAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRemovedAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRemovedAt: %w", err)
+	}
+	return oldValue.RemovedAt, nil
+}
+
+// ClearRemovedAt clears the value of the "removed_at" field.
+func (m *CinemaSeatMutation) ClearRemovedAt() {
+	m.removed_at = nil
+	m.clearedFields[cinemaseat.FieldRemovedAt] = struct{}{}
+}
+
+// RemovedAtCleared returns if the "removed_at" field was cleared in this mutation.
+func (m *CinemaSeatMutation) RemovedAtCleared() bool {
+	_, ok := m.clearedFields[cinemaseat.FieldRemovedAt]
+	return ok
+}
+
+// ResetRemovedAt resets all changes to the "removed_at" field.
+func (m *CinemaSeatMutation) ResetRemovedAt() {
+	m.removed_at = nil
+	delete(m.clearedFields, cinemaseat.FieldRemovedAt)
+}
+
+// ClearCinema clears the "cinema" edge to the Cinema entity.
+func (m *CinemaSeatMutation) ClearCinema() {
+	m.clearedcinema = true
+	m.clearedFields[cinemaseat.FieldCinemaID] = struct{}{}
+}
+
+// CinemaCleared reports if the "cinema" edge to the Cinema entity was cleared.
+func (m *CinemaSeatMutation) CinemaCleared() bool {
+	return m.clearedcinema
+}
+
+// CinemaIDs returns the "cinema" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// CinemaID instead. It exists only for internal usage by the builders.
+func (m *CinemaSeatMutation) CinemaIDs() (ids []uuid.UUID) {
+	if id := m.cinema; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetCinema resets all changes to the "cinema" edge.
+func (m *CinemaSeatMutation) ResetCinema() {
+	m.cinema = nil
+	m.clearedcinema = false
+}
+
+// SetCreatorID sets the "creator" edge to the Partner entity by id.
+func (m *CinemaSeatMutation) SetCreatorID(id int) {
+	m.creator = &id
+}
+
+// ClearCreator clears the "creator" edge to the Partner entity.
+func (m *CinemaSeatMutation) ClearCreator() {
+	m.clearedcreator = true
+	m.clearedFields[cinemaseat.FieldCreatedBy] = struct{}{}
+}
+
+// CreatorCleared reports if the "creator" edge to the Partner entity was cleared.
+func (m *CinemaSeatMutation) CreatorCleared() bool {
+	return m.clearedcreator
+}
+
+// CreatorID returns the "creator" edge ID in the mutation.
+func (m *CinemaSeatMutation) CreatorID() (id int, exists bool) {
+	if m.creator != nil {
+		return *m.creator, true
+	}
+	return
+}
+
+// CreatorIDs returns the "creator" edge IDs in the mutation.
+// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
+// CreatorID instead. It exists only for internal usage by the builders.
+func (m *CinemaSeatMutation) CreatorIDs() (ids []int) {
+	if id := m.creator; id != nil {
+		ids = append(ids, *id)
+	}
+	return
+}
+
+// ResetCreator resets all changes to the "creator" edge.
+func (m *CinemaSeatMutation) ResetCreator() {
+	m.creator = nil
+	m.clearedcreator = false
+}
+
+// Where appends a list predicates to the CinemaSeatMutation builder.
+func (m *CinemaSeatMutation) Where(ps ...predicate.CinemaSeat) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the CinemaSeatMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *CinemaSeatMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.CinemaSeat, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *CinemaSeatMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *CinemaSeatMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (CinemaSeat).
+func (m *CinemaSeatMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *CinemaSeatMutation) Fields() []string {
+	fields := make([]string, 0, 11)
+	if m.cinema != nil {
+		fields = append(fields, cinemaseat.FieldCinemaID)
+	}
+	if m.room != nil {
+		fields = append(fields, cinemaseat.FieldRoom)
+	}
+	if m.room_size != nil {
+		fields = append(fields, cinemaseat.FieldRoomSize)
+	}
+	if m.row != nil {
+		fields = append(fields, cinemaseat.FieldRow)
+	}
+	if m.numbers != nil {
+		fields = append(fields, cinemaseat.FieldNumbers)
+	}
+	if m.distance != nil {
+		fields = append(fields, cinemaseat.FieldDistance)
+	}
+	if m.off_side != nil {
+		fields = append(fields, cinemaseat.FieldOffSide)
+	}
+	if m.note != nil {
+		fields = append(fields, cinemaseat.FieldNote)
+	}
+	if m.creator != nil {
+		fields = append(fields, cinemaseat.FieldCreatedBy)
+	}
+	if m.created_at != nil {
+		fields = append(fields, cinemaseat.FieldCreatedAt)
+	}
+	if m.removed_at != nil {
+		fields = append(fields, cinemaseat.FieldRemovedAt)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *CinemaSeatMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case cinemaseat.FieldCinemaID:
+		return m.CinemaID()
+	case cinemaseat.FieldRoom:
+		return m.Room()
+	case cinemaseat.FieldRoomSize:
+		return m.RoomSize()
+	case cinemaseat.FieldRow:
+		return m.Row()
+	case cinemaseat.FieldNumbers:
+		return m.Numbers()
+	case cinemaseat.FieldDistance:
+		return m.Distance()
+	case cinemaseat.FieldOffSide:
+		return m.OffSide()
+	case cinemaseat.FieldNote:
+		return m.Note()
+	case cinemaseat.FieldCreatedBy:
+		return m.CreatedBy()
+	case cinemaseat.FieldCreatedAt:
+		return m.CreatedAt()
+	case cinemaseat.FieldRemovedAt:
+		return m.RemovedAt()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *CinemaSeatMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case cinemaseat.FieldCinemaID:
+		return m.OldCinemaID(ctx)
+	case cinemaseat.FieldRoom:
+		return m.OldRoom(ctx)
+	case cinemaseat.FieldRoomSize:
+		return m.OldRoomSize(ctx)
+	case cinemaseat.FieldRow:
+		return m.OldRow(ctx)
+	case cinemaseat.FieldNumbers:
+		return m.OldNumbers(ctx)
+	case cinemaseat.FieldDistance:
+		return m.OldDistance(ctx)
+	case cinemaseat.FieldOffSide:
+		return m.OldOffSide(ctx)
+	case cinemaseat.FieldNote:
+		return m.OldNote(ctx)
+	case cinemaseat.FieldCreatedBy:
+		return m.OldCreatedBy(ctx)
+	case cinemaseat.FieldCreatedAt:
+		return m.OldCreatedAt(ctx)
+	case cinemaseat.FieldRemovedAt:
+		return m.OldRemovedAt(ctx)
+	}
+	return nil, fmt.Errorf("unknown CinemaSeat field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *CinemaSeatMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case cinemaseat.FieldCinemaID:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCinemaID(v)
+		return nil
+	case cinemaseat.FieldRoom:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRoom(v)
+		return nil
+	case cinemaseat.FieldRoomSize:
+		v, ok := value.(cinemaseat.RoomSize)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRoomSize(v)
+		return nil
+	case cinemaseat.FieldRow:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRow(v)
+		return nil
+	case cinemaseat.FieldNumbers:
+		v, ok := value.([]int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNumbers(v)
+		return nil
+	case cinemaseat.FieldDistance:
+		v, ok := value.(cinemaseat.Distance)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetDistance(v)
+		return nil
+	case cinemaseat.FieldOffSide:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetOffSide(v)
+		return nil
+	case cinemaseat.FieldNote:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetNote(v)
+		return nil
+	case cinemaseat.FieldCreatedBy:
+		v, ok := value.(int)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedBy(v)
+		return nil
+	case cinemaseat.FieldCreatedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCreatedAt(v)
+		return nil
+	case cinemaseat.FieldRemovedAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRemovedAt(v)
+		return nil
+	}
+	return fmt.Errorf("unknown CinemaSeat field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *CinemaSeatMutation) AddedFields() []string {
+	var fields []string
+	return fields
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *CinemaSeatMutation) AddedField(name string) (ent.Value, bool) {
+	switch name {
+	}
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *CinemaSeatMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown CinemaSeat numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *CinemaSeatMutation) ClearedFields() []string {
+	var fields []string
+	if m.FieldCleared(cinemaseat.FieldRoomSize) {
+		fields = append(fields, cinemaseat.FieldRoomSize)
+	}
+	if m.FieldCleared(cinemaseat.FieldRemovedAt) {
+		fields = append(fields, cinemaseat.FieldRemovedAt)
+	}
+	return fields
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *CinemaSeatMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *CinemaSeatMutation) ClearField(name string) error {
+	switch name {
+	case cinemaseat.FieldRoomSize:
+		m.ClearRoomSize()
+		return nil
+	case cinemaseat.FieldRemovedAt:
+		m.ClearRemovedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown CinemaSeat nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *CinemaSeatMutation) ResetField(name string) error {
+	switch name {
+	case cinemaseat.FieldCinemaID:
+		m.ResetCinemaID()
+		return nil
+	case cinemaseat.FieldRoom:
+		m.ResetRoom()
+		return nil
+	case cinemaseat.FieldRoomSize:
+		m.ResetRoomSize()
+		return nil
+	case cinemaseat.FieldRow:
+		m.ResetRow()
+		return nil
+	case cinemaseat.FieldNumbers:
+		m.ResetNumbers()
+		return nil
+	case cinemaseat.FieldDistance:
+		m.ResetDistance()
+		return nil
+	case cinemaseat.FieldOffSide:
+		m.ResetOffSide()
+		return nil
+	case cinemaseat.FieldNote:
+		m.ResetNote()
+		return nil
+	case cinemaseat.FieldCreatedBy:
+		m.ResetCreatedBy()
+		return nil
+	case cinemaseat.FieldCreatedAt:
+		m.ResetCreatedAt()
+		return nil
+	case cinemaseat.FieldRemovedAt:
+		m.ResetRemovedAt()
+		return nil
+	}
+	return fmt.Errorf("unknown CinemaSeat field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *CinemaSeatMutation) AddedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.cinema != nil {
+		edges = append(edges, cinemaseat.EdgeCinema)
+	}
+	if m.creator != nil {
+		edges = append(edges, cinemaseat.EdgeCreator)
+	}
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *CinemaSeatMutation) AddedIDs(name string) []ent.Value {
+	switch name {
+	case cinemaseat.EdgeCinema:
+		if id := m.cinema; id != nil {
+			return []ent.Value{*id}
+		}
+	case cinemaseat.EdgeCreator:
+		if id := m.creator; id != nil {
+			return []ent.Value{*id}
+		}
+	}
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *CinemaSeatMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 2)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *CinemaSeatMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *CinemaSeatMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 2)
+	if m.clearedcinema {
+		edges = append(edges, cinemaseat.EdgeCinema)
+	}
+	if m.clearedcreator {
+		edges = append(edges, cinemaseat.EdgeCreator)
+	}
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *CinemaSeatMutation) EdgeCleared(name string) bool {
+	switch name {
+	case cinemaseat.EdgeCinema:
+		return m.clearedcinema
+	case cinemaseat.EdgeCreator:
+		return m.clearedcreator
+	}
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *CinemaSeatMutation) ClearEdge(name string) error {
+	switch name {
+	case cinemaseat.EdgeCinema:
+		m.ClearCinema()
+		return nil
+	case cinemaseat.EdgeCreator:
+		m.ClearCreator()
+		return nil
+	}
+	return fmt.Errorf("unknown CinemaSeat unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *CinemaSeatMutation) ResetEdge(name string) error {
+	switch name {
+	case cinemaseat.EdgeCinema:
+		m.ResetCinema()
+		return nil
+	case cinemaseat.EdgeCreator:
+		m.ResetCreator()
+		return nil
+	}
+	return fmt.Errorf("unknown CinemaSeat edge %s", name)
 }
 
 // DatePlanMutation represents an operation that mutates the DatePlan nodes in the graph.
@@ -4451,6 +6570,15 @@ type PartnerMutation struct {
 	added_reviewers            map[uuid.UUID]struct{}
 	removedadded_reviewers     map[uuid.UUID]struct{}
 	clearedadded_reviewers     bool
+	created_cinemas            map[uuid.UUID]struct{}
+	removedcreated_cinemas     map[uuid.UUID]struct{}
+	clearedcreated_cinemas     bool
+	updated_cinemas            map[uuid.UUID]struct{}
+	removedupdated_cinemas     map[uuid.UUID]struct{}
+	clearedupdated_cinemas     bool
+	cinema_seats               map[uuid.UUID]struct{}
+	removedcinema_seats        map[uuid.UUID]struct{}
+	clearedcinema_seats        bool
 	done                       bool
 	oldValue                   func(context.Context) (*Partner, error)
 	predicates                 []predicate.Partner
@@ -5355,6 +7483,168 @@ func (m *PartnerMutation) ResetAddedReviewers() {
 	m.removedadded_reviewers = nil
 }
 
+// AddCreatedCinemaIDs adds the "created_cinemas" edge to the Cinema entity by ids.
+func (m *PartnerMutation) AddCreatedCinemaIDs(ids ...uuid.UUID) {
+	if m.created_cinemas == nil {
+		m.created_cinemas = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.created_cinemas[ids[i]] = struct{}{}
+	}
+}
+
+// ClearCreatedCinemas clears the "created_cinemas" edge to the Cinema entity.
+func (m *PartnerMutation) ClearCreatedCinemas() {
+	m.clearedcreated_cinemas = true
+}
+
+// CreatedCinemasCleared reports if the "created_cinemas" edge to the Cinema entity was cleared.
+func (m *PartnerMutation) CreatedCinemasCleared() bool {
+	return m.clearedcreated_cinemas
+}
+
+// RemoveCreatedCinemaIDs removes the "created_cinemas" edge to the Cinema entity by IDs.
+func (m *PartnerMutation) RemoveCreatedCinemaIDs(ids ...uuid.UUID) {
+	if m.removedcreated_cinemas == nil {
+		m.removedcreated_cinemas = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.created_cinemas, ids[i])
+		m.removedcreated_cinemas[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedCreatedCinemas returns the removed IDs of the "created_cinemas" edge to the Cinema entity.
+func (m *PartnerMutation) RemovedCreatedCinemasIDs() (ids []uuid.UUID) {
+	for id := range m.removedcreated_cinemas {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// CreatedCinemasIDs returns the "created_cinemas" edge IDs in the mutation.
+func (m *PartnerMutation) CreatedCinemasIDs() (ids []uuid.UUID) {
+	for id := range m.created_cinemas {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetCreatedCinemas resets all changes to the "created_cinemas" edge.
+func (m *PartnerMutation) ResetCreatedCinemas() {
+	m.created_cinemas = nil
+	m.clearedcreated_cinemas = false
+	m.removedcreated_cinemas = nil
+}
+
+// AddUpdatedCinemaIDs adds the "updated_cinemas" edge to the Cinema entity by ids.
+func (m *PartnerMutation) AddUpdatedCinemaIDs(ids ...uuid.UUID) {
+	if m.updated_cinemas == nil {
+		m.updated_cinemas = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.updated_cinemas[ids[i]] = struct{}{}
+	}
+}
+
+// ClearUpdatedCinemas clears the "updated_cinemas" edge to the Cinema entity.
+func (m *PartnerMutation) ClearUpdatedCinemas() {
+	m.clearedupdated_cinemas = true
+}
+
+// UpdatedCinemasCleared reports if the "updated_cinemas" edge to the Cinema entity was cleared.
+func (m *PartnerMutation) UpdatedCinemasCleared() bool {
+	return m.clearedupdated_cinemas
+}
+
+// RemoveUpdatedCinemaIDs removes the "updated_cinemas" edge to the Cinema entity by IDs.
+func (m *PartnerMutation) RemoveUpdatedCinemaIDs(ids ...uuid.UUID) {
+	if m.removedupdated_cinemas == nil {
+		m.removedupdated_cinemas = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.updated_cinemas, ids[i])
+		m.removedupdated_cinemas[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedUpdatedCinemas returns the removed IDs of the "updated_cinemas" edge to the Cinema entity.
+func (m *PartnerMutation) RemovedUpdatedCinemasIDs() (ids []uuid.UUID) {
+	for id := range m.removedupdated_cinemas {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// UpdatedCinemasIDs returns the "updated_cinemas" edge IDs in the mutation.
+func (m *PartnerMutation) UpdatedCinemasIDs() (ids []uuid.UUID) {
+	for id := range m.updated_cinemas {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetUpdatedCinemas resets all changes to the "updated_cinemas" edge.
+func (m *PartnerMutation) ResetUpdatedCinemas() {
+	m.updated_cinemas = nil
+	m.clearedupdated_cinemas = false
+	m.removedupdated_cinemas = nil
+}
+
+// AddCinemaSeatIDs adds the "cinema_seats" edge to the CinemaSeat entity by ids.
+func (m *PartnerMutation) AddCinemaSeatIDs(ids ...uuid.UUID) {
+	if m.cinema_seats == nil {
+		m.cinema_seats = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.cinema_seats[ids[i]] = struct{}{}
+	}
+}
+
+// ClearCinemaSeats clears the "cinema_seats" edge to the CinemaSeat entity.
+func (m *PartnerMutation) ClearCinemaSeats() {
+	m.clearedcinema_seats = true
+}
+
+// CinemaSeatsCleared reports if the "cinema_seats" edge to the CinemaSeat entity was cleared.
+func (m *PartnerMutation) CinemaSeatsCleared() bool {
+	return m.clearedcinema_seats
+}
+
+// RemoveCinemaSeatIDs removes the "cinema_seats" edge to the CinemaSeat entity by IDs.
+func (m *PartnerMutation) RemoveCinemaSeatIDs(ids ...uuid.UUID) {
+	if m.removedcinema_seats == nil {
+		m.removedcinema_seats = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.cinema_seats, ids[i])
+		m.removedcinema_seats[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedCinemaSeats returns the removed IDs of the "cinema_seats" edge to the CinemaSeat entity.
+func (m *PartnerMutation) RemovedCinemaSeatsIDs() (ids []uuid.UUID) {
+	for id := range m.removedcinema_seats {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// CinemaSeatsIDs returns the "cinema_seats" edge IDs in the mutation.
+func (m *PartnerMutation) CinemaSeatsIDs() (ids []uuid.UUID) {
+	for id := range m.cinema_seats {
+		ids = append(ids, id)
+	}
+	return
+}
+
+// ResetCinemaSeats resets all changes to the "cinema_seats" edge.
+func (m *PartnerMutation) ResetCinemaSeats() {
+	m.cinema_seats = nil
+	m.clearedcinema_seats = false
+	m.removedcinema_seats = nil
+}
+
 // Where appends a list predicates to the PartnerMutation builder.
 func (m *PartnerMutation) Where(ps ...predicate.Partner) {
 	m.predicates = append(m.predicates, ps...)
@@ -5522,7 +7812,7 @@ func (m *PartnerMutation) ResetField(name string) error {
 
 // AddedEdges returns all edge names that were set/added in this mutation.
 func (m *PartnerMutation) AddedEdges() []string {
-	edges := make([]string, 0, 13)
+	edges := make([]string, 0, 16)
 	if m.sessions != nil {
 		edges = append(edges, partner.EdgeSessions)
 	}
@@ -5561,6 +7851,15 @@ func (m *PartnerMutation) AddedEdges() []string {
 	}
 	if m.added_reviewers != nil {
 		edges = append(edges, partner.EdgeAddedReviewers)
+	}
+	if m.created_cinemas != nil {
+		edges = append(edges, partner.EdgeCreatedCinemas)
+	}
+	if m.updated_cinemas != nil {
+		edges = append(edges, partner.EdgeUpdatedCinemas)
+	}
+	if m.cinema_seats != nil {
+		edges = append(edges, partner.EdgeCinemaSeats)
 	}
 	return edges
 }
@@ -5645,13 +7944,31 @@ func (m *PartnerMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case partner.EdgeCreatedCinemas:
+		ids := make([]ent.Value, 0, len(m.created_cinemas))
+		for id := range m.created_cinemas {
+			ids = append(ids, id)
+		}
+		return ids
+	case partner.EdgeUpdatedCinemas:
+		ids := make([]ent.Value, 0, len(m.updated_cinemas))
+		for id := range m.updated_cinemas {
+			ids = append(ids, id)
+		}
+		return ids
+	case partner.EdgeCinemaSeats:
+		ids := make([]ent.Value, 0, len(m.cinema_seats))
+		for id := range m.cinema_seats {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // RemovedEdges returns all edge names that were removed in this mutation.
 func (m *PartnerMutation) RemovedEdges() []string {
-	edges := make([]string, 0, 13)
+	edges := make([]string, 0, 16)
 	if m.removedsessions != nil {
 		edges = append(edges, partner.EdgeSessions)
 	}
@@ -5687,6 +8004,15 @@ func (m *PartnerMutation) RemovedEdges() []string {
 	}
 	if m.removedadded_reviewers != nil {
 		edges = append(edges, partner.EdgeAddedReviewers)
+	}
+	if m.removedcreated_cinemas != nil {
+		edges = append(edges, partner.EdgeCreatedCinemas)
+	}
+	if m.removedupdated_cinemas != nil {
+		edges = append(edges, partner.EdgeUpdatedCinemas)
+	}
+	if m.removedcinema_seats != nil {
+		edges = append(edges, partner.EdgeCinemaSeats)
 	}
 	return edges
 }
@@ -5767,13 +8093,31 @@ func (m *PartnerMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case partner.EdgeCreatedCinemas:
+		ids := make([]ent.Value, 0, len(m.removedcreated_cinemas))
+		for id := range m.removedcreated_cinemas {
+			ids = append(ids, id)
+		}
+		return ids
+	case partner.EdgeUpdatedCinemas:
+		ids := make([]ent.Value, 0, len(m.removedupdated_cinemas))
+		for id := range m.removedupdated_cinemas {
+			ids = append(ids, id)
+		}
+		return ids
+	case partner.EdgeCinemaSeats:
+		ids := make([]ent.Value, 0, len(m.removedcinema_seats))
+		for id := range m.removedcinema_seats {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
 
 // ClearedEdges returns all edge names that were cleared in this mutation.
 func (m *PartnerMutation) ClearedEdges() []string {
-	edges := make([]string, 0, 13)
+	edges := make([]string, 0, 16)
 	if m.clearedsessions {
 		edges = append(edges, partner.EdgeSessions)
 	}
@@ -5813,6 +8157,15 @@ func (m *PartnerMutation) ClearedEdges() []string {
 	if m.clearedadded_reviewers {
 		edges = append(edges, partner.EdgeAddedReviewers)
 	}
+	if m.clearedcreated_cinemas {
+		edges = append(edges, partner.EdgeCreatedCinemas)
+	}
+	if m.clearedupdated_cinemas {
+		edges = append(edges, partner.EdgeUpdatedCinemas)
+	}
+	if m.clearedcinema_seats {
+		edges = append(edges, partner.EdgeCinemaSeats)
+	}
 	return edges
 }
 
@@ -5846,6 +8199,12 @@ func (m *PartnerMutation) EdgeCleared(name string) bool {
 		return m.clearedadded_photos
 	case partner.EdgeAddedReviewers:
 		return m.clearedadded_reviewers
+	case partner.EdgeCreatedCinemas:
+		return m.clearedcreated_cinemas
+	case partner.EdgeUpdatedCinemas:
+		return m.clearedupdated_cinemas
+	case partner.EdgeCinemaSeats:
+		return m.clearedcinema_seats
 	}
 	return false
 }
@@ -5903,6 +8262,15 @@ func (m *PartnerMutation) ResetEdge(name string) error {
 		return nil
 	case partner.EdgeAddedReviewers:
 		m.ResetAddedReviewers()
+		return nil
+	case partner.EdgeCreatedCinemas:
+		m.ResetCreatedCinemas()
+		return nil
+	case partner.EdgeUpdatedCinemas:
+		m.ResetUpdatedCinemas()
+		return nil
+	case partner.EdgeCinemaSeats:
+		m.ResetCinemaSeats()
 		return nil
 	}
 	return fmt.Errorf("unknown Partner edge %s", name)

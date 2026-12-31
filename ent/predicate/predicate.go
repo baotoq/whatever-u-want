@@ -12,6 +12,12 @@ type BlacklistEntry func(*sql.Selector)
 // Branch is the predicate function for branch builders.
 type Branch func(*sql.Selector)
 
+// Cinema is the predicate function for cinema builders.
+type Cinema func(*sql.Selector)
+
+// CinemaSeat is the predicate function for cinemaseat builders.
+type CinemaSeat func(*sql.Selector)
+
 // DatePlan is the predicate function for dateplan builders.
 type DatePlan func(*sql.Selector)
 

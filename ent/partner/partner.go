@@ -46,6 +46,12 @@ const (
 	EdgeAddedPhotos = "added_photos"
 	// EdgeAddedReviewers holds the string denoting the added_reviewers edge name in mutations.
 	EdgeAddedReviewers = "added_reviewers"
+	// EdgeCreatedCinemas holds the string denoting the created_cinemas edge name in mutations.
+	EdgeCreatedCinemas = "created_cinemas"
+	// EdgeUpdatedCinemas holds the string denoting the updated_cinemas edge name in mutations.
+	EdgeUpdatedCinemas = "updated_cinemas"
+	// EdgeCinemaSeats holds the string denoting the cinema_seats edge name in mutations.
+	EdgeCinemaSeats = "cinema_seats"
 	// Table holds the table name of the partner in the database.
 	Table = "partners"
 	// SessionsTable is the table that holds the sessions relation/edge.
@@ -139,6 +145,27 @@ const (
 	AddedReviewersInverseTable = "reviewers"
 	// AddedReviewersColumn is the table column denoting the added_reviewers relation/edge.
 	AddedReviewersColumn = "added_by"
+	// CreatedCinemasTable is the table that holds the created_cinemas relation/edge.
+	CreatedCinemasTable = "cinemas"
+	// CreatedCinemasInverseTable is the table name for the Cinema entity.
+	// It exists in this package in order to avoid circular dependency with the "cinema" package.
+	CreatedCinemasInverseTable = "cinemas"
+	// CreatedCinemasColumn is the table column denoting the created_cinemas relation/edge.
+	CreatedCinemasColumn = "created_by"
+	// UpdatedCinemasTable is the table that holds the updated_cinemas relation/edge.
+	UpdatedCinemasTable = "cinemas"
+	// UpdatedCinemasInverseTable is the table name for the Cinema entity.
+	// It exists in this package in order to avoid circular dependency with the "cinema" package.
+	UpdatedCinemasInverseTable = "cinemas"
+	// UpdatedCinemasColumn is the table column denoting the updated_cinemas relation/edge.
+	UpdatedCinemasColumn = "updated_by"
+	// CinemaSeatsTable is the table that holds the cinema_seats relation/edge.
+	CinemaSeatsTable = "cinema_seats"
+	// CinemaSeatsInverseTable is the table name for the CinemaSeat entity.
+	// It exists in this package in order to avoid circular dependency with the "cinemaseat" package.
+	CinemaSeatsInverseTable = "cinema_seats"
+	// CinemaSeatsColumn is the table column denoting the cinema_seats relation/edge.
+	CinemaSeatsColumn = "created_by"
 )
 
 // Columns holds all SQL columns for partner fields.
@@ -367,6 +394,48 @@ func ByAddedReviewers(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 		sqlgraph.OrderByNeighborTerms(s, newAddedReviewersStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
+
+// ByCreatedCinemasCount orders the results by created_cinemas count.
+func ByCreatedCinemasCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newCreatedCinemasStep(), opts...)
+	}
+}
+
+// ByCreatedCinemas orders the results by created_cinemas terms.
+func ByCreatedCinemas(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newCreatedCinemasStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByUpdatedCinemasCount orders the results by updated_cinemas count.
+func ByUpdatedCinemasCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newUpdatedCinemasStep(), opts...)
+	}
+}
+
+// ByUpdatedCinemas orders the results by updated_cinemas terms.
+func ByUpdatedCinemas(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newUpdatedCinemasStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
+
+// ByCinemaSeatsCount orders the results by cinema_seats count.
+func ByCinemaSeatsCount(opts ...sql.OrderTermOption) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborsCount(s, newCinemaSeatsStep(), opts...)
+	}
+}
+
+// ByCinemaSeats orders the results by cinema_seats terms.
+func ByCinemaSeats(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newCinemaSeatsStep(), append([]sql.OrderTerm{term}, terms...)...)
+	}
+}
 func newSessionsStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
@@ -456,5 +525,26 @@ func newAddedReviewersStep() *sqlgraph.Step {
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(AddedReviewersInverseTable, FieldID),
 		sqlgraph.Edge(sqlgraph.O2M, false, AddedReviewersTable, AddedReviewersColumn),
+	)
+}
+func newCreatedCinemasStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(CreatedCinemasInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, CreatedCinemasTable, CreatedCinemasColumn),
+	)
+}
+func newUpdatedCinemasStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(UpdatedCinemasInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, UpdatedCinemasTable, UpdatedCinemasColumn),
+	)
+}
+func newCinemaSeatsStep() *sqlgraph.Step {
+	return sqlgraph.NewStep(
+		sqlgraph.From(Table, FieldID),
+		sqlgraph.To(CinemaSeatsInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, CinemaSeatsTable, CinemaSeatsColumn),
 	)
 }

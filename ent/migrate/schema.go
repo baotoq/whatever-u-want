@@ -90,6 +90,82 @@ var (
 			},
 		},
 	}
+	// CinemasColumns holds the columns for the "cinemas" table.
+	CinemasColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "name", Type: field.TypeString, Size: 120},
+		{Name: "area", Type: field.TypeString, Size: 60, Default: ""},
+		{Name: "maps_url", Type: field.TypeString, Size: 2000, Default: ""},
+		{Name: "traits", Type: field.TypeJSON},
+		{Name: "note", Type: field.TypeString, Size: 1000, Default: ""},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "removed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "created_by", Type: field.TypeInt},
+		{Name: "updated_by", Type: field.TypeInt},
+	}
+	// CinemasTable holds the schema information for the "cinemas" table.
+	CinemasTable = &schema.Table{
+		Name:       "cinemas",
+		Columns:    CinemasColumns,
+		PrimaryKey: []*schema.Column{CinemasColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cinemas_partners_created_cinemas",
+				Columns:    []*schema.Column{CinemasColumns[9]},
+				RefColumns: []*schema.Column{PartnersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "cinemas_partners_updated_cinemas",
+				Columns:    []*schema.Column{CinemasColumns[10]},
+				RefColumns: []*schema.Column{PartnersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+	}
+	// CinemaSeatsColumns holds the columns for the "cinema_seats" table.
+	CinemaSeatsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeUUID},
+		{Name: "room", Type: field.TypeString, Size: 20, Default: ""},
+		{Name: "room_size", Type: field.TypeEnum, Nullable: true, Enums: []string{"small", "large"}},
+		{Name: "row", Type: field.TypeString, Size: 2},
+		{Name: "numbers", Type: field.TypeJSON},
+		{Name: "distance", Type: field.TypeEnum, Enums: []string{"fine", "too_close", "too_far"}},
+		{Name: "off_side", Type: field.TypeBool, Default: false},
+		{Name: "note", Type: field.TypeString, Size: 300, Default: ""},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "removed_at", Type: field.TypeTime, Nullable: true},
+		{Name: "cinema_id", Type: field.TypeUUID},
+		{Name: "created_by", Type: field.TypeInt},
+	}
+	// CinemaSeatsTable holds the schema information for the "cinema_seats" table.
+	CinemaSeatsTable = &schema.Table{
+		Name:       "cinema_seats",
+		Columns:    CinemaSeatsColumns,
+		PrimaryKey: []*schema.Column{CinemaSeatsColumns[0]},
+		ForeignKeys: []*schema.ForeignKey{
+			{
+				Symbol:     "cinema_seats_cinemas_seats",
+				Columns:    []*schema.Column{CinemaSeatsColumns[10]},
+				RefColumns: []*schema.Column{CinemasColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "cinema_seats_partners_cinema_seats",
+				Columns:    []*schema.Column{CinemaSeatsColumns[11]},
+				RefColumns: []*schema.Column{PartnersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "cinemaseat_cinema_id",
+				Unique:  false,
+				Columns: []*schema.Column{CinemaSeatsColumns[10]},
+			},
+		},
+	}
 	// DatePlansColumns holds the columns for the "date_plans" table.
 	DatePlansColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -542,6 +618,8 @@ var (
 	Tables = []*schema.Table{
 		BlacklistEntriesTable,
 		BranchesTable,
+		CinemasTable,
+		CinemaSeatsTable,
 		DatePlansTable,
 		DroppedPhotosTable,
 		LookupQuotaTable,
@@ -566,6 +644,10 @@ func init() {
 	BlacklistEntriesTable.ForeignKeys[1].RefTable = PartnersTable
 	BlacklistEntriesTable.ForeignKeys[2].RefTable = PlacesTable
 	BranchesTable.ForeignKeys[0].RefTable = PlacesTable
+	CinemasTable.ForeignKeys[0].RefTable = PartnersTable
+	CinemasTable.ForeignKeys[1].RefTable = PartnersTable
+	CinemaSeatsTable.ForeignKeys[0].RefTable = CinemasTable
+	CinemaSeatsTable.ForeignKeys[1].RefTable = PartnersTable
 	DatePlansTable.ForeignKeys[0].RefTable = PlacesTable
 	DatePlansTable.ForeignKeys[1].RefTable = PartnersTable
 	MealPhotosTable.ForeignKeys[0].RefTable = PartnersTable

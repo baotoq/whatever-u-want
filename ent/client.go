@@ -18,6 +18,8 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
 	"github.com/baotoq/whatever-u-want/ent/branch"
+	"github.com/baotoq/whatever-u-want/ent/cinema"
+	"github.com/baotoq/whatever-u-want/ent/cinemaseat"
 	"github.com/baotoq/whatever-u-want/ent/dateplan"
 	"github.com/baotoq/whatever-u-want/ent/droppedphoto"
 	"github.com/baotoq/whatever-u-want/ent/lookupquota"
@@ -46,6 +48,10 @@ type Client struct {
 	BlacklistEntry *BlacklistEntryClient
 	// Branch is the client for interacting with the Branch builders.
 	Branch *BranchClient
+	// Cinema is the client for interacting with the Cinema builders.
+	Cinema *CinemaClient
+	// CinemaSeat is the client for interacting with the CinemaSeat builders.
+	CinemaSeat *CinemaSeatClient
 	// DatePlan is the client for interacting with the DatePlan builders.
 	DatePlan *DatePlanClient
 	// DroppedPhoto is the client for interacting with the DroppedPhoto builders.
@@ -89,6 +95,8 @@ func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
 	c.BlacklistEntry = NewBlacklistEntryClient(c.config)
 	c.Branch = NewBranchClient(c.config)
+	c.Cinema = NewCinemaClient(c.config)
+	c.CinemaSeat = NewCinemaSeatClient(c.config)
 	c.DatePlan = NewDatePlanClient(c.config)
 	c.DroppedPhoto = NewDroppedPhotoClient(c.config)
 	c.LookupQuota = NewLookupQuotaClient(c.config)
@@ -198,6 +206,8 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		config:         cfg,
 		BlacklistEntry: NewBlacklistEntryClient(cfg),
 		Branch:         NewBranchClient(cfg),
+		Cinema:         NewCinemaClient(cfg),
+		CinemaSeat:     NewCinemaSeatClient(cfg),
 		DatePlan:       NewDatePlanClient(cfg),
 		DroppedPhoto:   NewDroppedPhotoClient(cfg),
 		LookupQuota:    NewLookupQuotaClient(cfg),
@@ -234,6 +244,8 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		config:         cfg,
 		BlacklistEntry: NewBlacklistEntryClient(cfg),
 		Branch:         NewBranchClient(cfg),
+		Cinema:         NewCinemaClient(cfg),
+		CinemaSeat:     NewCinemaSeatClient(cfg),
 		DatePlan:       NewDatePlanClient(cfg),
 		DroppedPhoto:   NewDroppedPhotoClient(cfg),
 		LookupQuota:    NewLookupQuotaClient(cfg),
@@ -278,9 +290,9 @@ func (c *Client) Close() error {
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
 	for _, n := range []interface{ Use(...Hook) }{
-		c.BlacklistEntry, c.Branch, c.DatePlan, c.DroppedPhoto, c.LookupQuota,
-		c.MealPhoto, c.Partner, c.Pick, c.Place, c.PlacePicture, c.Rating, c.Reviewer,
-		c.Session, c.ShareKey, c.SigninLock, c.Tag, c.TurnDown,
+		c.BlacklistEntry, c.Branch, c.Cinema, c.CinemaSeat, c.DatePlan, c.DroppedPhoto,
+		c.LookupQuota, c.MealPhoto, c.Partner, c.Pick, c.Place, c.PlacePicture,
+		c.Rating, c.Reviewer, c.Session, c.ShareKey, c.SigninLock, c.Tag, c.TurnDown,
 	} {
 		n.Use(hooks...)
 	}
@@ -290,9 +302,9 @@ func (c *Client) Use(hooks ...Hook) {
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
 	for _, n := range []interface{ Intercept(...Interceptor) }{
-		c.BlacklistEntry, c.Branch, c.DatePlan, c.DroppedPhoto, c.LookupQuota,
-		c.MealPhoto, c.Partner, c.Pick, c.Place, c.PlacePicture, c.Rating, c.Reviewer,
-		c.Session, c.ShareKey, c.SigninLock, c.Tag, c.TurnDown,
+		c.BlacklistEntry, c.Branch, c.Cinema, c.CinemaSeat, c.DatePlan, c.DroppedPhoto,
+		c.LookupQuota, c.MealPhoto, c.Partner, c.Pick, c.Place, c.PlacePicture,
+		c.Rating, c.Reviewer, c.Session, c.ShareKey, c.SigninLock, c.Tag, c.TurnDown,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -305,6 +317,10 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.BlacklistEntry.mutate(ctx, m)
 	case *BranchMutation:
 		return c.Branch.mutate(ctx, m)
+	case *CinemaMutation:
+		return c.Cinema.mutate(ctx, m)
+	case *CinemaSeatMutation:
+		return c.CinemaSeat.mutate(ctx, m)
 	case *DatePlanMutation:
 		return c.DatePlan.mutate(ctx, m)
 	case *DroppedPhotoMutation:
@@ -667,6 +683,352 @@ func (c *BranchClient) mutate(ctx context.Context, m *BranchMutation) (Value, er
 		return (&BranchDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
 	default:
 		return nil, fmt.Errorf("ent: unknown Branch mutation op: %q", m.Op())
+	}
+}
+
+// CinemaClient is a client for the Cinema schema.
+type CinemaClient struct {
+	config
+}
+
+// NewCinemaClient returns a client for the Cinema from the given config.
+func NewCinemaClient(c config) *CinemaClient {
+	return &CinemaClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `cinema.Hooks(f(g(h())))`.
+func (c *CinemaClient) Use(hooks ...Hook) {
+	c.hooks.Cinema = append(c.hooks.Cinema, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `cinema.Intercept(f(g(h())))`.
+func (c *CinemaClient) Intercept(interceptors ...Interceptor) {
+	c.inters.Cinema = append(c.inters.Cinema, interceptors...)
+}
+
+// Create returns a builder for creating a Cinema entity.
+func (c *CinemaClient) Create() *CinemaCreate {
+	mutation := newCinemaMutation(c.config, OpCreate)
+	return &CinemaCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of Cinema entities.
+func (c *CinemaClient) CreateBulk(builders ...*CinemaCreate) *CinemaCreateBulk {
+	return &CinemaCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *CinemaClient) MapCreateBulk(slice any, setFunc func(*CinemaCreate, int)) *CinemaCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &CinemaCreateBulk{err: fmt.Errorf("calling to CinemaClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*CinemaCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &CinemaCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for Cinema.
+func (c *CinemaClient) Update() *CinemaUpdate {
+	mutation := newCinemaMutation(c.config, OpUpdate)
+	return &CinemaUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *CinemaClient) UpdateOne(_m *Cinema) *CinemaUpdateOne {
+	mutation := newCinemaMutation(c.config, OpUpdateOne, withCinema(_m))
+	return &CinemaUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *CinemaClient) UpdateOneID(id uuid.UUID) *CinemaUpdateOne {
+	mutation := newCinemaMutation(c.config, OpUpdateOne, withCinemaID(id))
+	return &CinemaUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for Cinema.
+func (c *CinemaClient) Delete() *CinemaDelete {
+	mutation := newCinemaMutation(c.config, OpDelete)
+	return &CinemaDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *CinemaClient) DeleteOne(_m *Cinema) *CinemaDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *CinemaClient) DeleteOneID(id uuid.UUID) *CinemaDeleteOne {
+	builder := c.Delete().Where(cinema.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &CinemaDeleteOne{builder}
+}
+
+// Query returns a query builder for Cinema.
+func (c *CinemaClient) Query() *CinemaQuery {
+	return &CinemaQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeCinema},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a Cinema entity by its id.
+func (c *CinemaClient) Get(ctx context.Context, id uuid.UUID) (*Cinema, error) {
+	return c.Query().Where(cinema.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *CinemaClient) GetX(ctx context.Context, id uuid.UUID) *Cinema {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryCreator queries the creator edge of a Cinema.
+func (c *CinemaClient) QueryCreator(_m *Cinema) *PartnerQuery {
+	query := (&PartnerClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(cinema.Table, cinema.FieldID, id),
+			sqlgraph.To(partner.Table, partner.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, cinema.CreatorTable, cinema.CreatorColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryUpdater queries the updater edge of a Cinema.
+func (c *CinemaClient) QueryUpdater(_m *Cinema) *PartnerQuery {
+	query := (&PartnerClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(cinema.Table, cinema.FieldID, id),
+			sqlgraph.To(partner.Table, partner.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, cinema.UpdaterTable, cinema.UpdaterColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QuerySeats queries the seats edge of a Cinema.
+func (c *CinemaClient) QuerySeats(_m *Cinema) *CinemaSeatQuery {
+	query := (&CinemaSeatClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(cinema.Table, cinema.FieldID, id),
+			sqlgraph.To(cinemaseat.Table, cinemaseat.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, cinema.SeatsTable, cinema.SeatsColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *CinemaClient) Hooks() []Hook {
+	return c.hooks.Cinema
+}
+
+// Interceptors returns the client interceptors.
+func (c *CinemaClient) Interceptors() []Interceptor {
+	return c.inters.Cinema
+}
+
+func (c *CinemaClient) mutate(ctx context.Context, m *CinemaMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&CinemaCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&CinemaUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&CinemaUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&CinemaDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown Cinema mutation op: %q", m.Op())
+	}
+}
+
+// CinemaSeatClient is a client for the CinemaSeat schema.
+type CinemaSeatClient struct {
+	config
+}
+
+// NewCinemaSeatClient returns a client for the CinemaSeat from the given config.
+func NewCinemaSeatClient(c config) *CinemaSeatClient {
+	return &CinemaSeatClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `cinemaseat.Hooks(f(g(h())))`.
+func (c *CinemaSeatClient) Use(hooks ...Hook) {
+	c.hooks.CinemaSeat = append(c.hooks.CinemaSeat, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `cinemaseat.Intercept(f(g(h())))`.
+func (c *CinemaSeatClient) Intercept(interceptors ...Interceptor) {
+	c.inters.CinemaSeat = append(c.inters.CinemaSeat, interceptors...)
+}
+
+// Create returns a builder for creating a CinemaSeat entity.
+func (c *CinemaSeatClient) Create() *CinemaSeatCreate {
+	mutation := newCinemaSeatMutation(c.config, OpCreate)
+	return &CinemaSeatCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of CinemaSeat entities.
+func (c *CinemaSeatClient) CreateBulk(builders ...*CinemaSeatCreate) *CinemaSeatCreateBulk {
+	return &CinemaSeatCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *CinemaSeatClient) MapCreateBulk(slice any, setFunc func(*CinemaSeatCreate, int)) *CinemaSeatCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &CinemaSeatCreateBulk{err: fmt.Errorf("calling to CinemaSeatClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*CinemaSeatCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &CinemaSeatCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for CinemaSeat.
+func (c *CinemaSeatClient) Update() *CinemaSeatUpdate {
+	mutation := newCinemaSeatMutation(c.config, OpUpdate)
+	return &CinemaSeatUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *CinemaSeatClient) UpdateOne(_m *CinemaSeat) *CinemaSeatUpdateOne {
+	mutation := newCinemaSeatMutation(c.config, OpUpdateOne, withCinemaSeat(_m))
+	return &CinemaSeatUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *CinemaSeatClient) UpdateOneID(id uuid.UUID) *CinemaSeatUpdateOne {
+	mutation := newCinemaSeatMutation(c.config, OpUpdateOne, withCinemaSeatID(id))
+	return &CinemaSeatUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for CinemaSeat.
+func (c *CinemaSeatClient) Delete() *CinemaSeatDelete {
+	mutation := newCinemaSeatMutation(c.config, OpDelete)
+	return &CinemaSeatDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *CinemaSeatClient) DeleteOne(_m *CinemaSeat) *CinemaSeatDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *CinemaSeatClient) DeleteOneID(id uuid.UUID) *CinemaSeatDeleteOne {
+	builder := c.Delete().Where(cinemaseat.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &CinemaSeatDeleteOne{builder}
+}
+
+// Query returns a query builder for CinemaSeat.
+func (c *CinemaSeatClient) Query() *CinemaSeatQuery {
+	return &CinemaSeatQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeCinemaSeat},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a CinemaSeat entity by its id.
+func (c *CinemaSeatClient) Get(ctx context.Context, id uuid.UUID) (*CinemaSeat, error) {
+	return c.Query().Where(cinemaseat.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *CinemaSeatClient) GetX(ctx context.Context, id uuid.UUID) *CinemaSeat {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// QueryCinema queries the cinema edge of a CinemaSeat.
+func (c *CinemaSeatClient) QueryCinema(_m *CinemaSeat) *CinemaQuery {
+	query := (&CinemaClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(cinemaseat.Table, cinemaseat.FieldID, id),
+			sqlgraph.To(cinema.Table, cinema.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, cinemaseat.CinemaTable, cinemaseat.CinemaColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryCreator queries the creator edge of a CinemaSeat.
+func (c *CinemaSeatClient) QueryCreator(_m *CinemaSeat) *PartnerQuery {
+	query := (&PartnerClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(cinemaseat.Table, cinemaseat.FieldID, id),
+			sqlgraph.To(partner.Table, partner.FieldID),
+			sqlgraph.Edge(sqlgraph.M2O, true, cinemaseat.CreatorTable, cinemaseat.CreatorColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// Hooks returns the client hooks.
+func (c *CinemaSeatClient) Hooks() []Hook {
+	return c.hooks.CinemaSeat
+}
+
+// Interceptors returns the client interceptors.
+func (c *CinemaSeatClient) Interceptors() []Interceptor {
+	return c.inters.CinemaSeat
+}
+
+func (c *CinemaSeatClient) mutate(ctx context.Context, m *CinemaSeatMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&CinemaSeatCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&CinemaSeatUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&CinemaSeatUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&CinemaSeatDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown CinemaSeat mutation op: %q", m.Op())
 	}
 }
 
@@ -1591,6 +1953,54 @@ func (c *PartnerClient) QueryAddedReviewers(_m *Partner) *ReviewerQuery {
 			sqlgraph.From(partner.Table, partner.FieldID, id),
 			sqlgraph.To(reviewer.Table, reviewer.FieldID),
 			sqlgraph.Edge(sqlgraph.O2M, false, partner.AddedReviewersTable, partner.AddedReviewersColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryCreatedCinemas queries the created_cinemas edge of a Partner.
+func (c *PartnerClient) QueryCreatedCinemas(_m *Partner) *CinemaQuery {
+	query := (&CinemaClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(partner.Table, partner.FieldID, id),
+			sqlgraph.To(cinema.Table, cinema.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, partner.CreatedCinemasTable, partner.CreatedCinemasColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryUpdatedCinemas queries the updated_cinemas edge of a Partner.
+func (c *PartnerClient) QueryUpdatedCinemas(_m *Partner) *CinemaQuery {
+	query := (&CinemaClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(partner.Table, partner.FieldID, id),
+			sqlgraph.To(cinema.Table, cinema.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, partner.UpdatedCinemasTable, partner.UpdatedCinemasColumn),
+		)
+		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
+		return fromV, nil
+	}
+	return query
+}
+
+// QueryCinemaSeats queries the cinema_seats edge of a Partner.
+func (c *PartnerClient) QueryCinemaSeats(_m *Partner) *CinemaSeatQuery {
+	query := (&CinemaSeatClient{config: c.config}).Query()
+	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
+		id := _m.ID
+		step := sqlgraph.NewStep(
+			sqlgraph.From(partner.Table, partner.FieldID, id),
+			sqlgraph.To(cinemaseat.Table, cinemaseat.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, partner.CinemaSeatsTable, partner.CinemaSeatsColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -3372,14 +3782,14 @@ func (c *TurnDownClient) mutate(ctx context.Context, m *TurnDownMutation) (Value
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		BlacklistEntry, Branch, DatePlan, DroppedPhoto, LookupQuota, MealPhoto, Partner,
-		Pick, Place, PlacePicture, Rating, Reviewer, Session, ShareKey, SigninLock,
-		Tag, TurnDown []ent.Hook
+		BlacklistEntry, Branch, Cinema, CinemaSeat, DatePlan, DroppedPhoto, LookupQuota,
+		MealPhoto, Partner, Pick, Place, PlacePicture, Rating, Reviewer, Session,
+		ShareKey, SigninLock, Tag, TurnDown []ent.Hook
 	}
 	inters struct {
-		BlacklistEntry, Branch, DatePlan, DroppedPhoto, LookupQuota, MealPhoto, Partner,
-		Pick, Place, PlacePicture, Rating, Reviewer, Session, ShareKey, SigninLock,
-		Tag, TurnDown []ent.Interceptor
+		BlacklistEntry, Branch, Cinema, CinemaSeat, DatePlan, DroppedPhoto, LookupQuota,
+		MealPhoto, Partner, Pick, Place, PlacePicture, Rating, Reviewer, Session,
+		ShareKey, SigninLock, Tag, TurnDown []ent.Interceptor
 	}
 )
 

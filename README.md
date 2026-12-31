@@ -33,6 +33,8 @@ online, the list and every place can be viewed with no connection, marked as off
 "Dán link" on the home screen shows the place behind a copied TikTok or Google Maps link, with a few tags to tap
 such as "đồ ngọt" or "vỉa hè", and saves it with "Lưu quán", with the video's cover as its picture; the couple's own latest meal photo replaces it. On an iPhone, the shortcut
 "Lưu quán" saves at once from the share sheet of TikTok or Google Maps, without opening the app.
+"Rạp phim" keeps the cinemas they go to, what each is like, and the seats they had with how those were (good, too close,
+too far, off to the side); it then says which seats to book next time, room by room. Cinemas are never suggested for a meal.
 "Quán mới tuần này" shows the newest videos of one TikTok reviewer the couple follows, another one each week and the
 same for both, in TikTok's own creator embed; either partner adds and removes reviewers. The app is in Vietnamese
 or English, switched with the button in the header and remembered per phone. A place can have
@@ -77,8 +79,9 @@ several branches, each with its own area and Maps link: the area filter, the dis
   [033 photos in their own storage](specs/033-photo-storage/spec.md),
   [034 a place's own photo](specs/034-place-photo/spec.md),
   [035 review before saving a pasted link](specs/035-review-before-save/spec.md),
-  [036 choosing a place yourself](specs/036-choose-a-place/spec.md) and
-  [037 dishes picked from a list](specs/037-dish-picker/spec.md), built with Spec Kit.
+  [036 choosing a place yourself](specs/036-choose-a-place/spec.md),
+  [037 dishes picked from a list](specs/037-dish-picker/spec.md) and
+  [039 cinemas and good seats](specs/039-cinema-seats/spec.md), built with Spec Kit.
   The specs of 024 to 031 were written after the code.
   Project rules live in the [constitution](.specify/memory/constitution.md).
 

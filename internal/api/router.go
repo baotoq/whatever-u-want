@@ -92,6 +92,16 @@ func Handler() http.Handler {
 		mux.HandleFunc("POST /api/reviewers", authed(addReviewer))
 		mux.HandleFunc("DELETE /api/reviewers/{id}", authed(removeReviewer))
 
+		mux.HandleFunc("GET /api/cinemas", authed(listCinemas))
+		mux.HandleFunc("POST /api/cinemas", authed(createCinema))
+		mux.HandleFunc("GET /api/cinemas/{id}", authed(getCinema))
+		mux.HandleFunc("PUT /api/cinemas/{id}", authed(updateCinema))
+		mux.HandleFunc("DELETE /api/cinemas/{id}", authed(removeCinema))
+		mux.HandleFunc("POST /api/cinemas/{id}/restore", authed(restoreCinema))
+		mux.HandleFunc("POST /api/cinemas/{id}/seats", authed(addSeat))
+		mux.HandleFunc("DELETE /api/cinemas/{id}/seats/{seat}", authed(removeSeat))
+		mux.HandleFunc("POST /api/cinemas/{id}/seats/{seat}/restore", authed(restoreSeat))
+
 		mux.HandleFunc("GET /api/tags", authed(listTags))
 		mux.HandleFunc("POST /api/tags", authed(createTag))
 		mux.HandleFunc("GET /api/tags/taste", authed(listTaste))

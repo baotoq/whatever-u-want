@@ -36,5 +36,8 @@ func (Partner) Edges() []ent.Edge {
 		edge.To("turn_downs", TurnDown.Type),
 		edge.To("added_photos", MealPhoto.Type),
 		edge.To("added_reviewers", Reviewer.Type),
+		edge.To("created_cinemas", Cinema.Type),
+		edge.To("updated_cinemas", Cinema.Type),
+		edge.To("cinema_seats", CinemaSeat.Type),
 	}
 }
