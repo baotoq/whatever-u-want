@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: Draft
+**Status**: Draft. Since [feature 035](../035-review-before-save/spec.md) a pasted link is reviewed first and saved with "Lưu quán".
 
 **Input**: User description: "Bỏ share từ app khác (Android) đi, xong làm Dán là lưu: copy link TikTok hoặc Google Maps, điền hết,
 có hình càng tốt."

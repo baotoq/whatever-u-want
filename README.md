@@ -29,9 +29,9 @@ before the 2025 reform, and warns when the place is already on the list. A TikTo
 fills in tags, dishes, area and note from the public caption and the location tagged on the video,
 by word lists and without AI, and warns when the video is already saved. Once the app has been opened
 online, the list and every place can be viewed with no connection, marked as offline and read only.
-"Dán link" on the home screen saves the place behind a copied TikTok or Google Maps link in one go, with the
-video's cover as its picture; the couple's own latest meal photo replaces it. On an iPhone, the shortcut
-"Lưu quán" does the same from the share sheet of TikTok or Google Maps, without opening the app.
+"Dán link" on the home screen shows the place behind a copied TikTok or Google Maps link, with a few tags to tap
+such as "đồ ngọt" or "vỉa hè", and saves it with "Lưu quán", with the video's cover as its picture; the couple's own latest meal photo replaces it. On an iPhone, the shortcut
+"Lưu quán" saves at once from the share sheet of TikTok or Google Maps, without opening the app.
 "Quán mới tuần này" shows the newest videos of one TikTok reviewer the couple follows, another one each week and the
 same for both, in TikTok's own creator embed; either partner adds and removes reviewers. The app is in Vietnamese
 or English, switched with the button in the header and remembered per phone. A place can have
@@ -73,8 +73,9 @@ several branches, each with its own area and Maps link: the area filter, the dis
   [030 going back goes back](specs/030-going-back/spec.md),
   [031 unsaved text is not lost](specs/031-unsaved-text/spec.md),
   [032 branches of a place](specs/032-branches/spec.md),
-  [033 photos in their own storage](specs/033-photo-storage/spec.md) and
-  [034 a place's own photo](specs/034-place-photo/spec.md), built with Spec Kit.
+  [033 photos in their own storage](specs/033-photo-storage/spec.md),
+  [034 a place's own photo](specs/034-place-photo/spec.md) and
+  [035 review before saving a pasted link](specs/035-review-before-save/spec.md), built with Spec Kit.
   The specs of 024 to 031 were written after the code.
   Project rules live in the [constitution](.specify/memory/constitution.md).
 

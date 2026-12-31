@@ -1,5 +1,7 @@
 # HTTP API Contract: Paste to Save
 
+`POST /api/quick-add` was replaced in [feature 035](../../035-review-before-save/plan.md).
+
 Session required, `no-store`.
 
 | Method & path | Body | Success | Errors |
