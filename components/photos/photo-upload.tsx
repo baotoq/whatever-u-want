@@ -2,7 +2,7 @@
 
 import { useIsMutating, useMutation, useQueryClient } from "@tanstack/react-query";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/api";
@@ -23,7 +23,6 @@ type Options = { path: string; gone: string; onChoose?: () => void; onRemoveSett
 
 export function usePhotoUpload({ path, gone, onChoose, onRemoveSettled }: Options) {
   const t = useT();
-  const input = useRef<HTMLInputElement>(null);
   const [unsent, setUnsent] = useState<ShrunkPhoto | undefined>(() => unsentPhoto(path));
   const [preparing, setPreparing] = useState(false);
   const queryClient = useQueryClient();
@@ -85,37 +84,14 @@ export function usePhotoUpload({ path, gone, onChoose, onRemoveSettled }: Option
   }
 
   return {
-    input,
     unsent,
     preparing,
     busy,
     choose,
     forget,
-    pick: () => input.current?.click(),
     retry: () => unsent && send.mutate(unsent),
     remove: () => remove.mutate(),
   };
-}
-
-export type PhotoUpload = ReturnType<typeof usePhotoUpload>;
-
-type PhotoInputProps = { inputRef: PhotoUpload["input"]; label: string; onChoose: PhotoUpload["choose"] };
-
-export function PhotoInput({ inputRef, label, onChoose }: PhotoInputProps) {
-  return (
-    <input
-      ref={inputRef}
-      type="file"
-      accept="image/*"
-      className="hidden"
-      aria-label={label}
-      onChange={(e) => {
-        const file = e.target.files?.[0];
-        e.target.value = "";
-        void onChoose(file);
-      }}
-    />
-  );
 }
 
 type UnsentPhotoProps = { photo: ShrunkPhoto; busy: boolean; onRetry: () => void; onDiscard: () => void };

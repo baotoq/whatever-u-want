@@ -1595,7 +1595,7 @@ func (c *MealPhotoClient) QueryPlace(_m *MealPhoto) *PlaceQuery {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(mealphoto.Table, mealphoto.FieldID, id),
 			sqlgraph.To(place.Table, place.FieldID),
-			sqlgraph.Edge(sqlgraph.O2O, true, mealphoto.PlaceTable, mealphoto.PlaceColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, mealphoto.PlaceTable, mealphoto.PlaceColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil
@@ -2498,15 +2498,15 @@ func (c *PlaceClient) QueryBranches(_m *Place) *BranchQuery {
 	return query
 }
 
-// QueryOwnPhoto queries the own_photo edge of a Place.
-func (c *PlaceClient) QueryOwnPhoto(_m *Place) *MealPhotoQuery {
+// QueryOwnPhotos queries the own_photos edge of a Place.
+func (c *PlaceClient) QueryOwnPhotos(_m *Place) *MealPhotoQuery {
 	query := (&MealPhotoClient{config: c.config}).Query()
 	query.path = func(context.Context) (fromV *sql.Selector, _ error) {
 		id := _m.ID
 		step := sqlgraph.NewStep(
 			sqlgraph.From(place.Table, place.FieldID, id),
 			sqlgraph.To(mealphoto.Table, mealphoto.FieldID),
-			sqlgraph.Edge(sqlgraph.O2O, false, place.OwnPhotoTable, place.OwnPhotoColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, place.OwnPhotosTable, place.OwnPhotosColumn),
 		)
 		fromV = sqlgraph.Neighbors(_m.driver.Dialect(), step)
 		return fromV, nil

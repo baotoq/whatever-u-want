@@ -13,6 +13,7 @@ import { BlacklistDialog, usePlaceAction } from "@/components/places/place-actio
 import { BranchList, MapsLink } from "@/components/places/maps-link";
 import { AutoFilledLine, TurnedDownNote } from "@/components/places/self-tidy";
 import { StatusBadge } from "@/components/places/status-badge";
+import { PictureGallery } from "@/components/places/picture-gallery";
 import { PlacePicture } from "@/components/places/place-picture";
 import { LockPlace } from "@/components/today/lock-place";
 import { Badge } from "@/components/ui/badge";
@@ -87,8 +88,8 @@ function PlaceDetail({ place }: { place: Place }) {
   const level = levelOf(place);
   const video = findTikTokLink(place.note) ?? findTikTokLink(place.mapsUrl);
   const manyBranches = spotsOf(place).length > 1;
-  const own = place.ownPicture ?? null;
-  const picture = own ?? (place.picture?.startsWith("/api/pictures/") ? place.picture : null);
+  const own = place.ownPictures ?? [];
+  const cover = place.picture?.startsWith("/api/pictures/") ? place.picture : null;
   const rows: [string, string][] = [
     [t.place.dishes, place.dishes],
     [t.place.area, manyBranches ? "" : place.area],
@@ -98,7 +99,11 @@ function PlaceDetail({ place }: { place: Place }) {
 
   return (
     <article className="space-y-4">
-      <PlacePicture key={picture} picture={picture} className={cn("rounded-3xl", own ? "size-40" : "h-56 w-32")} />
+      {own.length > 0 ? (
+        <PictureGallery pictures={own} placeName={place.name} size="size-40 rounded-3xl" className="overflow-x-auto" />
+      ) : (
+        <PlacePicture key={cover} picture={cover} className="h-56 w-32 rounded-3xl" />
+      )}
       <div className="space-y-2">
         <div className="flex items-start justify-between gap-3">
           <h1 className="text-2xl font-semibold">{place.name}</h1>

@@ -10,12 +10,12 @@ const largeSide = 1600;
 const smallSide = 320;
 const maxLargeBytes = 500 * 1024;
 const maxSmallBytes = 60 * 1024;
-const uploadTimeoutMs = 30_000;
+export const uploadTimeoutMs = 30_000;
 
 const unsent = new Map<string, ShrunkPhoto>();
 
-export function photoUrl(id: string, size?: "small") {
-  return `/api/photos/${id}${size ? `?size=${size}` : ""}`;
+export function photoUrl(id: string) {
+  return `/api/photos/${id}`;
 }
 
 async function decode(file: Blob): Promise<HTMLImageElement> {
@@ -75,9 +75,14 @@ export function keepUnsentPhoto(path: string, photo: ShrunkPhoto) {
   unsent.set(path, photo);
 }
 
-export function sendPhoto(path: string, photo: ShrunkPhoto): Promise<unknown> {
+export function photoForm(photo: ShrunkPhoto, key?: string) {
   const form = new FormData();
   form.append("large", photo.large, "large.jpg");
   form.append("small", photo.small, "small.jpg");
-  return api(path, { method: "PUT", body: form, timeoutMs: uploadTimeoutMs });
+  if (key) form.append("key", key);
+  return form;
+}
+
+export function sendPhoto(path: string, photo: ShrunkPhoto): Promise<unknown> {
+  return api(path, { method: "PUT", body: photoForm(photo), timeoutMs: uploadTimeoutMs });
 }

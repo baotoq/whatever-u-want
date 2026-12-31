@@ -8,6 +8,7 @@ import (
 	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
+	"entgo.io/ent/schema/index"
 	"github.com/google/uuid"
 )
 
@@ -20,6 +21,8 @@ func (MealPhoto) Fields() []ent.Field {
 		field.UUID("id", uuid.UUID{}).Default(newID).Immutable(),
 		field.UUID("pick_id", uuid.UUID{}).Optional().Nillable().Immutable(),
 		field.UUID("place_id", uuid.UUID{}).Optional().Nillable().Immutable(),
+		field.UUID("upload_key", uuid.UUID{}).Optional().Nillable().Immutable(),
+		field.Time("cover_at").Optional().Nillable(),
 		field.Int("added_by").Immutable(),
 		field.Time("added_at").Default(time.Now).Immutable(),
 		field.Bytes("large").Optional(),
@@ -34,10 +37,16 @@ func (MealPhoto) Annotations() []schema.Annotation {
 	}
 }
 
+func (MealPhoto) Indexes() []ent.Index {
+	return []ent.Index{
+		index.Fields("place_id", "upload_key").Unique(),
+	}
+}
+
 func (MealPhoto) Edges() []ent.Edge {
 	return []ent.Edge{
 		edge.From("pick", Pick.Type).Ref("photo").Field("pick_id").Unique().Immutable(),
-		edge.From("place", Place.Type).Ref("own_photo").Field("place_id").Unique().Immutable(),
+		edge.From("place", Place.Type).Ref("own_photos").Field("place_id").Unique().Immutable(),
 		edge.From("adder", Partner.Type).Ref("added_photos").Field("added_by").Unique().Required().Immutable(),
 	}
 }

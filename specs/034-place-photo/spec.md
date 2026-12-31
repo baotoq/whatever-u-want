@@ -43,7 +43,7 @@ A partner opens a place, taps "Sửa" and adds a photo of it, also when they hav
 
 ## Out of scope
 
-- Several photos per place, and a photo while a new place is being added.
+- Several photos per place (feature 040), and a photo while a new place is being added.
 
 ## Success Criteria *(mandatory)*
 

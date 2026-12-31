@@ -222,13 +222,15 @@ var (
 	// MealPhotosColumns holds the columns for the "meal_photos" table.
 	MealPhotosColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
+		{Name: "upload_key", Type: field.TypeUUID, Nullable: true},
+		{Name: "cover_at", Type: field.TypeTime, Nullable: true},
 		{Name: "added_at", Type: field.TypeTime},
 		{Name: "large", Type: field.TypeBytes, Nullable: true},
 		{Name: "small", Type: field.TypeBytes, Nullable: true},
 		{Name: "bytes", Type: field.TypeInt},
 		{Name: "added_by", Type: field.TypeInt},
 		{Name: "pick_id", Type: field.TypeUUID, Unique: true, Nullable: true},
-		{Name: "place_id", Type: field.TypeUUID, Unique: true, Nullable: true},
+		{Name: "place_id", Type: field.TypeUUID, Nullable: true},
 	}
 	// MealPhotosTable holds the schema information for the "meal_photos" table.
 	MealPhotosTable = &schema.Table{
@@ -238,21 +240,28 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "meal_photos_partners_added_photos",
-				Columns:    []*schema.Column{MealPhotosColumns[5]},
+				Columns:    []*schema.Column{MealPhotosColumns[7]},
 				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
 				Symbol:     "meal_photos_picks_photo",
-				Columns:    []*schema.Column{MealPhotosColumns[6]},
+				Columns:    []*schema.Column{MealPhotosColumns[8]},
 				RefColumns: []*schema.Column{PicksColumns[0]},
 				OnDelete:   schema.Cascade,
 			},
 			{
-				Symbol:     "meal_photos_places_own_photo",
-				Columns:    []*schema.Column{MealPhotosColumns[7]},
+				Symbol:     "meal_photos_places_own_photos",
+				Columns:    []*schema.Column{MealPhotosColumns[9]},
 				RefColumns: []*schema.Column{PlacesColumns[0]},
 				OnDelete:   schema.Cascade,
+			},
+		},
+		Indexes: []*schema.Index{
+			{
+				Name:    "mealphoto_place_id_upload_key",
+				Unique:  true,
+				Columns: []*schema.Column{MealPhotosColumns[9], MealPhotosColumns[1]},
 			},
 		},
 	}

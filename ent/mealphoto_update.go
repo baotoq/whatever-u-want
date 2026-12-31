@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"time"
 
 	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
@@ -25,6 +26,26 @@ type MealPhotoUpdate struct {
 // Where appends a list predicates to the MealPhotoUpdate builder.
 func (_u *MealPhotoUpdate) Where(ps ...predicate.MealPhoto) *MealPhotoUpdate {
 	_u.mutation.Where(ps...)
+	return _u
+}
+
+// SetCoverAt sets the "cover_at" field.
+func (_u *MealPhotoUpdate) SetCoverAt(v time.Time) *MealPhotoUpdate {
+	_u.mutation.SetCoverAt(v)
+	return _u
+}
+
+// SetNillableCoverAt sets the "cover_at" field if the given value is not nil.
+func (_u *MealPhotoUpdate) SetNillableCoverAt(v *time.Time) *MealPhotoUpdate {
+	if v != nil {
+		_u.SetCoverAt(*v)
+	}
+	return _u
+}
+
+// ClearCoverAt clears the value of the "cover_at" field.
+func (_u *MealPhotoUpdate) ClearCoverAt() *MealPhotoUpdate {
+	_u.mutation.ClearCoverAt()
 	return _u
 }
 
@@ -110,6 +131,15 @@ func (_u *MealPhotoUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			}
 		}
 	}
+	if _u.mutation.UploadKeyCleared() {
+		_spec.ClearField(mealphoto.FieldUploadKey, field.TypeUUID)
+	}
+	if value, ok := _u.mutation.CoverAt(); ok {
+		_spec.SetField(mealphoto.FieldCoverAt, field.TypeTime, value)
+	}
+	if _u.mutation.CoverAtCleared() {
+		_spec.ClearField(mealphoto.FieldCoverAt, field.TypeTime)
+	}
 	if value, ok := _u.mutation.Large(); ok {
 		_spec.SetField(mealphoto.FieldLarge, field.TypeBytes, value)
 	}
@@ -142,6 +172,26 @@ type MealPhotoUpdateOne struct {
 	hooks     []Hook
 	mutation  *MealPhotoMutation
 	modifiers []func(*sql.UpdateBuilder)
+}
+
+// SetCoverAt sets the "cover_at" field.
+func (_u *MealPhotoUpdateOne) SetCoverAt(v time.Time) *MealPhotoUpdateOne {
+	_u.mutation.SetCoverAt(v)
+	return _u
+}
+
+// SetNillableCoverAt sets the "cover_at" field if the given value is not nil.
+func (_u *MealPhotoUpdateOne) SetNillableCoverAt(v *time.Time) *MealPhotoUpdateOne {
+	if v != nil {
+		_u.SetCoverAt(*v)
+	}
+	return _u
+}
+
+// ClearCoverAt clears the value of the "cover_at" field.
+func (_u *MealPhotoUpdateOne) ClearCoverAt() *MealPhotoUpdateOne {
+	_u.mutation.ClearCoverAt()
+	return _u
 }
 
 // SetLarge sets the "large" field.
@@ -255,6 +305,15 @@ func (_u *MealPhotoUpdateOne) sqlSave(ctx context.Context) (_node *MealPhoto, er
 				ps[i](selector)
 			}
 		}
+	}
+	if _u.mutation.UploadKeyCleared() {
+		_spec.ClearField(mealphoto.FieldUploadKey, field.TypeUUID)
+	}
+	if value, ok := _u.mutation.CoverAt(); ok {
+		_spec.SetField(mealphoto.FieldCoverAt, field.TypeTime, value)
+	}
+	if _u.mutation.CoverAtCleared() {
+		_spec.ClearField(mealphoto.FieldCoverAt, field.TypeTime)
 	}
 	if value, ok := _u.mutation.Large(); ok {
 		_spec.SetField(mealphoto.FieldLarge, field.TypeBytes, value)

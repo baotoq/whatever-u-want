@@ -19,6 +19,10 @@ const (
 	FieldPickID = "pick_id"
 	// FieldPlaceID holds the string denoting the place_id field in the database.
 	FieldPlaceID = "place_id"
+	// FieldUploadKey holds the string denoting the upload_key field in the database.
+	FieldUploadKey = "upload_key"
+	// FieldCoverAt holds the string denoting the cover_at field in the database.
+	FieldCoverAt = "cover_at"
 	// FieldAddedBy holds the string denoting the added_by field in the database.
 	FieldAddedBy = "added_by"
 	// FieldAddedAt holds the string denoting the added_at field in the database.
@@ -65,6 +69,8 @@ var Columns = []string{
 	FieldID,
 	FieldPickID,
 	FieldPlaceID,
+	FieldUploadKey,
+	FieldCoverAt,
 	FieldAddedBy,
 	FieldAddedAt,
 	FieldLarge,
@@ -107,6 +113,16 @@ func ByPickID(opts ...sql.OrderTermOption) OrderOption {
 // ByPlaceID orders the results by the place_id field.
 func ByPlaceID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldPlaceID, opts...).ToFunc()
+}
+
+// ByUploadKey orders the results by the upload_key field.
+func ByUploadKey(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldUploadKey, opts...).ToFunc()
+}
+
+// ByCoverAt orders the results by the cover_at field.
+func ByCoverAt(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCoverAt, opts...).ToFunc()
 }
 
 // ByAddedBy orders the results by the added_by field.
@@ -155,7 +171,7 @@ func newPlaceStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
 		sqlgraph.To(PlaceInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2O, true, PlaceTable, PlaceColumn),
+		sqlgraph.Edge(sqlgraph.M2O, true, PlaceTable, PlaceColumn),
 	)
 }
 func newAdderStep() *sqlgraph.Step {

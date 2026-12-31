@@ -2,18 +2,21 @@ package places
 
 import (
 	"context"
+	"strings"
 
 	"github.com/baotoq/whatever-u-want/ent"
 	"github.com/google/uuid"
 )
 
 const pictureAddresses = `
-SELECT pl.id, own.address, COALESCE(own.address,
+SELECT pl.id, own.addresses, COALESCE(split_part(own.addresses, ',', 1),
 	(SELECT '/api/photos/' || mp.id FROM meal_photos mp JOIN picks p ON p.id = mp.pick_id
 		WHERE p.place_id = pl.id ORDER BY p.picked_at DESC, p.id DESC LIMIT 1),
 	(SELECT '/api/pictures/' || pp.id FROM place_pictures pp WHERE pp.place_id = pl.id))
 FROM places pl
-LEFT JOIN (SELECT place_id, '/api/photos/' || id AS address FROM meal_photos) own ON own.place_id = pl.id
+LEFT JOIN LATERAL (
+	SELECT string_agg('/api/photos/' || id, ',' ORDER BY cover_at DESC NULLS LAST, added_at, id) AS addresses
+	FROM meal_photos WHERE place_id = pl.id) own ON true
 WHERE pl.id = ANY($1::text[]::uuid[])`
 
 func addPictures(ctx context.Context, client *ent.Client, items []Place) error {
@@ -44,7 +47,10 @@ func addPictures(ctx context.Context, client *ent.Client, items []Place) error {
 	}
 	for i := range items {
 		a := found[items[i].ID]
-		items[i].OwnPicture, items[i].Picture = a.own, a.shown
+		items[i].Picture, items[i].OwnPictures = a.shown, []string{}
+		if a.own != nil {
+			items[i].OwnPictures = strings.Split(*a.own, ",")
+		}
 	}
 	return nil
 }

@@ -90,8 +90,8 @@ const (
 	EdgeTurnDowns = "turn_downs"
 	// EdgeBranches holds the string denoting the branches edge name in mutations.
 	EdgeBranches = "branches"
-	// EdgeOwnPhoto holds the string denoting the own_photo edge name in mutations.
-	EdgeOwnPhoto = "own_photo"
+	// EdgeOwnPhotos holds the string denoting the own_photos edge name in mutations.
+	EdgeOwnPhotos = "own_photos"
 	// EdgePicture holds the string denoting the picture edge name in mutations.
 	EdgePicture = "picture"
 	// Table holds the table name of the place in the database.
@@ -164,13 +164,13 @@ const (
 	BranchesInverseTable = "branches"
 	// BranchesColumn is the table column denoting the branches relation/edge.
 	BranchesColumn = "place_id"
-	// OwnPhotoTable is the table that holds the own_photo relation/edge.
-	OwnPhotoTable = "meal_photos"
-	// OwnPhotoInverseTable is the table name for the MealPhoto entity.
+	// OwnPhotosTable is the table that holds the own_photos relation/edge.
+	OwnPhotosTable = "meal_photos"
+	// OwnPhotosInverseTable is the table name for the MealPhoto entity.
 	// It exists in this package in order to avoid circular dependency with the "mealphoto" package.
-	OwnPhotoInverseTable = "meal_photos"
-	// OwnPhotoColumn is the table column denoting the own_photo relation/edge.
-	OwnPhotoColumn = "place_id"
+	OwnPhotosInverseTable = "meal_photos"
+	// OwnPhotosColumn is the table column denoting the own_photos relation/edge.
+	OwnPhotosColumn = "place_id"
 	// PictureTable is the table that holds the picture relation/edge.
 	PictureTable = "place_pictures"
 	// PictureInverseTable is the table name for the PlacePicture entity.
@@ -683,10 +683,17 @@ func ByBranches(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
 	}
 }
 
-// ByOwnPhotoField orders the results by own_photo field.
-func ByOwnPhotoField(field string, opts ...sql.OrderTermOption) OrderOption {
+// ByOwnPhotosCount orders the results by own_photos count.
+func ByOwnPhotosCount(opts ...sql.OrderTermOption) OrderOption {
 	return func(s *sql.Selector) {
-		sqlgraph.OrderByNeighborTerms(s, newOwnPhotoStep(), sql.OrderByField(field, opts...))
+		sqlgraph.OrderByNeighborsCount(s, newOwnPhotosStep(), opts...)
+	}
+}
+
+// ByOwnPhotos orders the results by own_photos terms.
+func ByOwnPhotos(term sql.OrderTerm, terms ...sql.OrderTerm) OrderOption {
+	return func(s *sql.Selector) {
+		sqlgraph.OrderByNeighborTerms(s, newOwnPhotosStep(), append([]sql.OrderTerm{term}, terms...)...)
 	}
 }
 
@@ -766,11 +773,11 @@ func newBranchesStep() *sqlgraph.Step {
 		sqlgraph.Edge(sqlgraph.O2M, false, BranchesTable, BranchesColumn),
 	)
 }
-func newOwnPhotoStep() *sqlgraph.Step {
+func newOwnPhotosStep() *sqlgraph.Step {
 	return sqlgraph.NewStep(
 		sqlgraph.From(Table, FieldID),
-		sqlgraph.To(OwnPhotoInverseTable, FieldID),
-		sqlgraph.Edge(sqlgraph.O2O, false, OwnPhotoTable, OwnPhotoColumn),
+		sqlgraph.To(OwnPhotosInverseTable, FieldID),
+		sqlgraph.Edge(sqlgraph.O2M, false, OwnPhotosTable, OwnPhotosColumn),
 	)
 }
 func newPictureStep() *sqlgraph.Step {

@@ -1531,21 +1531,21 @@ func HasBranchesWith(preds ...predicate.Branch) predicate.Place {
 	})
 }
 
-// HasOwnPhoto applies the HasEdge predicate on the "own_photo" edge.
-func HasOwnPhoto() predicate.Place {
+// HasOwnPhotos applies the HasEdge predicate on the "own_photos" edge.
+func HasOwnPhotos() predicate.Place {
 	return predicate.Place(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2O, false, OwnPhotoTable, OwnPhotoColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, OwnPhotosTable, OwnPhotosColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})
 }
 
-// HasOwnPhotoWith applies the HasEdge predicate on the "own_photo" edge with a given conditions (other predicates).
-func HasOwnPhotoWith(preds ...predicate.MealPhoto) predicate.Place {
+// HasOwnPhotosWith applies the HasEdge predicate on the "own_photos" edge with a given conditions (other predicates).
+func HasOwnPhotosWith(preds ...predicate.MealPhoto) predicate.Place {
 	return predicate.Place(func(s *sql.Selector) {
-		step := newOwnPhotoStep()
+		step := newOwnPhotosStep()
 		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
 			for _, p := range preds {
 				p(s)
