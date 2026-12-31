@@ -109,3 +109,26 @@ test("a ready-made tag chosen in the form is on the place", async ({ page }) => 
   await expect(page.getByRole("heading", { name })).toBeVisible();
   await expect(page.getByText("hải sản", { exact: true })).toBeVisible();
 });
+
+test("popular food tags are ready to choose and stay on the place", async ({ page }) => {
+  // Arrange
+  await page.goto("/signin");
+  await page.getByLabel("Passcode").fill(partners.anh.passcode);
+  await page.getByRole("button", { name: "Vào" }).click();
+  await expect(page.getByRole("banner").getByText(partners.anh.name)).toBeVisible();
+  await page.goto("/places/new");
+  const name = `Phổ biến ${Date.now()}`;
+  await page.getByLabel("Tên quán *").fill(name);
+
+  // Act
+  for (const tag of ["cơm", "món nước", "mì cay", "bánh mì", "gà rán", "pizza", "ốc", "healthy"]) {
+    // The dishes above the tags offer some of these too.
+    await page.getByRole("button", { name: tag, exact: true }).last().click();
+    await expect(page.getByRole("button", { name: `Bỏ tag ${tag}` })).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Lưu quán" }).click();
+
+  // Assert
+  await expect(page.getByRole("heading", { name })).toBeVisible();
+  await expect(page.getByText("gà rán", { exact: true })).toBeVisible();
+});

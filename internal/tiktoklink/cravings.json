@@ -1,7 +1,7 @@
 [
   {
     "craving": "soup",
-    "words": ["lẩu", "hotpot", "hot pot", "malatang", "phở", "bún", "bún chả cá", "miến", "mì", "hủ tiếu", "bánh canh", "cháo", "súp", "soup", "bò kho", "ramen", "udon", "hoành thánh", "tom yum"],
+    "words": ["món nước", "lẩu", "hotpot", "hot pot", "malatang", "phở", "bún", "bún chả cá", "miến", "mì", "hủ tiếu", "bánh canh", "cháo", "súp", "soup", "bò kho", "ramen", "udon", "hoành thánh", "tom yum"],
     "not": [
       "phở cuốn", "phở khô", "phở trộn", "phở xào", "phở chiên", "phở áp chảo",
       "bún chả", "bún đậu", "bún thịt nướng", "bún trộn", "bún xào", "bún khô", "bún nem", "bún bò nam bộ",
@@ -17,7 +17,7 @@
   {
     "craving": "light",
     "words": [
-      "ăn nhẹ", "ăn vặt", "snack", "bánh mì", "xôi", "cháo", "súp cua", "salad", "gỏi",
+      "ăn nhẹ", "ăn vặt", "snack", "healthy", "eat clean", "bánh mì", "xôi", "cháo", "súp cua", "salad", "gỏi",
       "bánh cuốn", "bánh ướt", "bánh bèo", "bánh bột lọc", "bánh tráng", "bánh bao", "bánh khọt", "bánh căn",
       "bò bía", "phở cuốn", "nem chua rán", "chả giò", "nem rán", "há cảo", "sủi cảo", "dimsum", "dim sum",
       "takoyaki", "tokbokki", "tteokbokki", "kimbap", "phá lấu", "chân gà", "xiên nướng", "xiên que", "trứng vịt lộn", "hột vịt lộn"

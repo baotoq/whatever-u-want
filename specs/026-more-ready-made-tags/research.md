@@ -31,3 +31,12 @@ Dishes bring their tags along (`dishes.json`), so "dimsum" selects "trung hoa" a
 ## R4. Not translated
 
 Tags are data that the couple renames, so they have one name in both languages of the app, as decided in feature 021.
+
+## R5. Which foods are popular
+
+**Decision**: cơm, món nước, mì cay, bánh mì, gà rán, pizza, ốc, healthy.
+
+- [Grab's 2022 orders](https://vietcetera.com/en/heres-what-vietnamese-have-been-ordering-on-grab-in-2022) name milk tea, cơm tấm, fried chicken, bánh mì and coffee. Milk tea and coffee were tags already.
+- "món nước" stands for phở, bún, hủ tiếu and the like, as in the cravings of feature 022, so one tap covers them all.
+- Pizza, mì cay, ốc and healthy are a judgement: no public ranking of dishes or of tags was found, and the lists of Foody and GrabFood could not be read.
+- "ốc quế" (a cone) and "bún ốc" do not select "ốc"; "bún chả", "phở cuốn" and other dry dishes do not select "món nước".

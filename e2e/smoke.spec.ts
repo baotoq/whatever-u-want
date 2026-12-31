@@ -18,7 +18,7 @@ test("sign in, add a place, then blacklist it", async ({ page }) => {
   // Act: add a place with a new tag
   await page.getByRole("link", { name: "Thêm quán" }).click();
   await page.getByLabel("Tên quán *").fill(name);
-  await page.getByLabel("Món").fill("pizza 4 cheese");
+  await page.getByLabel("Món", { exact: true }).fill("pizza 4 cheese");
   await page.getByLabel("Tag").fill("pizza");
   await page.getByLabel("Tag").press("Enter");
   await page.getByRole("button", { name: "Lưu quán" }).click();

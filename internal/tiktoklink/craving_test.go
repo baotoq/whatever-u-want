@@ -31,6 +31,9 @@ func TestSatisfies(t *testing.T) {
 		{"vegetarian by its tag", []string{"Cô Ba", "", "chay"}, []string{"vegetarian"}},
 		{"a café", []string{"The Coffee House", ""}, []string{"coffee"}},
 		{"ready-made food tags", []string{"Cô Ba", "", "hải sản", "ăn vặt", "trà sữa"}, []string{"hearty", "light", "seafood", "sweet"}},
+		{"noodle soup by its tag", []string{"Cô Ba", "", "món nước"}, []string{"soup"}},
+		{"healthy food by its tag", []string{"Cô Ba", "", "healthy"}, []string{"light"}},
+		{"popular food tags", []string{"Cô Ba", "", "cơm", "mì cay", "gà rán", "pizza", "ốc"}, []string{"hearty", "rice", "seafood", "soup", "spicy"}},
 		{"ready-made tags about the place", []string{"Cô Ba", "", "nhậu", "ăn sáng", "ăn khuya", "view đẹp", "yên tĩnh", "máy lạnh", "ngoài trời", "vỉa hè", "sang trọng", "gia đình", "nhóm đông", "dễ đậu xe"}, nil},
 		{"nothing known", []string{"Cô Ba", ""}, nil},
 	}

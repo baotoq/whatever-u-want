@@ -166,7 +166,8 @@ the new name; delete it and confirm it is removed from every place.
 4. **Given** a new installation, **When** the list is first opened, **Then** a starter set of tags
    is available: cay, lẩu, nướng, nhật, hàn, việt, chay, cà phê, rẻ, hẹn hò;
    and, since 2026-12-27, thái, trung hoa, món âu, hải sản, buffet, ăn vặt, đồ ngọt, trà sữa, nhậu, ăn sáng, ăn khuya,
-   view đẹp, yên tĩnh, máy lạnh, ngoài trời, vỉa hè, sang trọng, gia đình, nhóm đông, dễ đậu xe.
+   view đẹp, yên tĩnh, máy lạnh, ngoài trời, vỉa hè, sang trọng, gia đình, nhóm đông, dễ đậu xe;
+   and, since 2026-12-31, cơm, món nước, mì cay, bánh mì, gà rán, pizza, ốc, healthy.
 
 ### Edge Cases
 

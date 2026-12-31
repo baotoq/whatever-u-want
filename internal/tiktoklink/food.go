@@ -22,7 +22,7 @@ var (
 		"bánh flan", "bánh ngọt", "bingsu", "cà phê", "chè", "kem", "kem bơ", "matcha", "sinh tố", "sữa chua", "sữa đậu nành", "trà sữa",
 	}
 	sweets   = phrases("tráng miệng", "đồ ngọt")
-	cuisines = []string{"việt", "thái", "trung hoa", "món âu"}
+	cuisines = []string{"việt", "thái", "trung hoa", "món âu", "món nước"}
 )
 
 type Food struct {
