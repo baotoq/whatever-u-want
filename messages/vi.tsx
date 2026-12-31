@@ -83,6 +83,7 @@ export const vi = {
     missed: "Nhớ quán cũ",
     removed: "Mới xoá",
     pick: "Hôm nay ăn gì?",
+    choose: "Chọn quán",
     nearby: "Gần đây",
     map: "Bản đồ",
     addPlace: "Thêm quán",

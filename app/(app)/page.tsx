@@ -1,11 +1,11 @@
 "use client";
 
-import { CalendarDays, Dices, History, LocateFixed, Map, Plus, Tag, Trash2 } from "lucide-react";
+import { CalendarDays, Dices, History, LocateFixed, Map, Plus, Search, Tag, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
 import { CravingButtons } from "@/components/picker/craving-buttons";
-import { Filters } from "@/components/places/filters";
+import { Filters, searchId } from "@/components/places/filters";
 import { PlaceCard } from "@/components/places/place-card";
 import { PasteButton } from "@/components/quick-add/paste-button";
 import { NewPlacesLink } from "@/components/reviewers/new-places-link";
@@ -25,18 +25,28 @@ const pages = [
   { href: "/removed", name: "removed", icon: Trash2 },
 ] as const;
 
+function goToSearch() {
+  const search = document.getElementById(searchId);
+  search?.focus({ preventScroll: true });
+  search?.scrollIntoView({ block: "start", behavior: "smooth" });
+}
+
 export default function PlacesPage() {
   const t = useT();
   const online = useOnline();
   return (
     <div className="flex flex-1 flex-col gap-3 pb-20">
       <TodayCard />
-      <div className="flex gap-2">
-        <Button asChild size="lg" variant="outline" className="h-12 flex-1 text-base">
+      <div className="grid grid-cols-2 gap-2">
+        <Button asChild size="lg" variant="outline" className="col-span-2 h-12 text-base">
           <Link href="/pick">
             <Dices />
             {t.home.pick}
           </Link>
+        </Button>
+        <Button size="lg" variant="outline" className="h-12 text-base" onClick={goToSearch}>
+          <Search />
+          {t.home.choose}
         </Button>
         <Button asChild size="lg" variant="outline" className="h-12 text-base">
           <Link href="/nearby">

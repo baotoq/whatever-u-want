@@ -6,7 +6,8 @@ A private PWA for a couple to keep the places they want to eat at, the ones they
 the ones one of them has rejected, with who rejected it and why. A place goes from "Muốn thử" to "Đã đi"
 to "Quán quen" (a regular) with one tap, and the list and the picker can be limited to any of these. When neither wants to decide,
 "Hôm nay ăn gì?" picks a random place (never a rejected one), lets either partner skip it, and
-locks in today's pick. "Đang thèm gì?" on the home screen goes straight to a place for one of twelve cravings (soup, rice,
+locks in today's pick. When one of them already knows where to go, "Chọn quán" jumps to the search box over the list, and a place's own page
+locks it in. "Đang thèm gì?" on the home screen goes straight to a place for one of twelve cravings (soup, rice,
 a light bite, seafood, Japanese, coffee and so on), told from its name, dishes and tags by word lists.
 Places picked in the last 28 days come up half as often, and places they
 have been to but not picked for over 60 days come up twice as often and are listed under
@@ -74,7 +75,8 @@ several branches, each with its own area and Maps link: the area filter, the dis
   [031 unsaved text is not lost](specs/031-unsaved-text/spec.md),
   [032 branches of a place](specs/032-branches/spec.md),
   [033 photos in their own storage](specs/033-photo-storage/spec.md),
-  [034 a place's own photo](specs/034-place-photo/spec.md) and
+  [034 a place's own photo](specs/034-place-photo/spec.md),
+  [036 choosing a place yourself](specs/036-choose-a-place/spec.md) and
   [037 dishes picked from a list](specs/037-dish-picker/spec.md), built with Spec Kit.
   The specs of 024 to 031 were written after the code.
   Project rules live in the [constitution](.specify/memory/constitution.md).
