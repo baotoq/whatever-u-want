@@ -158,7 +158,7 @@ test("the food of the last date comes up less, and the food fits lunch or dinner
   const run = Date.now();
   const [varied, fitting] = [`đổi món ${run}`, `hợp bữa ${run}`];
   const share = async (id: string, tag: string, meal: string) => {
-    const rounds = 60;
+    const rounds = 200;
     const drawn = await Promise.all(
       Array.from({ length: rounds }, async () => {
         const res = await page.request.post("/api/picker/suggest", { data: { filters: { tags: [tag] }, exclude: [], meal } });
@@ -281,7 +281,7 @@ test("a place found in the picker or in Nhớ quán cũ is locked in for the dat
   // Act
   await forgetMeals(page, "today");
   await page.goto("/missed");
-  await page.getByRole("listitem").filter({ hasText: old }).getByRole("button", { name: "Chốt tối mai" }).click();
+  await page.getByRole("main").getByRole("listitem").filter({ hasText: old }).getByRole("button", { name: "Chốt tối mai" }).click();
 
   // Assert
   await expect(page.getByText(`Chốt ${old}, tối mai!`)).toBeVisible();

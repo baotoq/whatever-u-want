@@ -2,6 +2,7 @@
 
 import { Languages } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useHydrated } from "@/lib/hydrated";
 import { setLocale, useLocale } from "@/lib/i18n";
 
 const other = {
@@ -12,6 +13,7 @@ const other = {
 export function LanguageButton({ className }: { className?: string }) {
   const locale = useLocale();
   const next = other[locale];
+  const hydrated = useHydrated();
 
   return (
     <Button
@@ -19,6 +21,7 @@ export function LanguageButton({ className }: { className?: string }) {
       className={className}
       lang={next.locale}
       aria-label={next.label}
+      disabled={!hydrated}
       onClick={() => setLocale(next.locale)}
     >
       <Languages />

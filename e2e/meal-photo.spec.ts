@@ -24,7 +24,7 @@ test("a meal photo is added after a failed try, shown on the place, and removed"
   expect((await page.request.post("/api/picks", { data: { placeId: place.id } })).ok()).toBeTruthy();
   await page.route("**/api/picks/*/photo", (route) => route.fulfill({ status: 500, json: { error: "internal" } }), { times: 1 });
   await page.goto("/history");
-  const entry = page.getByRole("listitem").filter({ hasText: name });
+  const entry = page.getByRole("main").getByRole("listitem").filter({ hasText: name });
 
   // Act
   await entry.getByLabel(`Chọn ảnh cho ${name}`).setInputFiles(picture);

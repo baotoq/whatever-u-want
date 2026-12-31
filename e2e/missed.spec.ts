@@ -25,7 +25,7 @@ test("a place not picked for over 60 days comes back in Nhớ quán cũ until it
   await page.getByRole("link", { name: "Nhớ quán cũ" }).click();
 
   // Assert
-  const entry = page.getByRole("listitem").filter({ hasText: old });
+  const entry = page.getByRole("main").getByRole("listitem").filter({ hasText: old });
   await expect(entry).toContainText("Chưa chốt lần nào");
   await expect(page.getByText(recent)).toHaveCount(0);
 

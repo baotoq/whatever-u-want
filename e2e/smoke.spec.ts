@@ -43,3 +43,34 @@ test("sign in, add a place, then blacklist it", async ({ page }) => {
   await page.getByRole("button", { name: "Xem kết quả" }).click();
   await expect(page.getByRole("link", { name: new RegExp(name) })).toBeVisible();
 });
+
+test("a passcode typed before the page is ready signs in and stays out of the address", async ({ page }) => {
+  const addresses: string[] = [];
+  page.on("request", (r) => addresses.push(r.url()));
+
+  // Arrange: the page shows, its scripts wait
+  let release = () => {};
+  const ready = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/_next/static/chunks/**", async (route) => {
+    await ready;
+    await route.continue();
+  });
+  await page.goto("/signin", { waitUntil: "commit" });
+
+  // Act
+  const passcode = page.getByLabel("Passcode");
+  await passcode.fill(partners.anh.passcode);
+  await passcode.press("Enter");
+
+  // Assert
+  await expect(page.getByRole("button", { name: "Vào" })).toBeDisabled();
+  await expect(passcode).toHaveValue(partners.anh.passcode);
+
+  // Act
+  release();
+  await page.getByRole("button", { name: "Vào" }).click();
+
+  // Assert
+  await expect(page.getByRole("banner").getByText(partners.anh.name)).toBeVisible();
+  expect(addresses.filter((a) => a.includes(partners.anh.passcode))).toEqual([]);
+});

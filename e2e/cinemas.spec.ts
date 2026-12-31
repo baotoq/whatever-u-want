@@ -146,7 +146,7 @@ test("a cinema can be changed, removed and brought back, and is never a place to
   await card.getByRole("link").click();
 
   // Act
-  await page.getByRole("link", { name: "Sửa" }).click();
+  await page.getByRole("link", { name: "Sửa", exact: true }).click();
   await page.getByLabel("Ghi chú").fill("Gửi xe ở hầm B2");
   await tap(page, "Rạp này sao?", "Xấu, cũ");
   await page.getByRole("button", { name: "Lưu thay đổi" }).click();
