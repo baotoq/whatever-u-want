@@ -86,7 +86,7 @@ type Place struct {
 	Branches     []Branch       `json:"branches"`
 	Ratings      []Rating       `json:"ratings"`
 	Picture      *string        `json:"picture"`
-	OwnPicture   *string        `json:"ownPicture"`
+	OwnPictures  []string       `json:"ownPictures"`
 	AutoFilled   []string       `json:"autoFilled"`
 
 	TurnedDownOften *int `json:"turnedDownOften"`

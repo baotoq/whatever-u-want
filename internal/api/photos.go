@@ -60,18 +60,23 @@ func savePhoto(w http.ResponseWriter, r *http.Request, client *ent.Client, partn
 	respondSaved(w, r, client, photo, err)
 }
 
-func savePlacePicture(w http.ResponseWriter, r *http.Request, client *ent.Client, partner auth.Partner) {
+func addPlacePicture(w http.ResponseWriter, r *http.Request, client *ent.Client, partner auth.Partner) {
 	up, ok := readUpload(w, r)
 	if !ok {
 		return
 	}
-	id, err := photos.SaveForPlace(r.Context(), client, bucket.FromEnv(), partner, r.PathValue("id"), up, time.Now())
+	id, err := photos.AddToPlace(r.Context(), client, bucket.FromEnv(), partner, r.PathValue("id"), r.FormValue("key"), up, time.Now())
 	respondSaved(w, r, client, map[string]any{"id": id}, err)
 }
 
 func removePlacePicture(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
-	err := photos.RemoveFromPlace(r.Context(), client, r.PathValue("id"))
+	err := photos.RemoveFromPlace(r.Context(), client, r.PathValue("id"), r.PathValue("picture"))
 	purgePhotos(r.Context(), client)
+	respond(w, r, http.StatusNoContent, nil, err)
+}
+
+func setPlaceCover(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
+	err := photos.SetCover(r.Context(), client, r.PathValue("id"), r.PathValue("picture"), time.Now())
 	respond(w, r, http.StatusNoContent, nil, err)
 }
 

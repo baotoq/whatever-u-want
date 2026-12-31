@@ -19,7 +19,13 @@ import (
 	"github.com/google/uuid"
 )
 
-var ErrStorageFull = errors.New("photo storage full")
+// MaxPerPlace is also in lib/place-pictures.ts.
+const MaxPerPlace = 20
+
+var (
+	ErrStorageFull = errors.New("photo storage full")
+	errSentBefore  = errors.New("photo sent before")
+)
 
 type Photo struct {
 	ID     uuid.UUID    `json:"id"`
@@ -82,29 +88,72 @@ func Save(ctx context.Context, client *ent.Client, files *bucket.Bucket, partner
 	return Describe(row, meal.PickedAt), nil
 }
 
-// SaveForPlace keeps the picture a partner chose for a place, which is not tied to a meal.
-func SaveForPlace(ctx context.Context, client *ent.Client, files *bucket.Bucket, partner auth.Partner, rawPlaceID string, up Upload, now time.Time) (uuid.UUID, error) {
+// AddToPlace keeps one more picture a partner chose for a place, which is not tied to a meal.
+// The key names the upload: sending the same one again, after a lost answer, adds nothing.
+func AddToPlace(ctx context.Context, client *ent.Client, files *bucket.Bucket, partner auth.Partner, rawPlaceID, rawKey string, up Upload, now time.Time) (uuid.UUID, error) {
 	placeID, err := uuid.Parse(rawPlaceID)
 	if err != nil {
 		return uuid.Nil, httpx.ErrNotFound
 	}
+	key, err := uuid.Parse(rawKey)
+	if err != nil {
+		return uuid.Nil, httpx.FieldErrors{"key": "invalid"}
+	}
+	var earlier uuid.UUID
 	row, err := store(ctx, client, files, up, func(tx *ent.Tx) (*ent.MealPhotoCreate, error) {
 		if _, err := tx.Place.Query().Where(place.ID(placeID), place.RemovedAtIsNil()).ForUpdate().Only(ctx); err != nil {
 			return nil, err
 		}
-		if _, err := tx.MealPhoto.Delete().Where(mealphoto.PlaceID(placeID)).Exec(ctx); err != nil {
+		id, err := tx.MealPhoto.Query().Where(mealphoto.PlaceID(placeID), mealphoto.UploadKey(key)).OnlyID(ctx)
+		if err == nil {
+			earlier = id
+			return nil, errSentBefore
+		}
+		if !ent.IsNotFound(err) {
 			return nil, err
 		}
-		return tx.MealPhoto.Create().SetPlaceID(placeID).SetAddedBy(partner.ID).SetAddedAt(now), nil
+		n, err := tx.MealPhoto.Query().Where(mealphoto.PlaceID(placeID)).Count(ctx)
+		if err != nil {
+			return nil, err
+		}
+		if n >= MaxPerPlace {
+			return nil, httpx.ConflictError{Body: httpx.ErrorBody{Error: "too_many"}}
+		}
+		return tx.MealPhoto.Create().SetPlaceID(placeID).SetUploadKey(key).SetAddedBy(partner.ID).SetAddedAt(now), nil
 	})
+	if errors.Is(err, errSentBefore) {
+		return earlier, nil
+	}
 	if err != nil {
 		return uuid.Nil, err
 	}
 	return row.ID, nil
 }
 
-// store checks a photo and writes it. replace locks the owner, deletes its old photo and starts the new row.
-func store(ctx context.Context, client *ent.Client, files *bucket.Bucket, up Upload, replace func(*ent.Tx) (*ent.MealPhotoCreate, error)) (*ent.MealPhoto, error) {
+// SetCover makes one of a place's own pictures the one shown in the list.
+func SetCover(ctx context.Context, client *ent.Client, rawPlaceID, rawID string, now time.Time) error {
+	own, err := ownPicture(rawPlaceID, rawID)
+	if err != nil {
+		return err
+	}
+	n, err := client.MealPhoto.Update().Where(own, mealphoto.HasPlaceWith(place.RemovedAtIsNil())).SetCoverAt(now).Save(ctx)
+	if err == nil && n == 0 {
+		return httpx.ErrNotFound
+	}
+	return err
+}
+
+func ownPicture(rawPlaceID, rawID string) (predicate.MealPhoto, error) {
+	placeID, err1 := uuid.Parse(rawPlaceID)
+	id, err2 := uuid.Parse(rawID)
+	if err1 != nil || err2 != nil {
+		return nil, httpx.ErrNotFound
+	}
+	return mealphoto.And(mealphoto.ID(id), mealphoto.PlaceID(placeID)), nil
+}
+
+// store checks a photo and writes it. start locks the owner, makes room and starts the new row.
+func store(ctx context.Context, client *ent.Client, files *bucket.Bucket, up Upload, start func(*ent.Tx) (*ent.MealPhotoCreate, error)) (*ent.MealPhoto, error) {
 	large, small, err := prepare(up)
 	if err != nil {
 		return nil, err
@@ -135,7 +184,7 @@ func store(ctx context.Context, client *ent.Client, files *bucket.Bucket, up Upl
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	create, err := replace(tx)
+	create, err := start(tx)
 	if ent.IsNotFound(err) {
 		return nil, httpx.ErrNotFound
 	}
@@ -211,19 +260,23 @@ func usedBytes(ctx context.Context, tx *ent.Tx, inBucket bool) (int, error) {
 }
 
 func Remove(ctx context.Context, client *ent.Client, rawPickID string) error {
-	return remove(ctx, client, rawPickID, mealphoto.PickID)
-}
-
-func RemoveFromPlace(ctx context.Context, client *ent.Client, rawPlaceID string) error {
-	return remove(ctx, client, rawPlaceID, mealphoto.PlaceID)
-}
-
-func remove(ctx context.Context, client *ent.Client, rawID string, of func(uuid.UUID) predicate.MealPhoto) error {
-	id, err := uuid.Parse(rawID)
+	pickID, err := uuid.Parse(rawPickID)
 	if err != nil {
 		return httpx.ErrNotFound
 	}
-	n, err := client.MealPhoto.Delete().Where(of(id)).Exec(ctx)
+	return remove(ctx, client, mealphoto.PickID(pickID))
+}
+
+func RemoveFromPlace(ctx context.Context, client *ent.Client, rawPlaceID, rawID string) error {
+	own, err := ownPicture(rawPlaceID, rawID)
+	if err != nil {
+		return err
+	}
+	return remove(ctx, client, own)
+}
+
+func remove(ctx context.Context, client *ent.Client, which predicate.MealPhoto) error {
+	n, err := client.MealPhoto.Delete().Where(which).Exec(ctx)
 	if err != nil {
 		return err
 	}

@@ -1,4 +1,4 @@
-h1:aqpd5xv65xFMr5SCmLMVIReaeQvU5n65FI4p8BPW0Ns=
+h1:JxXeTOEPQCyCg3pymi/+kZT23fX+EqVWtwqtD+QgTUc=
 20261220102345_init.up.sql h1:iENo4GLL+galY3x4gPHn1s3hKtoDAX6+NuwPKN4ag+I=
 20261220102350_seed_tags.up.sql h1:GZshD09RfS6GSbo702j7JYhRKJjVvu4jPd0b4Js5oyQ=
 20261220103224_signin_lock.up.sql h1:TE3gcyzNNC+PaAXlyOJNr4jAinvPBrpP8BjwCTmLbc0=
@@ -25,3 +25,4 @@ h1:aqpd5xv65xFMr5SCmLMVIReaeQvU5n65FI4p8BPW0Ns=
 20261231084435_add_cinemas.up.sql h1:BTH8idtAc5qQ/tFmJdP5XZFiYJuuEqaQf1xIvAsvBQE=
 20261231090444_add_kinds.up.sql h1:tpwtFwyOX4GU3fulSJf9AG1XeurfcG9CaQxFbOVALMk=
 20261231090445_seed_shopping_tags.up.sql h1:kwxNW2bTx0MyfnkqPbtE1QId1QGOYy4xEGe/pi0bH7s=
+20261231131819_add_place_photos.up.sql h1:KYRYG+543FalbS9+I6Mc+P/rDq6oY4HlbHUPjPTmnas=

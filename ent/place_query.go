@@ -44,7 +44,7 @@ type PlaceQuery struct {
 	withRatings          *RatingQuery
 	withTurnDowns        *TurnDownQuery
 	withBranches         *BranchQuery
-	withOwnPhoto         *MealPhotoQuery
+	withOwnPhotos        *MealPhotoQuery
 	withPicture          *PlacePictureQuery
 	modifiers            []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
@@ -303,8 +303,8 @@ func (_q *PlaceQuery) QueryBranches() *BranchQuery {
 	return query
 }
 
-// QueryOwnPhoto chains the current query on the "own_photo" edge.
-func (_q *PlaceQuery) QueryOwnPhoto() *MealPhotoQuery {
+// QueryOwnPhotos chains the current query on the "own_photos" edge.
+func (_q *PlaceQuery) QueryOwnPhotos() *MealPhotoQuery {
 	query := (&MealPhotoClient{config: _q.config}).Query()
 	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
 		if err := _q.prepareQuery(ctx); err != nil {
@@ -317,7 +317,7 @@ func (_q *PlaceQuery) QueryOwnPhoto() *MealPhotoQuery {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(place.Table, place.FieldID, selector),
 			sqlgraph.To(mealphoto.Table, mealphoto.FieldID),
-			sqlgraph.Edge(sqlgraph.O2O, false, place.OwnPhotoTable, place.OwnPhotoColumn),
+			sqlgraph.Edge(sqlgraph.O2M, false, place.OwnPhotosTable, place.OwnPhotosColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil
@@ -549,7 +549,7 @@ func (_q *PlaceQuery) Clone() *PlaceQuery {
 		withRatings:          _q.withRatings.Clone(),
 		withTurnDowns:        _q.withTurnDowns.Clone(),
 		withBranches:         _q.withBranches.Clone(),
-		withOwnPhoto:         _q.withOwnPhoto.Clone(),
+		withOwnPhotos:        _q.withOwnPhotos.Clone(),
 		withPicture:          _q.withPicture.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
@@ -668,14 +668,14 @@ func (_q *PlaceQuery) WithBranches(opts ...func(*BranchQuery)) *PlaceQuery {
 	return _q
 }
 
-// WithOwnPhoto tells the query-builder to eager-load the nodes that are connected to
-// the "own_photo" edge. The optional arguments are used to configure the query builder of the edge.
-func (_q *PlaceQuery) WithOwnPhoto(opts ...func(*MealPhotoQuery)) *PlaceQuery {
+// WithOwnPhotos tells the query-builder to eager-load the nodes that are connected to
+// the "own_photos" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *PlaceQuery) WithOwnPhotos(opts ...func(*MealPhotoQuery)) *PlaceQuery {
 	query := (&MealPhotoClient{config: _q.config}).Query()
 	for _, opt := range opts {
 		opt(query)
 	}
-	_q.withOwnPhoto = query
+	_q.withOwnPhotos = query
 	return _q
 }
 
@@ -779,7 +779,7 @@ func (_q *PlaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Place,
 			_q.withRatings != nil,
 			_q.withTurnDowns != nil,
 			_q.withBranches != nil,
-			_q.withOwnPhoto != nil,
+			_q.withOwnPhotos != nil,
 			_q.withPicture != nil,
 		}
 	)
@@ -870,9 +870,10 @@ func (_q *PlaceQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Place,
 			return nil, err
 		}
 	}
-	if query := _q.withOwnPhoto; query != nil {
-		if err := _q.loadOwnPhoto(ctx, query, nodes, nil,
-			func(n *Place, e *MealPhoto) { n.Edges.OwnPhoto = e }); err != nil {
+	if query := _q.withOwnPhotos; query != nil {
+		if err := _q.loadOwnPhotos(ctx, query, nodes,
+			func(n *Place) { n.Edges.OwnPhotos = []*MealPhoto{} },
+			func(n *Place, e *MealPhoto) { n.Edges.OwnPhotos = append(n.Edges.OwnPhotos, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -1218,18 +1219,21 @@ func (_q *PlaceQuery) loadBranches(ctx context.Context, query *BranchQuery, node
 	}
 	return nil
 }
-func (_q *PlaceQuery) loadOwnPhoto(ctx context.Context, query *MealPhotoQuery, nodes []*Place, init func(*Place), assign func(*Place, *MealPhoto)) error {
+func (_q *PlaceQuery) loadOwnPhotos(ctx context.Context, query *MealPhotoQuery, nodes []*Place, init func(*Place), assign func(*Place, *MealPhoto)) error {
 	fks := make([]driver.Value, 0, len(nodes))
 	nodeids := make(map[uuid.UUID]*Place)
 	for i := range nodes {
 		fks = append(fks, nodes[i].ID)
 		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
 	}
 	if len(query.ctx.Fields) > 0 {
 		query.ctx.AppendFieldOnce(mealphoto.FieldPlaceID)
 	}
 	query.Where(predicate.MealPhoto(func(s *sql.Selector) {
-		s.Where(sql.InValues(s.C(place.OwnPhotoColumn), fks...))
+		s.Where(sql.InValues(s.C(place.OwnPhotosColumn), fks...))
 	}))
 	neighbors, err := query.All(ctx)
 	if err != nil {

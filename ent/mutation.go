@@ -5598,6 +5598,8 @@ type MealPhotoMutation struct {
 	op            Op
 	typ           string
 	id            *uuid.UUID
+	upload_key    *uuid.UUID
+	cover_at      *time.Time
 	added_at      *time.Time
 	large         *[]byte
 	small         *[]byte
@@ -5815,6 +5817,104 @@ func (m *MealPhotoMutation) PlaceIDCleared() bool {
 func (m *MealPhotoMutation) ResetPlaceID() {
 	m.place = nil
 	delete(m.clearedFields, mealphoto.FieldPlaceID)
+}
+
+// SetUploadKey sets the "upload_key" field.
+func (m *MealPhotoMutation) SetUploadKey(u uuid.UUID) {
+	m.upload_key = &u
+}
+
+// UploadKey returns the value of the "upload_key" field in the mutation.
+func (m *MealPhotoMutation) UploadKey() (r uuid.UUID, exists bool) {
+	v := m.upload_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldUploadKey returns the old "upload_key" field's value of the MealPhoto entity.
+// If the MealPhoto object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MealPhotoMutation) OldUploadKey(ctx context.Context) (v *uuid.UUID, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldUploadKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldUploadKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldUploadKey: %w", err)
+	}
+	return oldValue.UploadKey, nil
+}
+
+// ClearUploadKey clears the value of the "upload_key" field.
+func (m *MealPhotoMutation) ClearUploadKey() {
+	m.upload_key = nil
+	m.clearedFields[mealphoto.FieldUploadKey] = struct{}{}
+}
+
+// UploadKeyCleared returns if the "upload_key" field was cleared in this mutation.
+func (m *MealPhotoMutation) UploadKeyCleared() bool {
+	_, ok := m.clearedFields[mealphoto.FieldUploadKey]
+	return ok
+}
+
+// ResetUploadKey resets all changes to the "upload_key" field.
+func (m *MealPhotoMutation) ResetUploadKey() {
+	m.upload_key = nil
+	delete(m.clearedFields, mealphoto.FieldUploadKey)
+}
+
+// SetCoverAt sets the "cover_at" field.
+func (m *MealPhotoMutation) SetCoverAt(t time.Time) {
+	m.cover_at = &t
+}
+
+// CoverAt returns the value of the "cover_at" field in the mutation.
+func (m *MealPhotoMutation) CoverAt() (r time.Time, exists bool) {
+	v := m.cover_at
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCoverAt returns the old "cover_at" field's value of the MealPhoto entity.
+// If the MealPhoto object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *MealPhotoMutation) OldCoverAt(ctx context.Context) (v *time.Time, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCoverAt is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCoverAt requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCoverAt: %w", err)
+	}
+	return oldValue.CoverAt, nil
+}
+
+// ClearCoverAt clears the value of the "cover_at" field.
+func (m *MealPhotoMutation) ClearCoverAt() {
+	m.cover_at = nil
+	m.clearedFields[mealphoto.FieldCoverAt] = struct{}{}
+}
+
+// CoverAtCleared returns if the "cover_at" field was cleared in this mutation.
+func (m *MealPhotoMutation) CoverAtCleared() bool {
+	_, ok := m.clearedFields[mealphoto.FieldCoverAt]
+	return ok
+}
+
+// ResetCoverAt resets all changes to the "cover_at" field.
+func (m *MealPhotoMutation) ResetCoverAt() {
+	m.cover_at = nil
+	delete(m.clearedFields, mealphoto.FieldCoverAt)
 }
 
 // SetAddedBy sets the "added_by" field.
@@ -6171,12 +6271,18 @@ func (m *MealPhotoMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *MealPhotoMutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 9)
 	if m.pick != nil {
 		fields = append(fields, mealphoto.FieldPickID)
 	}
 	if m.place != nil {
 		fields = append(fields, mealphoto.FieldPlaceID)
+	}
+	if m.upload_key != nil {
+		fields = append(fields, mealphoto.FieldUploadKey)
+	}
+	if m.cover_at != nil {
+		fields = append(fields, mealphoto.FieldCoverAt)
 	}
 	if m.adder != nil {
 		fields = append(fields, mealphoto.FieldAddedBy)
@@ -6205,6 +6311,10 @@ func (m *MealPhotoMutation) Field(name string) (ent.Value, bool) {
 		return m.PickID()
 	case mealphoto.FieldPlaceID:
 		return m.PlaceID()
+	case mealphoto.FieldUploadKey:
+		return m.UploadKey()
+	case mealphoto.FieldCoverAt:
+		return m.CoverAt()
 	case mealphoto.FieldAddedBy:
 		return m.AddedBy()
 	case mealphoto.FieldAddedAt:
@@ -6228,6 +6338,10 @@ func (m *MealPhotoMutation) OldField(ctx context.Context, name string) (ent.Valu
 		return m.OldPickID(ctx)
 	case mealphoto.FieldPlaceID:
 		return m.OldPlaceID(ctx)
+	case mealphoto.FieldUploadKey:
+		return m.OldUploadKey(ctx)
+	case mealphoto.FieldCoverAt:
+		return m.OldCoverAt(ctx)
 	case mealphoto.FieldAddedBy:
 		return m.OldAddedBy(ctx)
 	case mealphoto.FieldAddedAt:
@@ -6260,6 +6374,20 @@ func (m *MealPhotoMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetPlaceID(v)
+		return nil
+	case mealphoto.FieldUploadKey:
+		v, ok := value.(uuid.UUID)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetUploadKey(v)
+		return nil
+	case mealphoto.FieldCoverAt:
+		v, ok := value.(time.Time)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCoverAt(v)
 		return nil
 	case mealphoto.FieldAddedBy:
 		v, ok := value.(int)
@@ -6347,6 +6475,12 @@ func (m *MealPhotoMutation) ClearedFields() []string {
 	if m.FieldCleared(mealphoto.FieldPlaceID) {
 		fields = append(fields, mealphoto.FieldPlaceID)
 	}
+	if m.FieldCleared(mealphoto.FieldUploadKey) {
+		fields = append(fields, mealphoto.FieldUploadKey)
+	}
+	if m.FieldCleared(mealphoto.FieldCoverAt) {
+		fields = append(fields, mealphoto.FieldCoverAt)
+	}
 	if m.FieldCleared(mealphoto.FieldLarge) {
 		fields = append(fields, mealphoto.FieldLarge)
 	}
@@ -6373,6 +6507,12 @@ func (m *MealPhotoMutation) ClearField(name string) error {
 	case mealphoto.FieldPlaceID:
 		m.ClearPlaceID()
 		return nil
+	case mealphoto.FieldUploadKey:
+		m.ClearUploadKey()
+		return nil
+	case mealphoto.FieldCoverAt:
+		m.ClearCoverAt()
+		return nil
 	case mealphoto.FieldLarge:
 		m.ClearLarge()
 		return nil
@@ -6392,6 +6532,12 @@ func (m *MealPhotoMutation) ResetField(name string) error {
 		return nil
 	case mealphoto.FieldPlaceID:
 		m.ResetPlaceID()
+		return nil
+	case mealphoto.FieldUploadKey:
+		m.ResetUploadKey()
+		return nil
+	case mealphoto.FieldCoverAt:
+		m.ResetCoverAt()
 		return nil
 	case mealphoto.FieldAddedBy:
 		m.ResetAddedBy()
@@ -9237,8 +9383,9 @@ type PlaceMutation struct {
 	branches                 map[uuid.UUID]struct{}
 	removedbranches          map[uuid.UUID]struct{}
 	clearedbranches          bool
-	own_photo                *uuid.UUID
-	clearedown_photo         bool
+	own_photos               map[uuid.UUID]struct{}
+	removedown_photos        map[uuid.UUID]struct{}
+	clearedown_photos        bool
 	picture                  *uuid.UUID
 	clearedpicture           bool
 	done                     bool
@@ -10939,43 +11086,58 @@ func (m *PlaceMutation) ResetBranches() {
 	m.removedbranches = nil
 }
 
-// SetOwnPhotoID sets the "own_photo" edge to the MealPhoto entity by id.
-func (m *PlaceMutation) SetOwnPhotoID(id uuid.UUID) {
-	m.own_photo = &id
+// AddOwnPhotoIDs adds the "own_photos" edge to the MealPhoto entity by ids.
+func (m *PlaceMutation) AddOwnPhotoIDs(ids ...uuid.UUID) {
+	if m.own_photos == nil {
+		m.own_photos = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		m.own_photos[ids[i]] = struct{}{}
+	}
 }
 
-// ClearOwnPhoto clears the "own_photo" edge to the MealPhoto entity.
-func (m *PlaceMutation) ClearOwnPhoto() {
-	m.clearedown_photo = true
+// ClearOwnPhotos clears the "own_photos" edge to the MealPhoto entity.
+func (m *PlaceMutation) ClearOwnPhotos() {
+	m.clearedown_photos = true
 }
 
-// OwnPhotoCleared reports if the "own_photo" edge to the MealPhoto entity was cleared.
-func (m *PlaceMutation) OwnPhotoCleared() bool {
-	return m.clearedown_photo
+// OwnPhotosCleared reports if the "own_photos" edge to the MealPhoto entity was cleared.
+func (m *PlaceMutation) OwnPhotosCleared() bool {
+	return m.clearedown_photos
 }
 
-// OwnPhotoID returns the "own_photo" edge ID in the mutation.
-func (m *PlaceMutation) OwnPhotoID() (id uuid.UUID, exists bool) {
-	if m.own_photo != nil {
-		return *m.own_photo, true
+// RemoveOwnPhotoIDs removes the "own_photos" edge to the MealPhoto entity by IDs.
+func (m *PlaceMutation) RemoveOwnPhotoIDs(ids ...uuid.UUID) {
+	if m.removedown_photos == nil {
+		m.removedown_photos = make(map[uuid.UUID]struct{})
+	}
+	for i := range ids {
+		delete(m.own_photos, ids[i])
+		m.removedown_photos[ids[i]] = struct{}{}
+	}
+}
+
+// RemovedOwnPhotos returns the removed IDs of the "own_photos" edge to the MealPhoto entity.
+func (m *PlaceMutation) RemovedOwnPhotosIDs() (ids []uuid.UUID) {
+	for id := range m.removedown_photos {
+		ids = append(ids, id)
 	}
 	return
 }
 
-// OwnPhotoIDs returns the "own_photo" edge IDs in the mutation.
-// Note that IDs always returns len(IDs) <= 1 for unique edges, and you should use
-// OwnPhotoID instead. It exists only for internal usage by the builders.
-func (m *PlaceMutation) OwnPhotoIDs() (ids []uuid.UUID) {
-	if id := m.own_photo; id != nil {
-		ids = append(ids, *id)
+// OwnPhotosIDs returns the "own_photos" edge IDs in the mutation.
+func (m *PlaceMutation) OwnPhotosIDs() (ids []uuid.UUID) {
+	for id := range m.own_photos {
+		ids = append(ids, id)
 	}
 	return
 }
 
-// ResetOwnPhoto resets all changes to the "own_photo" edge.
-func (m *PlaceMutation) ResetOwnPhoto() {
-	m.own_photo = nil
-	m.clearedown_photo = false
+// ResetOwnPhotos resets all changes to the "own_photos" edge.
+func (m *PlaceMutation) ResetOwnPhotos() {
+	m.own_photos = nil
+	m.clearedown_photos = false
+	m.removedown_photos = nil
 }
 
 // SetPictureID sets the "picture" edge to the PlacePicture entity by id.
@@ -11695,8 +11857,8 @@ func (m *PlaceMutation) AddedEdges() []string {
 	if m.branches != nil {
 		edges = append(edges, place.EdgeBranches)
 	}
-	if m.own_photo != nil {
-		edges = append(edges, place.EdgeOwnPhoto)
+	if m.own_photos != nil {
+		edges = append(edges, place.EdgeOwnPhotos)
 	}
 	if m.picture != nil {
 		edges = append(edges, place.EdgePicture)
@@ -11760,10 +11922,12 @@ func (m *PlaceMutation) AddedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
-	case place.EdgeOwnPhoto:
-		if id := m.own_photo; id != nil {
-			return []ent.Value{*id}
+	case place.EdgeOwnPhotos:
+		ids := make([]ent.Value, 0, len(m.own_photos))
+		for id := range m.own_photos {
+			ids = append(ids, id)
 		}
+		return ids
 	case place.EdgePicture:
 		if id := m.picture; id != nil {
 			return []ent.Value{*id}
@@ -11792,6 +11956,9 @@ func (m *PlaceMutation) RemovedEdges() []string {
 	}
 	if m.removedbranches != nil {
 		edges = append(edges, place.EdgeBranches)
+	}
+	if m.removedown_photos != nil {
+		edges = append(edges, place.EdgeOwnPhotos)
 	}
 	return edges
 }
@@ -11836,6 +12003,12 @@ func (m *PlaceMutation) RemovedIDs(name string) []ent.Value {
 			ids = append(ids, id)
 		}
 		return ids
+	case place.EdgeOwnPhotos:
+		ids := make([]ent.Value, 0, len(m.removedown_photos))
+		for id := range m.removedown_photos {
+			ids = append(ids, id)
+		}
+		return ids
 	}
 	return nil
 }
@@ -11873,8 +12046,8 @@ func (m *PlaceMutation) ClearedEdges() []string {
 	if m.clearedbranches {
 		edges = append(edges, place.EdgeBranches)
 	}
-	if m.clearedown_photo {
-		edges = append(edges, place.EdgeOwnPhoto)
+	if m.clearedown_photos {
+		edges = append(edges, place.EdgeOwnPhotos)
 	}
 	if m.clearedpicture {
 		edges = append(edges, place.EdgePicture)
@@ -11906,8 +12079,8 @@ func (m *PlaceMutation) EdgeCleared(name string) bool {
 		return m.clearedturn_downs
 	case place.EdgeBranches:
 		return m.clearedbranches
-	case place.EdgeOwnPhoto:
-		return m.clearedown_photo
+	case place.EdgeOwnPhotos:
+		return m.clearedown_photos
 	case place.EdgePicture:
 		return m.clearedpicture
 	}
@@ -11929,9 +12102,6 @@ func (m *PlaceMutation) ClearEdge(name string) error {
 		return nil
 	case place.EdgePositioner:
 		m.ClearPositioner()
-		return nil
-	case place.EdgeOwnPhoto:
-		m.ClearOwnPhoto()
 		return nil
 	case place.EdgePicture:
 		m.ClearPicture()
@@ -11974,8 +12144,8 @@ func (m *PlaceMutation) ResetEdge(name string) error {
 	case place.EdgeBranches:
 		m.ResetBranches()
 		return nil
-	case place.EdgeOwnPhoto:
-		m.ResetOwnPhoto()
+	case place.EdgeOwnPhotos:
+		m.ResetOwnPhotos()
 		return nil
 	case place.EdgePicture:
 		m.ResetPicture()

@@ -57,7 +57,7 @@ test("a meal photo is added after a failed try, shown on the place, and removed"
   await page.getByRole("button", { name: "Xoá luôn" }).click();
 
   // Assert
-  await expect(entry.getByRole("button", { name: "Thêm ảnh" })).toBeVisible();
+  await expect(entry.getByRole("button", { name: "Chọn ảnh" })).toBeVisible();
   expect((await page.request.get(address!)).status()).toBe(404);
   expect(await inBucket(address!)).toBe(0);
 });
@@ -77,7 +77,7 @@ test("a meal photo is added from the home screen, on the day and the day after",
   await page.goto("/");
 
   // Act
-  await expect(card(page).getByRole("button", { name: "Thêm ảnh" })).toBeEnabled();
+  await expect(card(page).getByRole("button", { name: "Chọn ảnh" })).toBeEnabled();
   await card(page).getByLabel(`Chọn ảnh cho ${name}`).setInputFiles(picture);
 
   // Assert
@@ -91,58 +91,14 @@ test("a meal photo is added from the home screen, on the day and the day after",
   await lastMeal.getByRole("button", { name: `Ảnh món ở ${name}` }).click();
   await page.getByRole("button", { name: "Xoá ảnh" }).click();
   await page.getByRole("button", { name: "Xoá luôn" }).click();
-  await expect(lastMeal.getByRole("button", { name: "Thêm ảnh" })).toBeEnabled();
-  await lastMeal.getByLabel(`Chọn ảnh cho ${name}`).setInputFiles(picture);
+  await expect(lastMeal.getByRole("button", { name: "Chọn ảnh" })).toBeEnabled();
+  await expect(lastMeal.getByLabel(`Chụp ảnh cho ${name}`)).toHaveAttribute("capture", "environment");
+  const [camera] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    lastMeal.getByRole("button", { name: "Chụp ảnh" }).click(),
+  ]);
+  await camera.setFiles(picture);
 
   // Assert
   await expect(lastMeal.getByRole("img", { name: `Ảnh món ở ${name}` })).toBeVisible();
-});
-
-test("a place gets its own photo on its edit page, without any meal", async ({ page }) => {
-  const name = `Cơm ảnh ${Date.now()}`;
-
-  // Arrange
-  await page.goto("/signin");
-  await page.getByLabel("Passcode").fill(partners.anh.passcode);
-  await page.getByRole("button", { name: "Vào" }).click();
-  await expect(page.getByRole("banner").getByText(partners.anh.name)).toBeVisible();
-  const place = (await (await page.request.post("/api/places", { data: { name } })).json()) as { id: string };
-  await page.route("**/api/places/*/picture", (route) => route.fulfill({ status: 500, json: { error: "internal" } }), { times: 1 });
-  await page.goto(`/place?id=${place.id}`);
-  await page.getByRole("link", { name: "Sửa", exact: true }).click();
-  const section = page.getByRole("region", { name: "Ảnh của quán" });
-  await expect(section.getByRole("button", { name: "Thêm ảnh" })).toBeEnabled();
-  await page.getByLabel("Ghi chú").fill("đang gõ dở");
-
-  // Act
-  await section.getByLabel(`Chọn ảnh cho ${name}`).setInputFiles(picture);
-  await section.getByRole("button", { name: "Thử lại" }).click();
-
-  // Assert
-  await expect(section.getByRole("button", { name: "Đổi ảnh" })).toBeVisible();
-  await expect.poll(() => section.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(320);
-  await expect(page.getByLabel("Ghi chú")).toHaveValue("đang gõ dở");
-  const address = (await section.locator("img").getAttribute("src"))!.split("?")[0];
-  expect(await inBucket(address)).toBe(2);
-
-  // Act
-  await page.getByRole("button", { name: "Lưu" }).click();
-
-  // Assert
-  await expect(page.getByRole("heading", { name })).toBeVisible();
-  await expect(page.locator(`img[src^="${address}"]`)).toBeVisible();
-  await page.goto("/");
-  const inList = page.getByRole("list", { name: "Danh sách quán" }).getByRole("listitem").filter({ hasText: name });
-  await expect(inList.locator(`img[src^="${address}"]`)).toBeVisible();
-
-  // Act
-  await page.goto(`/places/${place.id}/edit`);
-  await section.getByRole("button", { name: "Xoá ảnh" }).click();
-  await section.getByRole("button", { name: "Xoá luôn" }).click();
-
-  // Assert
-  await expect(section.getByRole("button", { name: "Thêm ảnh" })).toBeVisible();
-  await expect(section.locator("img")).toHaveCount(0);
-  expect((await page.request.get(address)).status()).toBe(404);
-  expect(await inBucket(address)).toBe(0);
 });

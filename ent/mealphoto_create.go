@@ -55,6 +55,34 @@ func (_c *MealPhotoCreate) SetNillablePlaceID(v *uuid.UUID) *MealPhotoCreate {
 	return _c
 }
 
+// SetUploadKey sets the "upload_key" field.
+func (_c *MealPhotoCreate) SetUploadKey(v uuid.UUID) *MealPhotoCreate {
+	_c.mutation.SetUploadKey(v)
+	return _c
+}
+
+// SetNillableUploadKey sets the "upload_key" field if the given value is not nil.
+func (_c *MealPhotoCreate) SetNillableUploadKey(v *uuid.UUID) *MealPhotoCreate {
+	if v != nil {
+		_c.SetUploadKey(*v)
+	}
+	return _c
+}
+
+// SetCoverAt sets the "cover_at" field.
+func (_c *MealPhotoCreate) SetCoverAt(v time.Time) *MealPhotoCreate {
+	_c.mutation.SetCoverAt(v)
+	return _c
+}
+
+// SetNillableCoverAt sets the "cover_at" field if the given value is not nil.
+func (_c *MealPhotoCreate) SetNillableCoverAt(v *time.Time) *MealPhotoCreate {
+	if v != nil {
+		_c.SetCoverAt(*v)
+	}
+	return _c
+}
+
 // SetAddedBy sets the "added_by" field.
 func (_c *MealPhotoCreate) SetAddedBy(v int) *MealPhotoCreate {
 	_c.mutation.SetAddedBy(v)
@@ -228,6 +256,14 @@ func (_c *MealPhotoCreate) createSpec() (*MealPhoto, *sqlgraph.CreateSpec) {
 		_node.ID = id
 		_spec.ID.Value = &id
 	}
+	if value, ok := _c.mutation.UploadKey(); ok {
+		_spec.SetField(mealphoto.FieldUploadKey, field.TypeUUID, value)
+		_node.UploadKey = &value
+	}
+	if value, ok := _c.mutation.CoverAt(); ok {
+		_spec.SetField(mealphoto.FieldCoverAt, field.TypeTime, value)
+		_node.CoverAt = &value
+	}
 	if value, ok := _c.mutation.AddedAt(); ok {
 		_spec.SetField(mealphoto.FieldAddedAt, field.TypeTime, value)
 		_node.AddedAt = value
@@ -263,7 +299,7 @@ func (_c *MealPhotoCreate) createSpec() (*MealPhoto, *sqlgraph.CreateSpec) {
 	}
 	if nodes := _c.mutation.PlaceIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
+			Rel:     sqlgraph.M2O,
 			Inverse: true,
 			Table:   mealphoto.PlaceTable,
 			Columns: []string{mealphoto.PlaceColumn},
@@ -347,6 +383,24 @@ type (
 	}
 )
 
+// SetCoverAt sets the "cover_at" field.
+func (u *MealPhotoUpsert) SetCoverAt(v time.Time) *MealPhotoUpsert {
+	u.Set(mealphoto.FieldCoverAt, v)
+	return u
+}
+
+// UpdateCoverAt sets the "cover_at" field to the value that was provided on create.
+func (u *MealPhotoUpsert) UpdateCoverAt() *MealPhotoUpsert {
+	u.SetExcluded(mealphoto.FieldCoverAt)
+	return u
+}
+
+// ClearCoverAt clears the value of the "cover_at" field.
+func (u *MealPhotoUpsert) ClearCoverAt() *MealPhotoUpsert {
+	u.SetNull(mealphoto.FieldCoverAt)
+	return u
+}
+
 // SetLarge sets the "large" field.
 func (u *MealPhotoUpsert) SetLarge(v []byte) *MealPhotoUpsert {
 	u.Set(mealphoto.FieldLarge, v)
@@ -406,6 +460,9 @@ func (u *MealPhotoUpsertOne) UpdateNewValues() *MealPhotoUpsertOne {
 		if _, exists := u.create.mutation.PlaceID(); exists {
 			s.SetIgnore(mealphoto.FieldPlaceID)
 		}
+		if _, exists := u.create.mutation.UploadKey(); exists {
+			s.SetIgnore(mealphoto.FieldUploadKey)
+		}
 		if _, exists := u.create.mutation.AddedBy(); exists {
 			s.SetIgnore(mealphoto.FieldAddedBy)
 		}
@@ -444,6 +501,27 @@ func (u *MealPhotoUpsertOne) Update(set func(*MealPhotoUpsert)) *MealPhotoUpsert
 		set(&MealPhotoUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetCoverAt sets the "cover_at" field.
+func (u *MealPhotoUpsertOne) SetCoverAt(v time.Time) *MealPhotoUpsertOne {
+	return u.Update(func(s *MealPhotoUpsert) {
+		s.SetCoverAt(v)
+	})
+}
+
+// UpdateCoverAt sets the "cover_at" field to the value that was provided on create.
+func (u *MealPhotoUpsertOne) UpdateCoverAt() *MealPhotoUpsertOne {
+	return u.Update(func(s *MealPhotoUpsert) {
+		s.UpdateCoverAt()
+	})
+}
+
+// ClearCoverAt clears the value of the "cover_at" field.
+func (u *MealPhotoUpsertOne) ClearCoverAt() *MealPhotoUpsertOne {
+	return u.Update(func(s *MealPhotoUpsert) {
+		s.ClearCoverAt()
+	})
 }
 
 // SetLarge sets the "large" field.
@@ -677,6 +755,9 @@ func (u *MealPhotoUpsertBulk) UpdateNewValues() *MealPhotoUpsertBulk {
 			if _, exists := b.mutation.PlaceID(); exists {
 				s.SetIgnore(mealphoto.FieldPlaceID)
 			}
+			if _, exists := b.mutation.UploadKey(); exists {
+				s.SetIgnore(mealphoto.FieldUploadKey)
+			}
 			if _, exists := b.mutation.AddedBy(); exists {
 				s.SetIgnore(mealphoto.FieldAddedBy)
 			}
@@ -716,6 +797,27 @@ func (u *MealPhotoUpsertBulk) Update(set func(*MealPhotoUpsert)) *MealPhotoUpser
 		set(&MealPhotoUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetCoverAt sets the "cover_at" field.
+func (u *MealPhotoUpsertBulk) SetCoverAt(v time.Time) *MealPhotoUpsertBulk {
+	return u.Update(func(s *MealPhotoUpsert) {
+		s.SetCoverAt(v)
+	})
+}
+
+// UpdateCoverAt sets the "cover_at" field to the value that was provided on create.
+func (u *MealPhotoUpsertBulk) UpdateCoverAt() *MealPhotoUpsertBulk {
+	return u.Update(func(s *MealPhotoUpsert) {
+		s.UpdateCoverAt()
+	})
+}
+
+// ClearCoverAt clears the value of the "cover_at" field.
+func (u *MealPhotoUpsertBulk) ClearCoverAt() *MealPhotoUpsertBulk {
+	return u.Update(func(s *MealPhotoUpsert) {
+		s.ClearCoverAt()
+	})
 }
 
 // SetLarge sets the "large" field.

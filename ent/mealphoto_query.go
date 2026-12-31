@@ -103,7 +103,7 @@ func (_q *MealPhotoQuery) QueryPlace() *PlaceQuery {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(mealphoto.Table, mealphoto.FieldID, selector),
 			sqlgraph.To(place.Table, place.FieldID),
-			sqlgraph.Edge(sqlgraph.O2O, true, mealphoto.PlaceTable, mealphoto.PlaceColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, mealphoto.PlaceTable, mealphoto.PlaceColumn),
 		)
 		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
 		return fromU, nil

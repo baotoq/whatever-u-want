@@ -25,6 +25,10 @@ type MealPhoto struct {
 	PickID *uuid.UUID `json:"pick_id,omitempty"`
 	// PlaceID holds the value of the "place_id" field.
 	PlaceID *uuid.UUID `json:"place_id,omitempty"`
+	// UploadKey holds the value of the "upload_key" field.
+	UploadKey *uuid.UUID `json:"upload_key,omitempty"`
+	// CoverAt holds the value of the "cover_at" field.
+	CoverAt *time.Time `json:"cover_at,omitempty"`
 	// AddedBy holds the value of the "added_by" field.
 	AddedBy int `json:"added_by,omitempty"`
 	// AddedAt holds the value of the "added_at" field.
@@ -92,13 +96,13 @@ func (*MealPhoto) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case mealphoto.FieldPickID, mealphoto.FieldPlaceID:
+		case mealphoto.FieldPickID, mealphoto.FieldPlaceID, mealphoto.FieldUploadKey:
 			values[i] = &sql.NullScanner{S: new(uuid.UUID)}
 		case mealphoto.FieldLarge, mealphoto.FieldSmall:
 			values[i] = new([]byte)
 		case mealphoto.FieldAddedBy, mealphoto.FieldBytes:
 			values[i] = new(sql.NullInt64)
-		case mealphoto.FieldAddedAt:
+		case mealphoto.FieldCoverAt, mealphoto.FieldAddedAt:
 			values[i] = new(sql.NullTime)
 		case mealphoto.FieldID:
 			values[i] = new(uuid.UUID)
@@ -136,6 +140,20 @@ func (_m *MealPhoto) assignValues(columns []string, values []any) error {
 			} else if value.Valid {
 				_m.PlaceID = new(uuid.UUID)
 				*_m.PlaceID = *value.S.(*uuid.UUID)
+			}
+		case mealphoto.FieldUploadKey:
+			if value, ok := values[i].(*sql.NullScanner); !ok {
+				return fmt.Errorf("unexpected type %T for field upload_key", values[i])
+			} else if value.Valid {
+				_m.UploadKey = new(uuid.UUID)
+				*_m.UploadKey = *value.S.(*uuid.UUID)
+			}
+		case mealphoto.FieldCoverAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field cover_at", values[i])
+			} else if value.Valid {
+				_m.CoverAt = new(time.Time)
+				*_m.CoverAt = value.Time
 			}
 		case mealphoto.FieldAddedBy:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -226,6 +244,16 @@ func (_m *MealPhoto) String() string {
 	if v := _m.PlaceID; v != nil {
 		builder.WriteString("place_id=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.UploadKey; v != nil {
+		builder.WriteString("upload_key=")
+		builder.WriteString(fmt.Sprintf("%v", *v))
+	}
+	builder.WriteString(", ")
+	if v := _m.CoverAt; v != nil {
+		builder.WriteString("cover_at=")
+		builder.WriteString(v.Format(time.ANSIC))
 	}
 	builder.WriteString(", ")
 	builder.WriteString("added_by=")

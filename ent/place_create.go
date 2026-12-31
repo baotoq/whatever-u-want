@@ -543,23 +543,19 @@ func (_c *PlaceCreate) AddBranches(v ...*Branch) *PlaceCreate {
 	return _c.AddBranchIDs(ids...)
 }
 
-// SetOwnPhotoID sets the "own_photo" edge to the MealPhoto entity by ID.
-func (_c *PlaceCreate) SetOwnPhotoID(id uuid.UUID) *PlaceCreate {
-	_c.mutation.SetOwnPhotoID(id)
+// AddOwnPhotoIDs adds the "own_photos" edge to the MealPhoto entity by IDs.
+func (_c *PlaceCreate) AddOwnPhotoIDs(ids ...uuid.UUID) *PlaceCreate {
+	_c.mutation.AddOwnPhotoIDs(ids...)
 	return _c
 }
 
-// SetNillableOwnPhotoID sets the "own_photo" edge to the MealPhoto entity by ID if the given value is not nil.
-func (_c *PlaceCreate) SetNillableOwnPhotoID(id *uuid.UUID) *PlaceCreate {
-	if id != nil {
-		_c = _c.SetOwnPhotoID(*id)
+// AddOwnPhotos adds the "own_photos" edges to the MealPhoto entity.
+func (_c *PlaceCreate) AddOwnPhotos(v ...*MealPhoto) *PlaceCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
 	}
-	return _c
-}
-
-// SetOwnPhoto sets the "own_photo" edge to the MealPhoto entity.
-func (_c *PlaceCreate) SetOwnPhoto(v *MealPhoto) *PlaceCreate {
-	return _c.SetOwnPhotoID(v.ID)
+	return _c.AddOwnPhotoIDs(ids...)
 }
 
 // SetPictureID sets the "picture" edge to the PlacePicture entity by ID.
@@ -1106,12 +1102,12 @@ func (_c *PlaceCreate) createSpec() (*Place, *sqlgraph.CreateSpec) {
 		}
 		_spec.Edges = append(_spec.Edges, edge)
 	}
-	if nodes := _c.mutation.OwnPhotoIDs(); len(nodes) > 0 {
+	if nodes := _c.mutation.OwnPhotosIDs(); len(nodes) > 0 {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
+			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   place.OwnPhotoTable,
-			Columns: []string{place.OwnPhotoColumn},
+			Table:   place.OwnPhotosTable,
+			Columns: []string{place.OwnPhotosColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),

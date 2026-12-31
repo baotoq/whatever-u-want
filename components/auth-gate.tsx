@@ -12,6 +12,7 @@ import { api, ApiError, type Partner } from "@/lib/api";
 import { dropAllDrafts } from "@/lib/draft";
 import { useT } from "@/lib/i18n";
 import { clearUnsentPhotos } from "@/lib/photos";
+import { clearUnsentPictures } from "@/lib/place-pictures";
 import { clearPickerState } from "@/lib/picker-round";
 import { queryKeys } from "@/lib/query-keys";
 import { clearSnapshot, setSignOutPending, signOutPending, useSnapshot } from "@/lib/snapshot";
@@ -34,6 +35,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
       clearSnapshot();
       clearPickerState();
       clearUnsentPhotos();
+      clearUnsentPictures();
       router.replace("/signin");
     }
   }, [unauthenticated, router]);
@@ -75,6 +77,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     clearSnapshot();
     clearPickerState();
     clearUnsentPhotos();
+    clearUnsentPictures();
     dropAllDrafts();
     queryClient.clear();
     router.replace("/signin");

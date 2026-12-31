@@ -82,8 +82,9 @@ several branches, each with its own area and Maps link: the area filter, the dis
   [035 review before saving a pasted link](specs/035-review-before-save/spec.md),
   [036 choosing a place yourself](specs/036-choose-a-place/spec.md),
   [037 dishes picked from a list](specs/037-dish-picker/spec.md),
-  [038 a corner for shopping](specs/038-shopping/spec.md) and
-  [039 cinemas and good seats](specs/039-cinema-seats/spec.md), built with Spec Kit.
+  [038 a corner for shopping](specs/038-shopping/spec.md),
+  [039 cinemas and good seats](specs/039-cinema-seats/spec.md) and
+  [040 several photos per place, and the camera](specs/040-several-place-photos/spec.md), built with Spec Kit.
   The specs of 024 to 031 were written after the code.
   Project rules live in the [constitution](.specify/memory/constitution.md).
 

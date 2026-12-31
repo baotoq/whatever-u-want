@@ -5,18 +5,24 @@ import Image from "next/image";
 import { useState, type ReactNode } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { shortDate } from "@/lib/history";
-import { useT } from "@/lib/i18n";
 import type { Messages } from "@/lib/messages";
-import { photoUrl, type MealPhoto } from "@/lib/photos";
+import type { MealPhoto } from "@/lib/photos";
+import { cn } from "@/lib/utils";
 
 export function photoLabel(t: Messages, photo: MealPhoto, placeName: string) {
   return t.photos.label(placeName, shortDate(photo.day));
 }
 
-export function PhotoThumbnail({ photo, label, onOpen }: { photo: MealPhoto; label: string; onOpen: () => void }) {
+type PhotoThumbnailProps = { src: string; label: string; className?: string; onOpen: () => void };
+
+export function PhotoThumbnail({ src, label, className, onOpen }: PhotoThumbnailProps) {
   const [broken, setBroken] = useState(false);
   return (
-    <button type="button" className="block size-24 overflow-hidden rounded-2xl bg-muted transition-opacity hover:opacity-80" onClick={onOpen}>
+    <button
+      type="button"
+      className={cn("block size-24 overflow-hidden rounded-2xl bg-muted transition-opacity hover:opacity-80", className)}
+      onClick={onOpen}
+    >
       {broken ? (
         <span className="flex size-full items-center justify-center text-muted-foreground">
           <ImageOff aria-hidden />
@@ -25,7 +31,7 @@ export function PhotoThumbnail({ photo, label, onOpen }: { photo: MealPhoto; lab
       ) : (
         <Image
           unoptimized
-          src={photoUrl(photo.id, "small")}
+          src={`${src}?size=small`}
           alt={label}
           width={96}
           height={96}
@@ -38,22 +44,23 @@ export function PhotoThumbnail({ photo, label, onOpen }: { photo: MealPhoto; lab
 }
 
 type PhotoDialogProps = {
-  photo: MealPhoto;
+  src: string;
+  title: string;
+  description: string;
   label: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   children?: ReactNode;
 };
 
-export function PhotoDialog({ photo, label, open, onOpenChange, children }: PhotoDialogProps) {
-  const t = useT();
+export function PhotoDialog({ src, title, description, label, open, onOpenChange, children }: PhotoDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex h-dvh max-w-full flex-col rounded-none sm:max-w-full">
-        <DialogTitle className="pr-8">{shortDate(photo.day)}</DialogTitle>
-        <DialogDescription>{t.photos.addedBy(photo.by.displayName)}</DialogDescription>
+        <DialogTitle className="pr-8">{title}</DialogTitle>
+        <DialogDescription>{description}</DialogDescription>
         <div className="relative min-h-0 flex-1">
-          <Image unoptimized fill src={photoUrl(photo.id)} alt={label} className="object-contain" />
+          <Image unoptimized fill src={src} alt={label} className="object-contain" />
         </div>
         {children}
       </DialogContent>

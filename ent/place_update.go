@@ -570,23 +570,19 @@ func (_u *PlaceUpdate) AddBranches(v ...*Branch) *PlaceUpdate {
 	return _u.AddBranchIDs(ids...)
 }
 
-// SetOwnPhotoID sets the "own_photo" edge to the MealPhoto entity by ID.
-func (_u *PlaceUpdate) SetOwnPhotoID(id uuid.UUID) *PlaceUpdate {
-	_u.mutation.SetOwnPhotoID(id)
+// AddOwnPhotoIDs adds the "own_photos" edge to the MealPhoto entity by IDs.
+func (_u *PlaceUpdate) AddOwnPhotoIDs(ids ...uuid.UUID) *PlaceUpdate {
+	_u.mutation.AddOwnPhotoIDs(ids...)
 	return _u
 }
 
-// SetNillableOwnPhotoID sets the "own_photo" edge to the MealPhoto entity by ID if the given value is not nil.
-func (_u *PlaceUpdate) SetNillableOwnPhotoID(id *uuid.UUID) *PlaceUpdate {
-	if id != nil {
-		_u = _u.SetOwnPhotoID(*id)
+// AddOwnPhotos adds the "own_photos" edges to the MealPhoto entity.
+func (_u *PlaceUpdate) AddOwnPhotos(v ...*MealPhoto) *PlaceUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
 	}
-	return _u
-}
-
-// SetOwnPhoto sets the "own_photo" edge to the MealPhoto entity.
-func (_u *PlaceUpdate) SetOwnPhoto(v *MealPhoto) *PlaceUpdate {
-	return _u.SetOwnPhotoID(v.ID)
+	return _u.AddOwnPhotoIDs(ids...)
 }
 
 // SetPictureID sets the "picture" edge to the PlacePicture entity by ID.
@@ -757,10 +753,25 @@ func (_u *PlaceUpdate) RemoveBranches(v ...*Branch) *PlaceUpdate {
 	return _u.RemoveBranchIDs(ids...)
 }
 
-// ClearOwnPhoto clears the "own_photo" edge to the MealPhoto entity.
-func (_u *PlaceUpdate) ClearOwnPhoto() *PlaceUpdate {
-	_u.mutation.ClearOwnPhoto()
+// ClearOwnPhotos clears all "own_photos" edges to the MealPhoto entity.
+func (_u *PlaceUpdate) ClearOwnPhotos() *PlaceUpdate {
+	_u.mutation.ClearOwnPhotos()
 	return _u
+}
+
+// RemoveOwnPhotoIDs removes the "own_photos" edge to MealPhoto entities by IDs.
+func (_u *PlaceUpdate) RemoveOwnPhotoIDs(ids ...uuid.UUID) *PlaceUpdate {
+	_u.mutation.RemoveOwnPhotoIDs(ids...)
+	return _u
+}
+
+// RemoveOwnPhotos removes "own_photos" edges to MealPhoto entities.
+func (_u *PlaceUpdate) RemoveOwnPhotos(v ...*MealPhoto) *PlaceUpdate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveOwnPhotoIDs(ids...)
 }
 
 // ClearPicture clears the "picture" edge to the PlacePicture entity.
@@ -1321,12 +1332,12 @@ func (_u *PlaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.OwnPhotoCleared() {
+	if _u.mutation.OwnPhotosCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
+			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   place.OwnPhotoTable,
-			Columns: []string{place.OwnPhotoColumn},
+			Table:   place.OwnPhotosTable,
+			Columns: []string{place.OwnPhotosColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),
@@ -1334,12 +1345,28 @@ func (_u *PlaceUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.OwnPhotoIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.RemovedOwnPhotosIDs(); len(nodes) > 0 && !_u.mutation.OwnPhotosCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
+			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   place.OwnPhotoTable,
-			Columns: []string{place.OwnPhotoColumn},
+			Table:   place.OwnPhotosTable,
+			Columns: []string{place.OwnPhotosColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OwnPhotosIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   place.OwnPhotosTable,
+			Columns: []string{place.OwnPhotosColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),
@@ -1932,23 +1959,19 @@ func (_u *PlaceUpdateOne) AddBranches(v ...*Branch) *PlaceUpdateOne {
 	return _u.AddBranchIDs(ids...)
 }
 
-// SetOwnPhotoID sets the "own_photo" edge to the MealPhoto entity by ID.
-func (_u *PlaceUpdateOne) SetOwnPhotoID(id uuid.UUID) *PlaceUpdateOne {
-	_u.mutation.SetOwnPhotoID(id)
+// AddOwnPhotoIDs adds the "own_photos" edge to the MealPhoto entity by IDs.
+func (_u *PlaceUpdateOne) AddOwnPhotoIDs(ids ...uuid.UUID) *PlaceUpdateOne {
+	_u.mutation.AddOwnPhotoIDs(ids...)
 	return _u
 }
 
-// SetNillableOwnPhotoID sets the "own_photo" edge to the MealPhoto entity by ID if the given value is not nil.
-func (_u *PlaceUpdateOne) SetNillableOwnPhotoID(id *uuid.UUID) *PlaceUpdateOne {
-	if id != nil {
-		_u = _u.SetOwnPhotoID(*id)
+// AddOwnPhotos adds the "own_photos" edges to the MealPhoto entity.
+func (_u *PlaceUpdateOne) AddOwnPhotos(v ...*MealPhoto) *PlaceUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
 	}
-	return _u
-}
-
-// SetOwnPhoto sets the "own_photo" edge to the MealPhoto entity.
-func (_u *PlaceUpdateOne) SetOwnPhoto(v *MealPhoto) *PlaceUpdateOne {
-	return _u.SetOwnPhotoID(v.ID)
+	return _u.AddOwnPhotoIDs(ids...)
 }
 
 // SetPictureID sets the "picture" edge to the PlacePicture entity by ID.
@@ -2119,10 +2142,25 @@ func (_u *PlaceUpdateOne) RemoveBranches(v ...*Branch) *PlaceUpdateOne {
 	return _u.RemoveBranchIDs(ids...)
 }
 
-// ClearOwnPhoto clears the "own_photo" edge to the MealPhoto entity.
-func (_u *PlaceUpdateOne) ClearOwnPhoto() *PlaceUpdateOne {
-	_u.mutation.ClearOwnPhoto()
+// ClearOwnPhotos clears all "own_photos" edges to the MealPhoto entity.
+func (_u *PlaceUpdateOne) ClearOwnPhotos() *PlaceUpdateOne {
+	_u.mutation.ClearOwnPhotos()
 	return _u
+}
+
+// RemoveOwnPhotoIDs removes the "own_photos" edge to MealPhoto entities by IDs.
+func (_u *PlaceUpdateOne) RemoveOwnPhotoIDs(ids ...uuid.UUID) *PlaceUpdateOne {
+	_u.mutation.RemoveOwnPhotoIDs(ids...)
+	return _u
+}
+
+// RemoveOwnPhotos removes "own_photos" edges to MealPhoto entities.
+func (_u *PlaceUpdateOne) RemoveOwnPhotos(v ...*MealPhoto) *PlaceUpdateOne {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _u.RemoveOwnPhotoIDs(ids...)
 }
 
 // ClearPicture clears the "picture" edge to the PlacePicture entity.
@@ -2713,12 +2751,12 @@ func (_u *PlaceUpdateOne) sqlSave(ctx context.Context) (_node *Place, err error)
 		}
 		_spec.Edges.Add = append(_spec.Edges.Add, edge)
 	}
-	if _u.mutation.OwnPhotoCleared() {
+	if _u.mutation.OwnPhotosCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
+			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   place.OwnPhotoTable,
-			Columns: []string{place.OwnPhotoColumn},
+			Table:   place.OwnPhotosTable,
+			Columns: []string{place.OwnPhotosColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),
@@ -2726,12 +2764,28 @@ func (_u *PlaceUpdateOne) sqlSave(ctx context.Context) (_node *Place, err error)
 		}
 		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
 	}
-	if nodes := _u.mutation.OwnPhotoIDs(); len(nodes) > 0 {
+	if nodes := _u.mutation.RemovedOwnPhotosIDs(); len(nodes) > 0 && !_u.mutation.OwnPhotosCleared() {
 		edge := &sqlgraph.EdgeSpec{
-			Rel:     sqlgraph.O2O,
+			Rel:     sqlgraph.O2M,
 			Inverse: false,
-			Table:   place.OwnPhotoTable,
-			Columns: []string{place.OwnPhotoColumn},
+			Table:   place.OwnPhotosTable,
+			Columns: []string{place.OwnPhotosColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges.Clear = append(_spec.Edges.Clear, edge)
+	}
+	if nodes := _u.mutation.OwnPhotosIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   place.OwnPhotosTable,
+			Columns: []string{place.OwnPhotosColumn},
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(mealphoto.FieldID, field.TypeUUID),

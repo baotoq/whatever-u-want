@@ -66,6 +66,16 @@ func PlaceID(v uuid.UUID) predicate.MealPhoto {
 	return predicate.MealPhoto(sql.FieldEQ(FieldPlaceID, v))
 }
 
+// UploadKey applies equality check predicate on the "upload_key" field. It's identical to UploadKeyEQ.
+func UploadKey(v uuid.UUID) predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldEQ(FieldUploadKey, v))
+}
+
+// CoverAt applies equality check predicate on the "cover_at" field. It's identical to CoverAtEQ.
+func CoverAt(v time.Time) predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldEQ(FieldCoverAt, v))
+}
+
 // AddedBy applies equality check predicate on the "added_by" field. It's identical to AddedByEQ.
 func AddedBy(v int) predicate.MealPhoto {
 	return predicate.MealPhoto(sql.FieldEQ(FieldAddedBy, v))
@@ -149,6 +159,106 @@ func PlaceIDIsNil() predicate.MealPhoto {
 // PlaceIDNotNil applies the NotNil predicate on the "place_id" field.
 func PlaceIDNotNil() predicate.MealPhoto {
 	return predicate.MealPhoto(sql.FieldNotNull(FieldPlaceID))
+}
+
+// UploadKeyEQ applies the EQ predicate on the "upload_key" field.
+func UploadKeyEQ(v uuid.UUID) predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldEQ(FieldUploadKey, v))
+}
+
+// UploadKeyNEQ applies the NEQ predicate on the "upload_key" field.
+func UploadKeyNEQ(v uuid.UUID) predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldNEQ(FieldUploadKey, v))
+}
+
+// UploadKeyIn applies the In predicate on the "upload_key" field.
+func UploadKeyIn(vs ...uuid.UUID) predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldIn(FieldUploadKey, vs...))
+}
+
+// UploadKeyNotIn applies the NotIn predicate on the "upload_key" field.
+func UploadKeyNotIn(vs ...uuid.UUID) predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldNotIn(FieldUploadKey, vs...))
+}
+
+// UploadKeyGT applies the GT predicate on the "upload_key" field.
+func UploadKeyGT(v uuid.UUID) predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldGT(FieldUploadKey, v))
+}
+
+// UploadKeyGTE applies the GTE predicate on the "upload_key" field.
+func UploadKeyGTE(v uuid.UUID) predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldGTE(FieldUploadKey, v))
+}
+
+// UploadKeyLT applies the LT predicate on the "upload_key" field.
+func UploadKeyLT(v uuid.UUID) predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldLT(FieldUploadKey, v))
+}
+
+// UploadKeyLTE applies the LTE predicate on the "upload_key" field.
+func UploadKeyLTE(v uuid.UUID) predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldLTE(FieldUploadKey, v))
+}
+
+// UploadKeyIsNil applies the IsNil predicate on the "upload_key" field.
+func UploadKeyIsNil() predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldIsNull(FieldUploadKey))
+}
+
+// UploadKeyNotNil applies the NotNil predicate on the "upload_key" field.
+func UploadKeyNotNil() predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldNotNull(FieldUploadKey))
+}
+
+// CoverAtEQ applies the EQ predicate on the "cover_at" field.
+func CoverAtEQ(v time.Time) predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldEQ(FieldCoverAt, v))
+}
+
+// CoverAtNEQ applies the NEQ predicate on the "cover_at" field.
+func CoverAtNEQ(v time.Time) predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldNEQ(FieldCoverAt, v))
+}
+
+// CoverAtIn applies the In predicate on the "cover_at" field.
+func CoverAtIn(vs ...time.Time) predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldIn(FieldCoverAt, vs...))
+}
+
+// CoverAtNotIn applies the NotIn predicate on the "cover_at" field.
+func CoverAtNotIn(vs ...time.Time) predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldNotIn(FieldCoverAt, vs...))
+}
+
+// CoverAtGT applies the GT predicate on the "cover_at" field.
+func CoverAtGT(v time.Time) predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldGT(FieldCoverAt, v))
+}
+
+// CoverAtGTE applies the GTE predicate on the "cover_at" field.
+func CoverAtGTE(v time.Time) predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldGTE(FieldCoverAt, v))
+}
+
+// CoverAtLT applies the LT predicate on the "cover_at" field.
+func CoverAtLT(v time.Time) predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldLT(FieldCoverAt, v))
+}
+
+// CoverAtLTE applies the LTE predicate on the "cover_at" field.
+func CoverAtLTE(v time.Time) predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldLTE(FieldCoverAt, v))
+}
+
+// CoverAtIsNil applies the IsNil predicate on the "cover_at" field.
+func CoverAtIsNil() predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldIsNull(FieldCoverAt))
+}
+
+// CoverAtNotNil applies the NotNil predicate on the "cover_at" field.
+func CoverAtNotNil() predicate.MealPhoto {
+	return predicate.MealPhoto(sql.FieldNotNull(FieldCoverAt))
 }
 
 // AddedByEQ applies the EQ predicate on the "added_by" field.
@@ -379,7 +489,7 @@ func HasPlace() predicate.MealPhoto {
 	return predicate.MealPhoto(func(s *sql.Selector) {
 		step := sqlgraph.NewStep(
 			sqlgraph.From(Table, FieldID),
-			sqlgraph.Edge(sqlgraph.O2O, true, PlaceTable, PlaceColumn),
+			sqlgraph.Edge(sqlgraph.M2O, true, PlaceTable, PlaceColumn),
 		)
 		sqlgraph.HasNeighbors(s, step)
 	})

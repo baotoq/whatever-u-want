@@ -36,7 +36,7 @@ export type Place = {
   branches?: Branch[];
   ratings: Rating[];
   picture: string | null;
-  ownPicture?: string | null;
+  ownPictures?: string[];
   autoFilled?: ("tags" | "area")[];
   turnedDownOften?: number | null;
   regular?: boolean;
