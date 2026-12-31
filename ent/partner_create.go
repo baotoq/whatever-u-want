@@ -12,6 +12,8 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
+	"github.com/baotoq/whatever-u-want/ent/cinema"
+	"github.com/baotoq/whatever-u-want/ent/cinemaseat"
 	"github.com/baotoq/whatever-u-want/ent/mealphoto"
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
@@ -261,6 +263,51 @@ func (_c *PartnerCreate) AddAddedReviewers(v ...*Reviewer) *PartnerCreate {
 		ids[i] = v[i].ID
 	}
 	return _c.AddAddedReviewerIDs(ids...)
+}
+
+// AddCreatedCinemaIDs adds the "created_cinemas" edge to the Cinema entity by IDs.
+func (_c *PartnerCreate) AddCreatedCinemaIDs(ids ...uuid.UUID) *PartnerCreate {
+	_c.mutation.AddCreatedCinemaIDs(ids...)
+	return _c
+}
+
+// AddCreatedCinemas adds the "created_cinemas" edges to the Cinema entity.
+func (_c *PartnerCreate) AddCreatedCinemas(v ...*Cinema) *PartnerCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddCreatedCinemaIDs(ids...)
+}
+
+// AddUpdatedCinemaIDs adds the "updated_cinemas" edge to the Cinema entity by IDs.
+func (_c *PartnerCreate) AddUpdatedCinemaIDs(ids ...uuid.UUID) *PartnerCreate {
+	_c.mutation.AddUpdatedCinemaIDs(ids...)
+	return _c
+}
+
+// AddUpdatedCinemas adds the "updated_cinemas" edges to the Cinema entity.
+func (_c *PartnerCreate) AddUpdatedCinemas(v ...*Cinema) *PartnerCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddUpdatedCinemaIDs(ids...)
+}
+
+// AddCinemaSeatIDs adds the "cinema_seats" edge to the CinemaSeat entity by IDs.
+func (_c *PartnerCreate) AddCinemaSeatIDs(ids ...uuid.UUID) *PartnerCreate {
+	_c.mutation.AddCinemaSeatIDs(ids...)
+	return _c
+}
+
+// AddCinemaSeats adds the "cinema_seats" edges to the CinemaSeat entity.
+func (_c *PartnerCreate) AddCinemaSeats(v ...*CinemaSeat) *PartnerCreate {
+	ids := make([]uuid.UUID, len(v))
+	for i := range v {
+		ids[i] = v[i].ID
+	}
+	return _c.AddCinemaSeatIDs(ids...)
 }
 
 // Mutation returns the PartnerMutation object of the builder.
@@ -576,6 +623,54 @@ func (_c *PartnerCreate) createSpec() (*Partner, *sqlgraph.CreateSpec) {
 			Bidi:    false,
 			Target: &sqlgraph.EdgeTarget{
 				IDSpec: sqlgraph.NewFieldSpec(reviewer.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.CreatedCinemasIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.CreatedCinemasTable,
+			Columns: []string{partner.CreatedCinemasColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cinema.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.UpdatedCinemasIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.UpdatedCinemasTable,
+			Columns: []string{partner.UpdatedCinemasColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cinema.FieldID, field.TypeUUID),
+			},
+		}
+		for _, k := range nodes {
+			edge.Target.Nodes = append(edge.Target.Nodes, k)
+		}
+		_spec.Edges = append(_spec.Edges, edge)
+	}
+	if nodes := _c.mutation.CinemaSeatsIDs(); len(nodes) > 0 {
+		edge := &sqlgraph.EdgeSpec{
+			Rel:     sqlgraph.O2M,
+			Inverse: false,
+			Table:   partner.CinemaSeatsTable,
+			Columns: []string{partner.CinemaSeatsColumn},
+			Bidi:    false,
+			Target: &sqlgraph.EdgeTarget{
+				IDSpec: sqlgraph.NewFieldSpec(cinemaseat.FieldID, field.TypeUUID),
 			},
 		}
 		for _, k := range nodes {

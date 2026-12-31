@@ -7,6 +7,8 @@ import (
 
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
 	"github.com/baotoq/whatever-u-want/ent/branch"
+	"github.com/baotoq/whatever-u-want/ent/cinema"
+	"github.com/baotoq/whatever-u-want/ent/cinemaseat"
 	"github.com/baotoq/whatever-u-want/ent/dateplan"
 	"github.com/baotoq/whatever-u-want/ent/lookupquota"
 	"github.com/baotoq/whatever-u-want/ent/mealphoto"
@@ -77,6 +79,108 @@ func init() {
 	branchDescID := branchFields[0].Descriptor()
 	// branch.DefaultID holds the default value on creation for the id field.
 	branch.DefaultID = branchDescID.Default.(func() uuid.UUID)
+	cinemaFields := schema.Cinema{}.Fields()
+	_ = cinemaFields
+	// cinemaDescName is the schema descriptor for name field.
+	cinemaDescName := cinemaFields[1].Descriptor()
+	// cinema.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	cinema.NameValidator = func() func(string) error {
+		validators := cinemaDescName.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(name string) error {
+			for _, fn := range fns {
+				if err := fn(name); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// cinemaDescArea is the schema descriptor for area field.
+	cinemaDescArea := cinemaFields[2].Descriptor()
+	// cinema.DefaultArea holds the default value on creation for the area field.
+	cinema.DefaultArea = cinemaDescArea.Default.(string)
+	// cinema.AreaValidator is a validator for the "area" field. It is called by the builders before save.
+	cinema.AreaValidator = cinemaDescArea.Validators[0].(func(string) error)
+	// cinemaDescMapsURL is the schema descriptor for maps_url field.
+	cinemaDescMapsURL := cinemaFields[3].Descriptor()
+	// cinema.DefaultMapsURL holds the default value on creation for the maps_url field.
+	cinema.DefaultMapsURL = cinemaDescMapsURL.Default.(string)
+	// cinema.MapsURLValidator is a validator for the "maps_url" field. It is called by the builders before save.
+	cinema.MapsURLValidator = cinemaDescMapsURL.Validators[0].(func(string) error)
+	// cinemaDescTraits is the schema descriptor for traits field.
+	cinemaDescTraits := cinemaFields[4].Descriptor()
+	// cinema.DefaultTraits holds the default value on creation for the traits field.
+	cinema.DefaultTraits = cinemaDescTraits.Default.([]string)
+	// cinemaDescNote is the schema descriptor for note field.
+	cinemaDescNote := cinemaFields[5].Descriptor()
+	// cinema.DefaultNote holds the default value on creation for the note field.
+	cinema.DefaultNote = cinemaDescNote.Default.(string)
+	// cinema.NoteValidator is a validator for the "note" field. It is called by the builders before save.
+	cinema.NoteValidator = cinemaDescNote.Validators[0].(func(string) error)
+	// cinemaDescCreatedAt is the schema descriptor for created_at field.
+	cinemaDescCreatedAt := cinemaFields[7].Descriptor()
+	// cinema.DefaultCreatedAt holds the default value on creation for the created_at field.
+	cinema.DefaultCreatedAt = cinemaDescCreatedAt.Default.(func() time.Time)
+	// cinemaDescUpdatedAt is the schema descriptor for updated_at field.
+	cinemaDescUpdatedAt := cinemaFields[9].Descriptor()
+	// cinema.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	cinema.DefaultUpdatedAt = cinemaDescUpdatedAt.Default.(func() time.Time)
+	// cinemaDescID is the schema descriptor for id field.
+	cinemaDescID := cinemaFields[0].Descriptor()
+	// cinema.DefaultID holds the default value on creation for the id field.
+	cinema.DefaultID = cinemaDescID.Default.(func() uuid.UUID)
+	cinemaseatFields := schema.CinemaSeat{}.Fields()
+	_ = cinemaseatFields
+	// cinemaseatDescRoom is the schema descriptor for room field.
+	cinemaseatDescRoom := cinemaseatFields[2].Descriptor()
+	// cinemaseat.DefaultRoom holds the default value on creation for the room field.
+	cinemaseat.DefaultRoom = cinemaseatDescRoom.Default.(string)
+	// cinemaseat.RoomValidator is a validator for the "room" field. It is called by the builders before save.
+	cinemaseat.RoomValidator = cinemaseatDescRoom.Validators[0].(func(string) error)
+	// cinemaseatDescRow is the schema descriptor for row field.
+	cinemaseatDescRow := cinemaseatFields[4].Descriptor()
+	// cinemaseat.RowValidator is a validator for the "row" field. It is called by the builders before save.
+	cinemaseat.RowValidator = func() func(string) error {
+		validators := cinemaseatDescRow.Validators
+		fns := [...]func(string) error{
+			validators[0].(func(string) error),
+			validators[1].(func(string) error),
+		}
+		return func(row string) error {
+			for _, fn := range fns {
+				if err := fn(row); err != nil {
+					return err
+				}
+			}
+			return nil
+		}
+	}()
+	// cinemaseatDescNumbers is the schema descriptor for numbers field.
+	cinemaseatDescNumbers := cinemaseatFields[5].Descriptor()
+	// cinemaseat.DefaultNumbers holds the default value on creation for the numbers field.
+	cinemaseat.DefaultNumbers = cinemaseatDescNumbers.Default.([]int)
+	// cinemaseatDescOffSide is the schema descriptor for off_side field.
+	cinemaseatDescOffSide := cinemaseatFields[7].Descriptor()
+	// cinemaseat.DefaultOffSide holds the default value on creation for the off_side field.
+	cinemaseat.DefaultOffSide = cinemaseatDescOffSide.Default.(bool)
+	// cinemaseatDescNote is the schema descriptor for note field.
+	cinemaseatDescNote := cinemaseatFields[8].Descriptor()
+	// cinemaseat.DefaultNote holds the default value on creation for the note field.
+	cinemaseat.DefaultNote = cinemaseatDescNote.Default.(string)
+	// cinemaseat.NoteValidator is a validator for the "note" field. It is called by the builders before save.
+	cinemaseat.NoteValidator = cinemaseatDescNote.Validators[0].(func(string) error)
+	// cinemaseatDescCreatedAt is the schema descriptor for created_at field.
+	cinemaseatDescCreatedAt := cinemaseatFields[10].Descriptor()
+	// cinemaseat.DefaultCreatedAt holds the default value on creation for the created_at field.
+	cinemaseat.DefaultCreatedAt = cinemaseatDescCreatedAt.Default.(func() time.Time)
+	// cinemaseatDescID is the schema descriptor for id field.
+	cinemaseatDescID := cinemaseatFields[0].Descriptor()
+	// cinemaseat.DefaultID holds the default value on creation for the id field.
+	cinemaseat.DefaultID = cinemaseatDescID.Default.(func() uuid.UUID)
 	dateplanFields := schema.DatePlan{}.Fields()
 	_ = dateplanFields
 	// dateplanDescStartedOn is the schema descriptor for started_on field.

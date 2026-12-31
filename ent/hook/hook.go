@@ -33,6 +33,30 @@ func (f BranchFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, erro
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.BranchMutation", m)
 }
 
+// The CinemaFunc type is an adapter to allow the use of ordinary
+// function as Cinema mutator.
+type CinemaFunc func(context.Context, *ent.CinemaMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f CinemaFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.CinemaMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CinemaMutation", m)
+}
+
+// The CinemaSeatFunc type is an adapter to allow the use of ordinary
+// function as CinemaSeat mutator.
+type CinemaSeatFunc func(context.Context, *ent.CinemaSeatMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f CinemaSeatFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.CinemaSeatMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.CinemaSeatMutation", m)
+}
+
 // The DatePlanFunc type is an adapter to allow the use of ordinary
 // function as DatePlan mutator.
 type DatePlanFunc func(context.Context, *ent.DatePlanMutation) (ent.Value, error)

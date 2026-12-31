@@ -13,6 +13,8 @@ export const queryKeys = {
   tagTaste: ["tags", "taste"] as const,
   shareKey: ["share-key"] as const,
   reviewers: ["reviewers"] as const,
+  cinemas: ["cinemas"] as const,
+  cinema: (id: string) => ["cinemas", id] as const,
   areas: (q: string) => ["areas", q] as const,
   today: ["places", "today"] as const,
   todayPick: ["places", "today-pick"] as const,

@@ -539,6 +539,75 @@ func HasAddedReviewersWith(preds ...predicate.Reviewer) predicate.Partner {
 	})
 }
 
+// HasCreatedCinemas applies the HasEdge predicate on the "created_cinemas" edge.
+func HasCreatedCinemas() predicate.Partner {
+	return predicate.Partner(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, CreatedCinemasTable, CreatedCinemasColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasCreatedCinemasWith applies the HasEdge predicate on the "created_cinemas" edge with a given conditions (other predicates).
+func HasCreatedCinemasWith(preds ...predicate.Cinema) predicate.Partner {
+	return predicate.Partner(func(s *sql.Selector) {
+		step := newCreatedCinemasStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasUpdatedCinemas applies the HasEdge predicate on the "updated_cinemas" edge.
+func HasUpdatedCinemas() predicate.Partner {
+	return predicate.Partner(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, UpdatedCinemasTable, UpdatedCinemasColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasUpdatedCinemasWith applies the HasEdge predicate on the "updated_cinemas" edge with a given conditions (other predicates).
+func HasUpdatedCinemasWith(preds ...predicate.Cinema) predicate.Partner {
+	return predicate.Partner(func(s *sql.Selector) {
+		step := newUpdatedCinemasStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
+// HasCinemaSeats applies the HasEdge predicate on the "cinema_seats" edge.
+func HasCinemaSeats() predicate.Partner {
+	return predicate.Partner(func(s *sql.Selector) {
+		step := sqlgraph.NewStep(
+			sqlgraph.From(Table, FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, CinemaSeatsTable, CinemaSeatsColumn),
+		)
+		sqlgraph.HasNeighbors(s, step)
+	})
+}
+
+// HasCinemaSeatsWith applies the HasEdge predicate on the "cinema_seats" edge with a given conditions (other predicates).
+func HasCinemaSeatsWith(preds ...predicate.CinemaSeat) predicate.Partner {
+	return predicate.Partner(func(s *sql.Selector) {
+		step := newCinemaSeatsStep()
+		sqlgraph.HasNeighborsWith(s, step, func(s *sql.Selector) {
+			for _, p := range preds {
+				p(s)
+			}
+		})
+	})
+}
+
 // And groups predicates with the AND operator between them.
 func And(predicates ...predicate.Partner) predicate.Partner {
 	return predicate.Partner(sql.AndPredicates(predicates...))

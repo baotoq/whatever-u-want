@@ -16,6 +16,8 @@ const SHELL_ROUTES = [
   "/share",
   "/new-places",
   "/shopping",
+  "/cinemas",
+  "/cinemas/new",
 ];
 const SHELL_FILES = ["/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png"];
 

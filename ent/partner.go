@@ -58,9 +58,15 @@ type PartnerEdges struct {
 	AddedPhotos []*MealPhoto `json:"added_photos,omitempty"`
 	// AddedReviewers holds the value of the added_reviewers edge.
 	AddedReviewers []*Reviewer `json:"added_reviewers,omitempty"`
+	// CreatedCinemas holds the value of the created_cinemas edge.
+	CreatedCinemas []*Cinema `json:"created_cinemas,omitempty"`
+	// UpdatedCinemas holds the value of the updated_cinemas edge.
+	UpdatedCinemas []*Cinema `json:"updated_cinemas,omitempty"`
+	// CinemaSeats holds the value of the cinema_seats edge.
+	CinemaSeats []*CinemaSeat `json:"cinema_seats,omitempty"`
 	// loadedTypes holds the information for reporting if a
 	// type was loaded (or requested) in eager-loading or not.
-	loadedTypes [13]bool
+	loadedTypes [16]bool
 }
 
 // SessionsOrErr returns the Sessions value or an error if the edge
@@ -180,6 +186,33 @@ func (e PartnerEdges) AddedReviewersOrErr() ([]*Reviewer, error) {
 		return e.AddedReviewers, nil
 	}
 	return nil, &NotLoadedError{edge: "added_reviewers"}
+}
+
+// CreatedCinemasOrErr returns the CreatedCinemas value or an error if the edge
+// was not loaded in eager-loading.
+func (e PartnerEdges) CreatedCinemasOrErr() ([]*Cinema, error) {
+	if e.loadedTypes[13] {
+		return e.CreatedCinemas, nil
+	}
+	return nil, &NotLoadedError{edge: "created_cinemas"}
+}
+
+// UpdatedCinemasOrErr returns the UpdatedCinemas value or an error if the edge
+// was not loaded in eager-loading.
+func (e PartnerEdges) UpdatedCinemasOrErr() ([]*Cinema, error) {
+	if e.loadedTypes[14] {
+		return e.UpdatedCinemas, nil
+	}
+	return nil, &NotLoadedError{edge: "updated_cinemas"}
+}
+
+// CinemaSeatsOrErr returns the CinemaSeats value or an error if the edge
+// was not loaded in eager-loading.
+func (e PartnerEdges) CinemaSeatsOrErr() ([]*CinemaSeat, error) {
+	if e.loadedTypes[15] {
+		return e.CinemaSeats, nil
+	}
+	return nil, &NotLoadedError{edge: "cinema_seats"}
 }
 
 // scanValues returns the types for scanning values from sql.Rows.
@@ -308,6 +341,21 @@ func (_m *Partner) QueryAddedPhotos() *MealPhotoQuery {
 // QueryAddedReviewers queries the "added_reviewers" edge of the Partner entity.
 func (_m *Partner) QueryAddedReviewers() *ReviewerQuery {
 	return NewPartnerClient(_m.config).QueryAddedReviewers(_m)
+}
+
+// QueryCreatedCinemas queries the "created_cinemas" edge of the Partner entity.
+func (_m *Partner) QueryCreatedCinemas() *CinemaQuery {
+	return NewPartnerClient(_m.config).QueryCreatedCinemas(_m)
+}
+
+// QueryUpdatedCinemas queries the "updated_cinemas" edge of the Partner entity.
+func (_m *Partner) QueryUpdatedCinemas() *CinemaQuery {
+	return NewPartnerClient(_m.config).QueryUpdatedCinemas(_m)
+}
+
+// QueryCinemaSeats queries the "cinema_seats" edge of the Partner entity.
+func (_m *Partner) QueryCinemaSeats() *CinemaSeatQuery {
+	return NewPartnerClient(_m.config).QueryCinemaSeats(_m)
 }
 
 // Update returns a builder for updating this Partner.
