@@ -9,17 +9,23 @@ import (
 
 	"github.com/baotoq/whatever-u-want/ent"
 	"github.com/baotoq/whatever-u-want/internal/auth"
+	"github.com/baotoq/whatever-u-want/internal/places"
 	"github.com/baotoq/whatever-u-want/internal/platform/httpx"
 	"github.com/baotoq/whatever-u-want/internal/quickadd"
 )
 
-type quickAddBody struct {
-	Text  string `json:"text"`
-	Force bool   `json:"force"`
+type readLinkBody struct {
+	Text string `json:"text"`
 }
 
-func quickAdd(w http.ResponseWriter, r *http.Request, client *ent.Client, partner auth.Partner) {
-	var body quickAddBody
+type saveDraftBody struct {
+	Place    places.CreateInput `json:"place"`
+	Cover    string             `json:"cover"`
+	KeepTags bool               `json:"keepTags"`
+}
+
+func readLink(w http.ResponseWriter, r *http.Request, client *ent.Client, partner auth.Partner) {
+	var body readLinkBody
 	if !httpx.DecodeJSON(w, r, &body) {
 		return
 	}
@@ -31,16 +37,31 @@ func quickAdd(w http.ResponseWriter, r *http.Request, client *ent.Client, partne
 		httpx.WriteError(w, r, httpx.FieldErrors{"text": "too_long"})
 		return
 	}
-	res, err := saveLink(r, client, partner, body.Text, body.Force, time.Now())
+	draft, err := quickadd.Read(r.Context(), client, quickAddDeps(client, partner, time.Now()), body.Text)
 	if writeQuotaExceeded(w, err) {
 		return
 	}
-	respond(w, r, http.StatusOK, res, err)
+	respond(w, r, http.StatusOK, draft, err)
 }
 
-func saveLink(r *http.Request, client *ent.Client, partner auth.Partner, text string, force bool, now time.Time) (quickadd.Result, error) {
-	deps := quickadd.NewDeps(client, lookupDeps(), tiktokDeps(), partner.ID, now)
-	res, err := quickadd.Add(r.Context(), client, deps, partner.ID, text, force, now)
+func saveDraft(w http.ResponseWriter, r *http.Request, client *ent.Client, partner auth.Partner) {
+	var body saveDraftBody
+	if !httpx.DecodeJSON(w, r, &body) {
+		return
+	}
+	body.Place.KeepTags = body.KeepTags
+	now := time.Now()
+	p, err := quickadd.Save(r.Context(), client, quickAddDeps(client, partner, now), partner.ID, body.Place, body.Cover, now)
+	p, err = tidied(r.Context(), client, p, err)
+	respond(w, r, http.StatusCreated, p, err)
+}
+
+func quickAddDeps(client *ent.Client, partner auth.Partner, now time.Time) quickadd.Deps {
+	return quickadd.NewDeps(client, lookupDeps(), tiktokDeps(), partner.ID, now)
+}
+
+func saveLink(r *http.Request, client *ent.Client, partner auth.Partner, text string, now time.Time) (quickadd.Result, error) {
+	res, err := quickadd.Add(r.Context(), client, quickAddDeps(client, partner, now), partner.ID, text, now)
 	res.Place, err = tidied(r.Context(), client, res.Place, err)
 	if err == nil {
 		slog.InfoContext(r.Context(), "quick add", "saved", res.Place != nil, "reason", deref(res.Reason),

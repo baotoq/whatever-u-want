@@ -51,7 +51,7 @@ func saveShared(r *http.Request, body shareBody, now time.Time) (quickadd.Result
 		return quickadd.Result{}, err
 	}
 	text := []rune(body.Text)
-	return saveLink(r, client, partner, string(text[:min(len(text), maxLookupText)]), false, now)
+	return saveLink(r, client, partner, string(text[:min(len(text), maxLookupText)]), now)
 }
 
 func readShareKey(w http.ResponseWriter, r *http.Request, client *ent.Client, partner auth.Partner) {

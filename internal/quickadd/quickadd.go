@@ -41,82 +41,102 @@ func NewDeps(client *ent.Client, maps mapslink.Deps, tiktok tiktoklink.Deps, par
 }
 
 type Result struct {
-	Place       *places.Place      `json:"place"`
-	GuessedName bool               `json:"guessedName"`
-	Matches     []places.LinkMatch `json:"matches"`
-	Reason      *string            `json:"reason"`
+	Place       *places.Place
+	GuessedName bool
+	Matches     []places.LinkMatch
+	Reason      *string
 }
 
-type found struct {
-	input   places.CreateInput
-	guessed bool
-	cover   string
-	matches []places.LinkMatch
-	reason  string
+// Draft is what a link gives, before anything is saved.
+type Draft struct {
+	Place       *places.CreateInput `json:"place"`
+	GuessedName bool                `json:"guessedName"`
+	Cover       string              `json:"cover"`
+	Suggestions []string            `json:"suggestions"`
+	Matches     []places.LinkMatch  `json:"matches"`
+	Reason      *string             `json:"reason"`
 }
 
-func Add(ctx context.Context, client *ent.Client, deps Deps, partnerID int, text string, force bool, now time.Time) (Result, error) {
-	f, err := read(ctx, client, deps, text)
+func Read(ctx context.Context, client *ent.Client, deps Deps, text string) (Draft, error) {
+	d, err := read(ctx, client, deps, text)
 	if err != nil {
-		return Result{}, err
+		return Draft{}, err
 	}
-	res := Result{Matches: []places.LinkMatch{}}
-	if len(f.matches) > 0 && !force {
-		res.Matches = f.matches
-		return res, nil
+	d.Suggestions = []string{}
+	if d.Matches == nil {
+		d.Matches = []places.LinkMatch{}
 	}
-	if f.reason != "" {
-		res.Reason = &f.reason
-		return res, nil
+	if d.Place == nil {
+		return d, nil
 	}
+	existing, err := tagNames(ctx, client)
+	if err != nil {
+		return Draft{}, err
+	}
+	if d.Place.Tags == nil {
+		d.Place.Tags = []string{}
+	}
+	d.Suggestions = suggest(existing, d.Place.Tags)
+	return d, nil
+}
 
+func Save(ctx context.Context, client *ent.Client, deps Deps, partnerID int, in places.CreateInput, coverAddress string, now time.Time) (*places.Place, error) {
 	var cover []byte
-	if f.cover != "" {
-		if cover, err = deps.Cover(ctx, f.cover); err != nil {
+	if coverAddress != "" {
+		var err error
+		if cover, err = deps.Cover(ctx, coverAddress); err != nil {
 			slog.InfoContext(ctx, "no cover for a saved link", "error", err)
 		}
 	}
-	saved, err := places.Create(ctx, client, partnerID, f.input, now)
-	if err != nil {
-		return Result{}, err
-	}
-	res.Place, res.GuessedName = saved, f.guessed
-	if cover == nil {
-		return res, nil
+	saved, err := places.Create(ctx, client, partnerID, in, now)
+	if err != nil || cover == nil {
+		return saved, err
 	}
 	if err := photos.StoreCover(ctx, client, saved.ID, cover); err != nil {
 		slog.WarnContext(ctx, "cover not stored", "place", saved.ID, "error", err)
-		return res, nil
+		return saved, nil
 	}
-	res.Place, err = places.Get(ctx, client, saved.ID.String(), now)
-	return res, err
+	return places.Get(ctx, client, saved.ID.String(), now)
 }
 
-func read(ctx context.Context, client *ent.Client, deps Deps, text string) (found, error) {
+// Add reads and saves in one go, for the shortcut, which has no screen to ask on.
+func Add(ctx context.Context, client *ent.Client, deps Deps, partnerID int, text string, now time.Time) (Result, error) {
+	d, err := read(ctx, client, deps, text)
+	if err != nil {
+		return Result{}, err
+	}
+	if len(d.Matches) > 0 || d.Place == nil {
+		return Result{Matches: d.Matches, Reason: d.Reason}, nil
+	}
+	saved, err := Save(ctx, client, deps, partnerID, *d.Place, d.Cover, now)
+	return Result{Place: saved, GuessedName: d.GuessedName}, err
+}
+
+func read(ctx context.Context, client *ent.Client, deps Deps, text string) (Draft, error) {
 	if _, ok := mapslink.Extract(text); ok {
 		return readMaps(ctx, client, deps, text)
 	}
 	return readTikTok(ctx, deps, text)
 }
 
-func readMaps(ctx context.Context, client *ent.Client, deps Deps, text string) (found, error) {
+func readMaps(ctx context.Context, client *ent.Client, deps Deps, text string) (Draft, error) {
 	r, err := deps.Maps(ctx, text)
 	if err != nil {
-		return found{}, err
+		return Draft{}, err
 	}
-	f := found{matches: r.Matches}
+	d := Draft{Matches: r.Matches}
 	switch {
 	case r.Reason != nil && *r.Reason == mapslink.ReasonUnreachable:
-		f.reason = ReasonUnreachable
+		d.Reason = new(ReasonUnreachable)
 	case r.Name == nil:
-		f.reason = ReasonNotOnePlace
+		d.Reason = new(ReasonNotOnePlace)
 	default:
-		existing, err := client.Tag.Query().Order(ent.Asc(tag.FieldNameKey)).Select(tag.FieldName).Strings(ctx)
+		existing, err := tagNames(ctx, client)
 		if err != nil {
-			return found{}, err
+			return Draft{}, err
 		}
 		tags, dishes := tiktoklink.FromName(*r.Name, existing)
-		f.input = places.CreateInput{
+		d.Place = &places.CreateInput{
 			Name:        *r.Name,
 			Area:        r.Area,
 			Dishes:      &dishes,
@@ -126,36 +146,36 @@ func readMaps(ctx context.Context, client *ent.Client, deps Deps, text string) (
 			Position:    r.Position,
 		}
 	}
-	return f, nil
+	return d, nil
 }
 
-func readTikTok(ctx context.Context, deps Deps, text string) (found, error) {
+func readTikTok(ctx context.Context, deps Deps, text string) (Draft, error) {
 	r, err := deps.TikTok(ctx, text)
 	if err != nil {
-		return found{}, err
+		return Draft{}, err
 	}
-	f := found{matches: r.Matches, cover: r.Cover}
+	d := Draft{Matches: r.Matches, Cover: r.Cover}
 	if r.Reason != nil {
 		switch *r.Reason {
 		case tiktoklink.ReasonNotTikTok:
-			f.reason = ReasonNoLink
-			return f, nil
+			d.Reason = new(ReasonNoLink)
+			return d, nil
 		case tiktoklink.ReasonNotAPost:
-			f.reason = ReasonNotOnePlace
-			return f, nil
+			d.Reason = new(ReasonNotOnePlace)
+			return d, nil
 		case tiktoklink.ReasonUnreachable:
-			f.reason = ReasonUnreachable
-			return f, nil
+			d.Reason = new(ReasonUnreachable)
+			return d, nil
 		}
 	}
 	name := r.ProvisionalName
 	if r.Name != nil {
 		name = *r.Name
 	}
-	f.guessed = r.Name == nil
+	d.GuessedName = r.Name == nil
 	note := noteWith(r.Caption, *r.Link)
-	f.input = places.CreateInput{Name: name, Area: r.Area, Dishes: r.Dishes, Tags: r.Tags, Note: &note}
-	return f, nil
+	d.Place = &places.CreateInput{Name: name, Area: r.Area, Dishes: r.Dishes, Tags: r.Tags, Note: &note}
+	return d, nil
 }
 
 func noteWith(caption *string, link string) string {
@@ -163,4 +183,8 @@ func noteWith(caption *string, link string) string {
 		return link
 	}
 	return tiktoklink.Shorten(*caption, maxNote-utf8.RuneCountInString(link)-1) + "\n" + link
+}
+
+func tagNames(ctx context.Context, client *ent.Client) ([]string, error) {
+	return client.Tag.Query().Order(ent.Asc(tag.FieldNameKey)).Select(tag.FieldName).Strings(ctx)
 }

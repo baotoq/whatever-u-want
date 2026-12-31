@@ -43,6 +43,9 @@ type CreateInput struct {
 	Position    *Point   `json:"position"`
 
 	Branches []BranchInput `json:"branches"`
+
+	// KeepTags is set when a partner took the found tags off, so that they are not filled in again.
+	KeepTags bool `json:"-"`
 }
 
 type BlacklistInfo struct {
@@ -120,6 +123,10 @@ func Create(ctx context.Context, client *ent.Client, partnerID int, in CreateInp
 		return nil, err
 	}
 	pos := positionFromLink(f, "")
+	tagsFill := place.TagsFillOpen
+	if in.KeepTags {
+		tagsFill = place.TagsFillClosed
+	}
 	created, err := tx.Place.Create().
 		SetName(f.name).
 		SetNameKey(textkey.Fold(f.name)).
@@ -139,6 +146,7 @@ func Create(ctx context.Context, client *ent.Client, partnerID int, in CreateInp
 		SetNillableLng(pos.lng).
 		SetNillablePositionSource(pos.source).
 		AddTags(linked...).
+		SetTagsFill(tagsFill).
 		Save(ctx)
 	if err != nil {
 		return nil, err

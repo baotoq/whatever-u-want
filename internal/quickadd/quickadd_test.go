@@ -12,10 +12,12 @@ import (
 	"time"
 
 	"github.com/baotoq/whatever-u-want/ent"
+	"github.com/baotoq/whatever-u-want/internal/autofill"
 	"github.com/baotoq/whatever-u-want/internal/mapslink"
 	"github.com/baotoq/whatever-u-want/internal/photos"
 	"github.com/baotoq/whatever-u-want/internal/places"
 	"github.com/baotoq/whatever-u-want/internal/platform/dbtest"
+	"github.com/baotoq/whatever-u-want/internal/platform/httpx"
 	"github.com/baotoq/whatever-u-want/internal/tiktoklink"
 )
 
@@ -54,12 +56,11 @@ func TestAMapsLinkIsSavedWithWhatItsNameSays(t *testing.T) {
 	deps := NewDeps(client, mapslink.Deps{}, tiktoklink.Deps{}, 1, t0)
 
 	// Act
-	res, err := Add(context.Background(), client, deps, 1, "Xem nè "+mapsURL, false, t0)
-	again, againErr := Add(context.Background(), client, deps, 1, mapsURL, false, t0)
-	forced, forcedErr := Add(context.Background(), client, deps, 1, mapsURL, true, t0)
+	res, err := Add(context.Background(), client, deps, 1, "Xem nè "+mapsURL, t0)
+	again, againErr := Add(context.Background(), client, deps, 1, mapsURL, t0)
 
 	// Assert
-	if err := errors.Join(err, againErr, forcedErr); err != nil {
+	if err := errors.Join(err, againErr); err != nil {
 		t.Fatal(err)
 	}
 	p := res.Place
@@ -71,9 +72,6 @@ func TestAMapsLinkIsSavedWithWhatItsNameSays(t *testing.T) {
 	}
 	if again.Place != nil || len(again.Matches) != 1 || again.Matches[0].ID != p.ID {
 		t.Errorf("second time = %+v, want the saved place", again)
-	}
-	if forced.Place == nil || forced.Place.ID == p.ID {
-		t.Errorf("forced = %+v, want a second place", forced.Place)
 	}
 }
 
@@ -91,7 +89,7 @@ func TestATikTokLinkIsSavedWithItsCover(t *testing.T) {
 	}
 
 	// Act
-	res, err := Add(ctx, client, deps, 1, tiktokURL, false, t0)
+	res, err := Add(ctx, client, deps, 1, tiktokURL, t0)
 
 	// Assert
 	if err != nil {
@@ -125,7 +123,7 @@ func TestAMissingOrBrokenCoverDoesNotStopSaving(t *testing.T) {
 			found := tiktoklink.Result{Link: ptr(tiktokURL), Name: ptr(name), Cover: "https://p16.tiktokcdn.com/x"}
 
 			// Act
-			res, err := Add(context.Background(), client, Deps{TikTok: tiktok(found), Cover: cover}, 1, tiktokURL, false, t0)
+			res, err := Add(context.Background(), client, Deps{TikTok: tiktok(found), Cover: cover}, 1, tiktokURL, t0)
 
 			// Assert
 			if err != nil || res.Place == nil || res.Place.Picture != nil {
@@ -152,7 +150,7 @@ func TestUnusableLinksSaveNothing(t *testing.T) {
 			deps.TikTok = tiktok(tiktoklink.Result{Reason: &tt.tiktokReason})
 
 			// Act
-			res, err := Add(context.Background(), client, deps, 1, tt.text, false, t0)
+			res, err := Add(context.Background(), client, deps, 1, tt.text, t0)
 
 			// Assert
 			if err != nil || res.Place != nil || res.Reason == nil || *res.Reason != tt.want {
@@ -190,5 +188,105 @@ func TestAMealPhotoTakesOverFromTheCover(t *testing.T) {
 	// Assert
 	if err != nil || len(list) != 1 || list[0].Picture == nil || *list[0].Picture != want {
 		t.Errorf("list = %+v, %v; want picture %s", list, err, want)
+	}
+}
+
+func TestReadingALinkSavesNothing(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	deps := NewDeps(client, mapslink.Deps{}, tiktoklink.Deps{}, 1, t0)
+
+	// Act
+	first, err := Read(ctx, client, deps, mapsURL)
+
+	// Assert
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := client.Place.Query().CountX(ctx); n != 0 {
+		t.Fatalf("%d places saved by reading", n)
+	}
+	if first.Place == nil || first.Place.Name != "Lẩu Bò Cô Ba" || !slices.Equal(first.Place.Tags, []string{"lẩu"}) || len(first.Matches) != 0 {
+		t.Fatalf("draft = %+v", first)
+	}
+
+	// Act
+	saved, saveErr := Save(ctx, client, deps, 1, *first.Place, "", t0)
+	again, againErr := Read(ctx, client, deps, mapsURL)
+
+	// Assert
+	if err := errors.Join(saveErr, againErr); err != nil {
+		t.Fatal(err)
+	}
+	if saved.Position == nil || saved.Area != "Quận 1" || saved.Dishes != "lẩu bò" {
+		t.Errorf("saved = %+v", saved)
+	}
+	if len(again.Matches) != 1 || again.Matches[0].ID != saved.ID || again.Place == nil {
+		t.Errorf("second time = %+v, want the saved place and a draft to add anyway", again)
+	}
+}
+
+func TestSavingADraftKeepsWhatThePartnerChose(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	asked := ""
+	deps := Deps{Cover: func(_ context.Context, address string) ([]byte, error) {
+		asked = address
+		return picture(t), nil
+	}}
+	in := places.CreateInput{Name: "Lẩu Bò Cô Ba", Tags: []string{}, KeepTags: true}
+	open := places.CreateInput{Name: "Lẩu Bò Cô Tư"}
+
+	// Act
+	p, err := Save(ctx, client, deps, 1, in, "https://p16.tiktokcdn.com/x", t0)
+	other, otherErr := Save(ctx, client, deps, 1, open, "", t0)
+	_, fillErr := autofill.Run(ctx, client)
+	kept, keptErr := places.Get(ctx, client, p.ID.String(), t0)
+	filled, filledErr := places.Get(ctx, client, other.ID.String(), t0)
+
+	// Assert
+	if err := errors.Join(err, otherErr, fillErr, keptErr, filledErr); err != nil {
+		t.Fatal(err)
+	}
+	if asked != "https://p16.tiktokcdn.com/x" || p.Picture == nil {
+		t.Errorf("cover %q, picture %v", asked, p.Picture)
+	}
+	if len(kept.Tags) != 0 {
+		t.Errorf("tags = %+v, want none: the partner took them off", kept.Tags)
+	}
+	if len(filled.Tags) != 1 {
+		t.Errorf("tags = %+v, want the one from the name", filled.Tags)
+	}
+}
+
+func TestASaveWithoutANameIsRefused(t *testing.T) {
+	// Arrange
+	client := setup(t)
+
+	// Act
+	_, err := Save(context.Background(), client, Deps{}, 1, places.CreateInput{Name: "  "}, "", t0)
+
+	// Assert
+	if fields := (httpx.FieldErrors{}); !errors.As(err, &fields) || fields["name"] == "" {
+		t.Errorf("err = %v, want one about the name", err)
+	}
+}
+
+func TestSuggestionsAreTagsTheCoupleHasAndTheLinkDidNotGive(t *testing.T) {
+	// Arrange
+	existing := []string{"Cà Phê", "lẩu", "rẻ", "vỉa hè", "đồ ngọt"}
+
+	// Act
+	some := suggest(existing, []string{"cà phê", "lẩu"})
+	none := suggest([]string{"lẩu"}, nil)
+
+	// Assert
+	if want := []string{"đồ ngọt", "vỉa hè", "rẻ"}; !slices.Equal(some, want) {
+		t.Errorf("suggestions = %v, want %v", some, want)
+	}
+	if none == nil || len(none) != 0 {
+		t.Errorf("suggestions = %v, want an empty list", none)
 	}
 }
