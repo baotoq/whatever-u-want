@@ -12,6 +12,7 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   use: {
     baseURL: `http://localhost:${e2ePort}`,
+    timezoneId: "Asia/Ho_Chi_Minh",
     trace: "retain-on-failure",
   },
   projects: [

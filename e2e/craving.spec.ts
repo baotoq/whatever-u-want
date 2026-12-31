@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { partners } from "./env";
 
 test("one tap on a craving gives a place that fits it", async ({ page }) => {

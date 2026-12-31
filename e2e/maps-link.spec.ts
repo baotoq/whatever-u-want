@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { partners } from "./env";
 
 test("paste a Maps link, the place fills itself in and a second paste warns", async ({ page }) => {

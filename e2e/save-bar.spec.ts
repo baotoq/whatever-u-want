@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./test";
 import { partners } from "./env";
 
 test("a place is saved without scrolling down, also with the keyboard open", async ({ page }) => {

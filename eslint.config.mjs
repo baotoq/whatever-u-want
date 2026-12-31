@@ -19,6 +19,15 @@ const eslintConfig = defineConfig([
       ],
     },
   },
+  {
+    files: ["e2e/**/*.spec.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        { name: "@playwright/test", message: "Import from ./test, which keeps a test from running across midnight." },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

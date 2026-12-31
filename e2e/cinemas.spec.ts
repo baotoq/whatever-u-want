@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { partners } from "./env";
 
 async function signIn(page: Page, who: keyof typeof partners) {

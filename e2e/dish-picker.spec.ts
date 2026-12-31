@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { countDishes, dishes, groupDishes, knownDish, rankDishes, splitDishes } from "@/lib/dishes";
 import { partners } from "./env";
 

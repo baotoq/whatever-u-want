@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page } from "./test";
 import { partners } from "./env";
 
 const quan1 = { lat: 10.777928, lng: 106.701664 };
