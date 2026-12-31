@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useSyncExternalStore } from "react";
 import { api, ApiError } from "@/lib/api";
 import { filtersToParams, type PlaceFilters } from "@/lib/filters";
+import type { Kind } from "@/lib/kinds";
 import { filterSnapshot } from "@/lib/offline-filter";
 import type { Pick, Place } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
@@ -44,11 +45,13 @@ function unreachable(error: unknown) {
   return error instanceof ApiError && error.status === 0;
 }
 
-export function usePlaces(filters: PlaceFilters) {
+export function usePlaces(filters: PlaceFilters, kind: Kind = "food") {
   const snapshot = useSnapshot();
-  const query = filtersToParams(filters).toString();
+  const params = filtersToParams(filters);
+  if (kind !== "food") params.set("kind", kind);
+  const query = params.toString();
   const places = useQuery({
-    queryKey: queryKeys.places(filters),
+    queryKey: queryKeys.places(filters, kind),
     queryFn: () => api<{ items: Place[] }>(`/api/places${query ? `?${query}` : ""}`),
     select: (data) => data.items,
     placeholderData: (previous) => previous,
@@ -57,7 +60,7 @@ export function usePlaces(filters: PlaceFilters) {
   const source: Source = places.data ? "server" : useStored ? "stored" : "none";
   useReportSource(source);
   return {
-    data: places.data ?? (useStored ? filterSnapshot(snapshot.places, filters) : undefined),
+    data: places.data ?? (useStored ? filterSnapshot(snapshot.places, filters, kind) : undefined),
     source,
     isPending: places.isPending && !useStored,
     isError: places.isError && !useStored,

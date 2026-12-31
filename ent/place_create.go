@@ -33,6 +33,20 @@ type PlaceCreate struct {
 	conflict []sql.ConflictOption
 }
 
+// SetKind sets the "kind" field.
+func (_c *PlaceCreate) SetKind(v place.Kind) *PlaceCreate {
+	_c.mutation.SetKind(v)
+	return _c
+}
+
+// SetNillableKind sets the "kind" field if the given value is not nil.
+func (_c *PlaceCreate) SetNillableKind(v *place.Kind) *PlaceCreate {
+	if v != nil {
+		_c.SetKind(*v)
+	}
+	return _c
+}
+
 // SetName sets the "name" field.
 func (_c *PlaceCreate) SetName(v string) *PlaceCreate {
 	_c.mutation.SetName(v)
@@ -602,6 +616,10 @@ func (_c *PlaceCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *PlaceCreate) defaults() {
+	if _, ok := _c.mutation.Kind(); !ok {
+		v := place.DefaultKind
+		_c.mutation.SetKind(v)
+	}
 	if _, ok := _c.mutation.Dishes(); !ok {
 		v := place.DefaultDishes
 		_c.mutation.SetDishes(v)
@@ -670,6 +688,14 @@ func (_c *PlaceCreate) defaults() {
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *PlaceCreate) check() error {
+	if _, ok := _c.mutation.Kind(); !ok {
+		return &ValidationError{Name: "kind", err: errors.New(`ent: missing required field "Place.kind"`)}
+	}
+	if v, ok := _c.mutation.Kind(); ok {
+		if err := place.KindValidator(v); err != nil {
+			return &ValidationError{Name: "kind", err: fmt.Errorf(`ent: validator failed for field "Place.kind": %w`, err)}
+		}
+	}
 	if _, ok := _c.mutation.Name(); !ok {
 		return &ValidationError{Name: "name", err: errors.New(`ent: missing required field "Place.name"`)}
 	}
@@ -823,6 +849,10 @@ func (_c *PlaceCreate) createSpec() (*Place, *sqlgraph.CreateSpec) {
 	if id, ok := _c.mutation.ID(); ok {
 		_node.ID = id
 		_spec.ID.Value = &id
+	}
+	if value, ok := _c.mutation.Kind(); ok {
+		_spec.SetField(place.FieldKind, field.TypeEnum, value)
+		_node.Kind = value
 	}
 	if value, ok := _c.mutation.Name(); ok {
 		_spec.SetField(place.FieldName, field.TypeString, value)
@@ -1115,7 +1145,7 @@ func (_c *PlaceCreate) createSpec() (*Place, *sqlgraph.CreateSpec) {
 // of the `INSERT` statement. For example:
 //
 //	client.Place.Create().
-//		SetName(v).
+//		SetKind(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -1124,7 +1154,7 @@ func (_c *PlaceCreate) createSpec() (*Place, *sqlgraph.CreateSpec) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.PlaceUpsert) {
-//			SetName(v+v).
+//			SetKind(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *PlaceCreate) OnConflict(opts ...sql.ConflictOption) *PlaceUpsertOne {
@@ -1518,6 +1548,9 @@ func (u *PlaceUpsertOne) UpdateNewValues() *PlaceUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
 		if _, exists := u.create.mutation.ID(); exists {
 			s.SetIgnore(place.FieldID)
+		}
+		if _, exists := u.create.mutation.Kind(); exists {
+			s.SetIgnore(place.FieldKind)
 		}
 		if _, exists := u.create.mutation.CreatedBy(); exists {
 			s.SetIgnore(place.FieldCreatedBy)
@@ -2091,7 +2124,7 @@ func (_c *PlaceCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.PlaceUpsert) {
-//			SetName(v+v).
+//			SetKind(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *PlaceCreateBulk) OnConflict(opts ...sql.ConflictOption) *PlaceUpsertBulk {
@@ -2137,6 +2170,9 @@ func (u *PlaceUpsertBulk) UpdateNewValues() *PlaceUpsertBulk {
 		for _, b := range u.create.builders {
 			if _, exists := b.mutation.ID(); exists {
 				s.SetIgnore(place.FieldID)
+			}
+			if _, exists := b.mutation.Kind(); exists {
+				s.SetIgnore(place.FieldKind)
 			}
 			if _, exists := b.mutation.CreatedBy(); exists {
 				s.SetIgnore(place.FieldCreatedBy)

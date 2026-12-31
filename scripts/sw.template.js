@@ -15,6 +15,7 @@ const SHELL_ROUTES = [
   "/map",
   "/share",
   "/new-places",
+  "/shopping",
   "/cinemas",
   "/cinemas/new",
 ];

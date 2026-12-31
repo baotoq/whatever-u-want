@@ -3,10 +3,12 @@ package quickadd
 import (
 	"context"
 	"log/slog"
+	"slices"
 	"time"
 	"unicode/utf8"
 
 	"github.com/baotoq/whatever-u-want/ent"
+	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/tag"
 	"github.com/baotoq/whatever-u-want/internal/mapslink"
 	"github.com/baotoq/whatever-u-want/internal/photos"
@@ -113,10 +115,16 @@ func Add(ctx context.Context, client *ent.Client, deps Deps, partnerID int, text
 }
 
 func read(ctx context.Context, client *ent.Client, deps Deps, text string) (Draft, error) {
+	var d Draft
+	var err error
 	if _, ok := mapslink.Extract(text); ok {
-		return readMaps(ctx, client, deps, text)
+		d, err = readMaps(ctx, client, deps, text)
+	} else {
+		d, err = readTikTok(ctx, deps, text)
 	}
-	return readTikTok(ctx, deps, text)
+	// Only places to eat at are saved this way; the same address may also be saved as a shop.
+	d.Matches = slices.DeleteFunc(d.Matches, func(m places.LinkMatch) bool { return m.Kind != string(place.KindFood) })
+	return d, err
 }
 
 func readMaps(ctx context.Context, client *ent.Client, deps Deps, text string) (Draft, error) {
@@ -186,5 +194,5 @@ func noteWith(caption *string, link string) string {
 }
 
 func tagNames(ctx context.Context, client *ent.Client) ([]string, error) {
-	return client.Tag.Query().Order(ent.Asc(tag.FieldNameKey)).Select(tag.FieldName).Strings(ctx)
+	return client.Tag.Query().Where(tag.KindEQ(tag.KindFood)).Order(ent.Asc(tag.FieldNameKey)).Select(tag.FieldName).Strings(ctx)
 }

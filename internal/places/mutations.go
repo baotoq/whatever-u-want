@@ -10,6 +10,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
 	"github.com/baotoq/whatever-u-want/ent/place"
+	"github.com/baotoq/whatever-u-want/ent/tag"
 	"github.com/baotoq/whatever-u-want/internal/platform/httpx"
 	"github.com/baotoq/whatever-u-want/internal/tags"
 	"github.com/baotoq/whatever-u-want/internal/textkey"
@@ -44,6 +45,7 @@ type BlacklistInput struct {
 func Update(ctx context.Context, client *ent.Client, partnerID int, rawID string, in UpdateInput, now time.Time) (*Place, error) {
 	return mutate(ctx, client, rawID, now, func(tx *ent.Tx, cur *ent.Place) error {
 		merged := CreateInput{
+			Kind:        string(cur.Kind),
 			Name:        cur.Name,
 			Dishes:      &cur.Dishes,
 			Area:        &cur.Area,
@@ -121,7 +123,7 @@ func Update(ctx context.Context, client *ent.Client, partnerID int, rawID string
 			pos.apply(u)
 		}
 		if in.Tags.Set {
-			linked, err := tags.EnsureByNames(ctx, tx.Client(), merged.Tags)
+			linked, err := tags.EnsureByNames(ctx, tx.Client(), tag.Kind(cur.Kind), merged.Tags)
 			if err != nil {
 				return err
 			}

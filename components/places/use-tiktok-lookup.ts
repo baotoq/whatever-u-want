@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
+import { kindOf, kindOptions, type Kind } from "@/lib/kinds";
 import { lookupFailure } from "@/lib/maps-lookup";
 import type { PlaceInput } from "@/lib/places";
 import {
@@ -20,14 +21,15 @@ export type TikTokState =
   | { kind: "failed"; field: LinkField; message: string };
 
 type Options = {
+  kind: Kind;
   placeId?: string;
   initial: PlaceInput;
   read: () => PlaceInput;
   write: (values: PlaceInput) => void;
 };
 
-export function useTikTokLookup({ placeId, initial, read, write }: Options) {
-  const t = useT();
+export function useTikTokLookup({ kind, placeId, initial, read: values, write }: Options) {
+  const t = useT(kind);
   const [state, setState] = useState<TikTokState>({ kind: "idle" });
   const [filled, setFilled] = useState<TikTokFilled>({ tags: [] });
   const latestFilled = useRef(filled);
@@ -49,20 +51,26 @@ export function useTikTokLookup({ placeId, initial, read, write }: Options) {
   }
 
   async function run(field: LinkField) {
-    const link = findTikTokLink(read()[field]);
+    const link = findTikTokLink(values()[field]);
     if (!link) return;
     cancel();
     const id = running.current;
     handled.current[field] = link;
     setState({ kind: "loading", field });
     try {
-      const result = await lookupTikTokLink(link, placeId);
+      const read = await lookupTikTokLink(link, placeId);
+      const result = {
+        ...read,
+        matches: read.matches.filter((m) => kindOf(m) === kind),
+        // The word lists are about food.
+        ...(kindOptions[kind].meals ? {} : { tags: [], dishes: null }),
+      };
       if (running.current !== id) return;
       if (result.reason === "unreachable" || result.reason === "not_a_post") {
         setState({ kind: "done", field, result, shortened: false });
         return;
       }
-      const applied = applyTikTok(read(), latestFilled.current, result, field, link);
+      const applied = applyTikTok(values(), latestFilled.current, result, field, link);
       handled.current = {
         mapsUrl: findTikTokLink(applied.values.mapsUrl),
         note: findTikTokLink(applied.values.note),

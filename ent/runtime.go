@@ -268,7 +268,7 @@ func init() {
 	placeFields := schema.Place{}.Fields()
 	_ = placeFields
 	// placeDescName is the schema descriptor for name field.
-	placeDescName := placeFields[1].Descriptor()
+	placeDescName := placeFields[2].Descriptor()
 	// place.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	place.NameValidator = func() func(string) error {
 		validators := placeDescName.Validators
@@ -286,61 +286,61 @@ func init() {
 		}
 	}()
 	// placeDescDishes is the schema descriptor for dishes field.
-	placeDescDishes := placeFields[3].Descriptor()
+	placeDescDishes := placeFields[4].Descriptor()
 	// place.DefaultDishes holds the default value on creation for the dishes field.
 	place.DefaultDishes = placeDescDishes.Default.(string)
 	// place.DishesValidator is a validator for the "dishes" field. It is called by the builders before save.
 	place.DishesValidator = placeDescDishes.Validators[0].(func(string) error)
 	// placeDescDishesKey is the schema descriptor for dishes_key field.
-	placeDescDishesKey := placeFields[4].Descriptor()
+	placeDescDishesKey := placeFields[5].Descriptor()
 	// place.DefaultDishesKey holds the default value on creation for the dishes_key field.
 	place.DefaultDishesKey = placeDescDishesKey.Default.(string)
 	// placeDescArea is the schema descriptor for area field.
-	placeDescArea := placeFields[5].Descriptor()
+	placeDescArea := placeFields[6].Descriptor()
 	// place.DefaultArea holds the default value on creation for the area field.
 	place.DefaultArea = placeDescArea.Default.(string)
 	// place.AreaValidator is a validator for the "area" field. It is called by the builders before save.
 	place.AreaValidator = placeDescArea.Validators[0].(func(string) error)
 	// placeDescAreaKey is the schema descriptor for area_key field.
-	placeDescAreaKey := placeFields[6].Descriptor()
+	placeDescAreaKey := placeFields[7].Descriptor()
 	// place.DefaultAreaKey holds the default value on creation for the area_key field.
 	place.DefaultAreaKey = placeDescAreaKey.Default.(string)
 	// placeDescMapsURL is the schema descriptor for maps_url field.
-	placeDescMapsURL := placeFields[8].Descriptor()
+	placeDescMapsURL := placeFields[9].Descriptor()
 	// place.DefaultMapsURL holds the default value on creation for the maps_url field.
 	place.DefaultMapsURL = placeDescMapsURL.Default.(string)
 	// place.MapsURLValidator is a validator for the "maps_url" field. It is called by the builders before save.
 	place.MapsURLValidator = placeDescMapsURL.Validators[0].(func(string) error)
 	// placeDescMapsPlaceID is the schema descriptor for maps_place_id field.
-	placeDescMapsPlaceID := placeFields[9].Descriptor()
+	placeDescMapsPlaceID := placeFields[10].Descriptor()
 	// place.DefaultMapsPlaceID holds the default value on creation for the maps_place_id field.
 	place.DefaultMapsPlaceID = placeDescMapsPlaceID.Default.(string)
 	// place.MapsPlaceIDValidator is a validator for the "maps_place_id" field. It is called by the builders before save.
 	place.MapsPlaceIDValidator = placeDescMapsPlaceID.Validators[0].(func(string) error)
 	// placeDescPositionRejected is the schema descriptor for position_rejected field.
-	placeDescPositionRejected := placeFields[14].Descriptor()
+	placeDescPositionRejected := placeFields[15].Descriptor()
 	// place.DefaultPositionRejected holds the default value on creation for the position_rejected field.
 	place.DefaultPositionRejected = placeDescPositionRejected.Default.(string)
 	// placeDescNote is the schema descriptor for note field.
-	placeDescNote := placeFields[15].Descriptor()
+	placeDescNote := placeFields[16].Descriptor()
 	// place.DefaultNote holds the default value on creation for the note field.
 	place.DefaultNote = placeDescNote.Default.(string)
 	// place.NoteValidator is a validator for the "note" field. It is called by the builders before save.
 	place.NoteValidator = placeDescNote.Validators[0].(func(string) error)
 	// placeDescRegular is the schema descriptor for regular field.
-	placeDescRegular := placeFields[17].Descriptor()
+	placeDescRegular := placeFields[18].Descriptor()
 	// place.DefaultRegular holds the default value on creation for the regular field.
 	place.DefaultRegular = placeDescRegular.Default.(bool)
 	// placeDescCreatedAt is the schema descriptor for created_at field.
-	placeDescCreatedAt := placeFields[19].Descriptor()
+	placeDescCreatedAt := placeFields[20].Descriptor()
 	// place.DefaultCreatedAt holds the default value on creation for the created_at field.
 	place.DefaultCreatedAt = placeDescCreatedAt.Default.(func() time.Time)
 	// placeDescUpdatedAt is the schema descriptor for updated_at field.
-	placeDescUpdatedAt := placeFields[21].Descriptor()
+	placeDescUpdatedAt := placeFields[22].Descriptor()
 	// place.DefaultUpdatedAt holds the default value on creation for the updated_at field.
 	place.DefaultUpdatedAt = placeDescUpdatedAt.Default.(func() time.Time)
 	// placeDescFillChecked is the schema descriptor for fill_checked field.
-	placeDescFillChecked := placeFields[24].Descriptor()
+	placeDescFillChecked := placeFields[25].Descriptor()
 	// place.DefaultFillChecked holds the default value on creation for the fill_checked field.
 	place.DefaultFillChecked = placeDescFillChecked.Default.(bool)
 	// placeDescID is the schema descriptor for id field.
@@ -452,7 +452,7 @@ func init() {
 	tagFields := schema.Tag{}.Fields()
 	_ = tagFields
 	// tagDescName is the schema descriptor for name field.
-	tagDescName := tagFields[1].Descriptor()
+	tagDescName := tagFields[2].Descriptor()
 	// tag.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	tag.NameValidator = func() func(string) error {
 		validators := tagDescName.Validators
@@ -470,15 +470,15 @@ func init() {
 		}
 	}()
 	// tagDescNameKey is the schema descriptor for name_key field.
-	tagDescNameKey := tagFields[2].Descriptor()
+	tagDescNameKey := tagFields[3].Descriptor()
 	// tag.NameKeyValidator is a validator for the "name_key" field. It is called by the builders before save.
 	tag.NameKeyValidator = tagDescNameKey.Validators[0].(func(string) error)
 	// tagDescTasteIgnored is the schema descriptor for taste_ignored field.
-	tagDescTasteIgnored := tagFields[3].Descriptor()
+	tagDescTasteIgnored := tagFields[4].Descriptor()
 	// tag.DefaultTasteIgnored holds the default value on creation for the taste_ignored field.
 	tag.DefaultTasteIgnored = tagDescTasteIgnored.Default.(bool)
 	// tagDescCreatedAt is the schema descriptor for created_at field.
-	tagDescCreatedAt := tagFields[4].Descriptor()
+	tagDescCreatedAt := tagFields[5].Descriptor()
 	// tag.DefaultCreatedAt holds the default value on creation for the created_at field.
 	tag.DefaultCreatedAt = tagDescCreatedAt.Default.(func() time.Time)
 	// tagDescID is the schema descriptor for id field.

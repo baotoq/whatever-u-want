@@ -165,3 +165,14 @@ func TestARequestWaitsForTheOneAlreadyFilling(t *testing.T) {
 		t.Errorf("tags = %q, want them filled in before the request goes on", tags)
 	}
 }
+
+func TestAShopGetsAnAreaButNoFoodTags(t *testing.T) {
+	client := setup(t)
+	id := save(t, client, places.CreateInput{Kind: "shopping", Name: "Lẩu nồi gia dụng", Note: ptr("Quận 1")})
+
+	p, tags := tidy(t, client, id)
+
+	if len(tags) != 0 || p.Area != "Quận 1" {
+		t.Errorf("tags %v, area %q; want no tags and Quận 1", tags, p.Area)
+	}
+}

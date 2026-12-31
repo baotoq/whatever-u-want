@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import type { Kind } from "@/lib/kinds";
 import { locales, messagesFor, type Locale } from "@/lib/messages";
 
 const defaultLocale: Locale = "vi";
@@ -38,6 +39,7 @@ export function useLocale() {
   return useSyncExternalStore(subscribe, readLocale, () => defaultLocale);
 }
 
-export function useT() {
-  return messagesFor(useLocale());
+/** Texts for a kind of place: its own ones, and the common ones for the rest. */
+export function useT(kind?: Kind) {
+  return messagesFor(useLocale(), kind);
 }

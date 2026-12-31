@@ -7,10 +7,11 @@ import { PlacePicture } from "@/components/places/place-picture";
 import { Button } from "@/components/ui/button";
 import { useCanWrite } from "@/lib/connectivity";
 import { useT } from "@/lib/i18n";
+import { kindOf } from "@/lib/kinds";
 import type { Place } from "@/lib/places";
 
 export function PlacePhotoField({ place }: { place: Place }) {
-  const t = useT();
+  const t = useT(kindOf(place));
   const [confirming, setConfirming] = useState(false);
   const write = useCanWrite();
   const { input, unsent, busy, preparing, choose, pick, retry, forget, remove } = usePhotoUpload({

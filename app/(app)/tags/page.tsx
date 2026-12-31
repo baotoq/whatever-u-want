@@ -2,7 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { BackButton } from "@/components/back-button";
 import { RequiresConnection } from "@/components/requires-connection";
@@ -20,6 +21,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { api, ApiError } from "@/lib/api";
 import { useT } from "@/lib/i18n";
+import { kindFromParams, kindOptions, withKind, type Kind } from "@/lib/kinds";
 import type { Messages } from "@/lib/messages";
 import { limits, type TagWithCount } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
@@ -48,17 +50,27 @@ function useInvalidateTags() {
 export default function TagsPage() {
   const t = useT();
   return (
-    <RequiresConnection title={t.common.tag}>
-      <TagsPageOnline />
+    <Suspense fallback={<p className="text-muted-foreground">{t.common.loading}</p>}>
+      <TagsOfKind />
+    </Suspense>
+  );
+}
+
+function TagsOfKind() {
+  const kind = kindFromParams(useSearchParams());
+  const t = useT(kind);
+  return (
+    <RequiresConnection title={t.tags.title}>
+      <TagsPageOnline kind={kind} />
     </RequiresConnection>
   );
 }
 
-function TagsPageOnline() {
-  const t = useT();
+function TagsPageOnline({ kind }: { kind: Kind }) {
+  const t = useT(kind);
   const tags = useQuery({
-    queryKey: queryKeys.tags,
-    queryFn: () => api<{ items: TagWithCount[] }>("/api/tags"),
+    queryKey: queryKeys.tagsOf(kind),
+    queryFn: () => api<{ items: TagWithCount[] }>(withKind("/api/tags", kind)),
     select: (data) => data.items,
   });
   const taste = useQuery({
@@ -66,15 +78,16 @@ function TagsPageOnline() {
     queryFn: () => api<{ items: TagTaste[] }>("/api/tags/taste"),
     select: (data) => new Map(data.items.map((item) => [item.tagId, item])),
     staleTime: 0,
+    enabled: kindOptions[kind].meals,
   });
 
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-2">
-        <BackButton />
-        <h1 className="text-xl font-semibold">{t.common.tag}</h1>
+        <BackButton href={kindOptions[kind].list} />
+        <h1 className="text-xl font-semibold">{t.tags.title}</h1>
       </div>
-      <CreateTagForm />
+      <CreateTagForm kind={kind} />
       {tags.isPending ? (
         <p className="text-muted-foreground">{t.common.loading}</p>
       ) : tags.isError ? (
@@ -86,10 +99,10 @@ function TagsPageOnline() {
               <div className="min-w-0 flex-1">
                 <p className="truncate font-medium">{tag.name}</p>
                 <p className="text-xs text-muted-foreground">{t.tags.placeCount(tag.placeCount)}</p>
-                <TagTasteLine name={tag.name} taste={taste.data?.get(tag.id)} />
+                {kindOptions[kind].meals && <TagTasteLine name={tag.name} taste={taste.data?.get(tag.id)} />}
               </div>
-              <RenameDialog tag={tag} />
-              <DeleteDialog tag={tag} />
+              <RenameDialog kind={kind} tag={tag} />
+              <DeleteDialog kind={kind} tag={tag} />
             </li>
           ))}
         </ul>
@@ -98,12 +111,12 @@ function TagsPageOnline() {
   );
 }
 
-function CreateTagForm() {
+function CreateTagForm({ kind }: { kind: Kind }) {
   const t = useT();
   const [name, setName] = useState("");
   const invalidate = useInvalidateTags();
   const create = useMutation({
-    mutationFn: (value: string) => api<TagWithCount>("/api/tags", { method: "POST", body: { name: value } }),
+    mutationFn: (value: string) => api<TagWithCount>("/api/tags", { method: "POST", body: { name: value, kind } }),
     onSuccess: async (tag) => {
       setName("");
       toast.success(t.tags.created(tag.name));
@@ -135,8 +148,8 @@ function CreateTagForm() {
   );
 }
 
-function RenameDialog({ tag }: { tag: TagWithCount }) {
-  const t = useT();
+function RenameDialog({ kind, tag }: { kind: Kind; tag: TagWithCount }) {
+  const t = useT(kind);
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(tag.name);
   const [error, setError] = useState<string | null>(null);
@@ -234,8 +247,8 @@ function RenameDialog({ tag }: { tag: TagWithCount }) {
   );
 }
 
-function DeleteDialog({ tag }: { tag: TagWithCount }) {
-  const t = useT();
+function DeleteDialog({ kind, tag }: { kind: Kind; tag: TagWithCount }) {
+  const t = useT(kind);
   const [open, setOpen] = useState(false);
   const invalidate = useInvalidateTags();
   const remove = useMutation({

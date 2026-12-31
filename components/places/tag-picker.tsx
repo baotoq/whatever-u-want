@@ -8,11 +8,13 @@ import { Chip, RemovableChip } from "@/components/ui/chip";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
 import { useT } from "@/lib/i18n";
+import { withKind, type Kind } from "@/lib/kinds";
 import { limits, type TagWithCount } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
 import { collapseSpaces, fold } from "@/lib/text";
 
 type TagPickerProps = {
+  kind: Kind;
   id?: string;
   value: string[];
   onChange: (tags: string[]) => void;
@@ -21,7 +23,7 @@ type TagPickerProps = {
 
 const removedToast = "tag-removed";
 
-export function TagPicker({ id, value, onChange, onBlur }: TagPickerProps) {
+export function TagPicker({ kind, id, value, onChange, onBlur }: TagPickerProps) {
   const t = useT();
   const [draft, setDraft] = useState("");
   const [removed, setRemoved] = useState<string[]>([]);
@@ -32,8 +34,8 @@ export function TagPicker({ id, value, onChange, onBlur }: TagPickerProps) {
   });
   useEffect(() => () => void toast.dismiss(removedToast), []);
   const tags = useQuery({
-    queryKey: queryKeys.tags,
-    queryFn: () => api<{ items: TagWithCount[] }>("/api/tags"),
+    queryKey: queryKeys.tagsOf(kind),
+    queryFn: () => api<{ items: TagWithCount[] }>(withKind("/api/tags", kind)),
     select: (data) => data.items,
   });
 

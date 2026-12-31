@@ -1,6 +1,7 @@
 package places
 
 import (
+	"cmp"
 	"context"
 	"net/url"
 	"slices"
@@ -21,6 +22,8 @@ import (
 const maxQueryLen = 100
 
 type Filter struct {
+	// Kind is food when empty.
+	Kind               place.Kind
 	Statuses           []place.Status
 	TagKeys            []string
 	AreaKey            string
@@ -35,6 +38,11 @@ func ParseFilter(q url.Values) (Filter, error) {
 	errs := httpx.FieldErrors{}
 	var f Filter
 
+	kind, err := ParseKind(q.Get("kind"))
+	if err != nil {
+		errs["kind"] = "invalid"
+	}
+	f.Kind = kind
 	for _, s := range q["status"] {
 		st := place.Status(s)
 		if place.StatusValidator(st) != nil {
@@ -105,6 +113,15 @@ func List(ctx context.Context, client *ent.Client, f Filter) ([]Place, error) {
 	return items, addPictures(ctx, client, items)
 }
 
+// ParseKind reads the kind of place asked for; food when none is.
+func ParseKind(raw string) (place.Kind, error) {
+	if raw == "" {
+		return place.KindFood, nil
+	}
+	kind := place.Kind(raw)
+	return kind, place.KindValidator(kind)
+}
+
 type Eligible struct {
 	ID        uuid.UUID    `json:"id"`
 	Status    place.Status `json:"status"`
@@ -112,6 +129,7 @@ type Eligible struct {
 }
 
 func EligiblePlaces(ctx context.Context, client *ent.Client, f Filter, exclude []uuid.UUID) (pool, remaining []Eligible, err error) {
+	f.Kind = place.KindFood
 	f.IncludeBlacklisted = false
 	preds := append(filterPredicates(f), place.StatusNEQ(place.StatusBlacklisted))
 	err = client.Place.Query().
@@ -128,7 +146,7 @@ func EligiblePlaces(ctx context.Context, client *ent.Client, f Filter, exclude [
 }
 
 func filterPredicates(f Filter) []predicate.Place {
-	preds := []predicate.Place{place.RemovedAtIsNil()}
+	preds := []predicate.Place{place.RemovedAtIsNil(), place.KindEQ(cmp.Or(f.Kind, place.KindFood))}
 	switch {
 	case len(f.Statuses) > 0 && f.Regulars:
 		preds = append(preds, place.Or(place.StatusIn(f.Statuses...), regulars()))

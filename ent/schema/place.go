@@ -18,6 +18,7 @@ type Place struct {
 func (Place) Fields() []ent.Field {
 	return []ent.Field{
 		field.UUID("id", uuid.UUID{}).Default(newID).Immutable(),
+		field.Enum("kind").Values("food", "shopping").Default("food").Immutable(),
 		field.String("name").NotEmpty().MaxRuneLen(120),
 		field.String("name_key"),
 		field.String("dishes").MaxRuneLen(300).Default(""),

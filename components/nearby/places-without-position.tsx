@@ -3,13 +3,14 @@
 import { FindOldPlaces } from "@/components/nearby/find-old-places";
 import { PlaceCard } from "@/components/places/place-card";
 import { useT } from "@/lib/i18n";
+import { type Kind } from "@/lib/kinds";
 import type { Place } from "@/lib/places";
 
-export function PlacesWithoutPosition({ places, title }: { places: Place[]; title: string }) {
-  const t = useT();
+export function PlacesWithoutPosition({ places, title, kind }: { places: Place[]; title: string; kind?: Kind }) {
+  const t = useT(kind);
   return (
     <>
-      <FindOldPlaces places={places} />
+      <FindOldPlaces places={places} kind={kind} />
       {places.length > 0 && (
         <section className="space-y-3 pt-2">
           <h2 className="font-medium">{title}</h2>

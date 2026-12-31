@@ -98,7 +98,7 @@ func Lookup(ctx context.Context, client *ent.Client, deps Deps, partnerID int, t
 	if err != nil {
 		return res.because(ReasonUnreachable), nil
 	}
-	existing, err := client.Tag.Query().Order(ent.Asc(tag.FieldNameKey)).Select(tag.FieldName).Strings(ctx)
+	existing, err := client.Tag.Query().Where(tag.KindEQ(tag.KindFood)).Order(ent.Asc(tag.FieldNameKey)).Select(tag.FieldName).Strings(ctx)
 	if err != nil {
 		return Result{}, err
 	}

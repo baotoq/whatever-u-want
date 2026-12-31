@@ -1,11 +1,14 @@
 "use client";
 
-import { Clapperboard } from "lucide-react";
+import { Clapperboard, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n";
 
-const outings = [{ href: "/cinemas", name: "cinemas", icon: Clapperboard }] as const;
+const outings = [
+  { href: "/shopping", name: "shopping", icon: ShoppingBag },
+  { href: "/cinemas", name: "cinemas", icon: Clapperboard },
+] as const;
 
 export function OutingsNav() {
   const t = useT();

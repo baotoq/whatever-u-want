@@ -62,7 +62,12 @@ func createPlace(w http.ResponseWriter, r *http.Request, client *ent.Client, par
 }
 
 func checkName(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
-	duplicates, err := places.CheckName(r.Context(), client, r.URL.Query().Get("name"), time.Now())
+	kind, err := places.ParseKind(r.URL.Query().Get("kind"))
+	if err != nil {
+		httpx.WriteError(w, r, httpx.FieldErrors{"kind": "invalid"})
+		return
+	}
+	duplicates, err := places.CheckName(r.Context(), client, kind, r.URL.Query().Get("name"), time.Now())
 	respond(w, r, http.StatusOK, map[string]any{"duplicates": duplicates}, err)
 }
 

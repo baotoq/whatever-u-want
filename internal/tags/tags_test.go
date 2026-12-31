@@ -3,6 +3,7 @@ package tags
 import (
 	"context"
 	"errors"
+	"slices"
 	"testing"
 	"time"
 
@@ -23,7 +24,7 @@ func setup(t *testing.T) *ent.Client {
 func placeWithTags(t *testing.T, client *ent.Client, name string, tagNames ...string) uuid.UUID {
 	t.Helper()
 	ctx := context.Background()
-	linked, err := EnsureByNames(ctx, client, tagNames)
+	linked, err := EnsureByNames(ctx, client, tag.KindFood, tagNames)
 	if err != nil {
 		t.Fatalf("ensure tags: %v", err)
 	}
@@ -45,7 +46,7 @@ func TestPopularTagsAreReadyMade(t *testing.T) {
 	client := setup(t)
 
 	// Act
-	items, err := List(context.Background(), client)
+	items, err := List(context.Background(), client, tag.KindFood)
 
 	// Assert
 	if err != nil {
@@ -71,7 +72,7 @@ func TestListCountsActivePlaces(t *testing.T) {
 	client.Place.UpdateOneID(removed).SetRemovedAt(time.Now()).SetRemovedBy(1).ExecX(ctx)
 
 	// Act
-	items, err := List(ctx, client)
+	items, err := List(ctx, client, tag.KindFood)
 
 	// Assert
 	if err != nil {
@@ -161,5 +162,71 @@ func TestDeleteRemovesTagFromPlaces(t *testing.T) {
 	names := client.Place.GetX(ctx, p).QueryTags().Select(tag.FieldName).StringsX(ctx)
 	if len(names) != 1 || names[0] != "việt" {
 		t.Errorf("place tags = %v", names)
+	}
+}
+
+func TestShoppingTagsAreApart(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+
+	// Act
+	food, _, err := Create(ctx, client, CreateInput{Name: "hay sale"})
+	if err != nil {
+		t.Fatalf("create the same name for food: %v", err)
+	}
+	shopping, created, err := Create(ctx, client, CreateInput{Kind: "shopping", Name: "Hay Sale"})
+	if err != nil {
+		t.Fatalf("create: %v", err)
+	}
+	shoppingTags, err := List(ctx, client, tag.KindShopping)
+	if err != nil {
+		t.Fatalf("list: %v", err)
+	}
+	foodTags, err := List(ctx, client, tag.KindFood)
+	if err != nil {
+		t.Fatalf("list: %v", err)
+	}
+
+	// Assert
+	if created || shopping.ID == food.ID {
+		t.Errorf("created %v, same tag %v; want the ready-made shopping tag, apart from the food one", created, shopping.ID == food.ID)
+	}
+	has := func(items []WithCount, name string) bool {
+		return slices.ContainsFunc(items, func(it WithCount) bool { return it.Name == name })
+	}
+	for _, want := range []string{"quần áo", "đồ Tết", "quà", "mỹ phẩm"} {
+		if !has(shoppingTags, want) || has(foodTags, want) {
+			t.Errorf("tag %q must be a shopping tag only", want)
+		}
+	}
+	if has(shoppingTags, "cơm") {
+		t.Error("a food tag is among the shopping tags")
+	}
+}
+
+func TestRenameDoesNotMergeWithATagOfAnotherKind(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	cheap, _, err := Create(ctx, client, CreateInput{Kind: "shopping", Name: "giá tốt"})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Act
+	renamed, err := Rename(ctx, client, cheap.ID.String(), RenameInput{Name: "rẻ"})
+
+	// Assert
+	if err != nil || renamed.ID != cheap.ID {
+		t.Fatalf("got %v, %v; want the same tag renamed", renamed, err)
+	}
+}
+
+func TestUnknownKindOfTagIsRefused(t *testing.T) {
+	client := setup(t)
+	var fields httpx.FieldErrors
+	if _, _, err := Create(context.Background(), client, CreateInput{Kind: "xe", Name: "xe"}); !errors.As(err, &fields) || fields["kind"] != "invalid" {
+		t.Errorf("got %v, want kind invalid", err)
 	}
 }

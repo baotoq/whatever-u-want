@@ -1,5 +1,6 @@
 import { spotsOf } from "@/lib/branches";
 import type { PlaceFilters } from "@/lib/filters";
+import { kindOf, type Kind } from "@/lib/kinds";
 import { bandsOver500k, type Place, type PriceBand } from "@/lib/places";
 
 export function fold(s: string) {
@@ -18,11 +19,12 @@ function matchesPrice(band: PriceBand | null, wanted: PriceBand[]) {
   return wanted.includes(band) || (band === "over_500k" && wanted.some((w) => bandsOver500k.includes(w)));
 }
 
-export function filterSnapshot(places: Place[], f: PlaceFilters): Place[] {
+export function filterSnapshot(places: Place[], f: PlaceFilters, kind: Kind): Place[] {
   const tagKeys = f.tag.map(fold);
   const areaKey = fold(f.area);
   const queryKey = fold(f.q);
   return places.filter((p) => {
+    if (kindOf(p) !== kind) return false;
     const regular = f.regular && p.regular && p.status !== "blacklisted";
     if (f.status.length > 0 || f.regular) {
       if (!f.status.includes(p.status) && !regular) return false;

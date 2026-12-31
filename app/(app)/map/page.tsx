@@ -2,7 +2,8 @@
 
 import { X } from "lucide-react";
 import dynamic from "next/dynamic";
-import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Suspense, useMemo, useState } from "react";
 import { BackButton } from "@/components/back-button";
 import { PlacesWithoutPosition } from "@/components/nearby/places-without-position";
 import { Filters } from "@/components/places/filters";
@@ -11,6 +12,7 @@ import { RequiresConnection } from "@/components/requires-connection";
 import { Button } from "@/components/ui/button";
 import { emptyFilters, type PlaceFilters } from "@/lib/filters";
 import { useLocale, useT } from "@/lib/i18n";
+import { kindFromParams, kindOptions, type Kind } from "@/lib/kinds";
 import { splitByPosition, type PlacedPlace } from "@/lib/map";
 import { usePlaces } from "@/lib/offline-data";
 
@@ -19,25 +21,35 @@ const PlacesMap = dynamic(() => import("@/components/map/places-map"), { ssr: fa
 export default function MapPage() {
   const t = useT();
   return (
+    <Suspense fallback={<p className="text-muted-foreground">{t.common.loading}</p>}>
+      <MapOfKind />
+    </Suspense>
+  );
+}
+
+function MapOfKind() {
+  const kind = kindFromParams(useSearchParams());
+  const t = useT(kind);
+  return (
     <RequiresConnection title={t.map.title}>
-      <SavedPlaces />
+      <SavedPlaces key={kind} kind={kind} />
     </RequiresConnection>
   );
 }
 
-function SavedPlaces() {
-  const t = useT();
+function SavedPlaces({ kind }: { kind: Kind }) {
+  const t = useT(kind);
   const [filters, setFilters] = useState<PlaceFilters>(emptyFilters);
-  const places = usePlaces(filters);
+  const places = usePlaces(filters, kind);
   const split = useMemo(() => (places.data ? splitByPosition(places.data) : null), [places.data]);
 
   return (
     <div className="space-y-3">
       <div className="flex items-center gap-2">
-        <BackButton />
+        <BackButton href={kindOptions[kind].list} />
         <h1 className="text-xl font-semibold">{t.map.title}</h1>
       </div>
-      <Filters value={filters} onChange={setFilters} />
+      <Filters kind={kind} value={filters} onChange={setFilters} />
       {!split ? (
         <p className="text-muted-foreground">{places.isPending ? t.common.loading : t.common.loadFailed}</p>
       ) : split.placed.length + split.unknown.length === 0 ? (
@@ -45,19 +57,19 @@ function SavedPlaces() {
       ) : (
         <>
           {split.placed.length > 0 ? (
-            <MapPanel places={split.placed} />
+            <MapPanel kind={kind} places={split.placed} />
           ) : (
             <p className="py-8 text-center text-muted-foreground">{t.map.nothingPlaced}</p>
           )}
-          <PlacesWithoutPosition places={split.unknown} title={t.map.missing(split.unknown.length)} />
+          <PlacesWithoutPosition kind={kind} places={split.unknown} title={t.map.missing(split.unknown.length)} />
         </>
       )}
     </div>
   );
 }
 
-function MapPanel({ places }: { places: PlacedPlace[] }) {
-  const t = useT();
+function MapPanel({ kind, places }: { kind: Kind; places: PlacedPlace[] }) {
+  const t = useT(kind);
   const locale = useLocale();
   const [selected, setSelected] = useState<string[]>([]);
   const [failed, setFailed] = useState(false);
@@ -79,7 +91,7 @@ function MapPanel({ places }: { places: PlacedPlace[] }) {
         aria-label={t.map.title}
         className="relative isolate h-[60dvh] min-h-80 overflow-hidden rounded-4xl bg-muted shadow-md ring-1 ring-foreground/5"
       >
-        <PlacesMap key={locale} places={places} selected={selected} onSelect={setSelected} onFail={() => setFailed(true)} />
+        <PlacesMap key={locale} kind={kind} places={places} selected={selected} onSelect={setSelected} onFail={() => setFailed(true)} />
         {shown.length > 0 && (
           <div className="absolute inset-x-3 bottom-3 z-20">
             <Button

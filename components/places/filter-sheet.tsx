@@ -11,11 +11,13 @@ import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger
 import { api } from "@/lib/api";
 import { distanceLimits, emptyFilters, statusFilters, toggle, type PlaceFilters } from "@/lib/filters";
 import { useT } from "@/lib/i18n";
+import { withKind, type Kind } from "@/lib/kinds";
 import { priceBands, type TagWithCount } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
 import { fold } from "@/lib/text";
 
 type FilterSheetProps = {
+  kind?: Kind;
   value: PlaceFilters;
   onChange: (filters: PlaceFilters) => void;
   showDistance?: boolean;
@@ -23,13 +25,13 @@ type FilterSheetProps = {
   children: ReactNode;
 };
 
-export function FilterSheet({ value, onChange, showDistance = false, showBlacklisted = false, children }: FilterSheetProps) {
-  const t = useT();
+export function FilterSheet({ kind = "food", value, onChange, showDistance = false, showBlacklisted = false, children }: FilterSheetProps) {
+  const t = useT(kind);
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(value);
   const tags = useQuery({
-    queryKey: queryKeys.tags,
-    queryFn: () => api<{ items: TagWithCount[] }>("/api/tags"),
+    queryKey: queryKeys.tagsOf(kind),
+    queryFn: () => api<{ items: TagWithCount[] }>(withKind("/api/tags", kind)),
     select: (data) => data.items,
     enabled: open,
   });

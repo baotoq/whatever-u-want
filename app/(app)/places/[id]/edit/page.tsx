@@ -10,6 +10,7 @@ import { api, ApiError } from "@/lib/api";
 import { toBranchInputs, toPlaceBody } from "@/lib/branches";
 import { useGoBack } from "@/lib/go-back";
 import { useT } from "@/lib/i18n";
+import { kindOf } from "@/lib/kinds";
 import { placeHref, type Place, type PlaceInput } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
 
@@ -27,7 +28,6 @@ function toInput(place: Place): PlaceInput {
 }
 
 export default function EditPlacePage() {
-  const t = useT();
   const { id } = useParams<{ id: string }>();
   const goBack = useGoBack();
   const queryClient = useQueryClient();
@@ -35,6 +35,8 @@ export default function EditPlacePage() {
     queryKey: queryKeys.place(id),
     queryFn: () => api<Place>(`/api/places/${encodeURIComponent(id)}`),
   });
+  const kind = place.data ? kindOf(place.data) : "food";
+  const t = useT(kind);
 
   return (
     <div className="space-y-4">
@@ -56,6 +58,7 @@ export default function EditPlacePage() {
         <>
           <PlacePhotoField place={place.data} />
           <PlaceForm
+            kind={kind}
             placeId={place.data.id}
             initial={toInput(place.data)}
             positionBy={place.data.position?.by?.displayName}

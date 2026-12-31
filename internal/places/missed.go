@@ -13,7 +13,7 @@ import (
 
 func Missed(ctx context.Context, client *ent.Client, now time.Time) ([]Place, error) {
 	rows, err := withEdges(client.Place.Query()).
-		Where(place.StatusEQ(place.StatusBeenThere), place.RemovedAtIsNil()).
+		Where(place.KindEQ(place.KindFood), place.StatusEQ(place.StatusBeenThere), place.RemovedAtIsNil()).
 		All(ctx)
 	if err != nil {
 		return nil, err

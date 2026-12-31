@@ -37,7 +37,7 @@ func Run(ctx context.Context, client *ent.Client) (filled int, err error) {
 	if err != nil {
 		return 0, err
 	}
-	existing, err := tx.Tag.Query().Order(ent.Asc(tag.FieldNameKey)).All(ctx)
+	existing, err := tx.Tag.Query().Where(tag.KindEQ(tag.KindFood)).Order(ent.Asc(tag.FieldNameKey)).All(ctx)
 	if err != nil {
 		return 0, err
 	}
@@ -62,7 +62,8 @@ func fill(ctx context.Context, tx *ent.Tx, p *ent.Place, existing []*ent.Tag) (b
 	u := tx.Place.UpdateOne(p).SetFillChecked(true)
 	changed := false
 
-	if p.TagsFill == place.TagsFillOpen && len(found) > 0 {
+	// The word lists are about food.
+	if p.Kind == place.KindFood && p.TagsFill == place.TagsFillOpen && len(found) > 0 {
 		tagged, err := p.QueryTags().Exist(ctx)
 		if err != nil {
 			return false, err

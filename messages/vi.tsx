@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { Kind } from "@/lib/kinds";
 
 export const vi = {
   intl: "vi-VN",
@@ -96,6 +97,7 @@ export const vi = {
     emptyHint: "Lưu quán đầu tiên để bắt đầu.",
     list: "Danh sách quán",
   },
+  outings: { title: "Đi chơi", shopping: "Shopping", cinemas: "Rạp phim" },
   filters: {
     search: "Tìm quán",
     searchPlaceholder: "Tìm tên quán hoặc món",
@@ -500,6 +502,7 @@ export const vi = {
     until: (from: string, to: string) => `Xoá ${from}, còn đến ${to}`,
   },
   tags: {
+    title: "Tag",
     nameRequired: "Nhập tên tag",
     nameInvalid: "Tên tag không hợp lệ",
     gone: "Tag này không còn nữa.",
@@ -533,7 +536,6 @@ export const vi = {
     countTaste: "Tính gu lại",
     ignoreTaste: "Đừng tính gu",
   },
-  outings: { title: "Đi chơi", cinemas: "Rạp phim" },
   cinemas: {
     title: "Rạp phim",
     empty: "Chưa có rạp nào",
@@ -670,3 +672,84 @@ export const vi = {
 };
 
 export type Messages = typeof vi;
+
+type Overrides = { [Section in keyof Messages]?: Partial<Messages[Section]> };
+export type KindTexts = Record<Exclude<Kind, "food">, Overrides>;
+
+/** What reads differently for a place that is not for eating; everything else is taken from the texts above. */
+export const viKinds: KindTexts = {
+  shopping: {
+    status: { want_to_try: "Muốn ghé", been_there: "Đã ghé", regular: "Chỗ quen" },
+    home: {
+      addPlace: "Thêm chỗ",
+      noMatch: "Không có chỗ nào khớp",
+      empty: "Chưa có chỗ shopping nào",
+      emptyHint: "Lưu chỗ đầu tiên, lúc cần khỏi nghĩ đi đâu.",
+      list: "Danh sách chỗ shopping",
+    },
+    filters: {
+      search: "Tìm chỗ",
+      searchPlaceholder: "Tìm tên chỗ",
+      title: "Lọc chỗ shopping",
+      showBlacklisted: "Hiện cả chỗ đã chê",
+    },
+    place: {
+      price: "Tầm giá",
+      removedAt: (at) => `Chỗ này đã bị xoá lúc ${at}. Khôi phục được trong 30 ngày.`,
+      changedElsewhere: "Chỗ này vừa được đổi ở nơi khác, tải lại rồi thử nhé.",
+      gone: "Chỗ này không còn nữa.",
+      blacklistHint: "Chỗ này sẽ bị ẩn khỏi danh sách. Bỏ chê lúc nào cũng được.",
+      blacklistExample: "vd: đắt mà đồ mau hư",
+    },
+    form: {
+      addTitle: "Thêm chỗ shopping",
+      editTitle: "Sửa chỗ shopping",
+      addSubmit: "Lưu chỗ",
+      removed: "Chỗ này đã bị xoá, khôi phục trước rồi sửa.",
+      name: "Tên chỗ",
+      nameRequired: "Nhập tên chỗ",
+      canStillSave: "Vẫn lưu được nếu là chỗ khác.",
+      alreadyListed: "Chỗ này có trong danh sách rồi",
+      videoSaved: "Video này lưu ở chỗ khác rồi",
+    },
+    link: {
+      maps: {
+        not_a_place: "Link này không trỏ tới một chỗ nào",
+        unreachable: "Không đọc được link lúc này",
+      },
+      openPlace: "Mở chỗ này",
+    },
+    photos: {
+      placeTitle: "Ảnh của chỗ này",
+      placeOwn: "Ảnh tự chọn, hiện ở danh sách.",
+      placeNone: "Chưa có ảnh.",
+    },
+    nearby: {
+      noPositionHint: "Mở chỗ đó rồi bấm “Đang ở chỗ này” khi bạn đang ở đó.",
+      noPositionList: "Chỗ chưa có vị trí",
+      found: (found, total) => `Tìm được ${found}/${total} chỗ.`,
+      findOld: "Tìm vị trí cho chỗ cũ",
+    },
+    map: {
+      title: "Bản đồ shopping",
+      group: (n) => `${n} chỗ ở gần nhau`,
+      roughHint: "Chấm viền đứt là vị trí gần đúng, có thể lệch một chút.",
+      selected: "Chỗ đang chọn",
+      missing: (n) => `${n} chỗ chưa có trên bản đồ`,
+      nothingPlaced: "Chưa có chỗ nào có vị trí để hiện lên bản đồ.",
+      failed: "Chưa tải được bản đồ. Danh sách vẫn xem được bình thường.",
+    },
+    position: { here: "Đang ở chỗ này", hereTitle: "Đang ở chỗ này?" },
+    tags: {
+      title: "Tag shopping",
+      placeCount: (count) => `${count} chỗ`,
+      renameHint: (count, name) => `${count} chỗ đang dùng “${name}” sẽ đổi theo.`,
+      mergeHint: (name, target, count) =>
+        `Đã có tag “${target}” (${count} chỗ). Gộp “${name}” vào đó? Chỗ nào đang gắn “${name}” sẽ chuyển sang “${target}”.`,
+      removeHint: (count) =>
+        count > 0
+          ? `Tag này đang gắn với ${count} chỗ, xoá thì mấy chỗ đó mất tag này. Không hoàn tác được.`
+          : "Chưa chỗ nào dùng tag này.",
+    },
+  },
+};

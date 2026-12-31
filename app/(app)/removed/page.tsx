@@ -8,6 +8,7 @@ import { RequiresConnection } from "@/components/requires-connection";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { useT } from "@/lib/i18n";
+import { kindOf } from "@/lib/kinds";
 import { formatDate } from "@/lib/messages";
 import type { Place } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
@@ -62,6 +63,7 @@ function RemovedPlacesPageOnline() {
                 <p className="font-medium wrap-break-word">{place.name}</p>
                 {place.removedAt && (
                   <p className="text-xs text-muted-foreground">
+                    {kindOf(place) === "shopping" && `${t.outings.shopping} · `}
                     {t.removed.until(
                       formatDate(t, place.removedAt, { dateStyle: "medium" }),
                       formatDate(t, Date.parse(place.removedAt) + restoreWindowMs, { dateStyle: "medium" }),

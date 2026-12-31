@@ -25,6 +25,8 @@ type WithCount struct {
 }
 
 type CreateInput struct {
+	// Kind is food when empty.
+	Kind string `json:"kind"`
 	Name string `json:"name"`
 }
 
@@ -49,7 +51,19 @@ func NormalizeName(raw string) (name, key, code string) {
 	return name, textkey.Fold(name), ""
 }
 
-func EnsureByNames(ctx context.Context, client *ent.Client, names []string) ([]*ent.Tag, error) {
+// ParseKind reads the kind of place whose tags are asked for; food when none is.
+func ParseKind(raw string) (tag.Kind, error) {
+	if raw == "" {
+		return tag.KindFood, nil
+	}
+	kind := tag.Kind(raw)
+	if tag.KindValidator(kind) != nil {
+		return "", httpx.FieldErrors{"kind": "invalid"}
+	}
+	return kind, nil
+}
+
+func EnsureByNames(ctx context.Context, client *ent.Client, kind tag.Kind, names []string) ([]*ent.Tag, error) {
 	if len(names) == 0 {
 		return nil, nil
 	}
@@ -66,33 +80,37 @@ func EnsureByNames(ctx context.Context, client *ent.Client, names []string) ([]*
 		}
 		seen[key] = true
 		keys = append(keys, key)
-		creates = append(creates, client.Tag.Create().SetName(name).SetNameKey(key))
+		creates = append(creates, client.Tag.Create().SetKind(kind).SetName(name).SetNameKey(key))
 	}
 
 	err := client.Tag.CreateBulk(creates...).
-		OnConflictColumns(tag.FieldNameKey).
+		OnConflictColumns(tag.FieldKind, tag.FieldNameKey).
 		DoNothing().
 		Exec(ctx)
 	if err != nil {
 		return nil, err
 	}
-	return client.Tag.Query().Where(tag.NameKeyIn(keys...)).Order(ent.Asc(tag.FieldNameKey)).All(ctx)
+	return client.Tag.Query().Where(tag.KindEQ(kind), tag.NameKeyIn(keys...)).Order(ent.Asc(tag.FieldNameKey)).All(ctx)
 }
 
-func List(ctx context.Context, client *ent.Client) ([]WithCount, error) {
-	return listWithCounts(ctx, client, nil)
+func List(ctx context.Context, client *ent.Client, kind tag.Kind) ([]WithCount, error) {
+	return listWithCounts(ctx, client, nil, &kind)
 }
 
 func Create(ctx context.Context, client *ent.Client, in CreateInput) (WithCount, bool, error) {
+	kind, err := ParseKind(in.Kind)
+	if err != nil {
+		return WithCount{}, false, err
+	}
 	name, key, code := NormalizeName(in.Name)
 	if code != "" {
 		return WithCount{}, false, httpx.FieldErrors{"name": code}
 	}
-	existed, err := client.Tag.Query().Where(tag.NameKey(key)).Exist(ctx)
+	existed, err := client.Tag.Query().Where(tag.KindEQ(kind), tag.NameKey(key)).Exist(ctx)
 	if err != nil {
 		return WithCount{}, false, err
 	}
-	linked, err := EnsureByNames(ctx, client, []string{name})
+	linked, err := EnsureByNames(ctx, client, kind, []string{name})
 	if err != nil {
 		return WithCount{}, false, err
 	}
@@ -119,7 +137,7 @@ func Rename(ctx context.Context, client *ent.Client, rawID string, in RenameInpu
 		if err != nil {
 			return err
 		}
-		target, err := tx.Tag.Query().Where(tag.NameKey(key), tag.IDNEQ(id)).ForUpdate().Only(ctx)
+		target, err := tx.Tag.Query().Where(tag.KindEQ(source.Kind), tag.NameKey(key), tag.IDNEQ(id)).ForUpdate().Only(ctx)
 		if ent.IsNotFound(err) {
 			return tx.Tag.UpdateOneID(source.ID).SetName(name).SetNameKey(key).Exec(ctx)
 		}
@@ -162,7 +180,7 @@ func Delete(ctx context.Context, client *ent.Client, rawID string) error {
 }
 
 func getWithCount(ctx context.Context, client *ent.Client, id uuid.UUID) (WithCount, error) {
-	items, err := listWithCounts(ctx, client, &id)
+	items, err := listWithCounts(ctx, client, &id, nil)
 	if err != nil {
 		return WithCount{}, err
 	}
@@ -172,15 +190,15 @@ func getWithCount(ctx context.Context, client *ent.Client, id uuid.UUID) (WithCo
 	return items[0], nil
 }
 
-func listWithCounts(ctx context.Context, client *ent.Client, id *uuid.UUID) ([]WithCount, error) {
+func listWithCounts(ctx context.Context, client *ent.Client, id *uuid.UUID, kind *tag.Kind) ([]WithCount, error) {
 	rows, err := client.QueryContext(ctx, `
 		SELECT t.id, t.name, count(p.id)
 		FROM tags t
 		LEFT JOIN tag_places tp ON tp.tag_id = t.id
 		LEFT JOIN places p ON p.id = tp.place_id AND p.removed_at IS NULL
-		WHERE $1::uuid IS NULL OR t.id = $1::uuid
+		WHERE ($1::uuid IS NULL OR t.id = $1::uuid) AND ($2::text IS NULL OR t.kind = $2::text)
 		GROUP BY t.id, t.name, t.name_key
-		ORDER BY t.name_key`, id)
+		ORDER BY t.name_key`, id, kind)
 	if err != nil {
 		return nil, err
 	}

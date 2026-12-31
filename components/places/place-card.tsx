@@ -4,12 +4,13 @@ import { StatusBadge } from "@/components/places/status-badge";
 import { Badge } from "@/components/ui/badge";
 import { areaLabel } from "@/lib/branches";
 import { useT } from "@/lib/i18n";
+import { kindOf } from "@/lib/kinds";
 import { lovedByBoth, placeHref, type Place } from "@/lib/places";
 
 type PlaceCardProps = { place: Place; distance?: string; area?: string };
 
 export function PlaceCard({ place, distance, area = areaLabel(place) }: PlaceCardProps) {
-  const t = useT();
+  const t = useT(kindOf(place));
   const meta = [distance, area, place.priceBand && t.price[place.priceBand]].filter(Boolean).join(" · ");
 
   return (
