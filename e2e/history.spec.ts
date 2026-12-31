@@ -41,5 +41,5 @@ test("a lock-in shows in the history and can be deleted", async ({ page }) => {
 
   // Assert
   await expect(page.getByText(`Đã xoá lần chốt ${name}`)).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ hasText: name })).toHaveCount(0);
+  await expect(page.getByRole("main").getByRole("listitem").filter({ hasText: name })).toHaveCount(0);
 });

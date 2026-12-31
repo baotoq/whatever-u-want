@@ -98,24 +98,25 @@ test("filters give the same places offline as online", async ({ page, context })
   await page.request.put(`/api/places/${items[0].id}/regular`);
   const online: string[][] = [];
   for (const combo of combos) {
+    // The page asks for every price above 500k when the filter is from before those prices.
+    const asked = combo.replace("price=over_500k", "price=from_500k_to_1m&price=from_1m_to_2m&price=over_2m");
+    const answer = (await (await page.request.get(`/api/places?${asked}`)).json()) as { items: { name: string }[] };
+    const found = answer.items.map((p) => p.name).sort();
     await page.goto(`/?${combo}`);
-    await expect(page.getByText("Đang tải...")).toHaveCount(0);
-    await page.waitForLoadState("networkidle");
-    online.push((await names(page)).sort());
+    await expect.poll(async () => (await names(page)).sort(), combo).toEqual(found);
+    online.push(found);
   }
   await readyOffline(page, run);
 
   // Act
   await context.setOffline(true);
-  const offline: string[][] = [];
-  for (const combo of combos) {
+  for (const [i, combo] of combos.entries()) {
     await page.goto(`/?${combo}`);
     await expect(page.getByText("Đang offline")).toBeVisible();
-    offline.push((await names(page)).sort());
+    await expect.poll(async () => (await names(page)).sort(), combo).toEqual(online[i]);
   }
 
   // Assert
-  expect(offline).toEqual(online);
   expect(online[0]).toHaveLength(5);
   expect(online[4]).toEqual([`Bò Wagyu ${run}`]);
   expect(online[5]).toEqual([`Bò Wagyu ${run}`, `Tôm hùm ${run}`]);

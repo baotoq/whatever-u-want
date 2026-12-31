@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api, ApiError } from "@/lib/api";
 import { useOnline } from "@/lib/connectivity";
+import { useHydrated } from "@/lib/hydrated";
 import { useT } from "@/lib/i18n";
 import { formatDate } from "@/lib/messages";
 import { queryKeys } from "@/lib/query-keys";
@@ -19,6 +20,7 @@ export default function SignInPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const online = useOnline();
+  const hydrated = useHydrated();
 
   const form = useForm({
     defaultValues: { passcode: "" },
@@ -62,6 +64,8 @@ export default function SignInPage() {
         onSubmit={(e) => {
           e.preventDefault();
           e.stopPropagation();
+          // The field is uncontrolled: React would empty it if someone types before the page is ready.
+          form.setFieldValue("passcode", String(new FormData(e.currentTarget).get("passcode") ?? ""));
           void form.handleSubmit();
         }}
       >
@@ -79,7 +83,6 @@ export default function SignInPage() {
                 autoComplete="current-password"
                 autoFocus
                 className="h-12 text-base"
-                value={field.state.value}
                 onBlur={field.handleBlur}
                 onChange={(e) => field.handleChange(e.target.value)}
               />
@@ -104,7 +107,7 @@ export default function SignInPage() {
 
         <form.Subscribe selector={(s) => s.isSubmitting}>
           {(isSubmitting) => (
-            <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={isSubmitting || !online}>
+            <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={isSubmitting || !online || !hydrated}>
               {isSubmitting ? t.auth.signingIn : t.auth.signIn}
             </Button>
           )}

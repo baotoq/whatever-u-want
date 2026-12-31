@@ -35,7 +35,7 @@ async function rateThreePlaces(phones: Page[], tag: string, value: "good" | "bad
 }
 
 async function shareOf(page: Page, id: string, tag: string) {
-  const rounds = 150;
+  const rounds = 400;
   const drawn = await Promise.all(
     Array.from({ length: rounds }, async () => {
       const res = await page.request.post("/api/picker/suggest", { data: { filters: { tags: [tag] }, exclude: [] } });
@@ -45,7 +45,7 @@ async function shareOf(page: Page, id: string, tag: string) {
   return drawn.filter((d) => d === id).length / rounds;
 }
 
-const row = (page: Page, tag: string) => page.getByRole("listitem").filter({ hasText: tag });
+const row = (page: Page, tag: string) => page.getByRole("main").getByRole("listitem").filter({ hasText: tag });
 
 test("new places of a kind both like come up more than those of a kind they dislike", async ({ page, browser }) => {
   const run = Date.now();

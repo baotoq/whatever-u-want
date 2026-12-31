@@ -33,8 +33,8 @@ test("a place is saved without scrolling down, also with the keyboard open", asy
 
   // Assert
   const visible = (await page.evaluate(() => window.innerHeight)) - 300;
-  expect(await bottomOf()).toBeLessThanOrEqual(visible);
-  expect(await bottomOf()).toBeGreaterThan(visible - 40);
+  await expect.poll(bottomOf).toBeLessThanOrEqual(visible);
+  await expect.poll(bottomOf).toBeGreaterThan(visible - 40);
 
   // Act
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));

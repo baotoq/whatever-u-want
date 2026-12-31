@@ -5,6 +5,20 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    files: ["e2e/**/*.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector:
+            'CallExpression[callee.object.type="Identifier"][callee.object.name=/^(page|phone|em|anh)$/][callee.property.name="getByRole"][arguments.0.value="listitem"]',
+          message:
+            'A toast is a list item too, so this also finds "Đã có tag …" while it shows. Start from getByRole("main") or a named list.',
+        },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

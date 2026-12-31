@@ -139,7 +139,7 @@ test("editing and deleting a shop stay in the shopping corner", async ({ page })
   await shops(page).filter({ hasText: name }).getByRole("link").click();
 
   // Act
-  await page.getByRole("link", { name: "Sửa" }).click();
+  await page.getByRole("link", { name: "Sửa", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Sửa chỗ shopping" })).toBeVisible();
   await page.getByRole("button", { name: "quà", exact: true }).click();
   await page.getByRole("button", { name: "Lưu thay đổi" }).click();
@@ -156,7 +156,7 @@ test("editing and deleting a shop stay in the shopping corner", async ({ page })
   await expect(page).toHaveURL(/\/shopping$/);
   await expect(shops(page).filter({ hasText: name })).toHaveCount(0);
   await page.goto("/removed");
-  await expect(page.getByRole("listitem").filter({ hasText: name })).toContainText("Shopping");
+  await expect(page.getByRole("main").getByRole("listitem").filter({ hasText: name })).toContainText("Shopping");
 });
 
 test("an unsaved shop does not turn up in the form for a place to eat at", async ({ page }) => {
@@ -198,9 +198,9 @@ test("the map and the tags of the shopping corner show only shops", async ({ pag
   await page.getByRole("button", { name: "Thêm" }).click();
 
   // Assert
-  await expect(page.getByRole("listitem").filter({ hasText: run })).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ hasText: "đồ Tết" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("listitem").filter({ hasText: run })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("listitem").filter({ hasText: "đồ Tết" })).toBeVisible();
   await page.goto("/tags");
-  await expect(page.getByRole("listitem").filter({ hasText: "hẹn hò" })).toBeVisible();
-  await expect(page.getByRole("listitem").filter({ hasText: run })).toHaveCount(0);
+  await expect(page.getByRole("main").getByRole("listitem").filter({ hasText: "hẹn hò" })).toBeVisible();
+  await expect(page.getByRole("main").getByRole("listitem").filter({ hasText: run })).toHaveCount(0);
 });
