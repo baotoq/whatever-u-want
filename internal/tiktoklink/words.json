@@ -28,5 +28,13 @@
   {"tag": "sang trọng", "words": ["sang chảnh", "fine dining", "luxury"], "not": ["không sang trọng"]},
   {"tag": "gia đình", "words": ["family friendly"], "not": ["công thức gia đình"]},
   {"tag": "nhóm đông", "words": ["đi nhóm", "nhóm bạn", "tụ tập", "liên hoan"]},
-  {"tag": "dễ đậu xe", "words": ["dễ gửi xe", "chỗ đậu xe", "bãi đậu xe", "chỗ để xe", "free parking"], "not": ["không có chỗ đậu xe", "không có bãi đậu xe", "không có chỗ để xe"]}
+  {"tag": "dễ đậu xe", "words": ["dễ gửi xe", "chỗ đậu xe", "bãi đậu xe", "chỗ để xe", "free parking"], "not": ["không có chỗ đậu xe", "không có bãi đậu xe", "không có chỗ để xe"]},
+  {"tag": "cơm", "words": [], "not": ["cơm chưa", "cơm rượu", "cơm áo gạo tiền", "cơm chó", "không cơm"]},
+  {"tag": "món nước", "words": ["phở", "bún", "bún chả cá", "miến", "hủ tiếu", "bánh canh", "mì quảng", "ramen", "udon", "noodle soup"], "not": ["phở cuốn", "phở khô", "phở trộn", "phở xào", "phở chiên", "phở áp chảo", "bún chả", "bún đậu", "bún thịt nướng", "bún trộn", "bún xào", "bún khô", "bún nem", "bún bò nam bộ", "miến trộn", "miến xào", "hủ tiếu khô", "hủ tiếu xào"]},
+  {"tag": "mì cay", "words": ["spicy noodles"]},
+  {"tag": "bánh mì", "words": ["banh mi"]},
+  {"tag": "gà rán", "words": ["gà chiên", "fried chicken"]},
+  {"tag": "pizza", "words": ["pizzeria"]},
+  {"tag": "ốc", "words": [], "not": ["ốc quế", "bún ốc"]},
+  {"tag": "healthy", "words": ["eat clean", "ăn kiêng", "low carb", "poke bowl"], "not": ["không healthy", "not healthy"]}
 ]

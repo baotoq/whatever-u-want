@@ -69,6 +69,45 @@ func TestMoreTagsFromCaptions(t *testing.T) {
 	}
 }
 
+func TestPopularTagsFromCaptions(t *testing.T) {
+	popular := []string{"cơm", "món nước", "mì cay", "bánh mì", "gà rán", "pizza", "ốc", "healthy"}
+	tests := []struct {
+		caption string
+		want    []string
+	}{
+		{"Cơm tấm sườn bì chả", []string{"cơm"}},
+		{"Mọi người ăn cơm chưa?", nil},
+		{"Xem thêm ở www.quanngon.com", nil},
+		{"Phở bò tái nạm nóng hổi", []string{"món nước"}},
+		{"Bún chả cá Nha Trang", []string{"món nước"}},
+		{"Bún đậu mắm tôm, phở cuốn, bún chả Hà Nội", nil},
+		{"Mì cay 7 cấp độ", []string{"mì cay"}},
+		{"Bánh mì heo quay giòn rụm", []string{"bánh mì"}},
+		{"Best banh mi in Saigon", []string{"bánh mì"}},
+		{"Gà chiên giòn sốt phô mai", []string{"gà rán"}},
+		{"Crispy fried chicken", []string{"gà rán"}},
+		{"Pizza đế mỏng nướng củi", []string{"pizza"}},
+		{"Ốc hương rang muối", []string{"ốc"}},
+		{"Kem ốc quế 10k", nil},
+		{"Bún ốc Hà Nội", []string{"món nước"}},
+		{"Món óc heo chưng", nil},
+		{"Quán eat clean, có poke bowl", []string{"healthy"}},
+		{"Ngon nhưng không healthy chút nào", nil},
+		{"Đi ăn thôi #comtam #banhmi #garan", []string{"bánh mì", "gà rán"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.caption, func(t *testing.T) {
+			// Act
+			got := classify(content{Lines: []string{tt.caption}}, popular).Tags
+
+			// Assert
+			if !slices.Equal(got, tt.want) && len(got)+len(tt.want) > 0 {
+				t.Errorf("tags = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
+
 func TestOnlyExistingTagsAreSelected(t *testing.T) {
 	// Arrange
 	c := content{Lines: []string{"Lẩu cay ăn vỉa hè #reviewanngon"}}

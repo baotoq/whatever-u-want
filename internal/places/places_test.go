@@ -65,8 +65,8 @@ func TestCreateReusesTagsCaseInsensitivelyAndCreatesMissing(t *testing.T) {
 	seeded := client.Tag.Query().CountX(ctx)
 
 	// Act
-	first, err1 := Create(ctx, client, 1, CreateInput{Name: "Quán A", Tags: []string{"CAY", "Ốc"}}, t0)
-	second, err2 := Create(ctx, client, 2, CreateInput{Name: "Quán B", Tags: []string{"ốc", "oc ", "Cay"}}, t0)
+	first, err1 := Create(ctx, client, 1, CreateInput{Name: "Quán A", Tags: []string{"CAY", "Ếch"}}, t0)
+	second, err2 := Create(ctx, client, 2, CreateInput{Name: "Quán B", Tags: []string{"ếch", "ech ", "Cay"}}, t0)
 
 	// Assert
 	if err1 != nil || err2 != nil {

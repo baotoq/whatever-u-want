@@ -40,6 +40,28 @@ func byName(t *testing.T, client *ent.Client, name string) *ent.Tag {
 	return client.Tag.Query().Where(tag.Name(name)).OnlyX(context.Background())
 }
 
+func TestPopularTagsAreReadyMade(t *testing.T) {
+	// Arrange
+	client := setup(t)
+
+	// Act
+	items, err := List(context.Background(), client)
+
+	// Assert
+	if err != nil {
+		t.Fatalf("list: %v", err)
+	}
+	names := map[string]bool{}
+	for _, it := range items {
+		names[it.Name] = true
+	}
+	for _, want := range []string{"cơm", "món nước", "mì cay", "bánh mì", "gà rán", "pizza", "ốc", "healthy"} {
+		if !names[want] {
+			t.Errorf("tag %q is missing", want)
+		}
+	}
+}
+
 func TestListCountsActivePlaces(t *testing.T) {
 	// Arrange
 	client := setup(t)
