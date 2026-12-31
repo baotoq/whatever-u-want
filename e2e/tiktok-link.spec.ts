@@ -47,7 +47,7 @@ test("a TikTok link fills the form without touching what was typed or picked", a
 
   // Assert
   await expect(page.getByLabel("Tên quán *")).toHaveValue("Lẩu Cô Ba");
-  await expect(page.getByLabel("Món")).toHaveValue("lẩu bò");
+  await expect(page.getByLabel("Món", { exact: true })).toHaveValue("lẩu bò");
   await expect(page.getByLabel("Khu vực")).toHaveValue("Quận 1");
   await expect(page.getByLabel("Ghi chú")).toHaveValue(`Lẩu bò cay\nhttps://www.tiktok.com/@a/video/${run}1`);
   await expect(page.getByText("từ link: lẩu, cay")).toBeVisible();
@@ -57,7 +57,7 @@ test("a TikTok link fills the form without touching what was typed or picked", a
   await page.getByLabel("Link Google Maps").fill(second);
 
   // Assert
-  await expect(page.getByLabel("Món")).toHaveValue("phở");
+  await expect(page.getByLabel("Món", { exact: true })).toHaveValue("phở");
   await expect(page.getByLabel("Tên quán *")).toHaveValue(`Quán ${run}`);
   await expect(page.getByLabel("Khu vực")).toHaveValue("");
   await expect(page.getByLabel("Ghi chú")).toHaveValue(`Phở ngon\n${secondFull}`);

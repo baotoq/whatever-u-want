@@ -85,7 +85,7 @@ test("a swipe back keeps the text, and the other partner's newer changes stay", 
   // Assert
   await expect(kept(page)).toBeVisible();
   await expect(noteField(page)).toHaveValue("gửi xe bên hông");
-  await expect(page.getByLabel("Món")).toHaveValue("bún riêu");
+  await expect(page.getByLabel("Món", { exact: true })).toHaveValue("bún riêu");
 
   // Act
   await page.getByRole("button", { name: "Bỏ phần này" }).click();
