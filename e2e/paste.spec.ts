@@ -27,7 +27,9 @@ const draft = (place: { name: string; note: string }, rest: object = {}) => ({
   guessedName: false,
   cover: "",
   suggestions: [],
+  shopSuggestions: [],
   matches: [],
+  cinemas: [],
   reason: null,
   ...rest,
 });

@@ -13,6 +13,7 @@ import (
 
 	"github.com/baotoq/whatever-u-want/ent"
 	"github.com/baotoq/whatever-u-want/internal/autofill"
+	"github.com/baotoq/whatever-u-want/internal/cinemas"
 	"github.com/baotoq/whatever-u-want/internal/mapslink"
 	"github.com/baotoq/whatever-u-want/internal/photos"
 	"github.com/baotoq/whatever-u-want/internal/places"
@@ -279,8 +280,8 @@ func TestSuggestionsAreTagsTheCoupleHasAndTheLinkDidNotGive(t *testing.T) {
 	existing := []string{"Cà Phê", "lẩu", "rẻ", "vỉa hè", "đồ ngọt"}
 
 	// Act
-	some := suggest(existing, []string{"cà phê", "lẩu"})
-	none := suggest([]string{"lẩu"}, nil)
+	some := suggest(commonTags, existing, []string{"cà phê", "lẩu"})
+	none := suggest(commonTags, []string{"lẩu"}, nil)
 
 	// Assert
 	if want := []string{"đồ ngọt", "vỉa hè", "rẻ"}; !slices.Equal(some, want) {
@@ -305,5 +306,50 @@ func TestAPlaceToEatInAShoppingMallIsStillSaved(t *testing.T) {
 	// Assert
 	if err != nil || res.Place == nil || res.Place.Kind != "food" {
 		t.Errorf("got %+v, %v; want it saved as a place to eat at", res, err)
+	}
+}
+
+func TestALinkSavedAsAShopOrACinemaIsFoundAgain(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	deps := NewDeps(client, mapslink.Deps{}, tiktoklink.Deps{}, 1, t0)
+	first, err := Read(ctx, client, deps, mapsURL)
+	if err != nil || first.Place == nil {
+		t.Fatalf("Read: %+v, %v", first, err)
+	}
+	in := *first.Place
+	in.Kind, in.Tags, in.Dishes = "shopping", []string{"quà"}, nil
+
+	// Act
+	shop, shopErr := Save(ctx, client, deps, 1, in, "", t0)
+	cinema, cinemaErr := cinemas.Create(ctx, client, 1, cinemas.Input{Name: "CGV", MapsURL: *in.MapsURL}, t0)
+	again, againErr := Read(ctx, client, deps, mapsURL)
+
+	// Assert
+	if err := errors.Join(shopErr, cinemaErr, againErr); err != nil {
+		t.Fatal(err)
+	}
+	if shop.Kind != "shopping" || shop.Position == nil || len(shop.Tags) != 1 {
+		t.Errorf("shop = %+v", shop)
+	}
+	if len(first.Cinemas) != 0 || len(again.Matches) != 1 || again.Matches[0].Kind != "shopping" {
+		t.Errorf("matches = %+v, want the shop", again.Matches)
+	}
+	if len(again.Cinemas) != 1 || again.Cinemas[0].ID != cinema.ID {
+		t.Errorf("cinemas = %+v, want the saved one", again.Cinemas)
+	}
+}
+
+func TestShopsHaveSuggestionsOfTheirOwn(t *testing.T) {
+	// Arrange
+	client := setup(t)
+
+	// Act
+	d, err := Read(context.Background(), client, NewDeps(client, mapslink.Deps{}, tiktoklink.Deps{}, 1, t0), mapsURL)
+
+	// Assert
+	if err != nil || !slices.Equal(d.ShopSuggestions, commonShopTags) || slices.Contains(d.Suggestions, "quần áo") {
+		t.Errorf("draft = %+v, %v", d, err)
 	}
 }

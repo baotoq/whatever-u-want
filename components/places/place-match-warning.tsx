@@ -6,11 +6,14 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
+import { cinemaHref, type Cinema } from "@/lib/cinemas";
 import { useT } from "@/lib/i18n";
 import type { LinkMatch } from "@/lib/maps-lookup";
 import { placeHref, type Place } from "@/lib/places";
 
-export function PlaceMatchWarning({ title, matches }: { title: string; matches: LinkMatch[] }) {
+type PlaceMatchWarningProps = { title: string; matches: LinkMatch[]; cinemas?: Pick<Cinema, "id" | "name">[] };
+
+export function PlaceMatchWarning({ title, matches, cinemas = [] }: PlaceMatchWarningProps) {
   const t = useT();
   return (
     <div role="status" className="space-y-2 rounded-3xl bg-amber-50 p-4 text-sm text-amber-900">
@@ -18,6 +21,16 @@ export function PlaceMatchWarning({ title, matches }: { title: string; matches: 
       <ul className="space-y-2">
         {matches.map((m) => (
           <MatchRow key={m.id} match={m} />
+        ))}
+        {cinemas.map(({ id, name }) => (
+          <li key={id}>
+            <span className="font-medium">{name}</span> ({t.outings.cinemas})
+            <div className="mt-1">
+              <Button type="button" size="sm" variant="outline" asChild>
+                <Link href={cinemaHref(id)}>{t.cinemas.open}</Link>
+              </Button>
+            </div>
+          </li>
         ))}
       </ul>
       <p className="text-xs">{t.link.canSaveAgain}</p>
