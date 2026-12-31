@@ -10,7 +10,8 @@ test("the tags of a place are buttons that come off with the x and go back on wi
   const data = { name: `Tag ${Date.now()}`, tags: ["lẩu"] };
   const { id } = (await (await page.request.post("/api/places", { data })).json()) as { id: string };
   await page.goto(`/places/${id}/edit`);
-  const suggested = page.getByRole("button", { name: "lẩu", exact: true });
+  // The dishes above the tags offer "lẩu" too.
+  const suggested = page.getByRole("button", { name: "lẩu", exact: true }).last();
   const chosen = page.getByRole("button", { name: "Bỏ tag lẩu" });
 
   // Assert
@@ -121,7 +122,8 @@ test("popular food tags are ready to choose and stay on the place", async ({ pag
 
   // Act
   for (const tag of ["cơm", "món nước", "mì cay", "bánh mì", "gà rán", "pizza", "ốc", "healthy"]) {
-    await page.getByRole("button", { name: tag, exact: true }).click();
+    // The dishes above the tags offer some of these too.
+    await page.getByRole("button", { name: tag, exact: true }).last().click();
     await expect(page.getByRole("button", { name: `Bỏ tag ${tag}` })).toBeVisible();
   }
   await page.getByRole("button", { name: "Lưu quán" }).click();

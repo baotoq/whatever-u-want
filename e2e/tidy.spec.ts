@@ -118,7 +118,7 @@ test("a tag and an area a partner removed do not come back", async ({ page }) =>
   await expect(page.getByText("App tự điền")).toHaveCount(0);
 
   // Act
-  await page.getByRole("link", { name: "Sửa" }).click();
+  await page.getByRole("link", { name: "Sửa", exact: true }).click();
   await page.getByLabel("Ghi chú").fill("Quận 1, nước lẩu ngon");
   await page.getByRole("button", { name: "Lưu thay đổi" }).click();
 

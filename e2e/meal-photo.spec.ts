@@ -109,7 +109,7 @@ test("a place gets its own photo on its edit page, without any meal", async ({ p
   const place = (await (await page.request.post("/api/places", { data: { name } })).json()) as { id: string };
   await page.route("**/api/places/*/picture", (route) => route.fulfill({ status: 500, json: { error: "internal" } }), { times: 1 });
   await page.goto(`/place?id=${place.id}`);
-  await page.getByRole("link", { name: "Sửa" }).click();
+  await page.getByRole("link", { name: "Sửa", exact: true }).click();
   const section = page.getByRole("region", { name: "Ảnh của quán" });
   await expect(section.getByRole("button", { name: "Thêm ảnh" })).toBeEnabled();
   await page.getByLabel("Ghi chú").fill("đang gõ dở");

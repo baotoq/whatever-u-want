@@ -274,6 +274,9 @@ const (
 	PriceBandUnder100k      PriceBand = "under_100k"
 	PriceBandFrom100kTo200k PriceBand = "from_100k_to_200k"
 	PriceBandFrom200kTo500k PriceBand = "from_200k_to_500k"
+	PriceBandFrom500kTo1m   PriceBand = "from_500k_to_1m"
+	PriceBandFrom1mTo2m     PriceBand = "from_1m_to_2m"
+	PriceBandOver2m         PriceBand = "over_2m"
 	PriceBandOver500k       PriceBand = "over_500k"
 )
 
@@ -284,7 +287,7 @@ func (pb PriceBand) String() string {
 // PriceBandValidator is a validator for the "price_band" field enum values. It is called by the builders before save.
 func PriceBandValidator(pb PriceBand) error {
 	switch pb {
-	case PriceBandUnder100k, PriceBandFrom100kTo200k, PriceBandFrom200kTo500k, PriceBandOver500k:
+	case PriceBandUnder100k, PriceBandFrom100kTo200k, PriceBandFrom200kTo500k, PriceBandFrom500kTo1m, PriceBandFrom1mTo2m, PriceBandOver2m, PriceBandOver500k:
 		return nil
 	default:
 		return fmt.Errorf("place: invalid enum value for price_band field: %q", pb)
