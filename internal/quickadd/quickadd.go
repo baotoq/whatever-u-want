@@ -10,6 +10,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent"
 	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/tag"
+	"github.com/baotoq/whatever-u-want/internal/cinemas"
 	"github.com/baotoq/whatever-u-want/internal/mapslink"
 	"github.com/baotoq/whatever-u-want/internal/photos"
 	"github.com/baotoq/whatever-u-want/internal/places"
@@ -55,8 +56,13 @@ type Draft struct {
 	GuessedName bool                `json:"guessedName"`
 	Cover       string              `json:"cover"`
 	Suggestions []string            `json:"suggestions"`
-	Matches     []places.LinkMatch  `json:"matches"`
-	Reason      *string             `json:"reason"`
+	// ShopSuggestions are for when it turns out to be a place to shop at.
+	ShopSuggestions []string           `json:"shopSuggestions"`
+	Matches         []places.LinkMatch `json:"matches"`
+	Cinemas         []cinemas.Match    `json:"cinemas"`
+	Reason          *string            `json:"reason"`
+
+	link, mapsPlaceID string
 }
 
 func Read(ctx context.Context, client *ent.Client, deps Deps, text string) (Draft, error) {
@@ -64,21 +70,29 @@ func Read(ctx context.Context, client *ent.Client, deps Deps, text string) (Draf
 	if err != nil {
 		return Draft{}, err
 	}
-	d.Suggestions = []string{}
+	d.Suggestions, d.ShopSuggestions = []string{}, []string{}
+	if d.Cinemas, err = cinemas.SavedFrom(ctx, client, d.link, d.mapsPlaceID); err != nil {
+		return Draft{}, err
+	}
 	if d.Matches == nil {
 		d.Matches = []places.LinkMatch{}
 	}
 	if d.Place == nil {
 		return d, nil
 	}
-	existing, err := tagNames(ctx, client)
+	existing, err := tagNames(ctx, client, tag.KindFood)
+	if err != nil {
+		return Draft{}, err
+	}
+	shopping, err := tagNames(ctx, client, tag.KindShopping)
 	if err != nil {
 		return Draft{}, err
 	}
 	if d.Place.Tags == nil {
 		d.Place.Tags = []string{}
 	}
-	d.Suggestions = suggest(existing, d.Place.Tags)
+	d.Suggestions = suggest(commonTags, existing, d.Place.Tags)
+	d.ShopSuggestions = suggest(commonShopTags, shopping, nil)
 	return d, nil
 }
 
@@ -107,6 +121,8 @@ func Add(ctx context.Context, client *ent.Client, deps Deps, partnerID int, text
 	if err != nil {
 		return Result{}, err
 	}
+	// The shortcut saves places to eat at only; the same address may also be saved as a shop.
+	d.Matches = slices.DeleteFunc(d.Matches, func(m places.LinkMatch) bool { return m.Kind != string(place.KindFood) })
 	if len(d.Matches) > 0 || d.Place == nil {
 		return Result{Matches: d.Matches, Reason: d.Reason}, nil
 	}
@@ -115,16 +131,10 @@ func Add(ctx context.Context, client *ent.Client, deps Deps, partnerID int, text
 }
 
 func read(ctx context.Context, client *ent.Client, deps Deps, text string) (Draft, error) {
-	var d Draft
-	var err error
 	if _, ok := mapslink.Extract(text); ok {
-		d, err = readMaps(ctx, client, deps, text)
-	} else {
-		d, err = readTikTok(ctx, deps, text)
+		return readMaps(ctx, client, deps, text)
 	}
-	// Only places to eat at are saved this way; the same address may also be saved as a shop.
-	d.Matches = slices.DeleteFunc(d.Matches, func(m places.LinkMatch) bool { return m.Kind != string(place.KindFood) })
-	return d, err
+	return readTikTok(ctx, deps, text)
 }
 
 func readMaps(ctx context.Context, client *ent.Client, deps Deps, text string) (Draft, error) {
@@ -132,14 +142,14 @@ func readMaps(ctx context.Context, client *ent.Client, deps Deps, text string) (
 	if err != nil {
 		return Draft{}, err
 	}
-	d := Draft{Matches: r.Matches}
+	d := Draft{Matches: r.Matches, link: deref(r.Link), mapsPlaceID: deref(r.MapsPlaceID)}
 	switch {
 	case r.Reason != nil && *r.Reason == mapslink.ReasonUnreachable:
 		d.Reason = new(ReasonUnreachable)
 	case r.Name == nil:
 		d.Reason = new(ReasonNotOnePlace)
 	default:
-		existing, err := tagNames(ctx, client)
+		existing, err := tagNames(ctx, client, tag.KindFood)
 		if err != nil {
 			return Draft{}, err
 		}
@@ -162,7 +172,7 @@ func readTikTok(ctx context.Context, deps Deps, text string) (Draft, error) {
 	if err != nil {
 		return Draft{}, err
 	}
-	d := Draft{Matches: r.Matches, Cover: r.Cover}
+	d := Draft{Matches: r.Matches, Cover: r.Cover, link: deref(r.Link)}
 	if r.Reason != nil {
 		switch *r.Reason {
 		case tiktoklink.ReasonNotTikTok:
@@ -193,6 +203,13 @@ func noteWith(caption *string, link string) string {
 	return tiktoklink.Shorten(*caption, maxNote-utf8.RuneCountInString(link)-1) + "\n" + link
 }
 
-func tagNames(ctx context.Context, client *ent.Client) ([]string, error) {
-	return client.Tag.Query().Where(tag.KindEQ(tag.KindFood)).Order(ent.Asc(tag.FieldNameKey)).Select(tag.FieldName).Strings(ctx)
+func deref(s *string) string {
+	if s == nil {
+		return ""
+	}
+	return *s
+}
+
+func tagNames(ctx context.Context, client *ent.Client, kind tag.Kind) ([]string, error) {
+	return client.Tag.Query().Where(tag.KindEQ(kind)).Order(ent.Asc(tag.FieldNameKey)).Select(tag.FieldName).Strings(ctx)
 }

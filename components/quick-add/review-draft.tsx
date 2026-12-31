@@ -11,11 +11,12 @@ import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/co
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
+import { cinemaPath, toggleTrait, traits, type Trait } from "@/lib/cinemas";
 import { useCanWrite } from "@/lib/connectivity";
 import { useT } from "@/lib/i18n";
 import { limits } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
-import { saveDraft, type DraftPlace, type LinkDraft } from "@/lib/quick-add";
+import { saveCinema, saveDraft, targets, type DraftPlace, type LinkDraft, type Target } from "@/lib/quick-add";
 import { refreshSnapshot } from "@/lib/snapshot";
 
 type ReviewDraftProps = { draft: LinkDraft; place: DraftPlace; onClose: () => void };
@@ -25,43 +26,73 @@ export function ReviewDraft({ draft, place, onClose }: ReviewDraftProps) {
   const queryClient = useQueryClient();
   const write = useCanWrite();
   const [name, setName] = useState(place.name);
-  const [tags, setTags] = useState(place.tags);
-  // Chips stay where they are when tapped, so a second tap takes the first one back.
-  const offered = [...place.tags, ...draft.suggestions];
+  const [target, setTarget] = useState<Target>("food");
+  // Kept apart, so that trying another kind of place loses nothing.
+  const [foodTags, setFoodTags] = useState(place.tags);
+  const [shopTags, setShopTags] = useState<string[]>([]);
+  const [chosenTraits, setChosenTraits] = useState<Trait[]>([]);
+  const texts = useT(target === "cinema" ? "food" : target).quickAdd;
+  const wording = target === "cinema" ? { ...texts, ...t.quickAdd.cinema } : texts;
 
   const refresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: queryKeys.cinemas });
     await queryClient.invalidateQueries({ queryKey: ["places"] });
     await queryClient.invalidateQueries({ queryKey: queryKeys.tags });
     void refreshSnapshot(true);
   };
 
   const undo = useMutation({
-    mutationFn: (id: string) => api<void>(`/api/places/${id}`, { method: "DELETE" }),
+    mutationFn: (path: string) => api<void>(path, { method: "DELETE" }),
     onSuccess: async () => {
-      toast.success(t.quickAdd.undone);
+      toast.success(wording.undone);
       await refresh();
     },
     onError: () => toast.error(t.quickAdd.undoFailed),
   });
 
   const save = useMutation({
-    mutationFn: () => {
-      const tookOff = place.tags.some((tag) => !tags.includes(tag));
-      return saveDraft({ ...place, name: name.trim(), tags }, draft.cover, tookOff);
+    mutationFn: async () => {
+      const named = { ...place, name: name.trim() };
+      if (target === "cinema") {
+        const cinema = await saveCinema(named, chosenTraits);
+        return { name: cinema.name, path: cinemaPath(cinema.id) };
+      }
+      const tookOff = target === "food" && place.tags.some((tag) => !foodTags.includes(tag));
+      // The dishes and tags found in a link are about food.
+      const about = target === "food" ? { tags: foodTags } : { tags: shopTags, dishes: null };
+      const saved = await saveDraft({ ...named, ...about, kind: target }, draft.cover, tookOff);
+      return { name: saved.name, path: `/api/places/${saved.id}` };
     },
     onSuccess: async (saved) => {
       onClose();
-      toast.success(t.quickAdd.saved(saved.name), {
+      toast.success(wording.saved(saved.name), {
         duration: 8000,
-        action: { label: t.common.undo, onClick: () => undo.mutate(saved.id) },
+        action: { label: t.common.undo, onClick: () => undo.mutate(saved.path) },
       });
       await refresh();
     },
     onError: () => toast.error(t.quickAdd.saveFailed),
   });
 
-  const toggle = (tag: string) =>
-    setTags((now) => (now.includes(tag) ? now.filter((other) => other !== tag) : [...now, tag]));
+  const toggled = (tag: string) => (now: string[]) =>
+    now.includes(tag) ? now.filter((other) => other !== tag) : [...now, tag];
+
+  // Chips stay where they are when tapped, so a second tap takes the first one back.
+  const chips = {
+    food: [...place.tags, ...draft.suggestions].map((tag) => ({
+      key: tag, label: tag, selected: foodTags.includes(tag), toggle: () => setFoodTags(toggled(tag)),
+    })),
+    shopping: draft.shopSuggestions.map((tag) => ({
+      key: tag, label: tag, selected: shopTags.includes(tag), toggle: () => setShopTags(toggled(tag)),
+    })),
+    cinema: traits.map((trait) => ({
+      key: trait,
+      label: t.cinemas.traits[trait],
+      selected: chosenTraits.includes(trait),
+      toggle: () => setChosenTraits((now) => toggleTrait(now, trait)),
+    })),
+  }[target];
+  const details = [place.area, target === "food" && place.dishes].filter(Boolean).join(" · ");
 
   return (
     <form
@@ -72,13 +103,27 @@ export function ReviewDraft({ draft, place, onClose }: ReviewDraftProps) {
       }}
     >
       <DialogHeader>
-        <DialogTitle>{t.quickAdd.review}</DialogTitle>
-        <DialogDescription>{draft.guessedName ? t.quickAdd.guessedName : t.quickAdd.looksRight}</DialogDescription>
+        <DialogTitle>{wording.review}</DialogTitle>
+        <DialogDescription>{draft.guessedName ? wording.guessedName : wording.looksRight}</DialogDescription>
       </DialogHeader>
+      <div role="group" aria-label={t.quickAdd.target} className="grid grid-cols-3 gap-1.5">
+        {targets.map((option) => (
+          <Chip
+            key={option}
+            className="h-11 justify-center px-2"
+            selected={target === option}
+            aria-pressed={target === option}
+            disabled={save.isPending}
+            onClick={() => setTarget(option)}
+          >
+            {t.quickAdd.targets[option]}
+          </Chip>
+        ))}
+      </div>
       <div className="flex gap-3">
         <Cover address={draft.cover} />
         <div className="min-w-0 flex-1 space-y-2">
-          <Label htmlFor="quick-name">{t.form.name}</Label>
+          <Label htmlFor="quick-name">{wording.name}</Label>
           <Input
             id="quick-name"
             className="h-11 text-base"
@@ -86,20 +131,18 @@ export function ReviewDraft({ draft, place, onClose }: ReviewDraftProps) {
             value={name}
             onChange={(e) => setName(e.target.value)}
           />
-          {(place.area || place.dishes) && (
-            <p className="text-sm text-muted-foreground">{[place.area, place.dishes].filter(Boolean).join(" · ")}</p>
-          )}
+          {details && <p className="text-sm text-muted-foreground">{details}</p>}
         </div>
       </div>
-      {offered.length > 0 && (
+      {chips.length > 0 && (
         <div role="group" aria-labelledby="quick-kind" className="space-y-2">
           <p id="quick-kind" className="text-sm font-medium">
-            {t.quickAdd.kind}
+            {wording.kind}
           </p>
           <div className="flex flex-wrap gap-1.5">
-            {offered.map((tag) => (
-              <Chip key={tag} selected={tags.includes(tag)} aria-pressed={tags.includes(tag)} onClick={() => toggle(tag)}>
-                <span className="truncate">{tag}</span>
+            {chips.map(({ key, label, selected, toggle }) => (
+              <Chip key={key} selected={selected} aria-pressed={selected} onClick={toggle}>
+                <span className="truncate">{label}</span>
               </Chip>
             ))}
           </div>
@@ -111,7 +154,7 @@ export function ReviewDraft({ draft, place, onClose }: ReviewDraftProps) {
           {t.common.cancel}
         </Button>
         <Button type="submit" className="h-11" disabled={write.disabled || save.isPending || !name.trim()}>
-          {save.isPending ? t.quickAdd.saving : t.quickAdd.save}
+          {save.isPending ? wording.saving : wording.save}
         </Button>
       </DialogFooter>
     </form>

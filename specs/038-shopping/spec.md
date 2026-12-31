@@ -53,6 +53,6 @@ A partner saves a shop, market or mall, and finds it again when they go shopping
 
 ## Assumptions
 
-- "Dán link" on the home screen and the iPhone shortcut save places to eat at; a shop is added from the shopping corner.
+- The iPhone shortcut saves places to eat at. "Dán link" on the home screen did too, until feature 041.
 - A list of things to buy and food suggestions near a shop were offered and not chosen.
 - Tag names are data, so they stay Vietnamese when the app is in English.

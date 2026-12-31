@@ -22,7 +22,7 @@ type Step =
   | { kind: "asking" }
   | { kind: "reading" }
   | { kind: "review"; draft: Readable }
-  | { kind: "existing"; matches: LinkMatch[]; draft: Readable | null }
+  | { kind: "existing"; matches: LinkMatch[]; cinemas: LinkDraft["cinemas"]; draft: Readable | null }
   | { kind: "failed"; message: string; text: string };
 
 export function PasteButton() {
@@ -36,8 +36,8 @@ export function PasteButton() {
     onMutate: () => setStep({ kind: "reading" }),
     onSuccess: (res, { text }) => {
       const draft = res.place ? { ...res, place: res.place } : null;
-      if (res.matches.length > 0) {
-        setStep({ kind: "existing", matches: res.matches, draft });
+      if (res.matches.length > 0 || res.cinemas.length > 0) {
+        setStep({ kind: "existing", matches: res.matches, cinemas: res.cinemas, draft });
       } else if (draft) {
         setStep({ kind: "review", draft });
       } else {
@@ -123,7 +123,7 @@ export function PasteButton() {
                 <DialogTitle>{t.quickAdd.exists}</DialogTitle>
                 <DialogDescription>{t.quickAdd.existsHint}</DialogDescription>
               </DialogHeader>
-              <PlaceMatchWarning title={t.quickAdd.linkSaved} matches={step.matches} />
+              <PlaceMatchWarning title={t.quickAdd.linkSaved} matches={step.matches} cinemas={step.cinemas} />
               <DialogFooter>
                 {step.draft && (
                   <Button variant="outline" className="h-11" onClick={() => review(step.draft)}>
