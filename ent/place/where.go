@@ -161,6 +161,26 @@ func RemovedBy(v int) predicate.Place {
 	return predicate.Place(sql.FieldEQ(FieldRemovedBy, v))
 }
 
+// KindEQ applies the EQ predicate on the "kind" field.
+func KindEQ(v Kind) predicate.Place {
+	return predicate.Place(sql.FieldEQ(FieldKind, v))
+}
+
+// KindNEQ applies the NEQ predicate on the "kind" field.
+func KindNEQ(v Kind) predicate.Place {
+	return predicate.Place(sql.FieldNEQ(FieldKind, v))
+}
+
+// KindIn applies the In predicate on the "kind" field.
+func KindIn(vs ...Kind) predicate.Place {
+	return predicate.Place(sql.FieldIn(FieldKind, vs...))
+}
+
+// KindNotIn applies the NotIn predicate on the "kind" field.
+func KindNotIn(vs ...Kind) predicate.Place {
+	return predicate.Place(sql.FieldNotIn(FieldKind, vs...))
+}
+
 // NameEQ applies the EQ predicate on the "name" field.
 func NameEQ(v string) predicate.Place {
 	return predicate.Place(sql.FieldEQ(FieldName, v))

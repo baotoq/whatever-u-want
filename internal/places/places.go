@@ -32,6 +32,8 @@ const (
 )
 
 type CreateInput struct {
+	// Kind is food when empty and cannot be changed later.
+	Kind        string   `json:"kind"`
 	Name        string   `json:"name"`
 	Dishes      *string  `json:"dishes"`
 	Area        *string  `json:"area"`
@@ -62,6 +64,7 @@ type PickRef struct {
 
 type Place struct {
 	ID           uuid.UUID      `json:"id"`
+	Kind         string         `json:"kind"`
 	Name         string         `json:"name"`
 	Dishes       string         `json:"dishes"`
 	Area         string         `json:"area"`
@@ -97,6 +100,7 @@ type Duplicate struct {
 }
 
 type fields struct {
+	kind                                           place.Kind
 	name, dishes, area, mapsURL, mapsPlaceID, note string
 	priceBand                                      *place.PriceBand
 	linkPoint                                      *Point
@@ -118,7 +122,7 @@ func Create(ctx context.Context, client *ent.Client, partnerID int, in CreateInp
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	linked, err := tags.EnsureByNames(ctx, tx.Client(), in.Tags)
+	linked, err := tags.EnsureByNames(ctx, tx.Client(), tag.Kind(f.kind), in.Tags)
 	if err != nil {
 		return nil, err
 	}
@@ -128,6 +132,7 @@ func Create(ctx context.Context, client *ent.Client, partnerID int, in CreateInp
 		tagsFill = place.TagsFillClosed
 	}
 	created, err := tx.Place.Create().
+		SetKind(f.kind).
 		SetName(f.name).
 		SetNameKey(textkey.Fold(f.name)).
 		SetDishes(f.dishes).
@@ -168,14 +173,14 @@ func Get(ctx context.Context, client *ent.Client, rawID string, now time.Time) (
 	return get(ctx, client, id, now)
 }
 
-func CheckName(ctx context.Context, client *ent.Client, name string, now time.Time) ([]Duplicate, error) {
+func CheckName(ctx context.Context, client *ent.Client, kind place.Kind, name string, now time.Time) ([]Duplicate, error) {
 	key := textkey.Fold(name)
 	duplicates := []Duplicate{}
 	if key == "" {
 		return duplicates, nil
 	}
 	rows, err := client.Place.Query().
-		Where(place.NameKey(key), notHidden(now)).
+		Where(place.KindEQ(kind), place.NameKey(key), notHidden(now)).
 		Order(ent.Desc(place.FieldCreatedAt)).
 		All(ctx)
 	if err != nil {
@@ -206,7 +211,9 @@ func get(ctx context.Context, client *ent.Client, id uuid.UUID, now time.Time) (
 		if out.LastPick != nil {
 			last = &out.LastPick.At
 		}
-		out.LongUnpicked = LongUnpicked(p.Status, last, p.CreatedAt, now)
+		if p.Kind == place.KindFood {
+			out.LongUnpicked = LongUnpicked(p.Status, last, p.CreatedAt, now)
+		}
 		days, err := DaysTurnedDown(ctx, client, []uuid.UUID{p.ID}, now)
 		if err != nil {
 			return nil, err
@@ -243,6 +250,11 @@ func validate(in CreateInput) (fields, error) {
 	errs := httpx.FieldErrors{}
 	var f fields
 
+	kind, err := ParseKind(in.Kind)
+	if err != nil {
+		errs["kind"] = "invalid"
+	}
+	f.kind = kind
 	f.name = strings.Join(strings.Fields(in.Name), " ")
 	if f.name == "" {
 		errs["name"] = "required"
@@ -362,6 +374,7 @@ func autoFilled(p *ent.Place) []string {
 func toPlace(p *ent.Place) Place {
 	out := Place{
 		ID:        p.ID,
+		Kind:      string(p.Kind),
 		Name:      p.Name,
 		Dishes:    p.Dishes,
 		Area:      p.Area,

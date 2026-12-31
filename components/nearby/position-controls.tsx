@@ -17,6 +17,7 @@ import {
 import { api } from "@/lib/api";
 import { useCanWrite } from "@/lib/connectivity";
 import { useT } from "@/lib/i18n";
+import { kindOf } from "@/lib/kinds";
 import { locate, locationMessage, type Location } from "@/lib/location";
 import type { Messages } from "@/lib/messages";
 import { distanceBetween, distanceLabel } from "@/lib/nearby";
@@ -32,7 +33,7 @@ function sourceLabel(t: Messages, place: Place) {
 }
 
 export function PositionControls({ place }: { place: Place }) {
-  const t = useT();
+  const t = useT(kindOf(place));
   const [open, setOpen] = useState(false);
   const [locating, setLocating] = useState(false);
   const [far, setFar] = useState<{ here: Location; metres: number } | null>(null);

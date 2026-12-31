@@ -696,12 +696,12 @@ func (_q *PlaceQuery) WithPicture(opts ...func(*PlacePictureQuery)) *PlaceQuery 
 // Example:
 //
 //	var v []struct {
-//		Name string `json:"name,omitempty"`
+//		Kind place.Kind `json:"kind,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.Place.Query().
-//		GroupBy(place.FieldName).
+//		GroupBy(place.FieldKind).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *PlaceQuery) GroupBy(field string, fields ...string) *PlaceGroupBy {
@@ -719,11 +719,11 @@ func (_q *PlaceQuery) GroupBy(field string, fields ...string) *PlaceGroupBy {
 // Example:
 //
 //	var v []struct {
-//		Name string `json:"name,omitempty"`
+//		Kind place.Kind `json:"kind,omitempty"`
 //	}
 //
 //	client.Place.Query().
-//		Select(place.FieldName).
+//		Select(place.FieldKind).
 //		Scan(ctx, &v)
 func (_q *PlaceQuery) Select(fields ...string) *PlaceSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

@@ -7,6 +7,7 @@ import (
 	"github.com/baotoq/whatever-u-want/ent"
 	"github.com/baotoq/whatever-u-want/ent/pick"
 	"github.com/baotoq/whatever-u-want/ent/place"
+	"github.com/baotoq/whatever-u-want/ent/tag"
 	"github.com/baotoq/whatever-u-want/internal/auth"
 	"github.com/baotoq/whatever-u-want/internal/tags"
 	"github.com/google/uuid"
@@ -38,7 +39,7 @@ func TakeSnapshot(ctx context.Context, client *ent.Client, session auth.Authenti
 	if err != nil {
 		return Snapshot{}, err
 	}
-	tagList, err := tags.List(ctx, client)
+	tagList, err := tags.List(ctx, client, tag.KindFood)
 	if err != nil {
 		return Snapshot{}, err
 	}
@@ -59,7 +60,9 @@ func TakeSnapshot(ctx context.Context, client *ent.Client, session auth.Authenti
 		if out.LastPick != nil {
 			at = &out.LastPick.At
 		}
-		out.LongUnpicked = LongUnpicked(p.Status, at, p.CreatedAt, now)
+		if p.Kind == place.KindFood {
+			out.LongUnpicked = LongUnpicked(p.Status, at, p.CreatedAt, now)
+		}
 		snap.Places = append(snap.Places, out)
 	}
 	return snap, addPictures(ctx, client, snap.Places)

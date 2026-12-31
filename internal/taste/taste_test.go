@@ -191,3 +191,25 @@ func TestLeansReachUntriedPlacesAndRespectTheSwitch(t *testing.T) {
 		t.Errorf("after the switch: liked %.2f, mixed %.2f (%v, %v); want 0 and -1", leans[liked], leans[mixed], err1, err2)
 	}
 }
+
+func TestShopsSayNothingAboutTaste(t *testing.T) {
+	// Arrange
+	w := setup(t)
+	p, err := places.Create(context.Background(), w.client, 1, places.CreateInput{Kind: "shopping", Name: "Bến Thành", Tags: []string{"quà"}}, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Act
+	learned, all, err := learn(context.Background(), w.client, now)
+
+	// Assert
+	if err != nil || all[p.ID] != nil {
+		t.Errorf("the shop is counted, %v", err)
+	}
+	for _, l := range learned {
+		if l.TagID == p.Tags[0].ID {
+			t.Error("the shopping tag is judged")
+		}
+	}
+}

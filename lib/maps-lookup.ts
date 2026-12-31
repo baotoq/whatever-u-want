@@ -1,10 +1,12 @@
 import { api, ApiError, type Partner } from "@/lib/api";
+import type { Kind } from "@/lib/kinds";
 import { formatDate, type Messages } from "@/lib/messages";
 import type { Place, PlaceStatus, Point } from "@/lib/places";
 import { findTikTokLink } from "@/lib/tiktok-lookup";
 
 export type LinkMatch = {
   id: string;
+  kind: Kind;
   name: string;
   status: PlaceStatus;
   removedAt: string | null;

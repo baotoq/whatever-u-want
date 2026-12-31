@@ -23,6 +23,7 @@ var (
 
 type LinkMatch struct {
 	ID        uuid.UUID       `json:"id"`
+	Kind      string          `json:"kind"`
 	Name      string          `json:"name"`
 	Status    string          `json:"status"`
 	RemovedAt *time.Time      `json:"removedAt"`
@@ -74,7 +75,7 @@ func linkMatches(ctx context.Context, client *ent.Client, same predicate.Place, 
 		return nil, err
 	}
 	for _, p := range rows {
-		m := LinkMatch{ID: p.ID, Name: p.Name, Status: string(p.Status), RemovedAt: utc(p.RemovedAt)}
+		m := LinkMatch{ID: p.ID, Kind: string(p.Kind), Name: p.Name, Status: string(p.Status), RemovedAt: utc(p.RemovedAt)}
 		if p.Status == place.StatusBlacklisted && len(p.Edges.BlacklistEntries) > 0 {
 			e := p.Edges.BlacklistEntries[0]
 			m.Blacklist = &MatchBlacklist{By: partnerRef(e.Edges.Blacklister), Reason: e.Reason}

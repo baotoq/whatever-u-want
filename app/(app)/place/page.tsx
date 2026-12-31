@@ -31,6 +31,7 @@ import { hasMapsLink, spotsOf } from "@/lib/branches";
 import { useCanWrite } from "@/lib/connectivity";
 import { shortDate } from "@/lib/history";
 import { useT } from "@/lib/i18n";
+import { kindOf, kindOptions } from "@/lib/kinds";
 import { formatDate } from "@/lib/messages";
 import { usePlace } from "@/lib/offline-data";
 import { levelOf, levels, type Place } from "@/lib/places";
@@ -56,7 +57,7 @@ function PlaceDetailView() {
 
   return (
     <div className="space-y-4">
-      <BackButton />
+      <BackButton href={place.data ? kindOptions[kindOf(place.data)].list : "/"} />
       {place.data ? (
         <PlaceDetail place={place.data} />
       ) : place.missingOffline ? (
@@ -77,7 +78,9 @@ function PlaceDetailView() {
 }
 
 function PlaceDetail({ place }: { place: Place }) {
-  const t = useT();
+  const kind = kindOf(place);
+  const { meals } = kindOptions[kind];
+  const t = useT(kind);
   const action = usePlaceAction(place);
   const write = useCanWrite();
   const path = `/api/places/${place.id}`;
@@ -112,7 +115,7 @@ function PlaceDetail({ place }: { place: Place }) {
         )}
       </div>
 
-      {!place.removedAt && !place.blacklist && <LockPlace place={place} />}
+      {meals && !place.removedAt && !place.blacklist && <LockPlace place={place} />}
 
       {place.removedAt ? (
         <div className="space-y-3 rounded-3xl bg-amber-50 p-4 text-sm text-amber-900">
@@ -184,7 +187,7 @@ function PlaceDetail({ place }: { place: Place }) {
         </div>
       )}
 
-      {!place.removedAt && !place.blacklist && <RatingFaces placeId={place.id} given={place.ratings ?? []} />}
+      {meals && !place.removedAt && !place.blacklist && <RatingFaces placeId={place.id} given={place.ratings ?? []} />}
 
       <dl className="space-y-3">
         {rows
@@ -199,9 +202,9 @@ function PlaceDetail({ place }: { place: Place }) {
 
       <AutoFilledLine place={place} />
 
-      {!place.removedAt && !place.blacklist && <TurnedDownNote place={place} />}
+      {meals && !place.removedAt && !place.blacklist && <TurnedDownNote place={place} />}
 
-      <PlacePhotos placeId={place.id} placeName={place.name} />
+      {meals && <PlacePhotos placeId={place.id} placeName={place.name} />}
 
       {video && (
         <Button variant="outline" className="h-11 w-full" asChild>
@@ -266,7 +269,7 @@ function PlaceDetail({ place }: { place: Place }) {
 }
 
 function RemoveDialog({ place }: { place: Place }) {
-  const t = useT();
+  const t = useT(kindOf(place));
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const action = usePlaceAction(place);
@@ -302,7 +305,7 @@ function RemoveDialog({ place }: { place: Place }) {
                 {
                   onSuccess: () => {
                     toast.success(t.place.removed(place.name));
-                    router.replace("/");
+                    router.replace(kindOptions[kindOf(place)].list);
                   },
                 },
               )

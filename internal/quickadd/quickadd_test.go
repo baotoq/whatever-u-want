@@ -290,3 +290,20 @@ func TestSuggestionsAreTagsTheCoupleHasAndTheLinkDidNotGive(t *testing.T) {
 		t.Errorf("suggestions = %v, want an empty list", none)
 	}
 }
+
+func TestAPlaceToEatInAShoppingMallIsStillSaved(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	if _, err := places.Create(ctx, client, 1, places.CreateInput{Kind: "shopping", Name: "Lẩu Bò Cô Ba", MapsURL: ptr(mapsURL)}, t0); err != nil {
+		t.Fatal(err)
+	}
+
+	// Act
+	res, err := Add(ctx, client, NewDeps(client, mapslink.Deps{}, tiktoklink.Deps{}, 1, t0), 1, mapsURL, t0)
+
+	// Assert
+	if err != nil || res.Place == nil || res.Place.Kind != "food" {
+		t.Errorf("got %+v, %v; want it saved as a place to eat at", res, err)
+	}
+}

@@ -302,3 +302,30 @@ test("an app left open moves to a new version on the next change of page, not wh
     writeFileSync(worker, before);
   }
 });
+
+test("the shopping list works offline and stays out of the list of places to eat at", async ({ page, context }) => {
+  const run = `shop${Date.now().toString(36)}`;
+
+  // Arrange
+  await signIn(page);
+  const res = await page.request.post("/api/places", { data: { kind: "shopping", name: `Chợ ${run}`, tags: ["quà"] } });
+  expect(res.ok()).toBeTruthy();
+  await addPlaces(page, run);
+  await readyOffline(page, run);
+
+  // Act
+  await context.setOffline(true);
+  await page.goto(`/shopping?q=${run}`);
+
+  // Assert
+  await expect(page.getByText("Đang offline")).toBeVisible();
+  await expect.poll(() => names(page)).toEqual([`Chợ ${run}`]);
+  await expect(page.getByRole("button", { name: "Thêm chỗ" })).toBeDisabled();
+
+  // Act
+  await page.goto(`/?q=${encodeURIComponent(run)}`);
+
+  // Assert
+  await expect(page.getByRole("list", { name: "Danh sách quán" }).getByText(`Phở Thìn ${run}`)).toBeVisible();
+  expect(await names(page)).not.toContain(`Chợ ${run}`);
+});

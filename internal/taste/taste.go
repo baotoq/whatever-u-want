@@ -46,7 +46,7 @@ SELECT p.id,
 	(SELECT count(*) FROM ratings r WHERE r.place_id = p.id AND r.rated_at > $1 AND r.value = 'bad')
 		+ (SELECT count(*) FROM blacklist_entries b WHERE b.place_id = p.id AND b.blacklisted_at > $1 AND b.restored_at IS NULL)
 FROM places p
-WHERE p.removed_at IS NULL`
+WHERE p.removed_at IS NULL AND p.kind = 'food'`
 
 func Learn(ctx context.Context, client *ent.Client, now time.Time) ([]Learned, error) {
 	learned, _, err := learn(ctx, client, now)
@@ -97,7 +97,7 @@ func learn(ctx context.Context, client *ent.Client, now time.Time) ([]Learned, m
 	if err != nil {
 		return nil, nil, err
 	}
-	tags, err := client.Tag.Query().Order(ent.Asc(tag.FieldNameKey)).All(ctx)
+	tags, err := client.Tag.Query().Where(tag.KindEQ(tag.KindFood)).Order(ent.Asc(tag.FieldNameKey)).All(ctx)
 	if err != nil {
 		return nil, nil, err
 	}

@@ -243,6 +243,7 @@ var (
 	// PlacesColumns holds the columns for the "places" table.
 	PlacesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"food", "shopping"}, Default: "food"},
 		{Name: "name", Type: field.TypeString, Size: 120},
 		{Name: "name_key", Type: field.TypeString},
 		{Name: "dishes", Type: field.TypeString, Size: 300, Default: ""},
@@ -278,25 +279,25 @@ var (
 		ForeignKeys: []*schema.ForeignKey{
 			{
 				Symbol:     "places_partners_created_places",
-				Columns:    []*schema.Column{PlacesColumns[23]},
-				RefColumns: []*schema.Column{PartnersColumns[0]},
-				OnDelete:   schema.NoAction,
-			},
-			{
-				Symbol:     "places_partners_updated_places",
 				Columns:    []*schema.Column{PlacesColumns[24]},
 				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.NoAction,
 			},
 			{
-				Symbol:     "places_partners_removed_places",
+				Symbol:     "places_partners_updated_places",
 				Columns:    []*schema.Column{PlacesColumns[25]},
+				RefColumns: []*schema.Column{PartnersColumns[0]},
+				OnDelete:   schema.NoAction,
+			},
+			{
+				Symbol:     "places_partners_removed_places",
+				Columns:    []*schema.Column{PlacesColumns[26]},
 				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
 			{
 				Symbol:     "places_partners_positioned_places",
-				Columns:    []*schema.Column{PlacesColumns[26]},
+				Columns:    []*schema.Column{PlacesColumns[27]},
 				RefColumns: []*schema.Column{PartnersColumns[0]},
 				OnDelete:   schema.SetNull,
 			},
@@ -305,17 +306,17 @@ var (
 			{
 				Name:    "place_name_key",
 				Unique:  false,
-				Columns: []*schema.Column{PlacesColumns[2]},
+				Columns: []*schema.Column{PlacesColumns[3]},
 			},
 			{
 				Name:    "place_area_key",
 				Unique:  false,
-				Columns: []*schema.Column{PlacesColumns[6]},
+				Columns: []*schema.Column{PlacesColumns[7]},
 			},
 			{
 				Name:    "place_maps_place_id",
 				Unique:  false,
-				Columns: []*schema.Column{PlacesColumns[9]},
+				Columns: []*schema.Column{PlacesColumns[10]},
 			},
 		},
 	}
@@ -467,8 +468,9 @@ var (
 	// TagsColumns holds the columns for the "tags" table.
 	TagsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeUUID},
+		{Name: "kind", Type: field.TypeEnum, Enums: []string{"food", "shopping"}, Default: "food"},
 		{Name: "name", Type: field.TypeString, Size: 30},
-		{Name: "name_key", Type: field.TypeString, Unique: true},
+		{Name: "name_key", Type: field.TypeString},
 		{Name: "taste_ignored", Type: field.TypeBool, Default: false},
 		{Name: "created_at", Type: field.TypeTime},
 	}
@@ -477,6 +479,13 @@ var (
 		Name:       "tags",
 		Columns:    TagsColumns,
 		PrimaryKey: []*schema.Column{TagsColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "tag_kind_name_key",
+				Unique:  true,
+				Columns: []*schema.Column{TagsColumns[1], TagsColumns[3]},
+			},
+		},
 	}
 	// TurnDownsColumns holds the columns for the "turn_downs" table.
 	TurnDownsColumns = []*schema.Column{

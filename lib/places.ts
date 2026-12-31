@@ -1,4 +1,5 @@
 import type { Partner } from "@/lib/api";
+import type { Kind } from "@/lib/kinds";
 
 export const priceBands = ["under_100k", "from_100k_to_200k", "from_200k_to_500k", "from_500k_to_1m", "from_1m_to_2m", "over_2m"] as const;
 export const bandsOver500k: readonly PriceBand[] = ["from_500k_to_1m", "from_1m_to_2m", "over_2m"];
@@ -14,6 +15,7 @@ export type LongUnpicked = { days: number; neverPicked: boolean };
 
 export type Place = {
   id: string;
+  kind?: Kind;
   name: string;
   dishes: string;
   area: string;

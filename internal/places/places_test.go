@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/baotoq/whatever-u-want/ent"
+	"github.com/baotoq/whatever-u-want/ent/place"
 	"github.com/baotoq/whatever-u-want/ent/tag"
 	"github.com/baotoq/whatever-u-want/internal/platform/dbtest"
 )
@@ -96,7 +97,7 @@ func TestCheckNameMatchesActiveAndRecentlyRemovedButNotHidden(t *testing.T) {
 	client.Place.UpdateOneID(hidden.ID).SetRemovedAt(now.Add(-31 * 24 * time.Hour)).SetRemovedBy(1).ExecX(ctx)
 
 	// Act
-	got, err := CheckName(ctx, client, "  bún   chả ", now)
+	got, err := CheckName(ctx, client, place.KindFood, "  bún   chả ", now)
 
 	// Assert
 	if err != nil {

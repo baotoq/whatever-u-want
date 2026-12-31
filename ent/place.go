@@ -21,6 +21,8 @@ type Place struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID uuid.UUID `json:"id,omitempty"`
+	// Kind holds the value of the "kind" field.
+	Kind place.Kind `json:"kind,omitempty"`
 	// Name holds the value of the "name" field.
 	Name string `json:"name,omitempty"`
 	// NameKey holds the value of the "name_key" field.
@@ -241,7 +243,7 @@ func (*Place) scanValues(columns []string) ([]any, error) {
 			values[i] = new(sql.NullFloat64)
 		case place.FieldPositionBy, place.FieldCreatedBy, place.FieldUpdatedBy, place.FieldRemovedBy:
 			values[i] = new(sql.NullInt64)
-		case place.FieldName, place.FieldNameKey, place.FieldDishes, place.FieldDishesKey, place.FieldArea, place.FieldAreaKey, place.FieldPriceBand, place.FieldMapsURL, place.FieldMapsPlaceID, place.FieldPositionSource, place.FieldPositionRejected, place.FieldNote, place.FieldStatus, place.FieldTagsFill, place.FieldAreaFill:
+		case place.FieldKind, place.FieldName, place.FieldNameKey, place.FieldDishes, place.FieldDishesKey, place.FieldArea, place.FieldAreaKey, place.FieldPriceBand, place.FieldMapsURL, place.FieldMapsPlaceID, place.FieldPositionSource, place.FieldPositionRejected, place.FieldNote, place.FieldStatus, place.FieldTagsFill, place.FieldAreaFill:
 			values[i] = new(sql.NullString)
 		case place.FieldCreatedAt, place.FieldUpdatedAt, place.FieldRemovedAt:
 			values[i] = new(sql.NullTime)
@@ -267,6 +269,12 @@ func (_m *Place) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field id", values[i])
 			} else if value != nil {
 				_m.ID = *value
+			}
+		case place.FieldKind:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field kind", values[i])
+			} else if value.Valid {
+				_m.Kind = place.Kind(value.String)
 			}
 		case place.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -527,6 +535,9 @@ func (_m *Place) String() string {
 	var builder strings.Builder
 	builder.WriteString("Place(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
+	builder.WriteString("kind=")
+	builder.WriteString(fmt.Sprintf("%v", _m.Kind))
+	builder.WriteString(", ")
 	builder.WriteString("name=")
 	builder.WriteString(_m.Name)
 	builder.WriteString(", ")

@@ -248,3 +248,26 @@ func TestTheClosestBranchCountsAsTheBackup(t *testing.T) {
 		t.Errorf("backups = %+v", got)
 	}
 }
+
+func TestAShopIsNoBackup(t *testing.T) {
+	// Arrange
+	client := setup(t)
+	ctx := context.Background()
+	opened(t, client, noon)
+	addPick(client, addPlaceNear(client, "đóng cửa", 0, "Quận 1"), noon)
+	addPlaceNear(client, "quán ăn", 300, "Quận 1")
+	shop, err := places.Create(ctx, client, 1, places.CreateInput{Kind: "shopping", Name: "cà phê vải"}, noon)
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.Place.UpdateOneID(shop.ID).SetArea("Quận 1").SetAreaKey(textkey.Fold("Quận 1")).
+		SetLat(10.77).SetLng(106.69).SetPositionSource(place.PositionSourceLink).ExecX(ctx)
+
+	// Act
+	state, err := Read(ctx, client, noon)
+
+	// Assert
+	if err != nil || !slices.Equal(namesOf(state.Backups), []string{"quán ăn"}) || state.Stop != nil {
+		t.Errorf("backups %v, stop %v, %v; want only the place to eat at", namesOf(state.Backups), state.Stop, err)
+	}
+}

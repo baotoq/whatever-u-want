@@ -54,6 +54,7 @@ func readCloseBy(ctx context.Context, tx *ent.Tx, row *ent.DatePlan, meal *place
 	}
 	rows, err := tx.Place.Query().
 		Where(
+			place.KindEQ(place.KindFood),
 			place.RemovedAtIsNil(),
 			place.StatusNEQ(place.StatusBlacklisted),
 			place.IDNotIn(unwanted...),

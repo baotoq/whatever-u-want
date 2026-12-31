@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useT } from "@/lib/i18n";
+import { type Kind } from "@/lib/kinds";
 import { looksLikeMapsLink, lookupFailure, lookupMapsLink, type LinkMatch } from "@/lib/maps-lookup";
 import { isWebUrl, limits, type BranchInput } from "@/lib/places";
 
@@ -16,6 +17,7 @@ const lookupDelayMs = 600;
 type Change = (change: (branches: BranchInput[]) => BranchInput[]) => void;
 
 type BranchFieldsProps = {
+  kind: Kind;
   placeId?: string;
   branches: BranchInput[];
   onChange: Change;
@@ -23,8 +25,8 @@ type BranchFieldsProps = {
   onReading: (reading: Promise<void>) => void;
 };
 
-export function BranchFields({ placeId, branches, onChange, onReading }: BranchFieldsProps) {
-  const t = useT();
+export function BranchFields({ kind, placeId, branches, onChange, onReading }: BranchFieldsProps) {
+  const t = useT(kind);
   const add = () => onChange((all) => [...all, { key: `new-${Date.now()}-${all.length}`, area: "", mapsUrl: "" }]);
   return (
     <fieldset className="space-y-3">
@@ -32,6 +34,7 @@ export function BranchFields({ placeId, branches, onChange, onReading }: BranchF
       {branches.map((branch, i) => (
         <BranchRow
           key={branch.key}
+          kind={kind}
           placeId={placeId}
           branch={branch}
           number={i + 2}
@@ -53,6 +56,7 @@ export function BranchFields({ placeId, branches, onChange, onReading }: BranchF
 type Status = { reading?: boolean; message?: string; matches?: LinkMatch[] };
 
 type BranchRowProps = {
+  kind: Kind;
   placeId?: string;
   branch: BranchInput;
   number: number;
@@ -61,8 +65,8 @@ type BranchRowProps = {
   onReading: (reading: Promise<void>) => void;
 };
 
-function BranchRow({ placeId, branch, number, onChange, onRemove, onReading }: BranchRowProps) {
-  const t = useT();
+function BranchRow({ kind, placeId, branch, number, onChange, onRemove, onReading }: BranchRowProps) {
+  const t = useT(kind);
   const [status, setStatus] = useState<Status>({});
   const latest = useRef("");
   const filledArea = useRef("");
@@ -93,7 +97,7 @@ function BranchRow({ placeId, branch, number, onChange, onRemove, onReading }: B
           position: found.position,
         };
       });
-      setStatus({ message: found.reason ? t.link.maps[found.reason] : undefined, matches: found.matches });
+      setStatus({ message: found.reason ? t.link.maps[found.reason] : undefined, matches: found.matches.filter((m) => m.kind === kind) });
     } catch (e) {
       if (latest.current === text) setStatus({ message: lookupFailure(t, e) });
     }

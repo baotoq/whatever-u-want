@@ -26,7 +26,7 @@ export function PlaceMatchWarning({ title, matches }: { title: string; matches: 
 }
 
 function MatchRow({ match }: { match: LinkMatch }) {
-  const t = useT();
+  const t = useT(match.kind);
   const router = useRouter();
   const queryClient = useQueryClient();
   const restore = useMutation({

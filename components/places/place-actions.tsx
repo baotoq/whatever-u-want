@@ -19,13 +19,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { api, ApiError } from "@/lib/api";
 import { useCanWrite } from "@/lib/connectivity";
 import { useT } from "@/lib/i18n";
+import { kindOf } from "@/lib/kinds";
 import type { Place } from "@/lib/places";
 import { queryKeys } from "@/lib/query-keys";
 
 const maxReasonLength = 500;
 
 export function usePlaceAction(place: Place) {
-  const t = useT();
+  const t = useT(kindOf(place));
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (fn: () => Promise<Place | undefined>) => fn(),
@@ -51,7 +52,7 @@ export function usePlaceAction(place: Place) {
 }
 
 export function BlacklistDialog({ place, onBlacklisted }: { place: Place; onBlacklisted?: (place: Place) => void }) {
-  const t = useT();
+  const t = useT(kindOf(place));
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const action = usePlaceAction(place);

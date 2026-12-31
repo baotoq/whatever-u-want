@@ -23,6 +23,7 @@ import { api, ApiError } from "@/lib/api";
 import { useCanWrite } from "@/lib/connectivity";
 import { applyDraft, dropDraft, readDraft, sameInput, saveDraft, type Draft } from "@/lib/draft";
 import { useT } from "@/lib/i18n";
+import { kindOptions, withKind, type Kind } from "@/lib/kinds";
 import {
   applyLookup,
   looksLikeMapsLink,
@@ -73,6 +74,7 @@ function maxLength(t: Messages, limit: number) {
 }
 
 type PlaceFormProps = {
+  kind: Kind;
   placeId?: string;
   positionBy?: string;
   initial?: PlaceInput;
@@ -81,8 +83,9 @@ type PlaceFormProps = {
   onSaved: (place: Place) => void;
 };
 
-export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLabel, save, onSaved }: PlaceFormProps) {
-  const t = useT();
+export function PlaceForm({ kind, placeId, positionBy, initial = emptyInput, submitLabel, save, onSaved }: PlaceFormProps) {
+  const t = useT(kind);
+  const draftId = placeId ?? (kind === "food" ? undefined : `new-${kind}`);
   const formElement = useRef<HTMLFormElement>(null);
   const saved = useRef<Place | null>(null);
   const mapsPlaceId = useRef<string | undefined>(undefined);
@@ -117,7 +120,7 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
             ...(placeId ? { dropPosition: !keepPosition } : {}),
           });
           finished.current = true;
-          dropDraft(placeId);
+          dropDraft(draftId);
           return null;
         } catch (e) {
           if (e instanceof ApiError && e.code === "validation_failed") {
@@ -141,6 +144,7 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
   });
 
   const tiktok = useTikTokLookup({
+    kind,
     placeId,
     initial,
     read: () => form.state.values,
@@ -195,7 +199,7 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
   }, [form, initial]);
 
   useEffect(() => {
-    const draft = readDraft(placeId);
+    const draft = readDraft(draftId);
     if (!draft) return;
     const values = applyDraft(draft, base.current);
     if (sameInput(values, base.current)) return;
@@ -207,10 +211,10 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
   const values = useStore(form.store, (s) => s.values);
   useEffect(() => {
     if (finished.current) return;
-    if (isUnsaved()) saveDraft(placeId, currentDraft());
-    else dropDraft(placeId);
+    if (isUnsaved()) saveDraft(draftId, currentDraft());
+    else dropDraft(draftId);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [values, lookup, keepPosition, placeId]);
+  }, [values, lookup, keepPosition, draftId]);
 
   function isFromLink(field: "name" | "dishes" | "area" | "note", value: string) {
     return value !== "" && tiktok.filled[field] === value;
@@ -227,7 +231,7 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
             {t.form.fillFromLink}
           </Button>
         )}
-        {active && <TikTokStatus state={state} />}
+        {active && <TikTokStatus kind={kind} state={state} />}
         {active && state.kind === "done" && state.result.matches.length > 0 && (
           <PlaceMatchWarning title={t.form.videoSaved} matches={state.result.matches} />
         )}
@@ -238,9 +242,9 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
   const name = useStore(form.store, (s) => s.values.name);
   const debouncedName = useDebouncedValue(name.trim(), 400);
   const duplicates = useQuery({
-    queryKey: queryKeys.checkName(debouncedName),
+    queryKey: queryKeys.checkName(debouncedName, kind),
     queryFn: () =>
-      api<{ duplicates: Duplicate[] }>(`/api/places/check-name?name=${encodeURIComponent(debouncedName)}`),
+      api<{ duplicates: Duplicate[] }>(`/api/places/check-name?${new URLSearchParams({ name: debouncedName, kind })}`),
     enabled: debouncedName !== "" && (placeId === undefined || debouncedName !== initial.name.trim()),
     select: (data) => data.duplicates.filter((d) => d.id !== placeId),
   });
@@ -249,7 +253,8 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
     lookupFor.current = text;
     setLookup({ kind: "loading" });
     try {
-      const result = await lookupMapsLink(text, placeId);
+      const found = await lookupMapsLink(text, placeId);
+      const result = { ...found, matches: found.matches.filter((m) => m.kind === kind) };
       if (lookupFor.current !== text) return;
       if (result.link && result.link !== text) {
         lookupFor.current = result.link;
@@ -307,11 +312,11 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
       }}
     >
       <LeaveGuard
-        href={placeId ? `/places/${placeId}/edit` : "/places/new"}
+        href={placeId ? `/places/${placeId}/edit` : withKind("/places/new", kind)}
         isUnsaved={() => isUnsaved() && !form.state.isSubmitting}
         onDiscard={() => {
           finished.current = true;
-          dropDraft(placeId);
+          dropDraft(draftId);
         }}
       />
       {restored && (
@@ -363,23 +368,25 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
         )}
       </form.Field>
 
-      <form.Field name="dishes" validators={{ onChange: maxLength(t, limits.dishes) }}>
-        {(field) => (
-          <div className="space-y-2">
-            <FieldLabel htmlFor={field.name} fromLink={isFromLink("dishes", field.state.value)}>{t.place.dishes}</FieldLabel>
-            <DishPicker
-              id={field.name}
-              value={field.state.value}
-              onChange={field.handleChange}
-              onBlur={field.handleBlur}
-              invalid={!field.state.meta.isValid}
-              placeName={debouncedName}
-              tags={values.tags}
-            />
-            <FieldError errors={field.state.meta.errors} />
-          </div>
-        )}
-      </form.Field>
+      {kindOptions[kind].meals && (
+        <form.Field name="dishes" validators={{ onChange: maxLength(t, limits.dishes) }}>
+          {(field) => (
+            <div className="space-y-2">
+              <FieldLabel htmlFor={field.name} fromLink={isFromLink("dishes", field.state.value)}>{t.place.dishes}</FieldLabel>
+              <DishPicker
+                id={field.name}
+                value={field.state.value}
+                onChange={field.handleChange}
+                onBlur={field.handleBlur}
+                invalid={!field.state.meta.isValid}
+                placeName={debouncedName}
+                tags={values.tags}
+              />
+              <FieldError errors={field.state.meta.errors} />
+            </div>
+          )}
+        </form.Field>
+      )}
 
       <div className="grid grid-cols-2 gap-3">
         <form.Field name="area" validators={{ onBlur: maxLength(t, limits.area) }}>
@@ -430,7 +437,7 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
             <FieldLabel htmlFor={field.name} fromLink={tiktok.filled.tags.length > 0} detail={tiktok.filled.tags.join(", ")}>
               {t.common.tag}
             </FieldLabel>
-            <TagPicker id={field.name} value={field.state.value} onChange={(tags) => {
+            <TagPicker kind={kind} id={field.name} value={field.state.value} onChange={(tags) => {
                 tiktok.onTagsChange(tags);
                 field.handleChange(tags);
               }} onBlur={field.handleBlur} />
@@ -486,7 +493,7 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
                 </Label>
               </div>
             )}
-            <LookupStatus state={lookup} />
+            <LookupStatus kind={kind} state={lookup} />
             {lookup.kind === "done" && lookup.result.matches.length > 0 && (
               <PlaceMatchWarning title={t.form.alreadyListed} matches={lookup.result.matches} />
             )}
@@ -499,6 +506,7 @@ export function PlaceForm({ placeId, positionBy, initial = emptyInput, submitLab
         {(field) => (
           <div className="space-y-2">
             <BranchFields
+              kind={kind}
               placeId={placeId}
               branches={field.state.value}
               onChange={field.handleChange}
@@ -574,8 +582,8 @@ function FieldLabel({ htmlFor, fromLink, detail, children }: FieldLabelProps) {
   );
 }
 
-function TikTokStatus({ state }: { state: TikTokState }) {
-  const t = useT();
+function TikTokStatus({ kind, state }: { kind: Kind; state: TikTokState }) {
+  const t = useT(kind);
   const messages: string[] = [];
   if (state.kind === "loading") messages.push(t.link.readingTikTok);
   if (state.kind === "failed") messages.push(state.message);
@@ -595,8 +603,8 @@ function TikTokStatus({ state }: { state: TikTokState }) {
   );
 }
 
-function LookupStatus({ state }: { state: LookupState }) {
-  const t = useT();
+function LookupStatus({ kind, state }: { kind: Kind; state: LookupState }) {
+  const t = useT(kind);
   let message: string | undefined;
   if (state.kind === "loading") message = t.link.reading;
   if (state.kind === "failed") message = state.message;

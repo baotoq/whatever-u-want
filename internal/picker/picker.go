@@ -166,7 +166,7 @@ func Lockable(ctx context.Context, tx *ent.Tx, rawPlaceID string) (*ent.Place, e
 		return nil, httpx.FieldErrors{"placeId": "invalid"}
 	}
 	target, err := tx.Place.Query().
-		Where(place.ID(placeID), place.RemovedAtIsNil()).
+		Where(place.ID(placeID), place.KindEQ(place.KindFood), place.RemovedAtIsNil()).
 		ForUpdate().
 		Only(ctx)
 	if ent.IsNotFound(err) {

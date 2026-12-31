@@ -1,4 +1,4 @@
-import type { Messages } from "@/messages/vi";
+import type { KindTexts, Messages } from "@/messages/vi";
 
 const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const monthName = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
@@ -99,6 +99,7 @@ export const en: Messages = {
     emptyHint: "Save your first place to get started.",
     list: "Places",
   },
+  outings: { title: "Going out", shopping: "Shopping" },
   filters: {
     search: "Search places",
     searchPlaceholder: "Search by name or dish",
@@ -503,6 +504,7 @@ export const en: Messages = {
     until: (from, to) => `Deleted ${from}, kept until ${to}`,
   },
   tags: {
+    title: "Tags",
     nameRequired: "Enter a tag name",
     nameInvalid: "This tag name is not valid",
     gone: "This tag is gone.",
@@ -607,5 +609,17 @@ export const en: Messages = {
     usedOn: (since, day) => `On since ${since}, last used on ${day}.`,
     hintOn: "The Lưu quán shortcut is on",
     hintOff: "Save straight from the Share button, without opening the app",
+  },
+};
+
+export const enKinds: KindTexts = {
+  shopping: {
+    status: { want_to_try: "Want to go" },
+    home: { empty: "No shopping places yet", list: "Shopping places" },
+    filters: { search: "Search shopping places", searchPlaceholder: "Search by name", title: "Filter shopping places" },
+    place: { price: "Price range", blacklistExample: "e.g. pricey and falls apart" },
+    form: { addTitle: "Add a shopping place", editTitle: "Edit shopping place" },
+    map: { title: "Shopping map" },
+    tags: { title: "Shopping tags" },
   },
 };

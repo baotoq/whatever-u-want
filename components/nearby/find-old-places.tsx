@@ -6,13 +6,14 @@ import { Button } from "@/components/ui/button";
 import { api, ApiError } from "@/lib/api";
 import { useCanWrite } from "@/lib/connectivity";
 import { useT } from "@/lib/i18n";
+import { type Kind } from "@/lib/kinds";
 import { lookupFailure, looksLikeMapsLink } from "@/lib/maps-lookup";
 import type { Place } from "@/lib/places";
 
 type Progress = { done: number; total: number; missing: string[]; running: boolean; stopped?: string };
 
-export function FindOldPlaces({ places }: { places: Place[] }) {
-  const t = useT();
+export function FindOldPlaces({ places, kind }: { places: Place[]; kind?: Kind }) {
+  const t = useT(kind);
   const [progress, setProgress] = useState<Progress | null>(null);
   const mounted = useRef(true);
   const queryClient = useQueryClient();

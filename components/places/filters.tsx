@@ -8,17 +8,19 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { sheetFilterCount, type PlaceFilters } from "@/lib/filters";
 import { useT } from "@/lib/i18n";
+import { type Kind } from "@/lib/kinds";
 import { useDebouncedValue } from "@/lib/use-debounced-value";
 
 export const searchId = "place-search";
 
 type FiltersProps = {
+  kind?: Kind;
   value: PlaceFilters;
   onChange: (filters: PlaceFilters) => void;
 };
 
-export function Filters({ value, onChange }: FiltersProps) {
-  const t = useT();
+export function Filters({ kind = "food", value, onChange }: FiltersProps) {
+  const t = useT(kind);
   const [search, setSearch] = useState(value.q);
   const [syncedQ, setSyncedQ] = useState(value.q);
   if (value.q !== syncedQ) {
@@ -52,7 +54,7 @@ export function Filters({ value, onChange }: FiltersProps) {
           onChange={(e) => setSearch(e.target.value)}
         />
       </div>
-      <FilterSheet value={value} onChange={onChange} showBlacklisted>
+      <FilterSheet kind={kind} value={value} onChange={onChange} showBlacklisted>
         <Button variant="outline" className="h-11 gap-1.5" aria-label={t.filters.label}>
           <SlidersHorizontal />
           {t.filters.button}

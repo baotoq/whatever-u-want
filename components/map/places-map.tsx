@@ -4,6 +4,7 @@ import { AttributionControl, Map as MapLibre, Marker, NavigationControl, setWork
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useRef } from "react";
 import { useT } from "@/lib/i18n";
+import { type Kind } from "@/lib/kinds";
 import { boundsOf, groupPins, roomForLabels, type Group, type PlacedPlace } from "@/lib/map";
 import { distanceBetween } from "@/lib/nearby";
 import { cn } from "@/lib/utils";
@@ -20,14 +21,15 @@ type View = { key: string; center: [number, number]; zoom: number };
 let lastView: View | null = null;
 
 type PlacesMapProps = {
+  kind: Kind;
   places: PlacedPlace[];
   selected: string[];
   onSelect: (ids: string[]) => void;
   onFail: () => void;
 };
 
-export default function PlacesMap({ places, selected, onSelect, onFail }: PlacesMapProps) {
-  const t = useT();
+export default function PlacesMap({ kind, places, selected, onSelect, onFail }: PlacesMapProps) {
+  const t = useT(kind);
   const container = useRef<HTMLDivElement>(null);
   const map = useRef<MapLibre | null>(null);
   const shownKey = useRef("");

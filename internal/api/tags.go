@@ -12,7 +12,12 @@ import (
 )
 
 func listTags(w http.ResponseWriter, r *http.Request, client *ent.Client, _ auth.Partner) {
-	items, err := tags.List(r.Context(), client)
+	kind, err := tags.ParseKind(r.URL.Query().Get("kind"))
+	if err != nil {
+		httpx.WriteError(w, r, err)
+		return
+	}
+	items, err := tags.List(r.Context(), client, kind)
 	respond(w, r, http.StatusOK, map[string]any{"items": items}, err)
 }
 

@@ -6817,6 +6817,7 @@ type PlaceMutation struct {
 	op                       Op
 	typ                      string
 	id                       *uuid.UUID
+	kind                     *place.Kind
 	name                     *string
 	name_key                 *string
 	dishes                   *string
@@ -6979,6 +6980,42 @@ func (m *PlaceMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
+}
+
+// SetKind sets the "kind" field.
+func (m *PlaceMutation) SetKind(pl place.Kind) {
+	m.kind = &pl
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *PlaceMutation) Kind() (r place.Kind, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the Place entity.
+// If the Place object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *PlaceMutation) OldKind(ctx context.Context) (v place.Kind, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *PlaceMutation) ResetKind() {
+	m.kind = nil
 }
 
 // SetName sets the "name" field.
@@ -8646,7 +8683,10 @@ func (m *PlaceMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *PlaceMutation) Fields() []string {
-	fields := make([]string, 0, 26)
+	fields := make([]string, 0, 27)
+	if m.kind != nil {
+		fields = append(fields, place.FieldKind)
+	}
 	if m.name != nil {
 		fields = append(fields, place.FieldName)
 	}
@@ -8733,6 +8773,8 @@ func (m *PlaceMutation) Fields() []string {
 // schema.
 func (m *PlaceMutation) Field(name string) (ent.Value, bool) {
 	switch name {
+	case place.FieldKind:
+		return m.Kind()
 	case place.FieldName:
 		return m.Name()
 	case place.FieldNameKey:
@@ -8794,6 +8836,8 @@ func (m *PlaceMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *PlaceMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
+	case place.FieldKind:
+		return m.OldKind(ctx)
 	case place.FieldName:
 		return m.OldName(ctx)
 	case place.FieldNameKey:
@@ -8855,6 +8899,13 @@ func (m *PlaceMutation) OldField(ctx context.Context, name string) (ent.Value, e
 // type.
 func (m *PlaceMutation) SetField(name string, value ent.Value) error {
 	switch name {
+	case place.FieldKind:
+		v, ok := value.(place.Kind)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
 	case place.FieldName:
 		v, ok := value.(string)
 		if !ok {
@@ -9158,6 +9209,9 @@ func (m *PlaceMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *PlaceMutation) ResetField(name string) error {
 	switch name {
+	case place.FieldKind:
+		m.ResetKind()
+		return nil
 	case place.FieldName:
 		m.ResetName()
 		return nil
@@ -13197,6 +13251,7 @@ type TagMutation struct {
 	op            Op
 	typ           string
 	id            *uuid.UUID
+	kind          *tag.Kind
 	name          *string
 	name_key      *string
 	taste_ignored *bool
@@ -13312,6 +13367,42 @@ func (m *TagMutation) IDs(ctx context.Context) ([]uuid.UUID, error) {
 	default:
 		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
 	}
+}
+
+// SetKind sets the "kind" field.
+func (m *TagMutation) SetKind(t tag.Kind) {
+	m.kind = &t
+}
+
+// Kind returns the value of the "kind" field in the mutation.
+func (m *TagMutation) Kind() (r tag.Kind, exists bool) {
+	v := m.kind
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldKind returns the old "kind" field's value of the Tag entity.
+// If the Tag object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *TagMutation) OldKind(ctx context.Context) (v tag.Kind, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldKind is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldKind requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldKind: %w", err)
+	}
+	return oldValue.Kind, nil
+}
+
+// ResetKind resets all changes to the "kind" field.
+func (m *TagMutation) ResetKind() {
+	m.kind = nil
 }
 
 // SetName sets the "name" field.
@@ -13546,7 +13637,10 @@ func (m *TagMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *TagMutation) Fields() []string {
-	fields := make([]string, 0, 4)
+	fields := make([]string, 0, 5)
+	if m.kind != nil {
+		fields = append(fields, tag.FieldKind)
+	}
 	if m.name != nil {
 		fields = append(fields, tag.FieldName)
 	}
@@ -13567,6 +13661,8 @@ func (m *TagMutation) Fields() []string {
 // schema.
 func (m *TagMutation) Field(name string) (ent.Value, bool) {
 	switch name {
+	case tag.FieldKind:
+		return m.Kind()
 	case tag.FieldName:
 		return m.Name()
 	case tag.FieldNameKey:
@@ -13584,6 +13680,8 @@ func (m *TagMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *TagMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
+	case tag.FieldKind:
+		return m.OldKind(ctx)
 	case tag.FieldName:
 		return m.OldName(ctx)
 	case tag.FieldNameKey:
@@ -13601,6 +13699,13 @@ func (m *TagMutation) OldField(ctx context.Context, name string) (ent.Value, err
 // type.
 func (m *TagMutation) SetField(name string, value ent.Value) error {
 	switch name {
+	case tag.FieldKind:
+		v, ok := value.(tag.Kind)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetKind(v)
+		return nil
 	case tag.FieldName:
 		v, ok := value.(string)
 		if !ok {
@@ -13678,6 +13783,9 @@ func (m *TagMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *TagMutation) ResetField(name string) error {
 	switch name {
+	case tag.FieldKind:
+		m.ResetKind()
+		return nil
 	case tag.FieldName:
 		m.ResetName()
 		return nil
