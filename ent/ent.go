@@ -14,6 +14,8 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
 	"github.com/baotoq/whatever-u-want/ent/branch"
+	"github.com/baotoq/whatever-u-want/ent/cinema"
+	"github.com/baotoq/whatever-u-want/ent/cinemaseat"
 	"github.com/baotoq/whatever-u-want/ent/dateplan"
 	"github.com/baotoq/whatever-u-want/ent/droppedphoto"
 	"github.com/baotoq/whatever-u-want/ent/lookupquota"
@@ -91,6 +93,8 @@ func checkColumn(t, c string) error {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
 			blacklistentry.Table: blacklistentry.ValidColumn,
 			branch.Table:         branch.ValidColumn,
+			cinema.Table:         cinema.ValidColumn,
+			cinemaseat.Table:     cinemaseat.ValidColumn,
 			dateplan.Table:       dateplan.ValidColumn,
 			droppedphoto.Table:   droppedphoto.ValidColumn,
 			lookupquota.Table:    lookupquota.ValidColumn,

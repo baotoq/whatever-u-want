@@ -14,6 +14,8 @@ import (
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 	"github.com/baotoq/whatever-u-want/ent/blacklistentry"
+	"github.com/baotoq/whatever-u-want/ent/cinema"
+	"github.com/baotoq/whatever-u-want/ent/cinemaseat"
 	"github.com/baotoq/whatever-u-want/ent/mealphoto"
 	"github.com/baotoq/whatever-u-want/ent/partner"
 	"github.com/baotoq/whatever-u-want/ent/pick"
@@ -46,6 +48,9 @@ type PartnerQuery struct {
 	withTurnDowns          *TurnDownQuery
 	withAddedPhotos        *MealPhotoQuery
 	withAddedReviewers     *ReviewerQuery
+	withCreatedCinemas     *CinemaQuery
+	withUpdatedCinemas     *CinemaQuery
+	withCinemaSeats        *CinemaSeatQuery
 	modifiers              []func(*sql.Selector)
 	// intermediate query (i.e. traversal path).
 	sql  *sql.Selector
@@ -369,6 +374,72 @@ func (_q *PartnerQuery) QueryAddedReviewers() *ReviewerQuery {
 	return query
 }
 
+// QueryCreatedCinemas chains the current query on the "created_cinemas" edge.
+func (_q *PartnerQuery) QueryCreatedCinemas() *CinemaQuery {
+	query := (&CinemaClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(partner.Table, partner.FieldID, selector),
+			sqlgraph.To(cinema.Table, cinema.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, partner.CreatedCinemasTable, partner.CreatedCinemasColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryUpdatedCinemas chains the current query on the "updated_cinemas" edge.
+func (_q *PartnerQuery) QueryUpdatedCinemas() *CinemaQuery {
+	query := (&CinemaClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(partner.Table, partner.FieldID, selector),
+			sqlgraph.To(cinema.Table, cinema.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, partner.UpdatedCinemasTable, partner.UpdatedCinemasColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
+// QueryCinemaSeats chains the current query on the "cinema_seats" edge.
+func (_q *PartnerQuery) QueryCinemaSeats() *CinemaSeatQuery {
+	query := (&CinemaSeatClient{config: _q.config}).Query()
+	query.path = func(ctx context.Context) (fromU *sql.Selector, err error) {
+		if err := _q.prepareQuery(ctx); err != nil {
+			return nil, err
+		}
+		selector := _q.sqlQuery(ctx)
+		if err := selector.Err(); err != nil {
+			return nil, err
+		}
+		step := sqlgraph.NewStep(
+			sqlgraph.From(partner.Table, partner.FieldID, selector),
+			sqlgraph.To(cinemaseat.Table, cinemaseat.FieldID),
+			sqlgraph.Edge(sqlgraph.O2M, false, partner.CinemaSeatsTable, partner.CinemaSeatsColumn),
+		)
+		fromU = sqlgraph.SetNeighbors(_q.driver.Dialect(), step)
+		return fromU, nil
+	}
+	return query
+}
+
 // First returns the first Partner entity from the query.
 // Returns a *NotFoundError when no Partner was found.
 func (_q *PartnerQuery) First(ctx context.Context) (*Partner, error) {
@@ -574,6 +645,9 @@ func (_q *PartnerQuery) Clone() *PartnerQuery {
 		withTurnDowns:          _q.withTurnDowns.Clone(),
 		withAddedPhotos:        _q.withAddedPhotos.Clone(),
 		withAddedReviewers:     _q.withAddedReviewers.Clone(),
+		withCreatedCinemas:     _q.withCreatedCinemas.Clone(),
+		withUpdatedCinemas:     _q.withUpdatedCinemas.Clone(),
+		withCinemaSeats:        _q.withCinemaSeats.Clone(),
 		// clone intermediate query.
 		sql:       _q.sql.Clone(),
 		path:      _q.path,
@@ -724,6 +798,39 @@ func (_q *PartnerQuery) WithAddedReviewers(opts ...func(*ReviewerQuery)) *Partne
 	return _q
 }
 
+// WithCreatedCinemas tells the query-builder to eager-load the nodes that are connected to
+// the "created_cinemas" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *PartnerQuery) WithCreatedCinemas(opts ...func(*CinemaQuery)) *PartnerQuery {
+	query := (&CinemaClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withCreatedCinemas = query
+	return _q
+}
+
+// WithUpdatedCinemas tells the query-builder to eager-load the nodes that are connected to
+// the "updated_cinemas" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *PartnerQuery) WithUpdatedCinemas(opts ...func(*CinemaQuery)) *PartnerQuery {
+	query := (&CinemaClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withUpdatedCinemas = query
+	return _q
+}
+
+// WithCinemaSeats tells the query-builder to eager-load the nodes that are connected to
+// the "cinema_seats" edge. The optional arguments are used to configure the query builder of the edge.
+func (_q *PartnerQuery) WithCinemaSeats(opts ...func(*CinemaSeatQuery)) *PartnerQuery {
+	query := (&CinemaSeatClient{config: _q.config}).Query()
+	for _, opt := range opts {
+		opt(query)
+	}
+	_q.withCinemaSeats = query
+	return _q
+}
+
 // GroupBy is used to group vertices by one or more fields/columns.
 // It is often used with aggregate functions, like: count, max, mean, min, sum.
 //
@@ -802,7 +909,7 @@ func (_q *PartnerQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Part
 	var (
 		nodes       = []*Partner{}
 		_spec       = _q.querySpec()
-		loadedTypes = [13]bool{
+		loadedTypes = [16]bool{
 			_q.withSessions != nil,
 			_q.withShareKey != nil,
 			_q.withCreatedPlaces != nil,
@@ -816,6 +923,9 @@ func (_q *PartnerQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Part
 			_q.withTurnDowns != nil,
 			_q.withAddedPhotos != nil,
 			_q.withAddedReviewers != nil,
+			_q.withCreatedCinemas != nil,
+			_q.withUpdatedCinemas != nil,
+			_q.withCinemaSeats != nil,
 		}
 	)
 	_spec.ScanValues = func(columns []string) ([]any, error) {
@@ -928,6 +1038,27 @@ func (_q *PartnerQuery) sqlAll(ctx context.Context, hooks ...queryHook) ([]*Part
 		if err := _q.loadAddedReviewers(ctx, query, nodes,
 			func(n *Partner) { n.Edges.AddedReviewers = []*Reviewer{} },
 			func(n *Partner, e *Reviewer) { n.Edges.AddedReviewers = append(n.Edges.AddedReviewers, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withCreatedCinemas; query != nil {
+		if err := _q.loadCreatedCinemas(ctx, query, nodes,
+			func(n *Partner) { n.Edges.CreatedCinemas = []*Cinema{} },
+			func(n *Partner, e *Cinema) { n.Edges.CreatedCinemas = append(n.Edges.CreatedCinemas, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withUpdatedCinemas; query != nil {
+		if err := _q.loadUpdatedCinemas(ctx, query, nodes,
+			func(n *Partner) { n.Edges.UpdatedCinemas = []*Cinema{} },
+			func(n *Partner, e *Cinema) { n.Edges.UpdatedCinemas = append(n.Edges.UpdatedCinemas, e) }); err != nil {
+			return nil, err
+		}
+	}
+	if query := _q.withCinemaSeats; query != nil {
+		if err := _q.loadCinemaSeats(ctx, query, nodes,
+			func(n *Partner) { n.Edges.CinemaSeats = []*CinemaSeat{} },
+			func(n *Partner, e *CinemaSeat) { n.Edges.CinemaSeats = append(n.Edges.CinemaSeats, e) }); err != nil {
 			return nil, err
 		}
 	}
@@ -1325,6 +1456,96 @@ func (_q *PartnerQuery) loadAddedReviewers(ctx context.Context, query *ReviewerQ
 		node, ok := nodeids[fk]
 		if !ok {
 			return fmt.Errorf(`unexpected referenced foreign-key "added_by" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *PartnerQuery) loadCreatedCinemas(ctx context.Context, query *CinemaQuery, nodes []*Partner, init func(*Partner), assign func(*Partner, *Cinema)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int]*Partner)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(cinema.FieldCreatedBy)
+	}
+	query.Where(predicate.Cinema(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(partner.CreatedCinemasColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.CreatedBy
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "created_by" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *PartnerQuery) loadUpdatedCinemas(ctx context.Context, query *CinemaQuery, nodes []*Partner, init func(*Partner), assign func(*Partner, *Cinema)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int]*Partner)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(cinema.FieldUpdatedBy)
+	}
+	query.Where(predicate.Cinema(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(partner.UpdatedCinemasColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.UpdatedBy
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "updated_by" returned %v for node %v`, fk, n.ID)
+		}
+		assign(node, n)
+	}
+	return nil
+}
+func (_q *PartnerQuery) loadCinemaSeats(ctx context.Context, query *CinemaSeatQuery, nodes []*Partner, init func(*Partner), assign func(*Partner, *CinemaSeat)) error {
+	fks := make([]driver.Value, 0, len(nodes))
+	nodeids := make(map[int]*Partner)
+	for i := range nodes {
+		fks = append(fks, nodes[i].ID)
+		nodeids[nodes[i].ID] = nodes[i]
+		if init != nil {
+			init(nodes[i])
+		}
+	}
+	if len(query.ctx.Fields) > 0 {
+		query.ctx.AppendFieldOnce(cinemaseat.FieldCreatedBy)
+	}
+	query.Where(predicate.CinemaSeat(func(s *sql.Selector) {
+		s.Where(sql.InValues(s.C(partner.CinemaSeatsColumn), fks...))
+	}))
+	neighbors, err := query.All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, n := range neighbors {
+		fk := n.CreatedBy
+		node, ok := nodeids[fk]
+		if !ok {
+			return fmt.Errorf(`unexpected referenced foreign-key "created_by" returned %v for node %v`, fk, n.ID)
 		}
 		assign(node, n)
 	}

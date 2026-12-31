@@ -4,6 +4,7 @@ import { CalendarDays, Dices, History, LocateFixed, Map, Plus, Search, Tag, Tras
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect } from "react";
+import { OutingsNav } from "@/components/home/outings-nav";
 import { CravingButtons } from "@/components/picker/craving-buttons";
 import { Filters, searchId } from "@/components/places/filters";
 import { PlaceCard } from "@/components/places/place-card";
@@ -57,6 +58,7 @@ export default function PlacesPage() {
       </div>
       <CravingButtons />
       <NewPlacesLink />
+      <OutingsNav />
       <Suspense fallback={<p className="text-muted-foreground">{t.common.loading}</p>}>
         <PlaceList />
       </Suspense>

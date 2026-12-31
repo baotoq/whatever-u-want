@@ -1,4 +1,5 @@
 import { mergeBranches, sameBranches } from "@/lib/branches";
+import type { CinemaInput } from "@/lib/cinemas";
 import type { PlaceInput, Point } from "@/lib/places";
 
 /** What was typed in a place form but not saved, and what the form held before that. */
@@ -61,4 +62,29 @@ export function applyDraft({ base, values }: Draft, now: PlaceInput): PlaceInput
   next.tags = [...kept, ...values.tags.filter((tag) => !base.tags.includes(tag) && !kept.includes(tag))];
   next.branches = mergeBranches(base.branches ?? [], values.branches ?? [], now.branches);
   return next;
+}
+
+/** The same for the form of a cinema, which is small enough to be kept as a whole. */
+export function cinemaDraft(cinemaId: string | undefined) {
+  const key = `${keyPrefix}cinema.${cinemaId ?? "new"}`;
+  return {
+    read(): CinemaInput | null {
+      try {
+        const values = JSON.parse(localStorage.getItem(key) ?? "null") as CinemaInput | null;
+        return values && Array.isArray(values.traits) ? values : null;
+      } catch {
+        return null;
+      }
+    },
+    save(values: CinemaInput) {
+      try {
+        localStorage.setItem(key, JSON.stringify(values));
+      } catch {}
+    },
+    drop() {
+      try {
+        localStorage.removeItem(key);
+      } catch {}
+    },
+  };
 }

@@ -18,6 +18,10 @@ type Tx struct {
 	BlacklistEntry *BlacklistEntryClient
 	// Branch is the client for interacting with the Branch builders.
 	Branch *BranchClient
+	// Cinema is the client for interacting with the Cinema builders.
+	Cinema *CinemaClient
+	// CinemaSeat is the client for interacting with the CinemaSeat builders.
+	CinemaSeat *CinemaSeatClient
 	// DatePlan is the client for interacting with the DatePlan builders.
 	DatePlan *DatePlanClient
 	// DroppedPhoto is the client for interacting with the DroppedPhoto builders.
@@ -181,6 +185,8 @@ func (tx *Tx) Client() *Client {
 func (tx *Tx) init() {
 	tx.BlacklistEntry = NewBlacklistEntryClient(tx.config)
 	tx.Branch = NewBranchClient(tx.config)
+	tx.Cinema = NewCinemaClient(tx.config)
+	tx.CinemaSeat = NewCinemaSeatClient(tx.config)
 	tx.DatePlan = NewDatePlanClient(tx.config)
 	tx.DroppedPhoto = NewDroppedPhotoClient(tx.config)
 	tx.LookupQuota = NewLookupQuotaClient(tx.config)
