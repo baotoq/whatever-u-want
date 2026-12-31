@@ -86,6 +86,7 @@ export const en: Messages = {
     missed: "Been a while",
     removed: "Deleted",
     pick: "What to eat?",
+    choose: "Choose a place",
     nearby: "Nearby",
     map: "Map",
     addPlace: "Add place",
